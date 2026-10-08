@@ -310,11 +310,11 @@ function GroupeClasse({
         <button
           type="button"
           onClick={() => setOuvert((o) => !o)}
-          className="flex flex-1 items-center gap-2 text-left"
+          className="flex flex-1 items-center gap-2 text-start"
         >
           <span className="font-semibold text-ink-primary">
             {titre}{" "}
-            <span className="ml-1 text-sm font-normal text-ink-secondary">
+            <span className="ms-1 text-sm font-normal text-ink-secondary">
               ({eleves.length} élève{eleves.length > 1 ? "s" : ""})
             </span>
           </span>
@@ -459,13 +459,13 @@ function LigneEleve({
             <p className="font-medium text-ink-primary">
               {formaterNomComplet(eleve)}
               {eleve.doitChangerMdp && (
-                <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
+                <span className="ms-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
                   mdp temporaire
                 </span>
               )}
               {eleve.email && !eleve.dateNaissance && (
                 <span
-                  className="ml-2 rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-semibold text-red-400"
+                  className="ms-2 rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-semibold text-red-400"
                   title="Sans date de naissance, cet élève ne peut pas réinitialiser son mot de passe lui-même — il te faudra toujours le faire à sa place."
                 >
                   sans date de naissance
@@ -717,7 +717,7 @@ function ModaleMdpTemp({
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1 text-ink-muted hover:text-ink-primary"
+          className="absolute end-4 top-4 rounded-lg p-1 text-ink-muted hover:text-ink-primary"
           aria-label="Fermer"
         >
           <X className="h-5 w-5" />

@@ -86,7 +86,7 @@ export function SurveillanceSessionPartagee() {
     <div
       role="alertdialog"
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-50 flex items-center gap-3 rounded-xl border border-white/15 bg-black/85 px-4 py-3 text-sm text-white shadow-lg"
+      className="fixed bottom-4 end-4 z-50 flex items-center gap-3 rounded-xl border border-white/15 bg-black/85 px-4 py-3 text-sm text-white shadow-lg"
     >
       <span>
         Déconnexion dans {Math.floor(secondes / 60)}:{String(secondes % 60).padStart(2, "0")}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Megaphone } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { accesProfOuCollegue } from "@/lib/acces-prof";
 import { prisma } from "@/lib/prisma";
@@ -16,6 +17,8 @@ import { listerRappels } from "@/lib/pense-bete";
 
 export default async function ProfPage() {
   const session = await auth();
+  const tc = await getTranslations("commun");
+  const t = await getTranslations("tableauDeBord");
   const isDemo = session?.user?.isDemo ?? false;
 
   const acces = await accesProfOuCollegue();
@@ -43,8 +46,8 @@ export default async function ProfPage() {
       <div className="flex items-center gap-4 animate-fade-in-up">
         {user && <AvatarDisplay user={user} neutre taille="lg" />}
         <div>
-          <p className="font-mono text-xs font-bold tracking-widest" style={{ color: "rgb(var(--techno-txt))" }}>
-            // BONJOUR
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "rgb(var(--techno-txt))" }}>
+            {tc("bonjour")}
           </p>
           <h1 className="page-title">
             {user?.prenom?.trim() || user?.nom?.split(" ")[0] || ""}
@@ -75,11 +78,9 @@ export default async function ProfPage() {
             <Megaphone className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="section-title">Annonce aux élèves</h2>
+            <h2 className="section-title">{t("annonce.titre")}</h2>
             <p className="text-sm text-ink-secondary">
-              {annonceActive
-                ? "Une annonce est actuellement affichée sur leur tableau de bord."
-                : "Diffuse un message, une consigne ou un document à toute la classe."}
+              {annonceActive ? t("annonce.active") : t("annonce.inactive")}
             </p>
           </div>
         </div>
@@ -93,7 +94,7 @@ export default async function ProfPage() {
               border: "1px solid",
             }}
           >
-            🔴 en direct
+            🔴 {t("annonce.enDirect")}
           </span>
         )}
       </Link>
@@ -103,21 +104,21 @@ export default async function ProfPage() {
         <div className="mb-4 flex items-center justify-between">
           <h2 className="section-title flex items-center gap-2">
             <span className="font-mono text-sm" style={{ color: "rgb(var(--arcade-techno))" }}>⚙</span>
-            Mes classes
+            {t("mesClasses")}
           </h2>
           <Link href="/prof/classes" className="text-sm font-medium hover:underline" style={{ color: "rgb(var(--techno-txt))" }}>
-            Gérer
+            {t("gerer")}
           </Link>
         </div>
 
         {classesAcces.length === 0 ? (
           <p className="text-sm text-ink-muted">
-            Aucune classe pour le moment.
+            {t("aucuneClasse")}
             {!estCollegue && (
               <>
                 {" "}
                 <Link href="/prof/classes" className="underline" style={{ color: "rgb(var(--techno-txt))" }}>
-                  Crée ta première classe
+                  {t("creerPremiereClasse")}
                 </Link>
                 .
               </>
@@ -134,7 +135,7 @@ export default async function ProfPage() {
                   <p className="font-medium text-ink-primary">{classe.nom}</p>
                   <p className="text-sm text-ink-secondary">
                     {NIVEAU_LABELS[classe.niveau]} · {classe.anneeScolaire} ·{" "}
-                    {classe.nombreEleves} {classe.nombreEleves > 1 ? "élèves" : "élève"}
+                    {t("nombreEleves", { nombre: classe.nombreEleves })}
                   </p>
                 </div>
                 <span

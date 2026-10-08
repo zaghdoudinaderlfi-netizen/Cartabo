@@ -26,7 +26,7 @@ export default function MotDePasseOublieePage() {
               <span style={{ width: 13, height: 13, borderRadius: "50%", background: "rgb(var(--arcade-nsi))", display: "block" }} />
             </div>
             <span className="arcade-winname">reinit-mdp.cartabo</span>
-            <div className="ml-auto">
+            <div className="ms-auto">
               <ThemeToggle />
             </div>
           </div>

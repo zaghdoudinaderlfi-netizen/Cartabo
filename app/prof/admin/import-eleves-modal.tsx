@@ -193,7 +193,7 @@ export function ModaleImportEleves({
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1 text-ink-muted hover:text-ink-primary"
+          className="absolute end-4 top-4 rounded-lg p-1 text-ink-muted hover:text-ink-primary"
           aria-label="Fermer"
         >
           <X className="h-5 w-5" />
@@ -213,7 +213,7 @@ export function ModaleImportEleves({
               type="file"
               accept=".csv,.xlsx,.xls"
               onChange={handleFichier}
-              className="input file:mr-3 file:rounded file:border-0 file:bg-space-surface2 file:px-3 file:py-1 file:text-sm file:text-ink-primary"
+              className="input file:me-3 file:rounded file:border-0 file:bg-space-surface2 file:px-3 file:py-1 file:text-sm file:text-ink-primary"
             />
 
             <div className="mt-4 flex-1 overflow-y-auto">
@@ -310,7 +310,7 @@ export function ModaleImportEleves({
                       />
                     </div>
                     {erreursIdentifiants[i] && (
-                      <p className="ml-32 pl-2 text-xs text-red-400">{erreursIdentifiants[i]}</p>
+                      <p className="ms-32 ps-2 text-xs text-red-400">{erreursIdentifiants[i]}</p>
                     )}
                   </li>
                 ))}
@@ -345,7 +345,7 @@ export function ModaleImportEleves({
             </p>
 
             <div className="flex-1 overflow-y-auto rounded-xl border border-space-border">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-start text-xs">
                 <thead className="sticky top-0 bg-space-surface2 text-ink-muted">
                   <tr>
                     <th className="px-3 py-2 font-medium">Nom complet</th>

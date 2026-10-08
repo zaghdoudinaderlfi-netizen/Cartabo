@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
+import { SelecteurLangue } from "@/components/ui/selecteur-langue";
 import { COOKIE_PARTAGE } from "@/lib/appareil";
 import { auth } from "@/auth";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -21,6 +23,7 @@ export default async function ConnexionPage({
   searchParams: Promise<{ decor?: string }>;
 }) {
   const session = await auth();
+  const t = await getTranslations("connexion");
 
   // Session PC partagé sans son cookie navigateur : le middleware la refuse,
   // donc ne pas rediriger vers l'espace (boucle infinie) — afficher le formulaire.
@@ -47,7 +50,7 @@ export default async function ConnexionPage({
         <span className="arcade-winname">connexion.cartabo</span>
         {/* Le décor « lampe » est toujours sombre : pas de bascule de thème. */}
         {decor !== "lampe" && (
-          <div className="ml-auto">
+          <div className="ms-auto">
             <ThemeToggle />
           </div>
         )}
@@ -55,27 +58,30 @@ export default async function ConnexionPage({
 
       {/* Contenu */}
       <div className="p-6">
-        <Link href="/" className="mb-6 inline-block">
-          <img src="/cartabo-logo.svg" alt="Cartabo" className="h-10 w-auto" />
-        </Link>
+        <div className="mb-6 flex items-center justify-between gap-2">
+          <Link href="/" className="inline-block">
+            <img src="/cartabo-logo.svg" alt="Cartabo" className="h-10 w-auto" />
+          </Link>
+          <SelecteurLangue />
+        </div>
 
         <h1 className="font-heading mb-1 text-2xl font-bold text-ink-primary">
-          Connexion
+          {t("titre")}
         </h1>
         <p className="mb-6 text-sm text-ink-secondary">
-          Accédez à votre espace Cartabo.
+          {t("sousTitre")}
         </p>
 
         <LoginForm />
 
         <p className="mt-6 text-center text-sm text-ink-secondary">
-          Pas encore de compte ?{" "}
+          {t("pasDeCompte")}{" "}
           <Link
             href="/inscription"
             className="font-medium hover:underline"
             style={{ color: "rgb(var(--snt-txt))" }}
           >
-            Inscription élève
+            {t("inscription")}
           </Link>
         </p>
 

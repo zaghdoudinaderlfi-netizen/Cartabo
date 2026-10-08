@@ -40,6 +40,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       aria-pressed={sombre}
       aria-label={sombre ? "Passer au thème clair" : "Passer au thème sombre"}
       title={sombre ? "Thème clair" : "Thème sombre"}
+      dir="ltr"
       className={`theme-switch ${sombre ? "theme-switch-night" : ""} ${className}`}
     >
       <span className="theme-switch-stars" aria-hidden="true">

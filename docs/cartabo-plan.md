@@ -101,7 +101,7 @@ Un commit par étape ; `npm run lint` et `npm run build` passent après chacune.
 | 0 | ☐ | Préalables | Dépôt GitHub, projet Supabase, projet Vercel (voir section 8). En attente. |
 | 1 | ☑ | Nettoyage | Retrait des contenus et pages propres au LFI, mise de côté de l'espace cours, identité Cartabo. Fait le 8 octobre 2026 (commit `0136b83`). |
 | 2 | ☐ | Socle | Nouveau schéma, migration initiale, rôles, `lib/acces.ts`, layouts des six espaces, premiers tests automatisés sur les contrôles d'accès, configuration du lint. |
-| 3 | ☐ | Bilingue | `next-intl`, bascule droite-à-gauche, adaptation de l'`AppShell` et des composants `ui`. |
+| 3 | ◐ | Bilingue | `next-intl`, bascule droite-à-gauche, adaptation de l'`AppShell` et des composants `ui`. Socle fait le 8 octobre 2026 ; traduction des pages restantes à finir (liste dans `ETAT.md`). |
 | 4 | ☐ | Structure | Espace direction : années, périodes, niveaux, sections, classes, matières, programmes, enseignements. Espace super-admin. |
 | 5 | ☐ | Comptes | Création, import, liaison parent ↔ élève, seed de démonstration. |
 | 6 | ☐ | Absences | Appel par l'enseignant, justification par la vie scolaire, vues élève et parent. |

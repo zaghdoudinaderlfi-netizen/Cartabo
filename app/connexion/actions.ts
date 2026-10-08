@@ -3,14 +3,16 @@
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { COOKIE_PARTAGE, lireAppareil } from "@/lib/appareil";
 
 export async function authenticate(
   _prevState: string | undefined,
   formData: FormData
 ): Promise<string | undefined> {
+  const t = await getTranslations("connexion.erreurs");
   const appareil = lireAppareil(formData.get("appareil"));
-  if (!appareil) return "Choisis le type d'appareil que tu utilises.";
+  if (!appareil) return t("appareil");
 
   // Cookie de session navigateur (sans expiration) posé pour un PC partagé,
   // retiré sinon : sa disparition à la fermeture du navigateur déconnecte.
@@ -40,9 +42,9 @@ export async function authenticate(
       jar.delete(COOKIE_PARTAGE);
       switch (error.type) {
         case "CredentialsSignin":
-          return "Email/identifiant ou mot de passe incorrect.";
+          return t("identifiants");
         default:
-          return "Une erreur est survenue lors de la connexion.";
+          return t("generique");
       }
     }
     throw error;

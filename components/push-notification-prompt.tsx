@@ -83,7 +83,7 @@ export function PushNotificationPrompt() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-md flex-col gap-3 rounded-2xl border-2 border-space-border bg-space-surface p-4 shadow-2xl animate-fade-in-up sm:inset-x-auto sm:left-4">
+    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-md flex-col gap-3 rounded-2xl border-2 border-space-border bg-space-surface p-4 shadow-2xl animate-fade-in-up sm:inset-x-auto sm:start-4">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neon-cyan/10 text-neon-cyan">
           <BellRing className="h-5 w-5" />

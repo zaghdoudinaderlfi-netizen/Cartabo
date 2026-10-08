@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "titre": "Cartabo — Tout le cartable, en ligne et intelligent",
+    "description": "Gestion scolaire pour les écoles, collèges et lycées : absences, notes, bulletins et cahier de textes."
+  },
+  "commun": {
+    "changerLangue": "Changer de langue : {langue}",
+    "seConnecter": "Se connecter",
+    "seDeconnecter": "Se déconnecter",
+    "monProfil": "Mon profil",
+    "mentionsLegales": "Mentions légales",
+    "confidentialite": "Confidentialité",
+    "ouvrirMenu": "Ouvrir le menu",
+    "fermerMenu": "Fermer le menu",
+    "menuUtilisateur": "Menu utilisateur",
+    "retour": "Retour",
+    "retourAccueil": "Retour à l'accueil",
+    "bonjour": "Bonjour"
+  },
+  "accueil": {
+    "surtitre": "Gestion scolaire · primaire, collège, lycée",
+    "slogan": "Tout le cartable, en ligne et intelligent.",
+    "intro": "Cartabo réunit la vie de l'établissement sur une seule plateforme : absences, notes, bulletins et cahier de textes, pour la direction, les enseignants, les élèves et les parents.",
+    "fonctionnalites": "Fonctionnalités",
+    "pourQui": "Pour qui ?",
+    "modules": {
+      "structure": {
+        "titre": "Structure de l'établissement",
+        "texte": "Années scolaires, niveaux, sections, classes, matières et enseignants, réunis au même endroit."
+      },
+      "absences": {
+        "titre": "Absences et retards",
+        "texte": "L'appel en ligne par l'enseignant, la justification par la vie scolaire, le suivi par les parents."
+      },
+      "cahier": {
+        "titre": "Cahier de textes",
+        "texte": "Le contenu de chaque séance et le travail à faire, visibles par l'élève et sa famille."
+      },
+      "notes": {
+        "titre": "Notes et bulletins",
+        "texte": "Évaluations, coefficients, moyennes par trimestre et bulletins, en arabe et en français."
+      }
+    },
+    "publics": {
+      "direction": { "titre": "Direction", "texte": "Pilotez l'établissement et ses comptes." },
+      "enseignants": { "titre": "Enseignants", "texte": "Faites l'appel, notez, remplissez le cahier de textes." },
+      "familles": { "titre": "Parents et élèves", "texte": "Suivez les notes, les absences et les devoirs." }
+    }
+  },
+  "connexion": {
+    "titre": "Connexion",
+    "sousTitre": "Accédez à votre espace Cartabo.",
+    "identifiant": "Email ou identifiant",
+    "motDePasse": "Mot de passe",
+    "motDePasseOublie": "Mot de passe oublié ?",
+    "appareil": {
+      "question": "Quel appareil utilisez-vous ?",
+      "personnel": { "titre": "Mon appareil personnel", "detail": "je reste connecté" },
+      "partage": { "titre": "Ordinateur partagé", "detail": "déconnexion automatique" }
+    },
+    "bouton": "Se connecter",
+    "envoiEnCours": "Connexion…",
+    "pasDeCompte": "Pas encore de compte ?",
+    "inscription": "Inscription élève",
+    "erreurs": {
+      "appareil": "Choisissez le type d'appareil que vous utilisez.",
+      "identifiants": "Email, identifiant ou mot de passe incorrect.",
+      "generique": "Une erreur est survenue lors de la connexion."
+    }
+  },
+  "nav": {
+    "tableauDeBord": "Tableau de bord",
+    "classes": "Mes classes",
+    "eleves": "Gestion élèves",
+    "notifications": "Notifications",
+    "profil": "Profil"
+  },
+  "notifications": {
+    "titre": "Notifications",
+    "toutLuEffacer": "Tout lu — effacer",
+    "toutEffacer": "Tout effacer",
+    "infoBulle": "Marque tout comme lu et efface les notifications",
+    "aucune": "Aucune notification pour le moment."
+  },
+  "tableauDeBord": {
+    "mesClasses": "Mes classes",
+    "gerer": "Gérer",
+    "aucuneClasse": "Aucune classe pour le moment.",
+    "creerPremiereClasse": "Créer une première classe",
+    "nombreEleves": "{nombre, plural, =0 {aucun élève} one {# élève} other {# élèves}}",
+    "annonce": {
+      "titre": "Annonce aux élèves",
+      "active": "Une annonce est actuellement affichée sur leur tableau de bord.",
+      "inactive": "Diffusez un message, une consigne ou un document à toute la classe.",
+      "enDirect": "en direct"
+    }
+  }
+}

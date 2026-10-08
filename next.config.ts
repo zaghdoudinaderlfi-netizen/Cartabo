@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 import withPWAInit from "@ducanh2912/next-pwa";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 // Construit l'URL exacte de ce Codespace depuis les variables d'env GitHub Codespaces.
 // Garantit que la config reste valide après chaque redémarrage sans URL codée en dur.
@@ -91,4 +94,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withPWA(nextConfig);
+export default withNextIntl(withPWA(nextConfig));

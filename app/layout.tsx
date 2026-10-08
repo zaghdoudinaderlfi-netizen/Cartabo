@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Space_Mono, Nunito } from "next/font/google";
+import { Space_Grotesk, Space_Mono, Nunito, Cairo } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+import { estLangue, LANGUE_PAR_DEFAUT, sensEcriture } from "@/i18n/config";
 import Script from "next/script";
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -27,19 +30,30 @@ const nunito = Nunito({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Cartabo — Tout le cartable, en ligne et intelligent",
-  description: "Gestion scolaire pour les écoles, collèges et lycées : absences, notes, bulletins et cahier de textes.",
-  manifest: "/manifest.webmanifest",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Cartabo",
-  },
-  other: {
-    "mobile-web-app-capable": "yes",
-  },
-};
+// Police arabe : Nunito et Space Grotesk n'ont pas de glyphes arabes. Cairo
+// couvre l'arabe et le latin, et remplace les deux en arabe (voir globals.css).
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  variable: "--font-arabe",
+  display: "swap",
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    title: t("titre"),
+    description: t("description"),
+    manifest: "/manifest.webmanifest",
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "black-translucent",
+      title: "Cartabo",
+    },
+    other: {
+      "mobile-web-app-capable": "yes",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [
@@ -103,15 +117,19 @@ const ICON_SPRITE = readFileSync(
   'style="position:absolute;width:0;height:0;overflow:hidden"'
 );
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const localeBrute = await getLocale();
+  const langue = estLangue(localeBrute) ? localeBrute : LANGUE_PAR_DEFAUT;
+
   return (
     <html
-      lang="fr"
-      className={`${spaceGrotesk.variable} ${spaceMono.variable} ${nunito.variable} dark`}
+      lang={langue}
+      dir={sensEcriture(langue)}
+      className={`${spaceGrotesk.variable} ${spaceMono.variable} ${nunito.variable} ${cairo.variable} dark`}
       suppressHydrationWarning
     >
       <head>
@@ -125,9 +143,11 @@ export default function RootLayout({
           {PWA_INSTALL_CAPTURE_SCRIPT}
         </Script>
         <div dangerouslySetInnerHTML={{ __html: ICON_SPRITE }} />
-        <AuthSessionProvider>
-          <ToastProvider>{children}</ToastProvider>
-        </AuthSessionProvider>
+        <NextIntlClientProvider>
+          <AuthSessionProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </AuthSessionProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -34,7 +34,7 @@ export default function PolitiqueConfidentialitePage() {
 
         <section className="flex flex-col gap-2">
           <h2 className="font-heading text-lg font-semibold text-ink-primary">Données collectées</h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-secondary">
+          <ul className="list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-ink-secondary">
             <li>
               <strong className="text-ink-primary">Compte</strong> : nom, prénom, adresse email, mot de
               passe (stocké sous forme hachée, jamais en clair).
@@ -57,7 +57,7 @@ export default function PolitiqueConfidentialitePage() {
 
         <section className="flex flex-col gap-2">
           <h2 className="font-heading text-lg font-semibold text-ink-primary">Finalités</h2>
-          <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-ink-secondary">
+          <ul className="list-disc space-y-1 ps-5 text-sm leading-relaxed text-ink-secondary">
             <li>Gestion des comptes et de l&apos;accès aux cours.</li>
             <li>Suivi pédagogique par l&apos;enseignant (progression, rendus, notes).</li>
             <li>Communication entre l&apos;enseignant et les élèves (notifications, annonces).</li>

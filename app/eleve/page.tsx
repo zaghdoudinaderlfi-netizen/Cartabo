@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { NIVEAU_LABELS } from "@/lib/classes";
@@ -9,6 +10,7 @@ import { listerRappels } from "@/lib/pense-bete";
 
 export default async function ElevePage() {
   const session = await auth();
+  const tc = await getTranslations("commun");
 
   const user = session?.user
     ? await prisma.user.findUnique({
@@ -26,8 +28,8 @@ export default async function ElevePage() {
       <div className="flex items-center gap-4 animate-fade-in-up">
         {user && <AvatarDisplay user={user} taille="lg" />}
         <div>
-          <p className="font-mono text-xs font-bold tracking-widest" style={{ color: "rgb(var(--snt-txt))" }}>
-            // BONJOUR
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "rgb(var(--snt-txt))" }}>
+            {tc("bonjour")}
           </p>
           <h1 className="page-title">{user?.prenom?.trim() || user?.nom?.split(" ")[0] || ""}</h1>
           {user?.classe && (

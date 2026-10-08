@@ -43,7 +43,7 @@ export function Reglage({
       onClick={onChange}
       disabled={disabled}
       title={aide}
-      className={`flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan disabled:cursor-not-allowed disabled:opacity-60 ${
+      className={`flex w-full items-center gap-3 rounded-xl border p-2.5 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan disabled:cursor-not-allowed disabled:opacity-60 ${
         actif ? t.actif : "border-space-border bg-space-surface2/40 hover:bg-space-surface2/80"
       }`}
     >
@@ -66,7 +66,7 @@ export function Reglage({
       >
         <span
           className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-            actif ? "translate-x-4" : "translate-x-0.5"
+            actif ? "translate-x-4 rtl:-translate-x-4" : "translate-x-0.5 rtl:-translate-x-0.5"
           }`}
         />
       </span>

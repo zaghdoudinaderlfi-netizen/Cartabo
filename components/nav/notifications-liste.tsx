@@ -1,29 +1,30 @@
-import type { Matiere, Notification } from "@prisma/client";
+import type { Notification } from "@prisma/client";
 import { CheckCheck } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { MATIERE_LABELS } from "@/lib/classes-constants";
 
 export function NotificationsListe({
   notifications,
   ouvrirAction,
   toutMarquerLuAction,
-  matiereActive = null,
 }: {
   notifications: Notification[];
   ouvrirAction: (formData: FormData) => Promise<void>;
   toutMarquerLuAction: () => Promise<void>;
-  matiereActive?: Matiere | null;
 }) {
   const nonLues = notifications.filter((notif) => !notif.lu).length;
+  const t = useTranslations("notifications");
+  const format = useFormatter();
 
   return (
     <>
       <div className="flex items-center justify-between gap-4 animate-fade-in-up">
-        <h1 className="page-title">Notifications</h1>
+        <h1 className="page-title">{t("titre")}</h1>
         {notifications.length > 0 && (
           <form action={toutMarquerLuAction}>
-            <button type="submit" className="btn-ghost text-sm" title="Marque tout comme lu et efface les notifications">
+            <button type="submit" className="btn-ghost text-sm" title={t("infoBulle")}>
               <CheckCheck className="h-4 w-4" />
-              {nonLues > 0 ? "Tout lu — effacer" : "Tout effacer"}
+              {nonLues > 0 ? t("toutLuEffacer") : t("toutEffacer")}
             </button>
           </form>
         )}
@@ -32,9 +33,7 @@ export function NotificationsListe({
       {notifications.length === 0 ? (
         <div className="card animate-fade-in-up p-6 text-center">
           <p className="text-ink-secondary">
-            {matiereActive
-              ? `Aucune notification en ${MATIERE_LABELS[matiereActive]} pour le moment.`
-              : "Aucune notification pour le moment."}
+            {t("aucune")}
           </p>
         </div>
       ) : (
@@ -46,7 +45,7 @@ export function NotificationsListe({
                 <input type="hidden" name="lien" value={notif.lien ?? ""} />
                 <button
                   type="submit"
-                  className={`card-interactive flex w-full flex-col gap-1 p-4 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
+                  className={`card-interactive flex w-full flex-col gap-1 p-4 text-start sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
                     notif.lu ? "" : "border-neon-cyan/40 bg-space-surface2/80"
                   }`}
                 >
@@ -65,10 +64,7 @@ export function NotificationsListe({
                     <span className="text-sm text-ink-primary">{notif.message}</span>
                   </span>
                   <span className="text-xs text-ink-muted sm:shrink-0">
-                    {notif.createdAt.toLocaleString("fr-FR", {
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    })}
+                    {format.dateTime(notif.createdAt, { dateStyle: "short", timeStyle: "short" })}
                   </span>
                 </button>
               </form>

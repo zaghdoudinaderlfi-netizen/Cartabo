@@ -49,14 +49,14 @@ export function ChampMotDePasse({
           required={required}
           minLength={minLength}
           autoComplete={autoComplete}
-          className="input pr-10"
+          className="input pe-10"
         />
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           tabIndex={-1}
           aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-          className="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted transition-colors hover:text-ink-primary"
+          className="absolute inset-y-0 end-0 flex items-center px-3 text-ink-muted transition-colors hover:text-ink-primary"
         >
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>

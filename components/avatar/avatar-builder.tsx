@@ -82,7 +82,7 @@ export function AvatarBuilder({
                 type="button"
                 onClick={() => changerStyle(s.id)}
                 aria-pressed={config.style === s.id}
-                className={`rounded-lg border px-3 py-2 text-left transition-colors ${
+                className={`rounded-lg border px-3 py-2 text-start transition-colors ${
                   config.style === s.id
                     ? "border-neon-cyan/60 bg-space-surface2 text-neon-cyan"
                     : "border-space-border text-ink-secondary hover:border-neon-cyan/30 hover:text-ink-primary"

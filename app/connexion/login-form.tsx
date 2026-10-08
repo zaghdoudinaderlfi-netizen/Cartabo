@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChampMotDePasse } from "@/components/ui/champ-mot-de-passe";
 import type { Appareil } from "@/lib/appareil";
 import { authenticate } from "./actions";
 
-const CHOIX_APPAREIL: { valeur: Appareil; icone: string; titre: string; detail: string }[] = [
-  { valeur: "PERSONNEL", icone: "📱", titre: "Mon appareil personnel", detail: "je reste connecté" },
-  { valeur: "PARTAGE", icone: "💻", titre: "Ordinateur partagé (salle info)", detail: "déconnexion automatique" },
+const CHOIX_APPAREIL: { valeur: Appareil; icone: string; cle: "personnel" | "partage" }[] = [
+  { valeur: "PERSONNEL", icone: "📱", cle: "personnel" },
+  { valeur: "PARTAGE", icone: "💻", cle: "partage" },
 ];
 
 export function LoginForm() {
+  const t = useTranslations("connexion");
   const [errorMessage, formAction, isPending] = useActionState(
     authenticate,
     undefined
@@ -28,12 +30,13 @@ export function LoginForm() {
     <form action={formAction} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <label htmlFor="email" className="field-label">
-          Email ou identifiant
+          {t("identifiant")}
         </label>
         <input
           id="email"
           name="email"
           type="text"
+          dir="ltr"
           required
           autoComplete="username"
           value={email}
@@ -45,20 +48,20 @@ export function LoginForm() {
       <ChampMotDePasse
         id="password"
         name="password"
-        label="Mot de passe"
+        label={t("motDePasse")}
         autoComplete="current-password"
         labelRight={
           <Link
             href="/mot-de-passe-oublie"
             className="text-xs text-neon-cyan hover:underline"
           >
-            Mot de passe oublié ?
+            {t("motDePasseOublie")}
           </Link>
         }
       />
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="field-label mb-1">Sur quel appareil es-tu ?</legend>
+        <legend className="field-label mb-1">{t("appareil.question")}</legend>
         {CHOIX_APPAREIL.map((c) => (
           <label
             key={c.valeur}
@@ -78,8 +81,8 @@ export function LoginForm() {
               {c.icone}
             </span>
             <span>
-              <span className="font-medium text-ink-primary">{c.titre}</span>
-              <span className="block text-ink-secondary">{c.detail}</span>
+              <span className="font-medium text-ink-primary">{t(`appareil.${c.cle}.titre`)}</span>
+              <span className="block text-ink-secondary">{t(`appareil.${c.cle}.detail`)}</span>
             </span>
           </label>
         ))}
@@ -92,7 +95,7 @@ export function LoginForm() {
       )}
 
       <button type="submit" disabled={isPending || !appareil} className="btn-arcade-primary mt-2">
-        {isPending ? "Connexion…" : "▶ Se connecter"}
+        {isPending ? t("envoiEnCours") : t("bouton")}
       </button>
     </form>
   );

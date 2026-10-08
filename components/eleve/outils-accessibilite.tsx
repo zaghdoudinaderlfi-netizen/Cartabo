@@ -113,9 +113,9 @@ export function OutilsAccessibilite() {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-40">
+    <div className="fixed bottom-4 start-4 z-40">
       {ouvert && (
-        <div className="card absolute bottom-full left-0 mb-2 w-72 max-w-[calc(100vw-2rem)] animate-fade-in-up p-3 text-ink-primary">
+        <div className="card absolute bottom-full start-0 mb-2 w-72 max-w-[calc(100vw-2rem)] animate-fade-in-up p-3 text-ink-primary">
           <div className="mb-1 flex items-center justify-between">
             <p className="text-sm font-bold">Outils d&apos;aide</p>
             <button
@@ -281,7 +281,7 @@ function RegleDeLecture({ zoomPourcent }: { zoomPourcent: number }) {
   }, [zoomPourcent]);
 
   if (y === null) return null;
-  const bande = "pointer-events-none fixed left-0 right-0 z-30 bg-black/55";
+  const bande = "pointer-events-none fixed start-0 end-0 z-30 bg-black/55";
   return (
     <>
       <div className={bande} style={{ top: 0, height: Math.max(0, y - FENETRE / 2) }} />
@@ -584,7 +584,7 @@ function SectionCalculatrice({ actif, onToggle }: { actif: boolean; onToggle: ()
       </button>
       {actif && (
         <div className="mt-2">
-          <div className="mb-2 overflow-x-auto rounded-lg border border-space-border bg-space-surface2/60 px-3 py-2 text-right font-mono text-lg font-semibold">
+          <div className="mb-2 overflow-x-auto rounded-lg border border-space-border bg-space-surface2/60 px-3 py-2 text-end font-mono text-lg font-semibold">
             {etat.valeur.replace(".", ",")}
           </div>
           <div className="grid grid-cols-4 gap-1.5">

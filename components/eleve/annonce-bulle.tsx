@@ -112,7 +112,7 @@ export function AnnonceBulle({ initial }: { initial: AnnonceEleve | null }) {
       role="status"
     >
       <div
-        className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-40 animate-glow-pulse"
+        className="pointer-events-none absolute -end-10 -top-10 h-40 w-40 rounded-full opacity-40 animate-glow-pulse"
         style={{ background: "rgb(var(--neon-violet))", filter: "blur(40px)" }}
       />
       <div className="relative flex flex-col gap-3">

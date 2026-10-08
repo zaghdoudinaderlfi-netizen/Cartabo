@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   LayoutDashboard,
@@ -22,6 +23,7 @@ import { PushNotificationPrompt } from "@/components/push-notification-prompt";
 import { InstallPromptPopup } from "@/components/install-prompt-popup";
 import { PageTransition } from "@/components/ui/page-transition";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { SelecteurLangue } from "@/components/ui/selecteur-langue";
 import { InstallAppButton } from "@/components/install-app-button";
 import { LegalLinks } from "@/components/legal-links";
 import { Icon as SpriteIcon } from "@/components/ui/icon";
@@ -40,18 +42,21 @@ type ShellUser = {
 };
 
 // Le collègue a les mêmes outils que le prof : mêmes entrées de menu.
-const NAV_ITEMS: Record<"ELEVE" | "PROF", NavItem[]> = {
+type CleNav = "tableauDeBord" | "classes" | "eleves" | "notifications" | "profil";
+type EntreeNav = Omit<NavItem, "label"> & { cle: CleNav };
+
+const NAV_ITEMS: Record<"ELEVE" | "PROF", EntreeNav[]> = {
   ELEVE: [
-    { href: "/eleve", label: "Tableau de bord", icon: LayoutDashboard, iconSprite: "dashboard" },
-    { href: "/eleve/notifications", label: "Notifications", icon: Bell, iconSprite: "notifications" },
-    { href: "/eleve/profil", label: "Profil", icon: User, iconSprite: "profil" },
+    { href: "/eleve", cle: "tableauDeBord", icon: LayoutDashboard, iconSprite: "dashboard" },
+    { href: "/eleve/notifications", cle: "notifications", icon: Bell, iconSprite: "notifications" },
+    { href: "/eleve/profil", cle: "profil", icon: User, iconSprite: "profil" },
   ],
   PROF: [
-    { href: "/prof", label: "Tableau de bord", icon: LayoutDashboard, iconSprite: "dashboard" },
-    { href: "/prof/classes", label: "Mes classes", icon: Users, iconSprite: "classes" },
-    { href: "/prof/admin", label: "Gestion élèves", icon: UserCog, iconSprite: "eleves" },
-    { href: "/prof/notifications", label: "Notifications", icon: Bell, iconSprite: "notifications" },
-    { href: "/prof/profil", label: "Profil", icon: User, iconSprite: "profil" },
+    { href: "/prof", cle: "tableauDeBord", icon: LayoutDashboard, iconSprite: "dashboard" },
+    { href: "/prof/classes", cle: "classes", icon: Users, iconSprite: "classes" },
+    { href: "/prof/admin", cle: "eleves", icon: UserCog, iconSprite: "eleves" },
+    { href: "/prof/notifications", cle: "notifications", icon: Bell, iconSprite: "notifications" },
+    { href: "/prof/profil", cle: "profil", icon: User, iconSprite: "profil" },
   ],
 };
 
@@ -94,9 +99,11 @@ export function AppShell({
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [userMenuOuvert, setUserMenuOuvert] = useState(false);
 
-  const items = NAV_ITEMS[role === "COLLEGUE" ? "PROF" : role].filter(
-    (item) => !item.niveaux || (niveauEleve != null && item.niveaux.includes(niveauEleve))
-  );
+  const tn = useTranslations("nav");
+  const tc = useTranslations("commun");
+  const items: NavItem[] = NAV_ITEMS[role === "COLLEGUE" ? "PROF" : role]
+    .filter((item) => !item.niveaux || (niveauEleve != null && item.niveaux.includes(niveauEleve)))
+    .map(({ cle, ...item }) => ({ ...item, label: tn(cle) }));
   const dashboardHref = DASHBOARD_HREF[role];
   const notificationsHref = NOTIFICATIONS_HREF[role];
   const profilHref = PROFIL_HREF[role];
@@ -128,13 +135,13 @@ export function AppShell({
           className={`flex items-center gap-2 rounded-xl text-sm font-medium text-ink-primary transition-colors hover:bg-space-surface2 ${
             compact ? "p-1" : "w-full px-2 py-1.5"
           }`}
-          aria-label="Menu utilisateur"
+          aria-label={tc("menuUtilisateur")}
           aria-expanded={userMenuOuvert}
         >
           <AvatarDisplay user={user} neutre={role !== "ELEVE"} taille={compact ? "xs" : "sm"} />
           {!compact && (
             <>
-              <span className="flex-1 truncate text-left">{userName}</span>
+              <span className="flex-1 truncate text-start">{userName}</span>
               <ChevronDown
                 className={`h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 ${
                   userMenuOuvert ? "rotate-180" : ""
@@ -151,7 +158,7 @@ export function AppShell({
               onClick={() => setUserMenuOuvert(false)}
             />
             <div
-              className="absolute left-0 z-[70] mt-2 w-56 overflow-hidden rounded-xl border-2 border-space-border bg-space-surface"
+              className="absolute start-0 z-[70] mt-2 w-56 overflow-hidden rounded-xl border-2 border-space-border bg-space-surface"
               style={{ boxShadow: "3px 3px 0 rgb(var(--arcade-shadow-clr))" }}
             >
               {compact && (
@@ -167,7 +174,7 @@ export function AppShell({
                   className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-ink-secondary transition-colors hover:bg-space-surface2 hover:text-ink-primary"
                 >
                   <User className="h-4 w-4 shrink-0" />
-                  Mon profil
+                  {tc("monProfil")}
                 </Link>
                 <div className="my-1 border-t border-space-border" />
                 <form action={logout}>
@@ -176,7 +183,7 @@ export function AppShell({
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300"
                   >
                     <LogOut className="h-4 w-4 shrink-0" />
-                    Se déconnecter
+                    {tc("seDeconnecter")}
                   </button>
                 </form>
               </div>
@@ -201,8 +208,9 @@ export function AppShell({
             <ThemeToggle />
           </div>
         </div>
-        <div className="glass-sep-b px-3 py-2">
+        <div className="glass-sep-b flex flex-col gap-1 px-3 py-2">
           <UserMenu />
+          <SelecteurLangue />
         </div>
         <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-4">
           <NavGlassList items={items} pathname={pathname} dashboardHref={dashboardHref} notificationsHref={notificationsHref} notificationsNonLues={notificationsNonLues} />
@@ -223,7 +231,7 @@ export function AppShell({
               <Link
                 href={retourHref}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-space-border bg-space-surface2 text-ink-primary transition-colors hover:bg-space-surface"
-                aria-label={retourHref === dashboardHref ? "Retour à l'accueil" : "Retour"}
+                aria-label={retourHref === dashboardHref ? tc("retourAccueil") : tc("retour")}
               >
                 <ArrowLeft className="h-5 w-5" />
               </Link>
@@ -241,7 +249,7 @@ export function AppShell({
               <Bell className="h-5 w-5" />
               {notificationsNonLues > 0 && (
                 <span
-                  className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 animate-pop-in items-center justify-center rounded-full px-1 text-[10px] font-bold text-white"
+                  className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 animate-pop-in items-center justify-center rounded-full px-1 text-[10px] font-bold text-white"
                   style={{ background: "rgb(var(--arcade-nsi))" }}
                 >
                   {notificationsNonLues > 99 ? "99+" : notificationsNonLues}
@@ -254,7 +262,7 @@ export function AppShell({
               type="button"
               onClick={() => { setMenuOuvert(true); setUserMenuOuvert(false); }}
               className="rounded-lg p-2 text-ink-secondary transition-colors hover:bg-space-surface2 hover:text-ink-primary"
-              aria-label="Ouvrir le menu"
+              aria-label={tc("ouvrirMenu")}
             >
               <Menu className="h-6 w-6" />
             </button>
@@ -270,7 +278,7 @@ export function AppShell({
               className="absolute inset-0 bg-black/50 backdrop-blur-sm"
               onClick={() => setMenuOuvert(false)}
             />
-            <div className="glass-nav glass-drawer absolute left-3 top-3 flex h-[calc(100%-1.5rem)] w-64 flex-col rounded-[28px] p-4 animate-fade-in-up">
+            <div className="glass-nav glass-drawer absolute start-3 top-3 flex h-[calc(100%-1.5rem)] w-64 flex-col rounded-[28px] p-4 animate-fade-in-up">
               <div className="mb-4 flex items-center justify-between">
                 <Logo />
                 <div className="flex items-center gap-1">
@@ -279,7 +287,7 @@ export function AppShell({
                     type="button"
                     onClick={() => setMenuOuvert(false)}
                     className="rounded-lg p-2 text-ink-secondary transition-colors hover:bg-space-surface2 hover:text-ink-primary"
-                    aria-label="Fermer le menu"
+                    aria-label={tc("fermerMenu")}
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -287,6 +295,7 @@ export function AppShell({
               </div>
               <div className="flex-1 overflow-y-auto">
                 <InstallAppButton className="mb-3 w-full" />
+                <SelecteurLangue className="mb-3" />
                 <NavGlassList items={items} pathname={pathname} dashboardHref={dashboardHref} notificationsHref={notificationsHref} notificationsNonLues={notificationsNonLues} onNavigate={() => setMenuOuvert(false)} />
               </div>
 
@@ -299,7 +308,7 @@ export function AppShell({
                   className="mb-2 flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-space-surface2 hover:text-ink-primary"
                 >
                   <User className="h-4 w-4 shrink-0" />
-                  Mon profil
+                  {tc("monProfil")}
                 </Link>
                 <form action={logout}>
                   <button
@@ -307,7 +316,7 @@ export function AppShell({
                     className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-red-500/40 bg-red-500/10 px-3 py-2.5 text-sm font-bold text-red-400 transition-colors hover:bg-red-500/20 hover:text-red-300"
                   >
                     <LogOut className="h-4 w-4 shrink-0" />
-                    Se déconnecter
+                    {tc("seDeconnecter")}
                   </button>
                 </form>
                 <LegalLinks className="mt-3 text-[11px] text-ink-muted" />

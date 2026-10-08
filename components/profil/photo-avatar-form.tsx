@@ -86,7 +86,7 @@ export function PhotoAvatarForm({
             name="photo"
             accept="image/png,image/jpeg,image/gif,image/webp"
             required
-            className="text-sm text-ink-secondary file:mr-3 file:rounded-lg file:border file:border-space-border file:bg-space-surface2 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink-primary hover:file:border-neon-cyan/50"
+            className="text-sm text-ink-secondary file:me-3 file:rounded-lg file:border file:border-space-border file:bg-space-surface2 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink-primary hover:file:border-neon-cyan/50"
           />
           <button type="submit" disabled={isPending} className="btn-secondary shrink-0">
             <Upload className="h-4 w-4" />

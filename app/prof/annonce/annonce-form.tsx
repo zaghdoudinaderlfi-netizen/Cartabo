@@ -42,7 +42,7 @@ export function AnnonceForm() {
           name="fichier"
           type="file"
           accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.svg,.txt,.csv,.zip,.doc,.docx,.ppt,.pptx,.xls,.xlsx"
-          className="input file:mr-3 file:rounded file:border-0 file:bg-space-surface file:px-3 file:py-1 file:text-sm file:text-ink-primary"
+          className="input file:me-3 file:rounded file:border-0 file:bg-space-surface file:px-3 file:py-1 file:text-sm file:text-ink-primary"
         />
         <p className="text-xs text-ink-muted">10 Mo maximum.</p>
       </div>

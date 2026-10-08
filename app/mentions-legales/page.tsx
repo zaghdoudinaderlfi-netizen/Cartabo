@@ -44,7 +44,7 @@ export default function MentionsLegalesPage() {
 
         <section className="flex flex-col gap-2">
           <h2 className="font-heading text-lg font-semibold text-ink-primary">Hébergement</h2>
-          <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-ink-secondary">
+          <ul className="list-disc space-y-1 ps-5 text-sm leading-relaxed text-ink-secondary">
             <li>
               Application web : Vercel Inc. — coordonnées complètes sur{" "}
               <a className="link-muted underline" href="https://vercel.com/legal" target="_blank" rel="noopener noreferrer">

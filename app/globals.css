@@ -1272,3 +1272,12 @@ body::after {
     padding: 0;
   }
 }
+
+/* ── Arabe ─────────────────────────────────────────────────────────────
+   Les polices latines du site n'ont pas de glyphes arabes : en arabe, Cairo
+   remplace la police de corps et celle des titres (voir app/layout.tsx).
+   La police à chasse fixe reste latine (identifiants, codes). */
+html[lang="ar"] {
+  --font-heading: var(--font-arabe);
+  --font-body: var(--font-arabe);
+}
