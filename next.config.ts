@@ -64,32 +64,15 @@ async function headersSecurite() {
         },
       ],
     },
-    // PDF du guide de stage : téléchargement direct sous un nom lisible
-    // (sinon Vercel envoie `inline; filename="rapport.pdf"`, qui l'emporte
-    // sur l'attribut download du lien).
-    ...[
-      ["rapport", "Guide-Redaction-Rapport-de-Stage.pdf"],
-      ["oral", "Guide-Preparation-Oral-Stage.pdf"],
-    ].map(([fichier, nom]) => ({
-      source: `/stage/pdf/${fichier}.pdf`,
-      headers: [{ key: "Content-Disposition", value: `attachment; filename="${nom}"` }],
-    })),
   ];
 }
 
 const nextConfig: NextConfig = {
   headers: headersSecurite,
-  // Les pages d'exercices sont lues sur le disque : par /cours/[fichier] qui
-  // les sert, et par /prof/cours/[id] qui liste les fichiers associables au
-  // cours. Sans ça elles manqueraient au bundle sur un hébergement
-  // serverless — et le sélecteur du prof s'afficherait vide.
   outputFileTracingIncludes: {
-    "/cours/[fichier]": ["./contenu/cours/**"],
-    "/prof/cours/[id]": ["./contenu/cours/**"],
-    "/stage/[[...page]]": ["./contenu/stage/**"],
     // Le sprite d'icônes (voir app/layout.tsx) est lu sur le disque depuis
-    // le layout racine, donc par TOUTES les routes — sans ça, la même
-    // erreur ENOENT que ci-dessus casserait le site entier en serverless
+    // le layout racine, donc par TOUTES les routes — sans ça, une
+    // erreur ENOENT casserait le site entier en serverless
     // (déjà vu en production : le dossier public/ n'est pas inclus dans le
     // bundle d'une fonction par défaut).
     "/**": ["./public/icons/**"],

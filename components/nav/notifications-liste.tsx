@@ -1,6 +1,6 @@
 import type { Matiere, Notification } from "@prisma/client";
 import { CheckCheck } from "lucide-react";
-import { MATIERE_LABELS } from "@/lib/cours";
+import { MATIERE_LABELS } from "@/lib/classes-constants";
 
 export function NotificationsListe({
   notifications,

@@ -45,8 +45,7 @@ export const authConfig = {
       const isProfRoute = pathname.startsWith("/prof");
       const isEleveRoute = pathname.startsWith("/eleve");
 
-      // Tout le reste est public — notamment /stage (guide du stage de 3ème)
-      // et /certification, liés depuis l'accueil et partagés hors du site.
+      // Tout le reste est public.
       if (!isProfRoute && !isEleveRoute) return true;
 
       if (!user) return false;

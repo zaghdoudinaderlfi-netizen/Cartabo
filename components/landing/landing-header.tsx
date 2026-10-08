@@ -8,8 +8,7 @@ import { InstallAppButton } from "@/components/install-app-button";
 
 const NAV_LINKS = [
   { href: "#fonctionnalites", label: "Fonctionnalités" },
-  { href: "#comment-ca-marche", label: "Comment ça marche" },
-  { href: "#a-propos", label: "À propos" },
+  { href: "#pour-qui", label: "Pour qui ?" },
 ];
 
 export function LandingHeader() {
@@ -19,7 +18,7 @@ export function LandingHeader() {
     <header className="sticky top-0 z-30 border-b border-space-border bg-space-surface/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center">
-          <img src="/nadtech-logo.svg" alt="Nadtech" className="h-12 w-auto" />
+          <img src="/cartabo-logo.svg" alt="Cartabo" className="h-10 w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex">
@@ -33,11 +32,8 @@ export function LandingHeader() {
         <div className="hidden items-center gap-2 lg:flex">
           <InstallAppButton compact />
           <ThemeToggle />
-          <Link href="/connexion" className="btn-secondary">
+          <Link href="/connexion" className="btn-primary">
             Se connecter
-          </Link>
-          <Link href="/inscription" className="btn-primary">
-            S&apos;inscrire
           </Link>
         </div>
 
@@ -72,11 +68,8 @@ export function LandingHeader() {
           </nav>
           <div className="mt-3 flex flex-col gap-2">
             <InstallAppButton className="w-full" />
-            <Link href="/connexion" className="btn-secondary w-full" onClick={() => setOuvert(false)}>
+            <Link href="/connexion" className="btn-primary w-full" onClick={() => setOuvert(false)}>
               Se connecter
-            </Link>
-            <Link href="/inscription" className="btn-primary w-full" onClick={() => setOuvert(false)}>
-              S&apos;inscrire
             </Link>
           </div>
         </div>

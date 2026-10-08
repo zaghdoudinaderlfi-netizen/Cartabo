@@ -4,7 +4,7 @@ import { envoyerPushUtilisateur, envoyerPushUtilisateurs } from "./push";
 
 /** Titre de la notification push — distingue une note reçue du reste, comme le son côté client. */
 function titrePush(type: TypeNotification): string {
-  return type === "NOTE" ? "📝 Nouvelle note" : "LFI";
+  return type === "NOTE" ? "📝 Nouvelle note" : "Cartabo";
 }
 
 export async function compterNotificationsNonLues(userId: string) {

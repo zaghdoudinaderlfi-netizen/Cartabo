@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalLinks } from "@/components/legal-links";
 
 export const metadata: Metadata = {
-  title: "Mentions légales — Nadtech",
+  title: "Mentions légales — Cartabo",
 };
 
 export default function MentionsLegalesPage() {

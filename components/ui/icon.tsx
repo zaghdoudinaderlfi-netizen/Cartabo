@@ -1,5 +1,5 @@
 /**
- * Icône colorée du sprite public/icons/nadtech-icones-dashboard.svg — voir
+ * Icône colorée du sprite public/icons/icones-dashboard.svg — voir
  * IconSprite (app/layout.tsx) qui injecte le sprite une seule fois à la
  * racine pour que tous les <symbol> soient disponibles ici via <use>.
  */

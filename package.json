@@ -1,7 +1,7 @@
 {
-  "name": "lfi",
+  "name": "cartabo",
   "version": "1.0.0",
-  "description": "Cours LMS",
+  "description": "Cartabo — gestion scolaire",
   "main": "index.js",
   "scripts": {
     "predev": "rm -rf .next",
@@ -11,22 +11,12 @@
     "start": "next start",
     "lint": "next lint",
     "seed:demo": "tsx prisma/seed-demo.ts",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "cours:verifier": "tsx scripts/verifier-cours.ts",
-    "cours:mode-jour": "python3 scripts/generer-mode-jour.py"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/zaghdoudinaderlfi-netizen/LFI.git"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/zaghdoudinaderlfi-netizen/LFI/issues"
-  },
-  "homepage": "https://github.com/zaghdoudinaderlfi-netizen/LFI#readme",
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^25.9.2",
@@ -34,7 +24,6 @@
     "@types/pg": "^8.20.0",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@types/three": "^0.186.0",
     "@types/web-push": "^3.6.4",
     "autoprefixer": "^10.5.0",
     "postcss": "^8.5.15",
@@ -80,7 +69,6 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "server-only": "^0.0.1",
-    "three": "^0.186.1",
     "unified": "^11.0.5",
     "web-push": "^3.6.7"
   },

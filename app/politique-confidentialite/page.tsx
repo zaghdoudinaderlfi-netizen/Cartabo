@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalLinks } from "@/components/legal-links";
 
 export const metadata: Metadata = {
-  title: "Politique de confidentialité — Nadtech",
+  title: "Politique de confidentialité — Cartabo",
 };
 
 export default function PolitiqueConfidentialitePage() {

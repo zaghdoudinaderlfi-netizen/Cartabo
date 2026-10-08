@@ -28,13 +28,13 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Nadtech — Plateforme pédagogique",
-  description: "Cours, exercices interactifs et code en ligne — Technologie, SNT & NSI",
+  title: "Cartabo — Tout le cartable, en ligne et intelligent",
+  description: "Gestion scolaire pour les écoles, collèges et lycées : absences, notes, bulletins et cahier de textes.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Nadtech",
+    title: "Cartabo",
   },
   other: {
     "mobile-web-app-capable": "yes",
@@ -96,7 +96,7 @@ window.addEventListener("appinstalled", function () {
 // icônes s'affichaient alors en blanc uni, sans leurs couleurs. Vérifié
 // par capture d'écran avant/après ce correctif.
 const ICON_SPRITE = readFileSync(
-  join(process.cwd(), "public/icons/nadtech-icones-dashboard.svg"),
+  join(process.cwd(), "public/icons/icones-dashboard.svg"),
   "utf-8"
 ).replace(
   'style="display:none"',

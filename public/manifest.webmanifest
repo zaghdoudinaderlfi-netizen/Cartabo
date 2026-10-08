@@ -1,7 +1,7 @@
 {
-  "name": "Nadtech — Plateforme pédagogique",
-  "short_name": "Nadtech",
-  "description": "Cours, exercices interactifs et code en ligne — Technologie & SNT",
+  "name": "Cartabo — Gestion scolaire",
+  "short_name": "Cartabo",
+  "description": "Tout le cartable, en ligne et intelligent.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",

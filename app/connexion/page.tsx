@@ -44,7 +44,7 @@ export default async function ConnexionPage({
           <span style={{ width: 13, height: 13, borderRadius: "50%", background: "rgb(var(--arcade-techno))", display: "block" }} />
           <span style={{ width: 13, height: 13, borderRadius: "50%", background: "rgb(var(--arcade-snt))", display: "block" }} />
         </div>
-        <span className="arcade-winname">connexion.nadtech</span>
+        <span className="arcade-winname">connexion.cartabo</span>
         {/* Le décor « lampe » est toujours sombre : pas de bascule de thème. */}
         {decor !== "lampe" && (
           <div className="ml-auto">
@@ -56,14 +56,14 @@ export default async function ConnexionPage({
       {/* Contenu */}
       <div className="p-6">
         <Link href="/" className="mb-6 inline-block">
-          <img src="/nadtech-logo.svg" alt="Nadtech" className="h-10 w-auto" />
+          <img src="/cartabo-logo.svg" alt="Cartabo" className="h-10 w-auto" />
         </Link>
 
         <h1 className="font-heading mb-1 text-2xl font-bold text-ink-primary">
           Connexion
         </h1>
         <p className="mb-6 text-sm text-ink-secondary">
-          Accède à ton espace Nadtech.
+          Accédez à votre espace Cartabo.
         </p>
 
         <LoginForm />

@@ -5,35 +5,18 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   LayoutDashboard,
-  BookOpen,
-  Award,
-  Gamepad2,
-  BarChart3,
   Bell,
   User,
-  FileText,
   Users,
   UserCog,
-  Download,
-  FolderOpen,
   Menu,
   X,
   LogOut,
   ChevronDown,
-  ArrowUpRight,
-  Library,
-  Briefcase,
-  BadgeCheck,
-  Bot,
-  Mic,
-  Wrench,
-  Layers,
   ArrowLeft,
-  type LucideIcon,
 } from "lucide-react";
 import { logout } from "@/app/actions";
 import { AvatarDisplay } from "@/components/avatar/avatar-display";
-import { BadgeBouclierAvatar } from "@/components/suivi/bouclier";
 import { NotificationSon } from "@/components/nav/notification-son";
 import { PushNotificationPrompt } from "@/components/push-notification-prompt";
 import { InstallPromptPopup } from "@/components/install-prompt-popup";
@@ -44,23 +27,9 @@ import { LegalLinks } from "@/components/legal-links";
 import { Icon as SpriteIcon } from "@/components/ui/icon";
 import { NavGlassList, type NavItem } from "@/components/nav/nav-glass-list";
 import { formaterNomComplet } from "@/lib/utilisateurs";
-import { LIEN_GUIDE_STAGE } from "@/lib/liens-publics";
-import type { PalierBouclier } from "@/lib/suivi-oral-constants";
 
 type Role = "ELEVE" | "PROF" | "COLLEGUE";
 
-
-// URL de l'instance Pronote de l'établissement — un lien direct pour ne pas
-// obliger élèves et profs à chercher/retenir l'adresse dans un autre onglet.
-const PRONOTE_URL_BASE = "https://e216000i.index-education.net/pronote/";
-
-// Padlets de ressources — deuxième recours pour les élèves quand une notion
-// n'est pas claire dans le cours du site. Un par niveau : la spé NSI est
-// enseignée en première (pas de champ matière sur Classe, seul le niveau
-// distingue les élèves).
-const PADLET_3EME_URL = "https://padlet.com/naderzaghdoudi0889/cours-3eme-5nawsecg9bscpu7q";
-const PADLET_SNT_URL = "https://padlet.com/naderzaghdoudi0889/cours-snt-seconde-t1ijpm0cz122pumz";
-const PADLET_NSI_URL = "https://padlet.com/naderzaghdoudi0889/spe-1nsi-1-98rrse5hrlu58lf3";
 
 type ShellUser = {
   id: string;
@@ -70,79 +39,17 @@ type ShellUser = {
   avatarOptions?: unknown;
 };
 
-// Le collègue a les mêmes outils que le prof (créer/supprimer un cours et créer
-// une classe sont bloqués côté pages et actions) : mêmes entrées de menu.
+// Le collègue a les mêmes outils que le prof : mêmes entrées de menu.
 const NAV_ITEMS: Record<"ELEVE" | "PROF", NavItem[]> = {
   ELEVE: [
     { href: "/eleve", label: "Tableau de bord", icon: LayoutDashboard, iconSprite: "dashboard" },
-    {
-      href: `${PRONOTE_URL_BASE}eleve.html`,
-      label: "Pronote",
-      icon: LayoutDashboard,
-      iconImage: "/pronote-icon.png",
-      externe: true,
-    },
-    { href: "/eleve/cours", label: "Mes cours", icon: BookOpen, iconSprite: "cours" },
-    {
-      href: PADLET_3EME_URL,
-      label: "Padlet",
-      icon: Library,
-      iconImage: "/padlet-icon.png",
-      externe: true,
-      niveaux: ["TROISIEME"],
-    },
-    {
-      href: PADLET_SNT_URL,
-      label: "Padlet",
-      icon: Library,
-      iconImage: "/padlet-icon.png",
-      externe: true,
-      niveaux: ["SECONDE"],
-    },
-    {
-      href: PADLET_NSI_URL,
-      label: "Padlet",
-      icon: Library,
-      iconImage: "/padlet-icon.png",
-      externe: true,
-      niveaux: ["PREMIERE"],
-    },
-    { href: "/eleve/fiches", label: "Fiches de révision", icon: Layers },
-    {
-      href: "/eleve/tp",
-      label: "TP programmation",
-      icon: Bot,
-      iconSprite: "tp-programmation",
-      niveaux: ["TROISIEME"],
-    },
-    { href: "/eleve/notes", label: "Mes notes", icon: Award, iconSprite: "notes" },
-    { href: "/eleve/quiz", label: "Quiz", icon: Gamepad2, iconSprite: "quiz" },
-    { href: LIEN_GUIDE_STAGE, label: "Stage", icon: Briefcase, iconSprite: "stage", externe: true },
-    { href: "/eleve/certification", label: "Certification", icon: BadgeCheck, iconSprite: "certification" },
-    { href: "/eleve/casier", label: "Casier", icon: FolderOpen, iconSprite: "casier" },
-    { href: "/eleve/logiciels", label: "Logiciels", icon: Download, iconSprite: "logiciels" },
     { href: "/eleve/notifications", label: "Notifications", icon: Bell, iconSprite: "notifications" },
     { href: "/eleve/profil", label: "Profil", icon: User, iconSprite: "profil" },
   ],
   PROF: [
     { href: "/prof", label: "Tableau de bord", icon: LayoutDashboard, iconSprite: "dashboard" },
-    {
-      href: `${PRONOTE_URL_BASE}professeur.html`,
-      label: "Pronote",
-      icon: LayoutDashboard,
-      iconImage: "/pronote-icon.png",
-      externe: true,
-    },
-    { href: "/prof/cours", label: "Mes cours", icon: BookOpen, iconSprite: "cours" },
-    { href: "/prof/comptes-rendus", label: "Comptes-rendus", icon: FileText, iconSprite: "compte-rendu" },
     { href: "/prof/classes", label: "Mes classes", icon: Users, iconSprite: "classes" },
     { href: "/prof/admin", label: "Gestion élèves", icon: UserCog, iconSprite: "eleves" },
-    { href: "/prof/quiz", label: "Quiz", icon: Gamepad2, iconSprite: "quiz" },
-    { href: "/prof/statistiques", label: "Statistiques", icon: BarChart3, iconSprite: "statistiques" },
-    { href: "/prof/oral", label: "Oral — notation", icon: Mic, iconSprite: "oral" },
-    { href: "/prof/outils", label: "Outils", icon: Wrench, iconSprite: "outils" },
-    { href: "/prof/casier", label: "Casier", icon: FolderOpen, iconSprite: "casier" },
-    { href: "/prof/logiciels", label: "Logiciels", icon: Download, iconSprite: "logiciels" },
     { href: "/prof/notifications", label: "Notifications", icon: Bell, iconSprite: "notifications" },
     { href: "/prof/profil", label: "Profil", icon: User, iconSprite: "profil" },
   ],
@@ -171,7 +78,6 @@ export function AppShell({
   user,
   notificationsNonLues,
   notificationsParType,
-  shieldPalier,
   niveauEleve,
   children,
 }: {
@@ -180,8 +86,6 @@ export function AppShell({
   notificationsNonLues: number;
   /** Comptes non lues par type au chargement — amorce le son de notification. */
   notificationsParType?: { GENERALE: number; NOTE: number };
-  /** Palier de bouclier de l'élève (ELEVE uniquement) — incrusté sur son avatar. */
-  shieldPalier?: PalierBouclier;
   /** Niveau de la classe de l'élève (ELEVE uniquement) — filtre les liens réservés à un niveau. */
   niveauEleve?: string | null;
   children: React.ReactNode;
@@ -206,12 +110,11 @@ export function AppShell({
     role === "ELEVE" && pathname.startsWith(`${dashboardHref}/`)
       ? pathname.slice(0, pathname.lastIndexOf("/"))
       : null;
-  const badgeAvatar = shieldPalier ? <BadgeBouclierAvatar palier={shieldPalier} taille="sm" /> : undefined;
 
   function Logo() {
     return (
       <Link href={dashboardHref} className="flex items-center">
-        <img src="/nadtech-logo.svg" alt="Nadtech" className="h-12 w-auto" />
+        <img src="/cartabo-logo.svg" alt="Cartabo" className="h-10 w-auto" />
       </Link>
     );
   }
@@ -228,7 +131,7 @@ export function AppShell({
           aria-label="Menu utilisateur"
           aria-expanded={userMenuOuvert}
         >
-          <AvatarDisplay user={user} neutre={role !== "ELEVE"} taille={compact ? "xs" : "sm"} badge={badgeAvatar} />
+          <AvatarDisplay user={user} neutre={role !== "ELEVE"} taille={compact ? "xs" : "sm"} />
           {!compact && (
             <>
               <span className="flex-1 truncate text-left">{userName}</span>
@@ -253,7 +156,7 @@ export function AppShell({
             >
               {compact && (
                 <div className="flex items-center gap-2 border-b-2 border-space-border px-3 py-2.5">
-                  <AvatarDisplay user={user} neutre={role !== "ELEVE"} taille="xs" badge={badgeAvatar} />
+                  <AvatarDisplay user={user} neutre={role !== "ELEVE"} taille="xs" />
                   <span className="truncate text-sm font-medium text-ink-primary">{userName}</span>
                 </div>
               )}

@@ -8,9 +8,16 @@ node_modules
 .tmp-pdf-test/
 .vercel
 .env*
+!.env.example
 # Données personnelles d'élèves (exports Pronote) — jamais dans git, même privé
 /csv-eleves
 
 # Sujets PDF à transformer en cours (non publiés)
 sujets-pdf/*
 !sujets-pdf/.gitkeep
+
+# Service worker généré par next-pwa au build
+/public/sw.js
+/public/workbox-*.js
+/public/swe-worker-*.js
+/public/worker-*.js

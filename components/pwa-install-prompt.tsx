@@ -25,7 +25,7 @@ export function PWAInstallPrompt() {
         <Download size={16} />
       </span>
       <p className="flex-1 text-sm font-medium text-ink-primary">
-        Installer Nadtech sur votre appareil
+        Installer Cartabo sur votre appareil
       </p>
       <button
         onClick={promptInstall}

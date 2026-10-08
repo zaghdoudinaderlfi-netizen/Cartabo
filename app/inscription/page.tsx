@@ -36,7 +36,7 @@ export default async function InscriptionPage() {
               <span style={{ width: 13, height: 13, borderRadius: "50%", background: "rgb(var(--arcade-techno))", display: "block" }} />
               <span style={{ width: 13, height: 13, borderRadius: "50%", background: "rgb(var(--arcade-nsi))", display: "block" }} />
             </div>
-            <span className="arcade-winname">inscription.nadtech</span>
+            <span className="arcade-winname">inscription.cartabo</span>
             <div className="ml-auto">
               <ThemeToggle />
             </div>
@@ -45,7 +45,7 @@ export default async function InscriptionPage() {
           {/* Contenu */}
           <div className="p-6">
             <Link href="/" className="mb-6 inline-block">
-              <img src="/nadtech-logo.svg" alt="Nadtech" className="h-10 w-auto" />
+              <img src="/cartabo-logo.svg" alt="Cartabo" className="h-10 w-auto" />
             </Link>
 
             <h1 className="font-heading mb-1 text-2xl font-bold text-ink-primary">

@@ -2,8 +2,6 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { compterNotificationsNonLues, compterNotificationsNonLuesParType } from "@/lib/notifications";
 import { AppShell } from "@/components/nav/app-shell";
-import { BullePresence } from "@/components/prof/bulle-presence";
-import { MainsLeveesBulle } from "@/components/prof/mains-levees-bulle";
 import { RappelAppelPopup } from "@/components/prof/rappel-appel-popup";
 import { DemoBanner } from "@/components/demo/demo-banner";
 
@@ -38,11 +36,6 @@ export default async function ProfLayout({
       >
         {children}
       </AppShell>
-      {/* Ces bulles interrogent la présence/main levée en direct sur TOUTES
-          les vraies classes, sans filtre "démo" possible côté client — on ne
-          les monte simplement pas pour un compte démo (voir DemoBanner). */}
-      {!isDemo && <BullePresence />}
-      {!isDemo && <MainsLeveesBulle />}
       {!isDemo && <RappelAppelPopup />}
     </>
   );
