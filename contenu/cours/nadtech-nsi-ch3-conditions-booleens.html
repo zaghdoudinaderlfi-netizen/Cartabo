@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSI · Chapitre 3 — Comparaisons, booléens, tests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://skulpt.org/js/skulpt.min.js" type="text/javascript"></script>
+<script src="https://skulpt.org/js/skulpt-stdlib.js" type="text/javascript"></script>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a31; --code:#0e1526; --ink:#e9eefb; --muted:#9aa7c2;
+  --cyan:#22d3ee; --violet:#8b5cf6; --pink:#ec4899; --ok:#34d399; --err:#fb7185; --amber:#fbbf24;
+  --line:rgba(255,255,255,.09); --glow:0 0 0 1px rgba(255,255,255,.04), 0 18px 40px -20px rgba(0,0,0,.7);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:
+  radial-gradient(1100px 600px at 80% -10%, rgba(139,92,246,.18), transparent 60%),
+  radial-gradient(900px 500px at -10% 10%, rgba(34,211,238,.14), transparent 55%), var(--bg);
+  color:var(--ink); font-family:'Nunito',system-ui,sans-serif; line-height:1.65}
+.wrap{max-width:1180px; margin:0 auto; padding:0 20px; display:grid; grid-template-columns:230px 1fr; gap:36px}
+@media(max-width:880px){.wrap{grid-template-columns:1fr; gap:0} .toc{display:none!important}}
+header.hero{padding:54px 0 26px; border-bottom:1px solid var(--line); margin-bottom:30px}
+.kicker{display:inline-flex; gap:8px; font-family:'Space Grotesk',sans-serif; font-weight:600; letter-spacing:.16em; text-transform:uppercase; font-size:12px; color:var(--cyan); border:1px solid var(--line); padding:6px 12px; border-radius:999px; background:rgba(34,211,238,.06)}
+h1{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(28px,5vw,46px); line-height:1.08; margin:18px 0 10px}
+h1 .accent{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.lede{color:var(--muted); max-width:62ch; font-size:18px}
+.toc{position:sticky; top:18px; align-self:start; padding-top:30px; max-height:calc(100vh - 36px); overflow-y:auto}
+.toc h4{font-family:'Space Grotesk',sans-serif; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 12px}
+.toc a{display:block; color:var(--muted); text-decoration:none; font-size:13px; padding:5px 10px; border-left:2px solid transparent; border-radius:0 8px 8px 0; transition:.15s}
+.toc a:hover{color:var(--ink); background:rgba(255,255,255,.03); border-left-color:var(--violet)}
+section{padding:28px 0; border-bottom:1px solid var(--line)}
+h2{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:25px; margin:0 0 6px; scroll-margin-top:20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+h2 .num{font-family:var(--mono); font-size:14px; color:var(--violet); border:1px solid var(--line); border-radius:8px; padding:3px 9px; background:rgba(139,92,246,.08)}
+h3{font-family:'Space Grotesk',sans-serif; font-size:18px; margin:24px 0 8px; color:#fff}
+p{margin:10px 0} .muted{color:var(--muted)} strong{color:#fff}
+code.inl{font-family:var(--mono); font-size:.9em; background:rgba(255,255,255,.06); padding:2px 7px; border-radius:6px; color:#cfe6ff; border:1px solid var(--line)}
+ul{padding-left:22px} li{margin:4px 0}
+.note{display:flex; gap:12px; padding:14px 16px; border-radius:12px; background:rgba(34,211,238,.06); border:1px solid rgba(34,211,238,.22); margin:16px 0}
+.note.warn{background:rgba(251,113,133,.07); border-color:rgba(251,113,133,.28)}
+.note .ico{font-size:18px; line-height:1.4} .note p{margin:0}
+.cell{background:var(--code); border:1px solid var(--line); border-radius:14px; margin:16px 0; overflow:hidden; box-shadow:var(--glow)}
+.cell-head{display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:rgba(255,255,255,.025); border-bottom:1px solid var(--line)}
+.tag{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:7px}
+.dot{width:9px; height:9px; border-radius:50%; background:var(--violet); box-shadow:0 0 8px var(--violet)}
+.run{font-family:'Nunito',sans-serif; font-weight:800; font-size:13px; color:#06121f; cursor:pointer; border:0; border-radius:8px; padding:7px 16px; background:linear-gradient(90deg,var(--cyan),#5ee7ff); transition:.15s}
+.run:hover{filter:brightness(1.08); transform:translateY(-1px)} .run:disabled{opacity:.5; cursor:wait; transform:none}
+textarea.code{width:100%; border:0; outline:0; resize:vertical; background:transparent; color:#e7f0ff; font-family:var(--mono); font-size:14px; line-height:1.6; padding:14px 16px; display:block; tab-size:4}
+.out{margin:0; padding:0 16px; max-height:0; overflow:hidden; font-family:var(--mono); font-size:13.5px; color:#bfe6c9; white-space:pre-wrap; border-top:1px solid transparent; transition:max-height .2s, padding .2s}
+.out.show{max-height:420px; overflow:auto; padding:12px 16px; border-top:1px solid var(--line); background:rgba(0,0,0,.25)}
+.out.err{color:var(--err)}
+pre.static{background:var(--code); border:1px solid var(--line); border-radius:14px; padding:14px 16px; overflow:auto; font-family:var(--mono); font-size:13.5px; line-height:1.6; margin:16px 0; color:#e7f0ff}
+pre.static .k{color:var(--violet)} pre.static .c{color:#7c8aa6} pre.static .s{color:#7ee0a6}
+.widget{background:var(--bg2); border:1px solid var(--line); border-radius:16px; padding:18px; margin:18px 0; box-shadow:var(--glow)}
+.bar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+.btn{font-family:'Nunito'; font-weight:700; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--ink); padding:7px 14px; border-radius:9px; cursor:pointer; transition:.15s; font-size:14px}
+.btn:hover{border-color:var(--violet); background:rgba(139,92,246,.12)}
+.btn.on{background:linear-gradient(90deg,var(--cyan),var(--violet)); color:#06121f; border-color:transparent}
+.nin{font-family:var(--mono); font-size:15px; width:90px; padding:7px 10px; border-radius:9px; border:1px solid var(--line); background:var(--code); color:var(--ink)}
+.msg{font-family:var(--mono); font-size:13.5px; color:#cfe6ff; background:rgba(34,211,238,.06); border:1px solid rgba(34,211,238,.22); padding:8px 14px; border-radius:10px; min-height:20px; margin-top:10px; white-space:pre-wrap}
+.flowsvg{width:100%; max-width:560px; display:block; margin:0 auto; background:#fff; border-radius:12px}
+.flowsvg .nd{fill:#fff; stroke:#475569; stroke-width:2; transition:.25s}
+.flowsvg .nd.hl{fill:#cffafe; stroke:#0891b2; stroke-width:3}
+.flowsvg .ed{fill:none; stroke:#94a3b8; stroke-width:2; transition:.25s}
+.flowsvg .ed.hl{stroke:#7c3aed; stroke-width:3.5}
+.flowsvg text{font-family:'Nunito',sans-serif; font-size:14px; font-weight:700; fill:#0f172a}
+.flowsvg .lbl{font-size:12.5px; fill:#7c3aed}
+.flow-v{display:none} .flow-v.act{display:block}
+.codeline{display:block; padding:1px 8px; border-radius:6px; transition:.2s}
+.codeline.hl{background:rgba(139,92,246,.28)}
+.codeline.ok{background:rgba(52,211,153,.22)}
+.tv{border-collapse:collapse; font-family:var(--mono); font-size:14px; margin:10px 0}
+.tv th,.tv td{border:1px solid var(--line); padding:7px 14px; text-align:center}
+.tv th{background:rgba(139,92,246,.12); color:#fff}
+.tog{font-family:var(--mono); font-weight:800; min-width:74px}
+.vT{color:var(--ok); font-weight:800} .vF{color:var(--err); font-weight:800}
+.step{font-family:var(--mono); font-size:14px; padding:6px 10px; border-radius:8px; margin:5px 0; background:rgba(255,255,255,.03); border:1px solid var(--line)}
+.quiz{background:var(--bg2); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin:18px 0; box-shadow:var(--glow)}
+.quiz .q{font-weight:800; margin:0 0 12px; font-family:'Space Grotesk',sans-serif}
+.quiz .q::before{content:"?"; display:inline-grid; place-items:center; width:24px; height:24px; margin-right:10px; border-radius:7px; background:linear-gradient(135deg,var(--violet),var(--pink)); color:#fff; font-family:var(--mono); font-size:14px; vertical-align:middle}
+.opt{display:block; padding:11px 14px; margin:8px 0; border:1px solid var(--line); border-radius:10px; cursor:pointer; transition:.12s; font-family:var(--mono); font-size:14px}
+.opt:hover{border-color:var(--violet); background:rgba(139,92,246,.07)}
+.opt.good{border-color:var(--ok); background:rgba(52,211,153,.12)} .opt.bad{border-color:var(--err); background:rgba(251,113,133,.12)}
+.opt.lock{pointer-events:none; opacity:.85}
+.feedback{margin-top:10px; font-size:14px; min-height:20px; color:var(--muted)}
+.feedback.ok{color:var(--ok)} .feedback.no{color:var(--err)}
+footer{padding:40px 0 70px; color:var(--muted); font-size:14px}
+.mono-n{font-family:var(--mono); font-weight:700}
+.mono-n span:nth-child(1){color:var(--cyan)} .mono-n span:nth-child(2){color:var(--pink)} .mono-n span:nth-child(3){color:var(--violet)}
+.tag-list{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+.chip{font-family:var(--mono); font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 11px}
+.theme-toggle{position:fixed; top:16px; right:16px; z-index:60; width:46px; height:46px; border-radius:12px; border:1px solid var(--line); background:var(--bg2); color:var(--ink); font-size:20px; cursor:pointer; box-shadow:0 8px 24px -12px rgba(0,0,0,.5); display:grid; place-items:center}
+body.light{--bg:#f3f1ea; --bg2:#fff; --ink:#221f2b; --muted:#5f5b6e; --line:rgba(30,20,10,.14); --code:#f6f4ef; --glow:0 0 0 1px rgba(30,20,10,.04),0 18px 40px -24px rgba(30,20,10,.22)}
+body.light h3, body.light strong, body.light .quiz .q, body.light .tv th{color:#221f2b}
+body.light code.inl{background:rgba(30,20,10,.06); color:#7c3aed; border-color:rgba(30,20,10,.15)}
+body.light textarea.code, body.light pre.static{color:#221f2b}
+body.light .out{color:#166534} body.light .msg{color:#0e7490}
+</style>
+</head>
+<body>
+<button id="themeToggle" class="theme-toggle" title="Basculer jour / nuit">🌙</button>
+<div class="wrap">
+<nav class="toc">
+  <h4>Sommaire</h4>
+  <a href="#if">if : condition</a>
+  <a href="#else">else : alternative</a>
+  <a href="#elif">elif : plusieurs branches</a>
+  <a href="#err1">Erreurs = et ==</a>
+  <a href="#molkky">Exemple : le mölkky</a>
+  <a href="#poly">Polymorphisme</a>
+  <a href="#jonction">Jonction</a>
+  <a href="#flot">Graphe de flot (animé)</a>
+  <a href="#err2">Erreurs fréquentes</a>
+  <a href="#match">Filtre : match</a>
+  <a href="#bool">Expressions booléennes</a>
+  <a href="#varbool">Variables booléennes</a>
+  <a href="#prio">Priorité des opérateurs</a>
+  <a href="#paresse">Évaluation paresseuse</a>
+  <a href="#chaine">Chaînes de comparaisons</a>
+  <a href="#imbric">Conditionnelles imbriquées</a>
+  <a href="#bilan">Quiz bilan</a>
+</nav>
+<main>
+<header class="hero">
+  <span class="kicker">NSI · Première · Chapitre 3</span>
+  <h1>Comparaisons, <span class="accent">booléens, tests</span></h1>
+  <p class="lede">Une part importante de la conception d'un programme consiste à imaginer les <strong>différents cas de figure</strong> selon les valeurs des variables. L'instruction de branchement rassemble plusieurs blocs de code alternatifs, chacun associé à une condition, et à chaque exécution en sélectionne <strong>au plus un</strong>. Chaque exemple est modifiable et exécutable.</p>
+  <div class="tag-list"><span class="chip">if / elif / else</span><span class="chip">True / False</span><span class="chip">and · or · not</span><span class="chip">match</span><span class="chip">graphe de flot</span></div>
+</header>
+
+<section id="if">
+  <h2><span class="num">01</span> Conditions et branchements : if</h2>
+  <p>L'instruction conditionnelle <code class="inl">if</code> soumet l'exécution d'une instruction ou d'un bloc à une <strong>condition</strong>. Exécute, puis recommence avec un nombre négatif :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">n = int(input("Entrez un nombre : "))
+
+if n >= 0:
+    print(f"Le nombre {n} est positif.")</textarea><pre class="out"></pre></div>
+  <p>L'instruction est composée du mot-clé <code class="inl">if</code>, d'une condition, puis du symbole <code class="inl">:</code> suivi d'une instruction ou d'un bloc <strong>indenté</strong>. Le bloc n'est exécuté que si la condition est vraie.</p>
+  <p>Les conditions s'expriment avec les comparaisons <code class="inl">&gt;</code> <code class="inl">&lt;</code> <code class="inl">&gt;=</code> <code class="inl">&lt;=</code> <code class="inl">==</code> <code class="inl">!=</code>.</p>
+</section>
+
+<section id="else">
+  <h2><span class="num">02</span> Bloc alternatif : else</h2>
+  <p>Une instruction conditionnelle peut contenir un bloc alternatif, exécuté seulement dans le cas contraire : c'est le mot-clé <code class="inl">else</code>. L'instruction est alors constituée de <strong>deux branches</strong>, dont une seule sera choisie à chaque exécution.</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">n = int(input("Entrez un nombre : "))
+
+if n >= 0:
+    print("Positif.")
+else:
+    print("Strictement négatif.")</textarea><pre class="out"></pre></div>
+</section>
+
+<section id="elif">
+  <h2><span class="num">03</span> Plus de deux branches : elif</h2>
+  <p>Après une première branche <code class="inl">if</code>, chaque branche suivante peut être ajoutée avec sa propre condition grâce au mot-clé <code class="inl">elif</code>. Teste avec -3, 0, 2 et 10 :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">n = int(input("Entrez un nombre : "))
+
+if n < 0:
+    print("Négatif")
+elif n == 0:
+    print("Nul")
+elif n <= 2:
+    print("Petit")
+else:
+    print("Grand")</textarea><pre class="out"></pre></div>
+  <div class="note"><span class="ico">🧠</span><p><strong>L'ordre des conditions est important</strong> : Python teste les conditions de haut en bas et exécute la <strong>première</strong> qui est vraie. Essaie d'échanger les lignes <code class="inl">n == 0</code> et <code class="inl">n &lt;= 2</code> : que devient le cas n = 0 ?</p></div>
+</section>
+
+<section id="err1">
+  <h2><span class="num">04</span> Erreurs : = n'est pas ==</h2>
+  <p><code class="inl">=</code> est l'opérateur d'<strong>affectation</strong> ; <code class="inl">==</code> est l'opérateur qui <strong>teste l'égalité</strong> entre deux expressions. Ce programme provoque une erreur :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">a = int(input("Entrez un nombre : "))
+
+if a = 1 :
+    print("a vaut 1")</textarea><pre class="out"></pre></div>
+  <p class="muted">→ <code class="inl">SyntaxError: invalid syntax</code></p>
+  <p>Ce programme-ci ne provoque <strong>pas</strong> d'erreur… mais n'affiche sans doute pas le résultat souhaité :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">a = 1
+for _ in range(4):
+    a == a + 2      # compare, mais ne modifie rien !
+print(a)</textarea><pre class="out"></pre></div>
+  <div class="note warn"><span class="ico">⚠️</span><p><code class="inl">a == a + 2</code> calcule juste <code class="inl">False</code> puis jette le résultat : <code class="inl">a</code> reste à 1. Remplace <code class="inl">==</code> par <code class="inl">=</code> pour obtenir 9.</p></div>
+</section>
+
+<section id="molkky">
+  <h2><span class="num">05</span> Exemple : le jeu du mölkky</h2>
+  <p>Au mölkky, il faut atteindre <strong>exactement 51 points</strong>. Si on dépasse 51, on retombe à 25. Teste avec un score de 45 et des gains de 6, 3 puis 10 :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">score = int(input("Entrer le score : "))
+gain = int(input("Entrer le gain : "))
+nouveau_score = score + gain
+if nouveau_score == 51:
+    print("Victoire")
+elif nouveau_score < 51:
+    print(f"Nouveau score : {nouveau_score}")
+else:
+    print("Nouveau score : 25")</textarea><pre class="out"></pre></div>
+</section>
+
+<section id="poly">
+  <h2><span class="num">06</span> Polymorphisme</h2>
+  <p>Les opérateurs de comparaison servent pour les nombres, mais aussi pour d'autres types. Pour les chaînes de caractères, Python utilise l'<strong>ordre lexicographique</strong> (comme dans un dictionnaire : caractère par caractère, selon leur code) :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">print("123" < "13")      # on compare caractère par caractère : '2' < '3'
+print("wagon" >= "été")  # 'w' contre 'é' : le code de 'é' est plus grand
+print(ord("w"), ord("é"))</textarea><pre class="out"></pre></div>
+  <p>En revanche, comparer un nombre et une chaîne n'a pas de sens :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">print(1 < "123")</textarea><pre class="out"></pre></div>
+  <p class="muted">→ <code class="inl">TypeError: '&lt;' not supported between instances of 'int' and 'str'</code></p>
+</section>
+
+<section id="jonction">
+  <h2><span class="num">07</span> Jonction</h2>
+  <p>L'exécution d'une instruction <code class="inl">if / elif / else</code> consiste à exécuter <strong>au plus un</strong> des blocs. Ensuite, le programme se poursuit avec l'instruction suivante : les branches <strong>se rejoignent</strong>. Ici, <code class="inl">print("Fin")</code> est exécuté quelle que soit la branche choisie :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">n = int(input("Entrez un nombre : "))
+
+print("Début")
+if n > 0:
+    print("Strictement positif")
+else:
+    print("Négatif")
+print("Fin")</textarea><pre class="out"></pre></div>
+</section>
+
+<section id="flot">
+  <h2><span class="num">08</span> Graphe de flot de contrôle — <em>animé !</em></h2>
+  <p>Ce diagramme représente les <strong>différents chemins d'exécution possibles</strong> d'un programme. Choisis un programme, entre une valeur de <code class="inl">n</code>, et regarde le chemin suivi :</p>
+  <div class="widget">
+    <div class="bar">
+      <button class="btn on" data-fv="1">if / else</button>
+      <button class="btn" data-fv="2">if seul</button>
+      <button class="btn" data-fv="3">if / elif / else</button>
+    </div>
+    <div class="bar">
+      <label>n = <input class="nin" id="flowN" type="number" value="5"></label>
+      <button class="btn" id="flowGo">▶ Exécuter</button>
+    </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <marker id="arN" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#94a3b8"/></marker>
+        <marker id="arH" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#7c3aed"/></marker>
+      </defs>
+    </svg>
+    <svg class="flowsvg flow-v act" id="fv1" viewBox="0 0 600 385">
+      <path class="ed" data-id="e1" d="M300,50 L300,80"/>
+      <path class="ed" data-id="e2" d="M220,120 L150,120 L150,200"/>
+      <path class="ed" data-id="e3" d="M380,120 L450,120 L450,200"/>
+      <path class="ed" data-id="e4" d="M150,244 L150,295 L300,295 L300,330"/>
+      <path class="ed" data-id="e5" d="M450,244 L450,295 L300,295 L300,330"/>
+      <rect class="nd" data-id="debut" x="240" y="10" width="120" height="40" rx="20"/><text x="300" y="35" text-anchor="middle">Début</text>
+      <polygon class="nd" data-id="cond" points="300,80 380,120 300,160 220,120"/><text x="300" y="125" text-anchor="middle">n &gt; 0 ?</text>
+      <rect class="nd" data-id="a" x="60" y="200" width="180" height="44" rx="8"/><text x="150" y="227" text-anchor="middle">Strictement positif</text>
+      <rect class="nd" data-id="b" x="360" y="200" width="180" height="44" rx="8"/><text x="450" y="227" text-anchor="middle">Négatif</text>
+      <rect class="nd" data-id="fin" x="240" y="330" width="120" height="40" rx="20"/><text x="300" y="355" text-anchor="middle">Fin</text>
+      <text class="lbl" x="170" y="112">Oui</text><text class="lbl" x="405" y="112">Non</text>
+    </svg>
+    <svg class="flowsvg flow-v" id="fv2" viewBox="0 0 600 385">
+      <path class="ed" data-id="e1" d="M300,50 L300,80"/>
+      <path class="ed" data-id="e2" d="M300,160 L300,200"/>
+      <path class="ed" data-id="e3" d="M380,120 L480,120 L480,310 L300,310 L300,330"/>
+      <path class="ed" data-id="e4" d="M300,244 L300,330"/>
+      <rect class="nd" data-id="debut" x="240" y="10" width="120" height="40" rx="20"/><text x="300" y="35" text-anchor="middle">Début</text>
+      <polygon class="nd" data-id="cond" points="300,80 380,120 300,160 220,120"/><text x="300" y="125" text-anchor="middle">n &gt; 0 ?</text>
+      <rect class="nd" data-id="a" x="210" y="200" width="180" height="44" rx="8"/><text x="300" y="227" text-anchor="middle">Strictement positif</text>
+      <rect class="nd" data-id="fin" x="240" y="330" width="120" height="40" rx="20"/><text x="300" y="355" text-anchor="middle">Fin</text>
+      <text class="lbl" x="310" y="186">Oui</text><text class="lbl" x="420" y="112">Non</text>
+    </svg>
+    <svg class="flowsvg flow-v" id="fv3" viewBox="0 0 600 495">
+      <path class="ed" data-id="e1" d="M300,50 L300,75"/>
+      <path class="ed" data-id="e2" d="M215,110 L130,110 L130,170"/>
+      <path class="ed" data-id="e3" d="M385,110 L420,110 L420,175"/>
+      <path class="ed" data-id="e4" d="M335,210 L310,210 L310,300"/>
+      <path class="ed" data-id="e5" d="M505,210 L505,300"/>
+      <path class="ed" data-id="e6" d="M130,214 L130,415 L300,415 L300,440"/>
+      <path class="ed" data-id="e7" d="M310,344 L310,415 L300,415 L300,440"/>
+      <path class="ed" data-id="e8" d="M505,344 L505,415 L300,415 L300,440"/>
+      <rect class="nd" data-id="debut" x="240" y="10" width="120" height="40" rx="20"/><text x="300" y="35" text-anchor="middle">Début</text>
+      <polygon class="nd" data-id="cond" points="300,75 385,110 300,145 215,110"/><text x="300" y="115" text-anchor="middle">n &gt; 0 ?</text>
+      <rect class="nd" data-id="a" x="40" y="170" width="180" height="44" rx="8"/><text x="130" y="197" text-anchor="middle">Strictement positif</text>
+      <polygon class="nd" data-id="cond2" points="420,175 505,210 420,245 335,210"/><text x="420" y="215" text-anchor="middle">n == 0 ?</text>
+      <rect class="nd" data-id="b" x="240" y="300" width="140" height="44" rx="8"/><text x="310" y="327" text-anchor="middle">Nul</text>
+      <rect class="nd" data-id="c" x="420" y="300" width="170" height="44" rx="8"/><text x="505" y="327" text-anchor="middle">Strictement négatif</text>
+      <rect class="nd" data-id="fin" x="240" y="440" width="120" height="40" rx="20"/><text x="300" y="465" text-anchor="middle">Fin</text>
+      <text class="lbl" x="160" y="102">Oui</text><text class="lbl" x="395" y="102">Non</text>
+      <text class="lbl" x="280" y="240">Oui</text><text class="lbl" x="512" y="265">Non</text>
+    </svg>
+    <div class="msg" id="flowMsg">Choisis une valeur de n puis clique sur ▶ Exécuter.</div>
+  </div>
+  <p>Ces représentations servent à résumer l'organisation d'un programme, d'un algorithme, ou même d'un processus, <strong>indépendamment de l'ordinateur</strong>.</p>
+</section>
+
+<section id="err2">
+  <h2><span class="num">09</span> Erreurs fréquentes</h2>
+  <h3>L'indentation décide de tout</h3>
+  <p>L'indentation détermine quelles instructions font partie du bloc conditionnel. Ici, <code class="inl">print("Positif")</code> non indenté termine le <code class="inl">if</code>, et le <code class="inl">else</code> se retrouve orphelin :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">n = int(input("Entrez un nombre : "))
+
+if n > 0:
+    print("Strictement")
+print("Positif")
+else:
+    print("Négatif")
+print("ou nul")</textarea><pre class="out"></pre></div>
+  <p class="muted">→ <code class="inl">SyntaxError: invalid syntax</code></p>
+  <h3>Une suite de if n'est pas une alternative</h3>
+  <p>Plusieurs <code class="inl">if</code> à la suite sont <strong>tous</strong> testés, les uns après les autres. Avec n = 1, ce programme affiche les 3 résultats :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">n = int(input("Entrez un nombre : "))
+
+if n < 2:
+    print("Bit")
+if n < 256:
+    print("Octet")
+if n < 65536:
+    print("2 octets")</textarea><pre class="out"></pre></div>
+  <p>Il est sans doute préférable de proposer une <strong>alternative</strong> — une seule branche sera choisie :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">n = int(input("Entrez un nombre : "))
+
+if n < 2:
+    print("Bit")
+elif n < 256:
+    print("Octet")
+elif n < 65536:
+    print("2 octets")</textarea><pre class="out"></pre></div>
+  <h3>Bien contrôler le flot d'exécution</h3>
+  <p>Avec un nombre strictement négatif, la variable <code class="inl">a</code> n'est jamais créée… mais on essaie quand même de l'afficher :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">import math
+n = int(input("Entrez un nombre : "))
+
+if n >= 0:
+    a = math.sqrt(n)
+else:
+    print("n doit être positif")
+print(f"racine carrée : {a}")</textarea><pre class="out"></pre></div>
+  <p class="muted">→ avec n &lt; 0 : <code class="inl">NameError: name 'a' is not defined</code></p>
+</section>
+
+<section id="match">
+  <h2><span class="num">10</span> Filtre : l'instruction match</h2>
+  <p>Depuis Python 3.10, l'instruction <code class="inl">match</code> confronte la valeur d'une expression à plusieurs filtres successifs donnés par des <code class="inl">case</code>. <strong>Seul le premier filtre qui correspond est exécuté.</strong> Choisis une valeur :</p>
+  <div class="widget">
+    <div class="bar"><span class="muted">status =</span>
+      <button class="btn" data-st="400">400</button><button class="btn" data-st="404">404</button>
+      <button class="btn" data-st="418">418</button><button class="btn" data-st="505">505</button>
+    </div>
+<pre class="static" id="matchCode"><span class="codeline">status = <span id="stVal">505</span></span><span class="codeline"><span class="k">match</span> status:</span><span class="codeline" data-l="400">    <span class="k">case</span> 400:</span><span class="codeline" data-l="400p">        print(<span class="s">"Bad request"</span>)</span><span class="codeline" data-l="404">    <span class="k">case</span> 404:</span><span class="codeline" data-l="404p">        print(<span class="s">"Not found"</span>)</span><span class="codeline" data-l="418">    <span class="k">case</span> 418:</span><span class="codeline" data-l="418p">        print(<span class="s">"I'm a teapot"</span>)</span><span class="codeline" data-l="_">    <span class="k">case</span> _:</span><span class="codeline" data-l="_p">        print(<span class="s">"Something's wrong with the internet"</span>)</span></pre>
+    <div class="msg" id="matchMsg">Clique sur une valeur de status.</div>
+  </div>
+  <p>Le signe souligné <code class="inl">_</code> du dernier bloc est un filtre <strong>attrape-tout</strong> : il accepte toutes les valeurs. Si aucun <code class="inl">case</code> ne correspond, aucune branche n'est exécutée.</p>
+  <div class="note"><span class="ico">ℹ️</span><p>Le moteur Python de cette page date d'avant Python 3.10 et ne connaît pas <code class="inl">match</code> : d'où ce simulateur. Dans Thonny ou EduPython récents, le code fonctionne tel quel.</p></div>
+</section>
+
+<section id="bool">
+  <h2><span class="num">11</span> Expressions booléennes</h2>
+  <p>Les comparaisons sont des expressions qui, une fois évaluées, produisent une <strong>valeur booléenne</strong> : <code class="inl">True</code> ou <code class="inl">False</code>. Trois opérateurs permettent de les combiner : <code class="inl">and</code> (conjonction), <code class="inl">or</code> (disjonction) et <code class="inl">not</code> (négation). Clique sur A et B :</p>
+  <div class="widget">
+    <div class="bar">
+      <button class="btn tog" id="tA"></button>
+      <button class="btn tog" id="tB"></button>
+    </div>
+    <table class="tv">
+      <tr><th>A and B</th><th>A or B</th><th>not A</th><th>not B</th></tr>
+      <tr><td id="rAnd"></td><td id="rOr"></td><td id="rNA"></td><td id="rNB"></td></tr>
+    </table>
+    <p class="muted" style="margin:0">and : vrai si les <strong>deux</strong> sont vrais · or : vrai si <strong>au moins un</strong> est vrai · not : inverse</p>
+  </div>
+  <p>Ce programme compare les coordonnées de deux points A et B et affiche leur position relative :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">xa = int(input("Abscisse du point A : "))
+ya = int(input("Ordonnée du point A : "))
+xb = int(input("Abscisse du point B : "))
+yb = int(input("Ordonnée du point B : "))
+
+if xa == xb and ya == yb:
+    print("Points confondus")
+elif xa == xb or ya == yb:
+    print("Points alignés horizontalement ou verticalement")
+else:
+    print("Points indépendants")</textarea><pre class="out"></pre></div>
+</section>
+
+<section id="varbool">
+  <h2><span class="num">12</span> Variables booléennes</h2>
+  <p>Une valeur booléenne peut être stockée dans une variable. Si <code class="inl">b</code> contient un booléen, ces deux écritures sont <strong>équivalentes</strong> :</p>
+<pre class="static"><span class="k">if</span> b:              <span class="c"># ← écriture recommandée</span>
+    ...
+<span class="k">else</span>:
+    ...
+
+<span class="k">if</span> b == True:      <span class="c"># ← même effet, mais redondant</span>
+    ...
+<span class="k">else</span>:
+    ...</pre>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">age = 16
+majeur = age >= 18      # majeur contient False
+print(majeur)
+if majeur:
+    print("Tu peux voter")
+else:
+    print("Pas encore !")</textarea><pre class="out"></pre></div>
+</section>
+
+<section id="prio">
+  <h2><span class="num">13</span> Priorité des opérateurs booléens</h2>
+  <p>Comme en arithmétique, des règles de priorité existent : d'abord <code class="inl">not</code>, puis <code class="inl">and</code>, enfin <code class="inl">or</code>. Ainsi <code class="inl">a or not b and c</code> se lit <code class="inl">a or ((not b) and c)</code>. Choisis les valeurs et suis le calcul pas à pas :</p>
+  <div class="widget">
+    <div class="bar">
+      <button class="btn tog" id="pA"></button>
+      <button class="btn tog" id="pB"></button>
+      <button class="btn tog" id="pC"></button>
+    </div>
+    <div class="step" id="ps1"></div>
+    <div class="step" id="ps2"></div>
+    <div class="step" id="ps3"></div>
+  </div>
+</section>
+
+<section id="paresse">
+  <h2><span class="num">14</span> Évaluation paresseuse</h2>
+  <ul>
+    <li><code class="inl">c1 and c2</code> : si <code class="inl">c1</code> vaut <code class="inl">False</code>, le résultat est forcément <code class="inl">False</code> → Python <strong>n'évalue même pas</strong> <code class="inl">c2</code>.</li>
+    <li><code class="inl">c1 or c2</code> : si <code class="inl">c1</code> vaut <code class="inl">True</code>, le résultat est forcément <code class="inl">True</code> → <code class="inl">c2</code> n'est pas évalué.</li>
+  </ul>
+  <p>C'est utile quand une condition pourrait provoquer une erreur. Ici, <code class="inl">b != 0 and …</code> évite de calculer <code class="inl">a % b</code> quand <code class="inl">b</code> vaut 0. Teste avec a = 7 et b = 0 :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">a = int(input("Entrez un nombre a : "))
+b = int(input("Entrez un nombre b : "))
+
+if a == 0 or (b != 0 and a % b == 0):
+    print("a est divisible par b")
+else:
+    print("a n'est pas divisible par b")</textarea><pre class="out"></pre></div>
+  <div class="note warn"><span class="ico">🧪</span><p>Échange l'ordre : écris <code class="inl">(a % b == 0 and b != 0)</code> et reteste avec b = 0 → <code class="inl">ZeroDivisionError</code>. L'ordre des conditions compte !</p></div>
+</section>
+
+<section id="chaine">
+  <h2><span class="num">15</span> Chaînes de comparaisons</h2>
+  <p>Python autorise <code class="inl">1 &lt;= x &lt;= 10</code>, évalué comme <code class="inl">(1 &lt;= x) and (x &lt;= 10)</code>. Attention tout de même à l'interprétation :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">x = 7
+print(1 <= x <= 10)   # True : x est entre 1 et 10
+print(2 <= 3 >= 1)    # True : (2 <= 3) and (3 >= 1)... mais que "veut dire" cette phrase ?</textarea><pre class="out"></pre></div>
+</section>
+
+<section id="imbric">
+  <h2><span class="num">16</span> Conditionnelles imbriquées</h2>
+  <p>Chaque branche est un bloc arbitraire, qui peut lui-même contenir d'autres conditionnelles. Problème : l'utilisateur donne trois nombres <code class="inl">a</code>, <code class="inl">b</code>, <code class="inl">c</code> ; <code class="inl">b</code> est-il compris entre <code class="inl">a</code> et <code class="inl">c</code> (plus petit inclus, plus grand exclu) ?</p>
+  <h3>Solution 1 — avec elif</h3>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">a = int(input("Entrez un nombre a : "))
+b = int(input("Entrez un nombre b : "))
+c = int(input("Entrez un nombre c : "))
+
+if a <= b < c:
+    print("dedans")
+elif a > b >= c:
+    print("dedans")
+else:
+    print("dehors")</textarea><pre class="out"></pre></div>
+  <h3>Solution 2 — avec or</h3>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">a = int(input("Entrez un nombre a : "))
+b = int(input("Entrez un nombre b : "))
+c = int(input("Entrez un nombre c : "))
+
+if (a <= b < c) or (a > b >= c):
+    print("dedans")
+else:
+    print("dehors")</textarea><pre class="out"></pre></div>
+  <h3>Solution 3 — branchements imbriqués (souvent plus lisible)</h3>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">a = int(input("Entrez un nombre a : "))
+b = int(input("Entrez un nombre b : "))
+c = int(input("Entrez un nombre c : "))
+
+if a <= b:
+    if b < c:
+        print("dedans")
+    else:
+        print("dehors")
+else:
+    if b >= c:
+        print("dedans")
+    else:
+        print("dehors")</textarea><pre class="out"></pre></div>
+  <p>Le mot-clé <code class="inl">elif</code> a le même effet qu'une combinaison <code class="inl">else</code> + <code class="inl">if</code>. Le programme précédent est donc équivalent à :</p>
+  <div class="cell" data-cell><div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+<textarea class="code" spellcheck="false">a = int(input("Entrez un nombre a : "))
+b = int(input("Entrez un nombre b : "))
+c = int(input("Entrez un nombre c : "))
+
+if a <= b:
+    if b < c:
+        print("dedans")
+    else:
+        print("dehors")
+elif b >= c:
+    print("dedans")
+else:
+    print("dehors")</textarea><pre class="out"></pre></div>
+</section>
+
+<section id="bilan">
+  <h2><span class="num">17</span> Quiz bilan</h2>
+  <p class="muted">Sept questions pour vérifier l'essentiel.</p>
+  <div class="quiz" data-quiz data-answer="1"><p class="q">Quel symbole teste l'égalité ?</p>
+    <div class="opt" data-i="0">=</div><div class="opt" data-i="1">==</div><div class="opt" data-i="2">!=</div><p class="feedback"></p></div>
+  <div class="quiz" data-quiz data-answer="2"><p class="q">Dans un if / elif / else, combien de blocs sont exécutés au maximum ?</p>
+    <div class="opt" data-i="0">tous ceux dont la condition est vraie</div><div class="opt" data-i="1">deux</div><div class="opt" data-i="2">un seul</div><p class="feedback"></p></div>
+  <div class="quiz" data-quiz data-answer="0"><p class="q">Que vaut "123" &lt; "13" ?</p>
+    <div class="opt" data-i="0">True (ordre lexicographique)</div><div class="opt" data-i="1">False</div><div class="opt" data-i="2">une TypeError</div><p class="feedback"></p></div>
+  <div class="quiz" data-quiz data-answer="1"><p class="q">Comment se lit a or not b and c ?</p>
+    <div class="opt" data-i="0">(a or not b) and c</div><div class="opt" data-i="1">a or ((not b) and c)</div><div class="opt" data-i="2">not (a or b and c)</div><p class="feedback"></p></div>
+  <div class="quiz" data-quiz data-answer="2"><p class="q">Dans c1 and c2, si c1 vaut False…</p>
+    <div class="opt" data-i="0">c2 est quand même évalué</div><div class="opt" data-i="1">le résultat dépend de c2</div><div class="opt" data-i="2">c2 n'est pas évalué : le résultat est False</div><p class="feedback"></p></div>
+  <div class="quiz" data-quiz data-answer="0"><p class="q">Dans un match, que signifie case _ ?</p>
+    <div class="opt" data-i="0">un filtre attrape-tout</div><div class="opt" data-i="1">une variable vide</div><div class="opt" data-i="2">une erreur de syntaxe</div><p class="feedback"></p></div>
+  <div class="quiz" data-quiz data-answer="1"><p class="q">Trois if à la suite (sans elif), avec n = 1 : combien d'affichages ?</p>
+    <div class="opt" data-i="0">un seul</div><div class="opt" data-i="1">trois, car les trois conditions sont vraies</div><div class="opt" data-i="2">aucun</div><p class="feedback"></p></div>
+</section>
+
+<footer>
+  <p><strong>Pour aller plus loin :</strong> Python Tutor (visualiser l'exécution pas à pas) · Documentation Python : l'instruction if.</p>
+  <p class="mono-n" style="font-size:18px; margin-top:14px"><span>N</span><span>a</span><span>dtech</span> · NSI · Chapitre 3 · créé par Zaghdoudi Nader</p>
+</footer>
+</main>
+</div>
+
+<script>
+function builtinRead(x){
+  if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) throw "File not found: '" + x + "'";
+  return Sk.builtinFiles["files"][x];
+}
+function runCell(cell){
+  var code = cell.querySelector('textarea.code').value, out = cell.querySelector('.out'), btn = cell.querySelector('.run');
+  out.classList.remove('err'); out.textContent = ''; out.classList.add('show');
+  if (typeof Sk === 'undefined'){ out.classList.add('err'); out.textContent = "Le moteur Python n'a pas pu se charger (connexion internet requise)."; return; }
+  Sk.configure({ output:function(t){ out.textContent += t; }, read:builtinRead,
+    inputfun:function(p){ var r = window.prompt(p || "Entrée :"); if (r !== null) out.textContent += (p || "") + r + "\n"; return r || ""; },
+    inputfunTakesPrompt:true, __future__:Sk.python3 });
+  Sk.execLimit = 7000;
+  btn.disabled = true; var old = btn.textContent; btn.textContent = '…';
+  Sk.misceval.asyncToPromise(function(){ return Sk.importMainWithBody("<stdin>", false, code, true); })
+  .then(function(){ btn.disabled = false; btn.textContent = old; if (!out.textContent) out.textContent = "(aucune sortie — pense à print(...) )"; },
+        function(err){ btn.disabled = false; btn.textContent = old; out.classList.add('err'); out.textContent += "\n" + err.toString(); });
+}
+document.querySelectorAll('[data-cell]').forEach(function(cell){
+  var ta = cell.querySelector('textarea.code');
+  ta.rows = Math.min(Math.max(ta.value.split('\n').length, 2), 18);
+  cell.querySelector('.run').addEventListener('click', function(){ runCell(cell); });
+  ta.addEventListener('keydown', function(e){ if (e.key === 'Tab'){ e.preventDefault(); var s = this.selectionStart, en = this.selectionEnd; this.value = this.value.slice(0, s) + "    " + this.value.slice(en); this.selectionStart = this.selectionEnd = s + 4; } });
+});
+
+document.querySelectorAll('[data-quiz]').forEach(function(q){
+  var ans = +q.dataset.answer, fb = q.querySelector('.feedback');
+  q.querySelectorAll('.opt').forEach(function(opt){
+    opt.addEventListener('click', function(){
+      q.querySelectorAll('.opt').forEach(function(o){ o.classList.add('lock'); });
+      if (+opt.dataset.i === ans){ opt.classList.add('good'); fb.textContent = "Bravo, c'est exact !"; fb.className = "feedback ok"; }
+      else { opt.classList.add('bad'); fb.textContent = "Pas tout à fait — la bonne réponse est en vert."; fb.className = "feedback no"; q.querySelector('.opt[data-i="' + ans + '"]').classList.add('good'); }
+    });
+  });
+});
+
+/* Graphe de flot animé */
+(function(){
+  var cur = 1, timers = [], msg = document.getElementById('flowMsg');
+  function svg(){ return document.getElementById('fv' + cur); }
+  function reset(){
+    timers.forEach(clearTimeout); timers = [];
+    document.querySelectorAll('.flowsvg .hl').forEach(function(e){ e.classList.remove('hl'); });
+    document.querySelectorAll('.flowsvg .ed').forEach(function(e){ e.setAttribute('marker-end', 'url(#arN)'); });
+  }
+  function chemin(n){
+    if (cur === 1) return n > 0
+      ? [['debut','Début'],['e1'],['cond','n > 0 ? Oui'],['e2'],['a','Strictement positif'],['e4'],['fin','Fin']]
+      : [['debut','Début'],['e1'],['cond','n > 0 ? Non'],['e3'],['b','Négatif'],['e5'],['fin','Fin']];
+    if (cur === 2) return n > 0
+      ? [['debut','Début'],['e1'],['cond','n > 0 ? Oui'],['e2'],['a','Strictement positif'],['e4'],['fin','Fin']]
+      : [['debut','Début'],['e1'],['cond','n > 0 ? Non (bloc sauté)'],['e3'],['fin','Fin']];
+    if (n > 0) return [['debut','Début'],['e1'],['cond','n > 0 ? Oui'],['e2'],['a','Strictement positif'],['e6'],['fin','Fin']];
+    if (n === 0) return [['debut','Début'],['e1'],['cond','n > 0 ? Non'],['e3'],['cond2','n == 0 ? Oui'],['e4'],['b','Nul'],['e7'],['fin','Fin']];
+    return [['debut','Début'],['e1'],['cond','n > 0 ? Non'],['e3'],['cond2','n == 0 ? Non'],['e5'],['c','Strictement négatif'],['e8'],['fin','Fin']];
+  }
+  function lancer(){
+    var n = parseInt(document.getElementById('flowN').value, 10); if (isNaN(n)) n = 0;
+    reset(); var trace = [];
+    chemin(n).forEach(function(s, k){
+      timers.push(setTimeout(function(){
+        var el = svg().querySelector('[data-id="' + s[0] + '"]'); if (!el) return;
+        el.classList.add('hl');
+        if (el.classList.contains('ed')) el.setAttribute('marker-end', 'url(#arH)');
+        if (s[1]){ trace.push(s[1]); msg.textContent = "n = " + n + "\n" + trace.join("  →  "); }
+      }, k * 380));
+    });
+  }
+  document.querySelectorAll('[data-fv]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('[data-fv]').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on');
+      reset(); cur = +b.dataset.fv;
+      document.querySelectorAll('.flow-v').forEach(function(v){ v.classList.remove('act'); });
+      svg().classList.add('act'); msg.textContent = "Choisis une valeur de n puis clique sur ▶ Exécuter.";
+    });
+  });
+  document.querySelectorAll('.flowsvg .ed').forEach(function(e){ e.setAttribute('marker-end', 'url(#arN)'); });
+  document.getElementById('flowGo').addEventListener('click', lancer);
+})();
+
+/* Simulateur match */
+(function(){
+  var msg = document.getElementById('matchMsg'), timers = [];
+  var textes = {400:"Bad request", 404:"Not found", 418:"I'm a teapot"};
+  function L(id){ return document.querySelector('#matchCode [data-l="' + id + '"]'); }
+  function run(st){
+    timers.forEach(clearTimeout); timers = [];
+    document.getElementById('stVal').textContent = st;
+    var lines = document.querySelectorAll('#matchCode .codeline');
+    lines.forEach(function(l){ l.classList.remove('hl', 'ok'); });
+    var ordre = ['400', '404', '418', '_'], t = 0;
+    for (var i = 0; i < ordre.length; i++){
+      var c = ordre[i], ok = (c === '_') || (+c === st);
+      (function(c, ok, t){
+        timers.push(setTimeout(function(){
+          lines.forEach(function(l){ l.classList.remove('hl'); });
+          L(c).classList.add('hl');
+          msg.textContent = ok ? "case " + c + " correspond ✓" : "case " + c + " ne correspond pas…";
+        }, t));
+        if (ok) timers.push(setTimeout(function(){
+          L(c).classList.remove('hl'); L(c).classList.add('ok'); L(c + 'p').classList.add('ok');
+          msg.textContent = "Affichage : " + (textes[st] || "Something's wrong with the internet") + "\n(les case suivants ne sont pas testés)";
+        }, t + 550));
+      })(c, ok, t);
+      t += 550;
+      if (ok) break;
+    }
+  }
+  document.querySelectorAll('[data-st]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('[data-st]').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on');
+      run(+b.dataset.st);
+    });
+  });
+})();
+
+function fmt(v){ return '<span class="' + (v ? 'vT' : 'vF') + '">' + (v ? 'True' : 'False') + '</span>'; }
+
+/* Table de vérité */
+(function(){
+  var A = true, B = false;
+  function maj(){
+    document.getElementById('tA').innerHTML = 'A = ' + fmt(A);
+    document.getElementById('tB').innerHTML = 'B = ' + fmt(B);
+    document.getElementById('rAnd').innerHTML = fmt(A && B);
+    document.getElementById('rOr').innerHTML = fmt(A || B);
+    document.getElementById('rNA').innerHTML = fmt(!A);
+    document.getElementById('rNB').innerHTML = fmt(!B);
+  }
+  document.getElementById('tA').addEventListener('click', function(){ A = !A; maj(); });
+  document.getElementById('tB').addEventListener('click', function(){ B = !B; maj(); });
+  maj();
+})();
+
+/* Priorité pas à pas */
+(function(){
+  var a = false, b = false, c = true;
+  function maj(){
+    document.getElementById('pA').innerHTML = 'a = ' + fmt(a);
+    document.getElementById('pB').innerHTML = 'b = ' + fmt(b);
+    document.getElementById('pC').innerHTML = 'c = ' + fmt(c);
+    var nb = !b, et = nb && c, res = a || et;
+    document.getElementById('ps1').innerHTML = '① not b = ' + fmt(nb);
+    document.getElementById('ps2').innerHTML = '② (not b) and c = ' + fmt(nb) + ' and ' + fmt(c) + ' = ' + fmt(et);
+    document.getElementById('ps3').innerHTML = '③ a or (…) = ' + fmt(a) + ' or ' + fmt(et) + ' = <strong>' + fmt(res) + '</strong>';
+  }
+  document.getElementById('pA').addEventListener('click', function(){ a = !a; maj(); });
+  document.getElementById('pB').addEventListener('click', function(){ b = !b; maj(); });
+  document.getElementById('pC').addEventListener('click', function(){ c = !c; maj(); });
+  maj();
+})();
+
+/* Thème jour/nuit */
+(function(){
+  var b = document.getElementById('themeToggle');
+  function apply(m){ document.body.classList.toggle('light', m === 'light'); b.textContent = m === 'light' ? '☀️' : '🌙'; }
+  var s = null; try{ s = localStorage.getItem('nadtech-theme'); }catch(e){}
+  apply(s === 'light' ? 'light' : 'dark');
+  b.addEventListener('click', function(){ var l = !document.body.classList.contains('light'); apply(l ? 'light' : 'dark'); try{ localStorage.setItem('nadtech-theme', l ? 'light' : 'dark'); }catch(e){} });
+})();
+</script>
+</body>
+</html>

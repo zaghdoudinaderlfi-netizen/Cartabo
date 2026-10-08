@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSI · Chapitre 2 — Exercices (boucle for)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://skulpt.org/js/skulpt.min.js" type="text/javascript"></script>
+<script src="https://skulpt.org/js/skulpt-stdlib.js" type="text/javascript"></script>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a31; --code:#0e1526; --ink:#e9eefb; --muted:#9aa7c2;
+  --cyan:#22d3ee; --violet:#8b5cf6; --pink:#ec4899; --ok:#34d399; --err:#fb7185; --amber:#f59e0b;
+  --line:rgba(255,255,255,.09); --glow:0 0 0 1px rgba(255,255,255,.04), 0 18px 40px -20px rgba(0,0,0,.7);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:
+    radial-gradient(1100px 600px at 80% -10%, rgba(139,92,246,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(34,211,238,.14), transparent 55%),
+    var(--bg);
+  color:var(--ink); font-family:'Nunito',system-ui,sans-serif; line-height:1.65;}
+.wrap{max-width:920px; margin:0 auto; padding:0 20px}
+header.hero{padding:48px 0 24px; border-bottom:1px solid var(--line); margin-bottom:20px}
+.kicker{display:inline-flex; align-items:center; gap:8px; font-family:'Space Grotesk',sans-serif; font-weight:600;
+  letter-spacing:.16em; text-transform:uppercase; font-size:12px; color:var(--cyan);
+  border:1px solid var(--line); padding:6px 12px; border-radius:999px; background:rgba(34,211,238,.06)}
+h1{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(26px,5vw,40px); line-height:1.1; margin:16px 0 8px}
+h1 .accent{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.lede{color:var(--muted); max-width:62ch; font-size:17px}
+section{padding:26px 0; border-bottom:1px solid var(--line)}
+h2{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:23px; margin:0 0 6px; display:flex; align-items:center; gap:12px; scroll-margin-top:16px}
+h2 .num{font-family:var(--mono); font-size:13px; color:var(--violet); border:1px solid var(--line); border-radius:8px; padding:3px 9px; background:rgba(139,92,246,.08)}
+p{margin:10px 0}
+.muted{color:var(--muted)}
+code.inl{font-family:var(--mono); font-size:.9em; background:rgba(255,255,255,.06); padding:2px 7px; border-radius:6px; color:#cfe6ff; border:1px solid var(--line)}
+strong{color:#fff}
+.enonce{background:rgba(255,255,255,.03); border:1px solid var(--line); border-left:3px solid var(--cyan); border-radius:0 10px 10px 0; padding:12px 16px; margin:14px 0}
+.note{display:flex; gap:12px; padding:13px 16px; border-radius:12px; background:rgba(245,158,11,.07); border:1px solid rgba(245,158,11,.25); margin:14px 0}
+.note .ico{font-size:18px} .note p{margin:0}
+.cell{background:var(--code); border:1px solid var(--line); border-radius:14px; margin:14px 0; overflow:hidden; box-shadow:var(--glow)}
+.cell-head{display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:rgba(255,255,255,.025); border-bottom:1px solid var(--line)}
+.tag{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:7px}
+.dot{width:9px; height:9px; border-radius:50%; background:var(--violet); box-shadow:0 0 8px var(--violet)}
+.run{font-family:'Nunito',sans-serif; font-weight:800; font-size:13px; color:#06121f; cursor:pointer; border:0; border-radius:8px; padding:7px 16px; background:linear-gradient(90deg,var(--cyan),#5ee7ff); transition:.15s}
+.run:hover{filter:brightness(1.08); transform:translateY(-1px)} .run:disabled{opacity:.5; cursor:wait}
+textarea.code{width:100%; border:0; outline:0; resize:vertical; background:transparent; color:#e7f0ff; font-family:var(--mono); font-size:14px; line-height:1.6; padding:14px 16px; display:block; tab-size:4}
+.out{margin:0; padding:0 16px; max-height:0; overflow:hidden; font-family:var(--mono); font-size:13.5px; color:#bfe6c9; white-space:pre-wrap; border-top:1px solid transparent; transition:max-height .2s, padding .2s}
+.out.show{max-height:420px; overflow:auto; padding:12px 16px; border-top:1px solid var(--line); background:rgba(0,0,0,.25)}
+.out.err{color:var(--err)}
+.turtle{display:flex; justify-content:center; align-items:center; overflow:auto; min-height:160px; max-height:520px; padding:10px; background:#fff; border-top:1px solid var(--line)}
+.turtle[hidden]{display:none}
+.correction{margin:14px 0}
+.reveal-btn{font-family:'Nunito'; font-weight:800; border:1px solid rgba(52,211,153,.4); background:rgba(52,211,153,.1); color:var(--ok); padding:9px 16px; border-radius:10px; cursor:pointer; transition:.15s}
+.reveal-btn:hover{background:rgba(52,211,153,.18)}
+.lock-note{display:flex; gap:10px; align-items:center; font-size:14px; color:var(--muted); border:1px dashed var(--line); border-radius:10px; padding:11px 14px}
+.correction-body{display:none; margin-top:12px; background:rgba(52,211,153,.05); border:1px solid rgba(52,211,153,.25); border-radius:12px; padding:4px 18px 14px}
+.correction-body.show{display:block}
+.correction-body h4{font-family:'Space Grotesk',sans-serif; color:var(--ok); margin:16px 0 6px}
+pre.sol{background:var(--code); border:1px solid var(--line); border-radius:12px; padding:12px 14px; overflow:auto; font-family:var(--mono); font-size:13.5px; line-height:1.6; color:#e7f0ff; white-space:pre}
+
+/* Dépôt de compte-rendu */
+.cr-depot{margin:40px 0 20px; padding:20px 22px; background:var(--bg2); border:1px solid var(--line); border-radius:14px; box-shadow:var(--glow)}
+.cr-depot h3{margin:0 0 8px; font-family:'Space Grotesk',sans-serif; color:var(--ink)}
+.cr-depot-desc{margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.6}
+.cr-depot-row{display:flex; gap:10px; flex-wrap:wrap}
+.cr-depot-row input{flex:1 1 260px; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit}
+.cr-depot-row input:focus{outline:2px solid var(--cyan); outline-offset:1px}
+.cr-depot-row button{padding:10px 18px; border-radius:10px; border:1px solid var(--violet); background:rgba(139,92,246,.15); color:var(--ink); font:inherit; cursor:pointer; transition:.15s; white-space:nowrap}
+.cr-depot-row button:hover{background:rgba(139,92,246,.28)}
+.cr-depot-row button:disabled{opacity:.5; cursor:not-allowed}
+.cr-depot-msg{margin:12px 0 0; font-size:14px; min-height:20px}
+.cr-depot-msg.ok{color:var(--ok)}
+.cr-depot-msg.err{color:var(--err)}
+.cr-depot-btn{margin-top:4px; padding:10px 18px; border-radius:10px; border:1px solid var(--violet); background:rgba(139,92,246,.15); color:var(--ink); font:inherit; cursor:pointer; transition:.15s; white-space:nowrap}
+.cr-depot-btn:hover{background:rgba(139,92,246,.28)}
+.cr-depot-btn:disabled{opacity:.5; cursor:not-allowed}
+.cr-depot-auth{margin-bottom:14px}
+.cr-camarades{position:relative}
+.cr-camarades input{width:100%; box-sizing:border-box; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit}
+.cr-camarades input:focus{outline:2px solid var(--cyan); outline-offset:1px}
+.cr-camarade-liste{position:absolute; z-index:5; top:calc(100% + 4px); left:0; right:0; max-height:200px; overflow-y:auto; background:var(--bg); border:1px solid var(--line); border-radius:10px; box-shadow:var(--glow)}
+.cr-camarade-liste button{display:block; width:100%; text-align:left; padding:9px 14px; background:none; border:none; color:var(--ink); font:inherit; cursor:pointer}
+.cr-camarade-liste button:hover{background:rgba(139,92,246,.15)}
+.cr-camarade-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.cr-chip{display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:rgba(139,92,246,.15); border:1px solid var(--violet); color:var(--ink); font-size:13px}
+.cr-chip button{background:none; border:none; color:var(--ink); cursor:pointer; font-size:14px; line-height:1; padding:0}
+
+footer{padding:36px 0 70px; color:var(--muted); font-size:14px}
+.mono-n{font-family:var(--mono); font-weight:700; font-size:18px; margin-top:12px}
+.mono-n span:nth-child(1){color:var(--cyan)} .mono-n span:nth-child(2){color:var(--pink)} .mono-n span:nth-child(3){color:var(--violet)}
+::selection{background:rgba(139,92,246,.4)}
+
+/* Rappel methode + indices progressifs */
+.method-mini{background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin:18px 0}
+.method-mini h3{font-family:'Space Grotesk',sans-serif; font-size:15px; margin:0 0 8px; color:#fff; display:flex; align-items:center; gap:8px}
+.method-mini ol{margin:0; padding-left:20px; color:var(--muted); font-size:14px}
+.method-mini li{margin:3px 0}
+.method-mini .tip{margin-top:10px; font-size:13px; color:var(--muted)}
+.hints{margin:12px 0}
+.hint{border:1px solid var(--line); border-radius:12px; margin:8px 0; overflow:hidden; background:rgba(139,92,246,.05)}
+.hint summary{cursor:pointer; padding:11px 14px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; color:#fff; list-style:none; display:flex; align-items:center; gap:10px}
+.hint summary::-webkit-details-marker{display:none}
+.hint summary .htag{font-family:var(--mono); font-size:11px; color:var(--violet); border:1px solid var(--line); border-radius:7px; padding:3px 8px; background:rgba(139,92,246,.1)}
+.hint summary:hover{background:rgba(139,92,246,.08)}
+.hint .hbody{padding:0 14px 12px; color:var(--muted); font-size:14px}
+.hint .hbody code.inl{color:#cfe6ff}
+.pseudo{background:var(--code); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-family:var(--mono); font-size:13px; line-height:1.6; color:#cfe6ff; white-space:pre; margin:8px 0}
+
+/* Filtre de niveau + badges */
+.niv-filter{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:20px 0 6px}
+.niv-filter .niv-label{font-family:'Space Grotesk',sans-serif; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.1em}
+.niv-filter button{font-family:'Nunito',sans-serif; font-weight:700; font-size:13px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--ink); padding:6px 15px; border-radius:999px; cursor:pointer; transition:.15s}
+.niv-filter button:hover{border-color:var(--violet)}
+.niv-filter button.active{background:linear-gradient(90deg,var(--cyan),var(--violet)); color:#06121f; border-color:transparent}
+.niv{font-family:var(--mono); font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; margin-left:10px; vertical-align:middle}
+.niv-facile{background:rgba(52,211,153,.15); color:var(--ok); border:1px solid rgba(52,211,153,.4)}
+.niv-inter{background:rgba(245,158,11,.15); color:var(--amber); border:1px solid rgba(245,158,11,.4)}
+.niv-avance{background:rgba(251,113,133,.15); color:var(--err); border:1px solid rgba(251,113,133,.4)}
+.niv-empty{display:none; color:var(--muted); font-style:italic; padding:20px 0}
+
+/* ---- Bouton et thème clair (jour) ---- */
+.theme-toggle{position:fixed; top:16px; right:16px; z-index:60; width:46px; height:46px; border-radius:12px;
+  border:1px solid var(--line); background:var(--bg2); color:var(--ink); font-size:20px; cursor:pointer;
+  box-shadow:0 8px 24px -12px rgba(0,0,0,.5); transition:.15s; display:grid; place-items:center}
+.theme-toggle:hover{border-color:var(--violet); transform:translateY(-1px)}
+body.light{
+  --bg:#eef1fb; --bg2:#ffffff; --ink:#1a1f36; --muted:#5b6478; --line:rgba(20,24,45,.12);
+  --glow:0 0 0 1px rgba(20,24,45,.04), 0 18px 40px -24px rgba(20,24,45,.25);
+}
+body.light h3, body.light strong, body.light .step h4, body.light .method-mini h3, body.light .hint summary{ color:#141833; }
+body.light code.inl{ background:rgba(20,24,45,.06); color:#3730a3; border-color:rgba(20,24,45,.14); }
+body.light .step-code, body.light .loop-state, body.light .bool-cell .expr,
+body.light .hint .hbody code.inl, body.light .memory .step-code{ color:#3730a3; }
+body.light .memory .step-code{ background:rgba(20,24,45,.05); }
+body.light .enonce{ background:rgba(20,24,45,.03); }
+body.light .cell-head .tag{ color:#9aa7c2; }               /* garde les cellules code lisibles (fond sombre) */
+body.light .toc a:hover{ background:rgba(20,24,45,.04); }
+body.light .theme-toggle{ box-shadow:0 8px 24px -14px rgba(20,24,45,.4); }
+
+/* ---- Fenêtre turtle dédiée ---- */
+.turtle-modal{position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; background:rgba(6,10,20,.62); backdrop-filter:blur(3px); padding:20px}
+.turtle-modal.open{display:flex}
+.turtle-modal-box{background:#fff; border-radius:16px; box-shadow:0 30px 80px -20px rgba(0,0,0,.6); width:min(900px,96vw); height:min(700px,96vh); overflow:hidden; display:flex; flex-direction:column}
+.turtle-modal-bar{display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:#0e1526; color:#e7f0ff}
+.turtle-modal-title{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px}
+.turtle-modal-close{border:0; background:rgba(255,255,255,.12); color:#e7f0ff; width:32px; height:32px; border-radius:8px; cursor:pointer; font-size:15px; line-height:1}
+.turtle-modal-close:hover{background:rgba(255,255,255,.22)}
+.turtle-modal-agrandir{border:0; background:rgba(255,255,255,.12); color:#e7f0ff; padding:0 12px; height:32px; border-radius:8px; cursor:pointer; font-size:13px; font-family:'Space Grotesk',sans-serif; font-weight:600; display:inline-flex; align-items:center; gap:6px}
+.turtle-modal-agrandir:hover{background:rgba(255,255,255,.22)}
+.turtle-modal-area{background:#fff; padding:18px; flex:1; display:flex; align-items:center; justify-content:center; overflow:auto}
+.turtle-draw{display:block}
+</style>
+</head>
+<body>
+<button id="themeToggle" class="theme-toggle" title="Basculer jour / nuit" aria-label="Basculer jour / nuit">🌙</button>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">NSI · Première · Chapitre 2</span>
+    <h1>Exercices — <span class="accent">la boucle for</span></h1>
+    <p class="lede">Chaque exercice est <strong>exécutable</strong> : écris ton code, clique sur <em>Exécuter</em>, observe. Les corrections s'affichent lorsque ton professeur les autorise.</p>
+  </header>
+<section>
+  <div class="method-mini">
+    <h3>🧭 Bloqué·e ? La méthode pour démarrer</h3>
+    <ol>
+      <li><strong>Reformule</strong> l'énoncé avec tes mots.</li>
+      <li><strong>Entrées → sorties</strong> : ce que je reçois, ce que je dois afficher.</li>
+      <li><strong>Fais-le à la main</strong> sur un petit exemple (sans ordinateur).</li>
+      <li><strong>Écris la logique en français</strong> (« pour chaque…, si…, alors… »).</li>
+      <li><strong>Repère les briques</strong> : boucle ? test ? <code class="inl">%</code> ? accumulateur ?</li>
+      <li><strong>Traduis en Python</strong> et teste souvent sur de petits cas.</li>
+    </ol>
+    <p class="tip">Pour chaque exercice : ouvre les <strong>indices</strong> un par un (toujours disponibles). La <strong>solution</strong> s'affiche quand ton professeur l'autorise.</p>
+  </div>
+</section>
+
+
+  <!-- EX 1 -->
+  <div class="niv-filter" id="nivFilter">
+  <span class="niv-label">Ton niveau :</span>
+  <button data-f="all" class="active">Tous</button>
+  <button data-f="facile">Facile</button>
+  <button data-f="inter">Intermédiaire</button>
+  <button data-f="avance">Avancé</button>
+</div>
+<p class="niv-empty" id="nivEmpty">Aucun exercice à ce niveau dans ce chapitre.</p>
+  <section id="ex1" data-niveau="facile">
+    <h2><span class="num">EX 1</span> <span class="niv niv-facile">Facile</span> Calculer 2ⁿ</h2>
+    <div class="enonce"><p>Demande un entier <code class="inl">n</code> à l'utilisateur, puis calcule et affiche <code class="inl">2ⁿ</code> (2 puissance n) — <strong>avec une boucle</strong>, en partant d'un accumulateur.</p></div>
+    <p class="muted">Idée : pars de <code class="inl">resultat = 1</code> et multiplie par 2 à chaque tour.</p>
+    <div class="hints">
+  <details class="hint"><summary><span class="htag">Indice 1</span> Fais-le à la main</summary><div class="hbody"><p>2³ = 2 × 2 × 2. Pars de 1, et multiplie par 2 autant de fois que demandé.</p></div></details>
+  <details class="hint"><summary><span class="htag">Indice 2</span> L'accumulateur</summary><div class="hbody"><p><code class='inl'>resultat = 1</code> avant la boucle, puis <code class='inl'>resultat = resultat * 2</code> à chaque tour. Combien de tours ? <code class='inl'>range(n)</code>.</p></div></details>
+</div>
+    <div class="cell" data-cell>
+      <div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">n = int(input("n : "))
+resultat = 1
+# multiplie resultat par 2, n fois
+</textarea>
+      <pre class="out"></pre>
+    </div>
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <pre class="sol">n = int(input("n : "))
+resultat = 1
+for _ in range(n):
+    resultat = resultat * 2
+print(f"2^{n} = {resultat}")</pre>
+        <p class="muted">L'accumulateur <code class="inl">resultat</code> part de 1 et double à chaque tour : 1 → 2 → 4 → 8… (Python sait aussi faire <code class="inl">2 ** n</code>, mais ici on s'entraîne avec la boucle.)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 2 -->
+  <section id="ex2" data-niveau="facile">
+    <h2><span class="num">EX 2</span> <span class="niv niv-facile">Facile</span> Le produit 1 × 2 × … × 100</h2>
+    <div class="enonce"><p>Calcule et affiche <code class="inl">1 × 2 × … × 100</code> (la factorielle de 100).</p></div>
+    <p class="muted">Astuce : <code class="inl">range(1, 101)</code> donne les entiers de 1 à 100. Accumulateur initialisé à 1.</p>
+    <div class="hints">
+  <details class="hint"><summary><span class="htag">Indice 1</span> La logique</summary><div class="hbody"><p>Un produit s'accumule comme une somme, mais en multipliant. Pars de 1 (pas 0 !) et multiplie par chaque entier.</p></div></details>
+  <details class="hint"><summary><span class="htag">Indice 2</span> Les briques</summary><div class="hbody"><p><code class='inl'>produit = 1</code> puis <code class='inl'>for i in range(1, 101): produit = produit * i</code>.</p></div></details>
+</div>
+    <div class="cell" data-cell>
+      <div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">produit = 1
+# multiplie produit par chaque i de 1 à 100
+</textarea>
+      <pre class="out"></pre>
+    </div>
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <pre class="sol">produit = 1
+for i in range(1, 101):
+    produit = produit * i
+print(produit)</pre>
+        <p class="muted">On parcourt <code class="inl">i</code> de 1 à 100 (101 exclu). Python gère les très grands entiers : le résultat a 158 chiffres !</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 3 -->
+  <section id="ex3" data-niveau="facile">
+    <h2><span class="num">EX 3</span> <span class="niv niv-facile">Facile</span> La somme 1 + 2 + … + n</h2>
+    <div class="enonce"><p>Demande un entier <code class="inl">n</code>, puis calcule et affiche <code class="inl">1 + 2 + … + n</code>.</p></div>
+    <div class="hints">
+  <details class="hint"><summary><span class="htag">Indice 1</span> L'accumulateur</summary><div class="hbody"><p>Pars de <code class='inl'>somme = 0</code>, puis ajoute chaque entier i, un par un.</p></div></details>
+  <details class="hint"><summary><span class="htag">Indice 2</span> Les briques</summary><div class="hbody"><p><code class='inl'>for i in range(1, n+1): somme = somme + i</code>. Attention au <code class='inl'>n+1</code> pour inclure n.</p></div></details>
+</div>
+    <div class="cell" data-cell>
+      <div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">n = int(input("n : "))
+somme = 0
+# ajoute chaque i de 1 à n
+</textarea>
+      <pre class="out"></pre>
+    </div>
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <pre class="sol">n = int(input("n : "))
+somme = 0
+for i in range(1, n + 1):
+    somme = somme + i
+print(f"1 + 2 + ... + {n} = {somme}")</pre>
+        <p class="muted">Accumulateur <code class="inl">somme</code> initialisé à 0. Vérification : pour n = 100, on obtient 5050 (formule n(n+1)/2).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 4 -->
+  <section id="ex4" data-niveau="inter">
+    <h2><span class="num">EX 4</span> <span class="niv niv-inter">Intermédiaire</span> Intérêts d'un livret</h2>
+    <div class="enonce"><p>Demande une somme initiale <code class="inl">s</code>, un taux annuel <code class="inl">t</code> (en %) et un nombre d'années <code class="inl">n</code>. Affiche les <strong>intérêts perçus chaque année</strong> et le <strong>montant total</strong> après n années.</p></div>
+    <p class="muted">Chaque année : intérêt = montant × t / 100, puis montant = montant + intérêt.</p>
+    <div class="hints">
+  <details class="hint"><summary><span class="htag">Indice 1</span> Fais une année à la main</summary><div class="hbody"><p>Avec 1000 € à 5 % : intérêt = 1000 × 5/100 = 50 €. Nouveau montant = 1050 €. L'année suivante repart de 1050.</p></div></details>
+  <details class="hint"><summary><span class="htag">Indice 2</span> La boucle</summary><div class="hbody"><p>Un accumulateur <code class='inl'>montant</code>. À chaque année : <code class='inl'>interet = montant * t / 100</code>, puis <code class='inl'>montant = montant + interet</code>, et tu affiches.</p></div></details>
+</div>
+    <div class="cell" data-cell>
+      <div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">s = float(input("Somme initiale : "))
+t = float(input("Taux annuel (%) : "))
+n = int(input("Nombre d'années : "))
+# boucle sur les n années
+</textarea>
+      <pre class="out"></pre>
+    </div>
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <pre class="sol">s = float(input("Somme initiale : "))
+t = float(input("Taux annuel (%) : "))
+n = int(input("Nombre d'années : "))
+
+montant = s
+for annee in range(1, n + 1):
+    interet = montant * t / 100
+    montant = montant + interet
+    print(f"Année {annee} : intérêts = {interet:.2f}, total = {montant:.2f}")
+
+print(f"Montant après {n} ans : {montant:.2f}")</pre>
+        <p class="muted">C'est un accumulateur (<code class="inl">montant</code>) : chaque année repart du total précédent — ce sont les <strong>intérêts composés</strong>. Le <code class="inl">:.2f</code> arrondit à 2 décimales.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 5 -->
+  <section id="ex5" data-niveau="inter">
+    <h2><span class="num">EX 5</span> <span class="niv niv-inter">Intermédiaire</span> Moyenne pondérée</h2>
+    <div class="enonce"><p>Demande un nombre de notes <code class="inl">n</code>, puis pour chaque note : la <strong>note</strong> et son <strong>coefficient</strong>. Affiche la <strong>moyenne pondérée</strong>.</p></div>
+    <p class="muted">Moyenne pondérée = (somme des note×coef) ÷ (somme des coef). Deux accumulateurs.</p>
+    <div class="hints">
+  <details class="hint"><summary><span class="htag">Indice 1</span> Fais-le à la main</summary><div class="hbody"><p>Moyenne pondérée = (note1×coef1 + note2×coef2 + …) ÷ (coef1 + coef2 + …). Il te faut donc <strong>deux totaux</strong>.</p></div></details>
+  <details class="hint"><summary><span class="htag">Indice 2</span> Les deux accumulateurs</summary><div class="hbody"><p><code class='inl'>somme_notes</code> (qui accumule note×coef) et <code class='inl'>somme_coefs</code> (qui accumule les coefs). À la fin, on divise l'un par l'autre.</p></div></details>
+</div>
+    <div class="cell" data-cell>
+      <div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">n = int(input("Nombre de notes : "))
+somme_notes = 0
+somme_coefs = 0
+# pour chaque note : lire note et coef, accumuler
+</textarea>
+      <pre class="out"></pre>
+    </div>
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <pre class="sol">n = int(input("Nombre de notes : "))
+somme_notes = 0
+somme_coefs = 0
+for i in range(n):
+    note = float(input(f"Note {i + 1} : "))
+    coef = float(input(f"Coefficient {i + 1} : "))
+    somme_notes = somme_notes + note * coef
+    somme_coefs = somme_coefs + coef
+moyenne = somme_notes / somme_coefs
+print(f"Moyenne pondérée : {moyenne:.2f}")</pre>
+        <p class="muted">On accumule séparément le total pondéré (note×coef) et le total des coefficients, puis on divise.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 6 -->
+  <section id="ex6" data-niveau="avance">
+    <h2><span class="num">EX 6</span> <span class="niv niv-avance">Avancé</span> Former un nombre avec n chiffres</h2>
+    <div class="enonce"><p>Demande un nombre de chiffres <code class="inl">n</code>, puis <code class="inl">n</code> chiffres un par un, et reconstitue le <strong>nombre</strong> formé par ces chiffres dans l'ordre.</p></div>
+    <p class="muted">Astuce classique : à chaque chiffre, <code class="inl">nombre = nombre * 10 + chiffre</code>.</p>
+    <div class="hints">
+  <details class="hint"><summary><span class="htag">Indice 1</span> Fais-le à la main</summary><div class="hbody"><p>On te donne les chiffres 3, 7, 2 → on veut 372. Pars de 0 : 0→3, puis 3→37, puis 37→372.</p></div></details>
+  <details class="hint"><summary><span class="htag">Indice 2</span> L'astuce</summary><div class="hbody"><p>À chaque chiffre : <code class='inl'>nombre = nombre * 10 + chiffre</code>. Le ×10 « décale » vers la gauche, puis on ajoute le nouveau chiffre.</p></div></details>
+</div>
+    <div class="cell" data-cell>
+      <div class="cell-head"><span class="tag"><span class="dot"></span>Python</span><button class="run">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">n = int(input("Combien de chiffres ? "))
+nombre = 0
+# pour chaque chiffre : nombre = nombre * 10 + chiffre
+</textarea>
+      <pre class="out"></pre>
+    </div>
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <pre class="sol">n = int(input("Combien de chiffres ? "))
+nombre = 0
+for i in range(n):
+    chiffre = int(input(f"Chiffre {i + 1} : "))
+    nombre = nombre * 10 + chiffre
+print(f"Nombre formé : {nombre}")</pre>
+        <p class="muted">À chaque tour, on « décale » le nombre d'un rang vers la gauche (×10) et on ajoute le nouveau chiffre. Ex : 3 puis 7 puis 2 → 0→3→37→372.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 7 -->
+  <section id="ex7" data-niveau="inter">
+    <h2><span class="num">EX 7</span> <span class="niv niv-inter">Intermédiaire</span> turtle — polygone régulier à n côtés</h2>
+    <div class="enonce"><p>Demande un nombre de côtés <code class="inl">n</code>, puis trace avec <code class="inl">turtle</code> un <strong>polygone régulier</strong> à <code class="inl">n</code> côtés.</p></div>
+    <p class="muted">Clé : pour un polygone régulier à n côtés, l'angle extérieur vaut <code class="inl">360 / n</code>.</p>
+    <div class="hints">
+  <details class="hint"><summary><span class="htag">Indice 1</span> La clé</summary><div class="hbody"><p>Polygone régulier à n côtés : on tourne de <code class='inl'>360 / n</code> entre chaque côté. Le même code marche pour tout n !</p></div></details>
+  <details class="hint"><summary><span class="htag">Indice 2</span> Les briques</summary><div class="hbody"><p><code class='inl'>for _ in range(n): forward(100); left(360 / n)</code>.</p></div></details>
+</div>
+    <div class="cell" data-cell data-turtle>
+      <div class="cell-head"><span class="tag"><span class="dot"></span>Python · turtle</span><button class="run">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">from turtle import *
+
+n = int(input("Nombre de côtés : "))
+# trace n côtés, en tournant de 360/n à chaque fois
+</textarea>
+      <pre class="out"></pre>
+      <div class="turtle" hidden></div>
+    </div>
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <pre class="sol">from turtle import *
+
+n = int(input("Nombre de côtés : "))
+for _ in range(n):
+    forward(100)
+    left(360 / n)</pre>
+        <p class="muted">Le même code marche pour <strong>tout</strong> n : triangle (n=3), carré (n=4), pentagone (n=5)… Plus n est grand, plus le polygone ressemble à un cercle.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="mono-n"><span>N</span><span>a</span><span>dtech</span> · NSI · Exercices Chapitre 2</p>
+  </footer>
+</div>
+
+<script>
+function builtinRead(x){
+  if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined)
+    throw "File not found: '" + x + "'";
+  return Sk.builtinFiles["files"][x];
+}
+function ouvrirTurtleGrand(containerOrId){
+  var container = typeof containerOrId === 'string' ? document.getElementById(containerOrId) : containerOrId;
+  if(!container) return;
+  var canvas = container.querySelector('canvas');
+  if(!canvas) return;
+  var url;
+  try{ url = canvas.toDataURL('image/png'); }catch(e){ return; }
+  var w = window.open('', '_blank');
+  if(!w) return;
+  w.document.write(
+    '<!doctype html><html><head><meta charset="utf-8"><title>Resultat Turtle</title>' +
+    '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f4f8}' +
+    'img{max-width:96vw;max-height:96vh;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.25)}</style></head>' +
+    '<body><img src="' + url + '" alt="Resultat du programme Turtle"></body></html>'
+  );
+  w.document.close();
+}
+function fitTurtle(wrap){
+  try{
+    var canvases = wrap.querySelectorAll('canvas');
+    if(!canvases.length) return;
+    var W=canvases[0].width, H=canvases[0].height; if(!W||!H) return;
+    var tmp=document.createElement('canvas'); tmp.width=W; tmp.height=H;
+    var tctx=tmp.getContext('2d');
+    for(var i=0;i<canvases.length;i++){ try{ tctx.drawImage(canvases[i],0,0,W,H);}catch(e){} }
+    var d; try{ d=tctx.getImageData(0,0,W,H).data; }catch(e){ return; }
+    var minX=W,minY=H,maxX=0,maxY=0,found=false;
+    for(var y=0;y<H;y++){ for(var x=0;x<W;x++){ var p=(y*W+x)*4;
+      if(d[p+3]>12 && !(d[p]>244&&d[p+1]>244&&d[p+2]>244)){
+        if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y; found=true; } } }
+    if(!found || maxX<=minX+2 || maxY<=minY+2) return;
+    var pad=14;
+    minX=Math.max(0,minX-pad); minY=Math.max(0,minY-pad); maxX=Math.min(W,maxX+pad); maxY=Math.min(H,maxY+pad);
+    var bw=maxX-minX, bh=maxY-minY;
+    var area=document.querySelector('.turtle-modal-area');
+    var maxW=area ? Math.max(area.clientWidth-36,200) : 560;
+    var maxH=area ? Math.max(area.clientHeight-36,200) : 500;
+    var k=Math.min(maxW/bw, maxH/bh, 4);
+    var container=canvases[0].parentNode;
+    if(container===wrap){
+      var inner=wrap.querySelector('.turtle-inner');
+      if(!inner){
+        inner=document.createElement('div'); inner.className='turtle-inner'; inner.style.position='relative';
+        var kids=[]; for(var c=0;c<wrap.childNodes.length;c++) kids.push(wrap.childNodes[c]);
+        for(var c2=0;c2<kids.length;c2++) inner.appendChild(kids[c2]);
+        wrap.appendChild(inner);
+      }
+      container=inner;
+    }
+    wrap.style.display='block'; wrap.style.margin='0 auto'; wrap.style.overflow='hidden';
+    wrap.style.width=Math.round(bw*k)+'px'; wrap.style.height=Math.round(bh*k)+'px';
+    container.style.transformOrigin='0 0';
+    container.style.transform='translate('+(-minX*k)+'px,'+(-minY*k)+'px) scale('+k+')';
+    wrap.style.visibility='visible';
+  }catch(e){}
+}
+function openTurtleModal(){ var m=document.getElementById('turtleModal'); if(m) m.classList.add('open'); }
+function runCell(cell){
+  var code = cell.querySelector('textarea.code').value;
+  var out  = cell.querySelector('.out');
+  var btn  = cell.querySelector('.run');
+  var turtleWrap = cell.querySelector('.turtle') ? document.getElementById('turtleModalArea') : null;
+  out.classList.remove('err'); out.textContent = ''; out.classList.add('show');
+  if (typeof Sk === 'undefined'){ out.classList.add('err'); out.textContent = "Le moteur Python n'a pas pu se charger (connexion internet requise)."; return; }
+  var conf = {
+    output: function(t){ out.textContent += t; },
+    read: builtinRead,
+    inputfun: function(p){
+      // Le temps passé à répondre au prompt ne compte pas dans la limite d'exécution.
+      var t0 = Date.now();
+      var rep = window.prompt(p || "Entrée :") || "";
+      if (Sk.execLimit) Sk.execLimit += Date.now() - t0;
+      return rep;
+    },
+    inputfunTakesPrompt: true, __future__: Sk.python3
+  };
+  Sk.configure(conf);
+  Sk.execLimit = 7000;
+  if (turtleWrap){
+    openTurtleModal();
+    turtleWrap.hidden = false; turtleWrap.innerHTML = '';
+    turtleWrap.style.width=''; turtleWrap.style.height=''; turtleWrap.style.display=''; turtleWrap.style.overflow=''; turtleWrap.style.margin=''; turtleWrap.style.visibility='hidden';
+    (Sk.TurtleGraphics || (Sk.TurtleGraphics = {})).target = 'turtleModalArea';
+    Sk.TurtleGraphics.width = 600; Sk.TurtleGraphics.height = 560;
+    Sk.TurtleGraphics.animate = true; Sk.TurtleGraphics.delay = 20;
+  }
+  btn.disabled = true; var old = btn.textContent; btn.textContent = '…';
+  Sk.misceval.asyncToPromise(function(){
+    return Sk.importMainWithBody("<stdin>", false, code, true);
+  }).then(function(){
+    btn.disabled = false; btn.textContent = old;
+    if (!out.textContent && !turtleWrap) out.textContent = "(aucune sortie — pense à print(...) )";
+    if (turtleWrap){
+      [40,150,400,900].forEach(function(ms){ setTimeout(function(){ fitTurtle(turtleWrap); }, ms); });
+      setTimeout(function(){ turtleWrap.style.visibility='visible'; }, 950);
+    }
+  }, function(err){
+    btn.disabled = false; btn.textContent = old;
+    out.classList.add('err');
+    var msg = err.toString();
+    if (msg.indexOf('execLimit') !== -1 || msg.toLowerCase().indexOf('timeout') !== -1 || msg.indexOf('timed out') !== -1){
+      out.textContent += "\n⏱ Limite de temps dépassée (7 s) — ton programme tourne trop longtemps ou trace trop de points. Réduis la valeur et réessaie.";
+    } else { out.textContent += "\n" + msg; }
+    if (turtleWrap){ turtleWrap.style.visibility='visible'; }
+  });
+}
+document.querySelectorAll('[data-cell]').forEach(function(cell){
+  var ta = cell.querySelector('textarea.code');
+  ta.rows = Math.min(Math.max(ta.value.split('\n').length, 3), 18);
+  cell.querySelector('.run').addEventListener('click', function(){ runCell(cell); });
+  ta.addEventListener('keydown', function(e){
+    if (e.key === 'Tab'){ e.preventDefault();
+      var s=this.selectionStart, en=this.selectionEnd;
+      this.value=this.value.slice(0,s)+"    "+this.value.slice(en); this.selectionStart=this.selectionEnd=s+4;
+    }
+  });
+});
+(function(){
+  /* Autorisation decidee par le serveur (voir app/cours/[fichier]/route.ts) :
+     sans elle, les corrections ne sont meme pas envoyees au navigateur. */
+  var autorise = window.__CORRECTION_ACTIVE__ === true;
+  document.querySelectorAll('[data-correction]').forEach(function(wrap){
+    var btn = wrap.querySelector('.reveal-btn');
+    var body = wrap.querySelector('.correction-body');
+    var lock = wrap.querySelector('.lock-note');
+    if (autorise){
+      lock.style.display='none'; btn.style.display='inline-block';
+      btn.addEventListener('click', function(){
+        var open = body.classList.toggle('show');
+        btn.textContent = open ? 'Masquer la correction' : 'Voir la correction';
+      });
+    } else { btn.style.display='none'; lock.style.display='flex'; body.classList.remove('show'); }
+  });
+})();
+</script>
+<script>
+(function(){
+  var bar=document.getElementById('nivFilter'); if(!bar) return;
+  var secs=document.querySelectorAll('section[data-niveau]');
+  var empty=document.getElementById('nivEmpty');
+  bar.querySelectorAll('button[data-f]').forEach(function(b){
+    b.addEventListener('click', function(){
+      bar.querySelectorAll('button').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      var f=b.dataset.f, shown=0;
+      secs.forEach(function(s){
+        var ok=(f==='all' || s.dataset.niveau===f);
+        s.style.display= ok ? '' : 'none';
+        if(ok) shown++;
+      });
+      if(empty) empty.style.display = (shown===0) ? 'block' : 'none';
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('themeToggle'); if(!b) return;
+  function apply(mode){
+    if(mode==='light'){ document.body.classList.add('light'); b.textContent='☀️'; }
+    else { document.body.classList.remove('light'); b.textContent='🌙'; }
+  }
+  var saved=null; try{ saved=localStorage.getItem('nadtech-theme'); }catch(e){}
+  apply(saved==='light' ? 'light' : 'dark');
+  b.addEventListener('click', function(){
+    var light=!document.body.classList.contains('light');
+    apply(light?'light':'dark');
+    try{ localStorage.setItem('nadtech-theme', light?'light':'dark'); }catch(e){}
+  });
+})();
+</script>
+<div class="turtle-modal" id="turtleModal" aria-hidden="true">
+  <div class="turtle-modal-box">
+    <div class="turtle-modal-bar">
+      <span class="turtle-modal-title">🐢 Résultat turtle</span>
+      <button class="turtle-modal-agrandir" id="turtleModalAgrandir" type="button">⤢ Agrandir</button>
+      <button class="turtle-modal-close" id="turtleModalClose" aria-label="Fermer">✕</button>
+    </div>
+    <div class="turtle-modal-area"><div id="turtleModalArea" class="turtle-draw"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var modal=document.getElementById('turtleModal'); if(!modal) return;
+  var agrandir=document.getElementById('turtleModalAgrandir');
+  if(agrandir) agrandir.addEventListener('click', function(){ ouvrirTurtleGrand('turtleModalArea'); });
+  var close=document.getElementById('turtleModalClose');
+  function hide(){ modal.classList.remove('open'); }
+  if(close) close.addEventListener('click', hide);
+  modal.addEventListener('click', function(e){ if(e.target===modal) hide(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') hide(); });
+})();
+</script>
+</body>
+</html>

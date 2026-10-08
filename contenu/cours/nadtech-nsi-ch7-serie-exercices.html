@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSI · Représentation des entiers · Exercices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a31; --code:#0e1526; --ink:#e9eefb; --muted:#9aa7c2;
+  --cyan:#22d3ee; --violet:#8b5cf6; --pink:#ec4899; --ok:#34d399; --err:#fb7185; --warn:#fbbf24;
+  --line:rgba(255,255,255,.09);
+  --glow:0 0 0 1px rgba(255,255,255,.04), 0 18px 40px -20px rgba(0,0,0,.7);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 600px at 80% -10%, rgba(139,92,246,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(34,211,238,.14), transparent 55%),
+    var(--bg);
+  color:var(--ink); font-family:'Nunito',system-ui,sans-serif; line-height:1.65;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:0 20px; display:grid; grid-template-columns:220px 1fr; gap:36px}
+@media(max-width:880px){.wrap{grid-template-columns:1fr; gap:0} .toc{display:none!important}}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{position:sticky; top:0; z-index:80; background:var(--bg); padding:10px 20px 6px; border-bottom:1px solid var(--line)}
+.progress-bar{height:6px; border-radius:999px; background:var(--bg2); overflow:hidden; max-width:1180px; margin:0 auto}
+.progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink)); transition:width .3s}
+.progress-label{text-align:center; font-size:12px; color:var(--muted); margin:4px 0 0; font-family:var(--mono)}
+
+/* ── HEADER ── */
+header.hero{padding:38px 0 26px; border-bottom:1px solid var(--line); margin-bottom:30px}
+.kicker{display:inline-flex; align-items:center; gap:8px; font-family:'Space Grotesk',sans-serif; font-weight:600;
+  letter-spacing:.16em; text-transform:uppercase; font-size:12px; color:var(--cyan);
+  border:1px solid var(--line); padding:6px 12px; border-radius:999px; background:rgba(34,211,238,.06)}
+h1{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(26px,5vw,44px); line-height:1.1; margin:18px 0 10px}
+h1 .accent{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.lede{color:var(--muted); max-width:64ch; font-size:17px}
+.tag-list{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+.chip{font-family:var(--mono); font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 11px}
+
+/* ── TOC ── */
+.toc{position:sticky; top:56px; align-self:start; padding-top:30px; max-height:calc(100vh - 70px); overflow-y:auto; scrollbar-width:thin}
+.toc h4{font-family:'Space Grotesk',sans-serif; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 10px}
+.toc a{display:block; color:var(--muted); text-decoration:none; font-size:13px; padding:4px 10px; border-left:2px solid transparent; border-radius:0 8px 8px 0; transition:.15s}
+.toc a:hover{color:var(--ink); background:rgba(255,255,255,.03); border-left-color:var(--violet)}
+.toc .toc-sep{font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--violet); margin:12px 0 3px 10px}
+
+/* ── SECTION HEADER ── */
+section{padding:24px 0 36px; border-bottom:1px solid var(--line)}
+h2{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px; margin:0 0 6px; scroll-margin-top:70px;
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+h2 .num{font-family:var(--mono); font-size:13px; color:var(--violet); border:1px solid var(--line); border-radius:8px; padding:3px 9px; background:rgba(139,92,246,.08)}
+.section-desc{color:var(--muted); margin:8px 0 22px; font-size:15px; line-height:1.7}
+code.inl{font-family:var(--mono); font-size:.88em; background:rgba(255,255,255,.06); padding:2px 7px; border-radius:6px; color:#cfe6ff; border:1px solid var(--line)}
+strong{color:#fff}
+p{margin:10px 0}
+
+/* ── EXERCISE CARD ── */
+.exo{background:var(--bg2); border:1px solid var(--line); border-radius:16px; margin:18px 0; overflow:hidden; box-shadow:var(--glow); scroll-margin-top:70px}
+.exo-bar{display:flex; align-items:center; gap:12px; padding:13px 18px; border-bottom:1px solid var(--line); background:rgba(255,255,255,.018); flex-wrap:wrap}
+.exo-num{font-family:var(--mono); font-size:12px; font-weight:700; color:#06121f; padding:4px 10px; border-radius:8px;
+  background:linear-gradient(135deg,var(--violet),var(--pink)); white-space:nowrap}
+.exo-title{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; flex:1; min-width:160px}
+.badge{font-family:var(--mono); font-size:11px; padding:3px 10px; border-radius:999px; white-space:nowrap}
+.badge.easy{background:rgba(52,211,153,.12); color:var(--ok); border:1px solid rgba(52,211,153,.28)}
+.badge.medium{background:rgba(251,191,36,.12); color:var(--warn); border:1px solid rgba(251,191,36,.28)}
+.badge.hard{background:rgba(251,113,133,.12); color:var(--err); border:1px solid rgba(251,113,133,.28)}
+.exo-body{padding:16px 18px 18px}
+.enonce{margin:0 0 14px; font-size:15px; line-height:1.7; color:var(--ink)}
+
+/* ── HINTS ── */
+.hint-box{margin-bottom:14px}
+.hint-toggle{font-family:'Nunito',sans-serif; font-weight:700; font-size:13px; padding:7px 14px; border-radius:9px;
+  border:1px solid rgba(251,191,36,.35); background:rgba(251,191,36,.07); color:var(--warn); cursor:pointer; transition:.15s}
+.hint-toggle:hover{background:rgba(251,191,36,.15)}
+.hint-steps{margin-top:10px; display:flex; flex-direction:column; gap:7px}
+.hint-step{font-size:14px; padding:10px 14px; border-radius:10px; background:rgba(251,191,36,.05);
+  border-left:3px solid var(--warn); display:none; color:var(--ink); line-height:1.6}
+.hint-step.vis{display:block; animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ── ANSWER ITEMS (auto-correction) ── */
+.q-item{background:rgba(255,255,255,.02); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px}
+.q-item:last-child{margin-bottom:0}
+.q-item .label{font-weight:700; margin-bottom:8px; color:var(--ink)}
+.answer-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+input.ansval{background:var(--code); border:1.5px solid var(--line); border-radius:8px; color:var(--ink); padding:8px 10px; font-size:14px; flex:1 1 130px; min-width:90px; font-family:var(--mono)}
+input.ansval:focus{outline:none; border-color:var(--violet)}
+button.chk-btn{font-family:'Nunito',sans-serif; font-weight:800; font-size:13px; color:#06121f; cursor:pointer;
+  border:0; border-radius:8px; padding:8px 16px; background:linear-gradient(90deg,var(--cyan),#5ee7ff); transition:.15s; white-space:nowrap}
+button.chk-btn:hover{filter:brightness(1.08); transform:translateY(-1px)}
+.status-icon{font-size:1.1rem; width:22px; text-align:center}
+.feedback{font-size:13px; margin-top:6px; color:var(--muted); min-height:1.1em}
+.feedback.ok{color:var(--ok)}
+.feedback.err{color:var(--err)}
+.mcq-choice{display:flex; flex-direction:column; gap:6px; margin-top:6px}
+.mcq-choice button{text-align:left; background:var(--code); border:1.5px solid var(--line); color:var(--ink); padding:8px 12px; border-radius:8px; cursor:pointer; font-size:14px}
+.mcq-choice button.selected{border-color:var(--violet)}
+.mcq-choice button.correct{border-color:var(--ok); background:rgba(52,211,153,.15)}
+.mcq-choice button.incorrect{border-color:var(--err); background:rgba(251,113,133,.15)}
+.vf-row{display:flex; gap:8px; margin-top:4px}
+.vf-row button{flex:1; background:var(--code); border:1.5px solid var(--line); color:var(--ink); padding:8px 10px; border-radius:8px; cursor:pointer; font-weight:700; font-size:14px}
+.vf-row button.correct{border-color:var(--ok); background:rgba(52,211,153,.15)}
+.vf-row button.incorrect{border-color:var(--err); background:rgba(251,113,133,.15)}
+.correction-inline{margin-top:8px; padding:10px 12px; border-radius:10px; background:rgba(0,0,0,.22); border:1px solid var(--line); font-size:13.5px; color:var(--muted); display:none; line-height:1.6}
+.correction-inline.show{display:block}
+textarea.ansval.explication{display:block; width:100%; margin:6px 0 2px; padding:8px 10px; font:inherit; font-size:14px; resize:vertical; background:var(--code); border:1.5px solid var(--line); border-radius:8px; color:var(--ink)}
+body.light textarea.ansval.explication{color:#221f2b}
+pre.sol-code{margin:0 0 10px; padding:10px 12px; border-radius:8px; background:var(--code); font-family:var(--mono); font-size:13px; color:var(--ink); white-space:pre; overflow-x:auto}
+.reveal-link{background:none; border:none; color:var(--cyan); font-weight:700; cursor:pointer; font-size:13px; padding:0; margin-top:6px}
+table.corr-table{width:100%; border-collapse:collapse; font-size:14px; margin-top:4px}
+table.corr-table th, table.corr-table td{border:1px solid var(--line); padding:8px 10px; text-align:left}
+table.corr-table th{background:rgba(255,255,255,.03); font-family:'Space Grotesk',sans-serif; color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.05em}
+
+/* ── SCRATCH PAD (démarche écrite à la main) ── */
+.scratch-wrap{margin-top:10px; border:1.5px dashed var(--line); border-radius:10px; overflow:hidden; background:#fdfaf1}
+body.light .scratch-wrap{background:#fffdf7}
+.scratch-toolbar{display:flex; align-items:center; justify-content:space-between; padding:5px 9px; background:rgba(0,0,0,.03); border-bottom:1px dashed var(--line)}
+.scratch-toolbar span{font-family:var(--mono); font-size:11px; color:#9a8f6b; letter-spacing:.04em}
+.scratch-toolbar button{font-family:'Nunito',sans-serif; font-weight:700; font-size:11.5px; color:#6b5d3a; background:#fff; border:1px solid #e2d9bd; border-radius:6px; padding:4px 10px; cursor:pointer}
+.scratch-toolbar button:hover{background:#f5efdb}
+canvas.scratch-canvas{display:block; width:100%; height:150px; cursor:crosshair; touch-action:none; background:
+  repeating-linear-gradient(#fdfaf1 0 27px, #e7ddc0 27px 28px);}
+body.light canvas.scratch-canvas{background:repeating-linear-gradient(#fffdf7 0 27px, #ecdfc4 27px 28px);}
+
+/* ── CODE CELL (Skulpt) ── */
+.cell{background:var(--code); border:1px solid var(--line); border-radius:14px; margin:14px 0 0; overflow:hidden}
+.cell-head{display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:rgba(255,255,255,.025); border-bottom:1px solid var(--line)}
+.tag-label{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:7px}
+.dot{width:9px; height:9px; border-radius:50%; background:var(--violet); box-shadow:0 0 8px var(--violet)}
+.run-btn{font-family:'Nunito',sans-serif; font-weight:800; font-size:13px; color:#06121f; cursor:pointer;
+  border:0; border-radius:8px; padding:7px 16px; background:linear-gradient(90deg,var(--cyan),#5ee7ff); transition:.15s}
+.run-btn:hover{filter:brightness(1.08); transform:translateY(-1px)}
+.run-btn:disabled{opacity:.5; cursor:wait; transform:none}
+textarea.code{width:100%; border:0; outline:0; resize:vertical; background:transparent; color:#e7f0ff;
+  font-family:var(--mono); font-size:13.5px; line-height:1.6; padding:14px 16px; display:block; tab-size:4; min-height:60px}
+.out{margin:0; padding:0 16px; max-height:0; overflow:hidden; font-family:var(--mono); font-size:13px; color:#bfe6c9;
+  white-space:pre-wrap; border-top:1px solid transparent; transition:max-height .25s, padding .25s}
+.out.show{max-height:440px; overflow:auto; padding:12px 16px; border-top:1px solid var(--line); background:rgba(0,0,0,.25)}
+.out.err{color:var(--err)}
+.cpp-box{background:var(--code); color:#e6e8ff; font-family:var(--mono); font-size:13.5px; padding:14px 16px; border-radius:14px; white-space:pre-wrap; margin:10px 0; border:1px solid var(--line)}
+
+/* ── FOOTER ── */
+footer{padding:40px 0 80px; color:var(--muted); font-size:14px}
+.mono-n{font-family:var(--mono); font-weight:700}
+.mono-n span:nth-child(1){color:var(--cyan)} .mono-n span:nth-child(2){color:var(--pink)} .mono-n span:nth-child(3){color:var(--violet)}
+::selection{background:rgba(139,92,246,.4)}
+
+/* ── THEME TOGGLE ── */
+.theme-toggle{position:fixed; top:16px; right:16px; z-index:960; width:46px; height:46px; border-radius:12px;
+  border:1px solid var(--line); background:var(--bg2); color:var(--ink); font-size:20px; cursor:pointer;
+  box-shadow:0 8px 24px -12px rgba(0,0,0,.5); transition:.15s; display:grid; place-items:center}
+.theme-toggle:hover{border-color:var(--violet); transform:translateY(-1px)}
+
+body.light{
+  --bg:#f3f1ea; --bg2:#ffffff; --ink:#221f2b; --muted:#5f5b6e; --line:rgba(30,20,10,.14);
+  --code:#f6f4ef;
+  --glow:0 0 0 1px rgba(30,20,10,.04), 0 18px 40px -24px rgba(30,20,10,.22);
+}
+body.light strong, body.light .exo-title, body.light h2{color:#221f2b}
+body.light code.inl{background:rgba(30,20,10,.06); color:#7c3aed; border-color:rgba(30,20,10,.15)}
+body.light textarea.code{color:#221f2b}
+body.light .theme-toggle{box-shadow:0 8px 24px -14px rgba(30,20,10,.35)}
+body.light input.ansval{color:#221f2b}
+body.light .progress-wrap{background:var(--bg)}
+</style>
+</head>
+<body>
+<button id="themeToggle" class="theme-toggle" title="Basculer jour / nuit" aria-label="Basculer jour / nuit">🌙</button>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+  <div class="progress-label" id="progLabel">0 / 0 questions vérifiées</div>
+</div>
+
+<div class="wrap">
+<nav class="toc">
+  <h4>Sommaire</h4>
+  <div class="toc-sep">A — Conversions</div>
+  <a href="#a0">A0 · QCM base 10 → 2</a>
+  <a href="#a1">A1 · Base 10 → 2 (8 bits)</a>
+  <a href="#a2">A2 · Base 2 → 10</a>
+  <a href="#a3">A3 · Base 2 → 16</a>
+  <a href="#a4">A4 · Base 16 → 10</a>
+  <a href="#a5">A5 · Vrai/Faux hexa</a>
+  <a href="#amini">Bonus · Vérifie l'élève</a>
+  <div class="toc-sep">B — Complément à 2</div>
+  <a href="#b1">B1 · Encoder un négatif</a>
+  <a href="#b2">B2 · Lire un octet signé</a>
+  <a href="#b3">B3 · Trouver l'opposé</a>
+  <div class="toc-sep">C — Additions &amp; overflow</div>
+  <a href="#c1">C1 · Additions non signées</a>
+  <a href="#c2">C2 · Additions signées</a>
+  <a href="#c3">C3 · Overflow ?</a>
+  <div class="toc-sep">D — Vrai/Faux</div>
+  <a href="#d1">D · Erreurs d'élèves</a>
+  <div class="toc-sep">E — Raisonnement</div>
+  <a href="#e1">E1 · Limites du système</a>
+  <a href="#e2">E2 · Octet inconnu</a>
+  <div class="toc-sep">F — Programmation</div>
+  <a href="#f1">F1 · complement(b)</a>
+  <a href="#f2">F2 · binaire(n)</a>
+  <a href="#f3">F3 · entier(b)</a>
+  <a href="#f4">F4 · evalue(t, b)</a>
+  <a href="#f5">F5 · Trace C++ → Python</a>
+</nav>
+<main>
+<header class="hero">
+  <span class="kicker">NSI · Représentation des entiers</span>
+  <h1>Représentation des entiers<br><span class="accent">Exercices</span></h1>
+  <p class="lede">Conversions de bases, complément à 2, additions binaires, dépassement (overflow) et petits programmes Python. Chaque question se vérifie automatiquement — clique sur <strong>Vérifier</strong> pour savoir si tu as juste.</p>
+  <div class="tag-list"><span class="chip">base 2 / 16</span><span class="chip">complément à 2</span><span class="chip">overflow</span><span class="chip">entiers signés</span><span class="chip">Python</span></div>
+</header>
+
+<!-- ===================================================== PARTIE A ===================================================== -->
+<section id="partieA">
+  <h2><span class="num">A</span> Conversions de bases</h2>
+  <p class="section-desc">Base 10 ⇄ base 2 ⇄ base 16, sur 8 bits.</p>
+
+  <article class="exo" id="a0">
+    <div class="exo-bar"><span class="exo-num">A·0</span><span class="exo-title">QCM : base 10 → base 2 (8 bits)</span><span class="badge easy">Débutant</span></div>
+    <div class="exo-body">
+      <p class="enonce">Coche la bonne écriture binaire pour chaque nombre.</p>
+      <div id="a0-mount"></div>
+    </div>
+  </article>
+
+  <article class="exo" id="a1">
+    <div class="exo-bar"><span class="exo-num">A·1</span><span class="exo-title">Convertir en binaire sur 8 bits</span><span class="badge easy">Débutant</span></div>
+    <div class="exo-body">
+      <p class="enonce">Convertis chaque nombre décimal en binaire sur 8 bits. Écris les 8 bits, en complétant avec des 0 à gauche si besoin.</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Décompose le nombre en puissances de 2 décroissantes : 128, 64, 32, 16, 8, 4, 2, 1.</div>
+          <div class="hint-step">2️⃣ Pour chaque puissance, écris 1 si elle "rentre" dans ce qu'il reste, sinon 0 — puis soustrais-la.</div>
+        </div>
+      </div>
+      <div id="a1-mount"></div>
+    </div>
+  </article>
+
+  <article class="exo" id="a2">
+    <div class="exo-bar"><span class="exo-num">A·2</span><span class="exo-title">Convertir en base 10</span><span class="badge easy">Débutant</span></div>
+    <div class="exo-body">
+      <p class="enonce">Convertis chaque nombre binaire en base 10.</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Additionne les puissances de 2 correspondant aux bits à 1 (poids fort à gauche : 128,64,32,…,1).</div>
+        </div>
+      </div>
+      <div id="a2-mount"></div>
+    </div>
+  </article>
+
+  <article class="exo" id="a3">
+    <div class="exo-bar"><span class="exo-num">A·3</span><span class="exo-title">Base 2 → base 16</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Convertis chaque nombre binaire en hexadécimal (base 16).</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Regroupe les bits par paquets de 4 en partant de la droite (complète le dernier paquet avec des 0 à gauche si besoin).</div>
+          <div class="hint-step">2️⃣ Convertis chaque paquet de 4 bits en un chiffre hexadécimal (0-9, puis A=10 … F=15).</div>
+        </div>
+      </div>
+      <div id="a3-mount"></div>
+    </div>
+  </article>
+
+  <article class="exo" id="a4">
+    <div class="exo-bar"><span class="exo-num">A·4</span><span class="exo-title">Base 16 → base 10</span><span class="badge easy">Débutant</span></div>
+    <div class="exo-body">
+      <p class="enonce">Convertis chaque nombre hexadécimal en base 10.</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Multiplie chaque chiffre hexadécimal par la puissance de 16 correspondant à sa position, puis additionne.</div>
+        </div>
+      </div>
+      <div id="a4-mount"></div>
+    </div>
+  </article>
+
+  <article class="exo" id="a5">
+    <div class="exo-bar"><span class="exo-num">A·5</span><span class="exo-title">Vrai / Faux : base 16 → base 10</span><span class="badge easy">Débutant</span></div>
+    <div class="exo-body">
+      <p class="enonce">Pour chaque égalité, dis si elle est vraie ou fausse. La correction s'affiche après ta réponse.</p>
+      <div id="a5-mount"></div>
+    </div>
+  </article>
+
+  <article class="exo" id="amini">
+    <div class="exo-bar"><span class="exo-num">A·bonus</span><span class="exo-title">Un élève a converti ces binaires en hexadécimal — a-t-il eu juste ?</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Clique sur ta réponse (Correct / Faux), puis vérifie avec la conversion détaillée.</p>
+      <table class="corr-table">
+        <thead><tr><th>Binaire</th><th>Réponse de l'élève</th><th>Ton avis</th></tr></thead>
+        <tbody id="a-mini-mount"></tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<!-- ===================================================== PARTIE B ===================================================== -->
+<section id="partieB">
+  <h2><span class="num">B</span> Complément à 2 (entiers signés, 8 bits)</h2>
+  <p class="section-desc">Encoder un négatif, lire un octet signé, trouver l'opposé.</p>
+
+  <article class="exo" id="b1">
+    <div class="exo-bar"><span class="exo-num">B·1</span><span class="exo-title">Encoder en complément à 2 sur 8 bits</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Écris chaque nombre négatif en complément à 2 sur 8 bits.</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Écris la valeur absolue en binaire sur 8 bits.</div>
+          <div class="hint-step">2️⃣ Inverse tous les bits (0↔1), puis ajoute 1 au résultat.</div>
+        </div>
+      </div>
+      <div id="b1-mount"></div>
+    </div>
+  </article>
+
+  <article class="exo" id="b2">
+    <div class="exo-bar"><span class="exo-num">B·2</span><span class="exo-title">Lire la valeur d'un octet signé</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Chaque octet est un entier signé en complément à 2. Donne sa valeur en base 10.</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Si le bit de poids fort est 0, lis directement la valeur non signée.</div>
+          <div class="hint-step">2️⃣ Si le bit de poids fort est 1 : calcule la valeur non signée, puis soustrais 256.</div>
+        </div>
+      </div>
+      <div id="b2-mount"></div>
+    </div>
+  </article>
+
+  <article class="exo" id="b3">
+    <div class="exo-bar"><span class="exo-num">B·3</span><span class="exo-title">Trouver l'opposé (−x)</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Méthode attendue : inversion des bits, puis +1.</p>
+      <div id="b3-mount"></div>
+    </div>
+  </article>
+</section>
+
+<!-- ===================================================== PARTIE C ===================================================== -->
+<section id="partieC">
+  <h2><span class="num">C</span> Additions binaires et overflow</h2>
+  <p class="section-desc">Additionner sur 8 bits, et repérer le dépassement.</p>
+
+  <article class="exo" id="c1">
+    <div class="exo-bar"><span class="exo-num">C·1</span><span class="exo-title">Additions non signées (8 bits)</span><span class="badge easy">Débutant</span></div>
+    <div class="exo-body">
+      <p class="enonce">Réponds en binaire (0 et 1 uniquement).</p>
+      <div id="c1-mount"></div>
+    </div>
+  </article>
+
+  <article class="exo" id="c2">
+    <div class="exo-bar"><span class="exo-num">C·2</span><span class="exo-title">Additions signées (complément à 2)</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Donne le résultat en binaire, puis sa valeur décimale signée.</p>
+      <div id="c2-mount"></div>
+    </div>
+  </article>
+
+  <article class="exo" id="c3">
+    <div class="exo-bar"><span class="exo-num">C·3</span><span class="exo-title">Y a-t-il overflow ?</span><span class="badge hard">Avancé</span></div>
+    <div class="exo-body">
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Règle : overflow ⇔ les deux opérandes ont le même signe ET le résultat a un signe différent.</div>
+          <div class="hint-step">2️⃣ Si les deux opérandes ont des signes différents, l'overflow est impossible.</div>
+        </div>
+      </div>
+      <div id="c3-mount"></div>
+    </div>
+  </article>
+</section>
+
+<!-- ===================================================== PARTIE D ===================================================== -->
+<section id="partieD">
+  <h2><span class="num">D</span> Vrai ou faux ? Erreurs d'élèves</h2>
+  <p class="section-desc">Des élèves affirment ceci — ont-ils raison ?</p>
+  <article class="exo" id="d1">
+    <div class="exo-bar"><span class="exo-num">D·1</span><span class="exo-title">Corriger les affirmations</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Pour chaque affirmation, clique sur Vrai ou Faux. Lis ensuite la correction.</p>
+      <div id="d-mount"></div>
+    </div>
+  </article>
+</section>
+
+<!-- ===================================================== PARTIE E ===================================================== -->
+<section id="partieE">
+  <h2><span class="num">E</span> Problèmes de raisonnement</h2>
+  <p class="section-desc">Les limites du système, et un octet mystère.</p>
+
+  <article class="exo" id="e1">
+    <div class="exo-bar"><span class="exo-num">E·1</span><span class="exo-title">Limites du système (8 bits signés)</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Réponds aux deux questions sur les entiers signés codés sur 8 bits. Explique ensuite la dernière question avec tes mots.</p>
+      <div id="e1-mount"></div>
+      <div class="q-item">
+        <p class="label">Pourquoi dit-on que le minimum (−128) n'a pas d'opposé représentable sur 8 bits ?</p>
+        <textarea class="ansval explication" rows="3" placeholder="Explique avec tes mots…" data-reponse data-question="E1 · Pourquoi dit-on que le minimum (−128) n'a pas d'opposé représentable sur 8 bits ?"></textarea>
+        <button class="reveal-link" onclick="toggleReveal('e1-rev')">Voir une piste de réponse</button>
+        <div class="correction-inline correction" id="e1-rev">Son opposé mathématique serait +128, mais la valeur maximale représentable sur 8 bits signés est 127. Il faudrait 9 bits pour coder +128, donc −128 est le seul entier de l'intervalle qui n'a pas d'opposé dans ce même intervalle.</div>
+      </div>
+    </div>
+  </article>
+
+  <article class="exo" id="e2">
+    <div class="exo-bar"><span class="exo-num">E·2</span><span class="exo-title">Analyse d'un octet inconnu : <code class="inl">10101100</code></span><span class="badge hard">Avancé</span></div>
+    <div class="exo-body">
+      <p class="enonce">Interprète l'octet 10101100 de deux façons différentes. Explique ensuite pourquoi c'est possible.</p>
+      <div id="e2-mount"></div>
+      <div class="q-item">
+        <p class="label">Pourquoi le même octet peut-il représenter deux valeurs différentes ?</p>
+        <textarea class="ansval explication" rows="3" placeholder="Explique avec tes mots…" data-reponse data-question="E2 · Pourquoi le même octet peut-il représenter deux valeurs différentes ?"></textarea>
+        <button class="reveal-link" onclick="toggleReveal('e2-rev')">Voir une piste de réponse</button>
+        <div class="correction-inline correction" id="e2-rev">L'ordinateur ne stocke que des bits, sans "savoir" ce qu'ils représentent. C'est le programme (ou le type de la variable) qui décide comment les interpréter : en non signé, ou en signé (complément à 2). Le bit de poids fort ne prend un sens de "signe" que si on choisit cette interprétation.</div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- ===================================================== PARTIE F ===================================================== -->
+<section id="partieF">
+  <h2><span class="num">F</span> Programmation Python</h2>
+  <p class="section-desc">Écris le code demandé dans la cellule, puis clique sur « Exécuter » pour lancer les tests automatiques.</p>
+
+  <article class="exo" id="f1">
+    <div class="exo-bar"><span class="exo-num">F·1</span><span class="exo-title">complement(b)</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Écrire une fonction <code class="inl">complement(b)</code> qui calcule le complément à 2 d'un nombre binaire donné sous la forme d'une liste <code class="inl">b</code> (des 0 et des 1). Elle renvoie une nouvelle liste, de même taille.</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Construis d'abord la liste inversée (chaque 0 devient 1, chaque 1 devient 0).</div>
+          <div class="hint-step">2️⃣ Ajoute ensuite 1 en partant de la fin de la liste (indice le plus à droite), en gérant la retenue comme une addition posée.</div>
+        </div>
+      </div>
+    </div>
+    <div class="cell" data-cell data-tests="f1">
+      <div class="cell-head"><span class="tag-label"><span class="dot"></span>Python</span><button class="run-btn">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">def complement(b):
+    # b est une liste comme [0,0,0,0,1,0,1,0]
+    # ecris ton code ici
+    pass
+
+print(complement([0,0,0,0,1,0,1,0]))   # attendu : [1, 1, 1, 1, 0, 1, 1, 0]
+print(complement([0,0,0,0,0,0,0,1]))   # attendu : [1, 1, 1, 1, 1, 1, 1, 1]</textarea>
+      <pre class="out"></pre>
+    </div>
+  </article>
+
+  <article class="exo" id="f2">
+    <div class="exo-bar"><span class="exo-num">F·2</span><span class="exo-title">binaire(n)</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Écrire une fonction <code class="inl">binaire(n)</code> qui convertit un entier <code class="inl">n</code> (entre 0 et 255) en binaire, sous la forme d'un tableau de 8 cases, le bit de poids <strong>faible en case 0</strong>.</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Utilise <code class="inl">n % 2</code> pour obtenir le bit de poids faible, puis <code class="inl">n // 2</code> pour passer au bit suivant.</div>
+          <div class="hint-step">2️⃣ Répète l'opération 8 fois en ajoutant chaque bit obtenu à la liste.</div>
+        </div>
+      </div>
+    </div>
+    <div class="cell" data-cell data-tests="f2">
+      <div class="cell-head"><span class="tag-label"><span class="dot"></span>Python</span><button class="run-btn">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">def binaire(n):
+    # renvoie une liste de 8 elements (0 ou 1), bit de poids faible en indice 0
+    pass
+
+print(binaire(14))    # attendu : [0, 1, 1, 1, 0, 0, 0, 0]
+print(binaire(255))   # attendu : [1, 1, 1, 1, 1, 1, 1, 1]</textarea>
+      <pre class="out"></pre>
+    </div>
+  </article>
+
+  <article class="exo" id="f3">
+    <div class="exo-bar"><span class="exo-num">F·3</span><span class="exo-title">entier(b)</span><span class="badge medium">Intermédiaire</span></div>
+    <div class="exo-body">
+      <p class="enonce">Écrire une fonction <code class="inl">entier(b)</code> qui fait l'inverse : elle convertit un tableau binaire <code class="inl">b</code> (bit de poids faible en case 0, nombre positif) en un entier décimal.</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Chaque case <code class="inl">i</code> pèse <code class="inl">2**i</code>.</div>
+          <div class="hint-step">2️⃣ Additionne <code class="inl">b[i] * (2**i)</code> pour tous les indices.</div>
+        </div>
+      </div>
+    </div>
+    <div class="cell" data-cell data-tests="f3">
+      <div class="cell-head"><span class="tag-label"><span class="dot"></span>Python</span><button class="run-btn">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">def entier(b):
+    # b est une liste comme [0,1,1,1,0,0,0,0], bit de poids faible en indice 0
+    pass
+
+print(entier([0,1,1,1,0,0,0,0]))   # attendu : 14
+print(entier([1,1,1,1,1,1,1,1]))   # attendu : 255</textarea>
+      <pre class="out"></pre>
+    </div>
+  </article>
+
+  <article class="exo" id="f4">
+    <div class="exo-bar"><span class="exo-num">F·4</span><span class="exo-title">evalue(t, b)</span><span class="badge hard">Avancé</span></div>
+    <div class="exo-body">
+      <p class="enonce">Écrire une fonction <code class="inl">evalue(t, b)</code> qui renvoie la valeur du nombre, en base <code class="inl">b</code>, dont les chiffres sont contenus dans le tableau <code class="inl">t</code> (du plus significatif au moins significatif). Exemple : <code class="inl">evalue([9,8,7], 10)</code> doit renvoyer <code class="inl">987</code>.</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Parcours les chiffres de gauche à droite : à chaque étape, multiplie le total actuel par <code class="inl">b</code> avant d'ajouter le chiffre suivant.</div>
+        </div>
+      </div>
+    </div>
+    <div class="cell" data-cell data-tests="f4">
+      <div class="cell-head"><span class="tag-label"><span class="dot"></span>Python</span><button class="run-btn">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">def evalue(t, b):
+    # t = [9,8,7], b = 10  ->  987
+    pass
+
+print(evalue([9,8,7], 10))   # attendu : 987
+print(evalue([1,0,1,0], 2))  # attendu : 10</textarea>
+      <pre class="out"></pre>
+    </div>
+  </article>
+
+  <article class="exo" id="f5">
+    <div class="exo-bar"><span class="exo-num">F·5</span><span class="exo-title">Trace de programme (C++ → Python)</span><span class="badge hard">Avancé</span></div>
+    <div class="exo-body">
+      <p class="enonce">Ce code est écrit en C++. <code class="inl">short int</code> désigne des entiers signés codés sur <strong>deux octets</strong> (16 bits, donc de −32768 à 32767).</p>
+      <div class="cpp-box">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+  short int a = 32700;
+  while (a &gt; 0) {
+    a++;
+  }
+  short int b = a - 1;
+  cout&lt;&lt;"b = "&lt;&lt;b&lt;&lt;endl;
+  cout&lt;&lt;"a = "&lt;&lt;a&lt;&lt;endl;
+  return 0;
+}</div>
+      <p class="enonce">Traduis ce programme en Python ci-dessous (utilise une boucle <code class="inl">while</code>, et simule le dépassement sur 16 bits toi-même — Python n'a pas cette limite nativement), puis exécute-le pour observer ce qui se passe.</p>
+      <div class="hint-box">
+        <button class="hint-toggle">💡 Voir un indice</button>
+        <div class="hint-steps">
+          <div class="hint-step">1️⃣ Sur 16 bits signés, le maximum est 32767. Dès que la valeur le dépasse, elle "boucle" vers −32768.</div>
+          <div class="hint-step">2️⃣ Une astuce pour simuler ce dépassement en Python : <code class="inl">((x + 32768) % 65536) - 32768</code>.</div>
+        </div>
+      </div>
+    </div>
+    <div class="cell" data-cell>
+      <div class="cell-head"><span class="tag-label"><span class="dot"></span>Python</span><button class="run-btn">Exécuter</button></div>
+      <textarea class="code" spellcheck="false">def wrap16(x):
+    # simule un short int : ramene x entre -32768 et 32767
+    return ((x + 32768) % 65536) - 32768
+
+a = 32700
+# traduis la boucle while du programme C++ (utilise wrap16 a chaque calcul)
+
+# puis calcule b et affiche b et a
+</textarea>
+      <pre class="out"></pre>
+    </div>
+    <div class="exo-body" style="padding-top:0">
+      <button class="reveal-link" onclick="toggleReveal('f5-rev')">Voir la solution et l'explication</button>
+      <div class="correction-inline correction" id="f5-rev"><pre class="sol-code">def wrap16(x):
+    return ((x + 32768) % 65536) - 32768
+
+a = 32700
+while a &gt; 0:
+    a = wrap16(a + 1)
+b = wrap16(a - 1)
+print("b =", b)
+print("a =", a)</pre>Sur 16 bits signés, la valeur maximale est <strong>32767</strong>. Dès que <code class="inl">a</code> dépasse 32767, il y a overflow et <code class="inl">a</code> redevient très négatif (il "boucle" à −32768). La boucle <code class="inl">while (a &gt; 0)</code> ne s'arrête donc pas au moment où l'on pourrait le croire : elle continue jusqu'à ce que l'overflow rende <code class="inl">a</code> négatif ou nul. C'est le même phénomène qui a causé le bug du vol Ariane 5. Résultat attendu : <code class="inl">a = -32768</code>, <code class="inl">b = 32767</code>.</div>
+    </div>
+  </article>
+</section>
+
+<footer>
+  <p><strong>Pour aller plus loin :</strong> convertisseur binaire/hexadécimal en ligne · Python Tutor (visualiser l'exécution pas à pas).</p>
+  <p class="mono-n" style="font-size:17px; margin-top:14px"><span>N</span><span>a</span><span>dtech</span> · NSI · Représentation des entiers · Exercices</p>
+</footer>
+</main>
+</div>
+
+<script>
+/* =========================================================================
+   Parsing flexible des réponses
+   ========================================================================= */
+function parseFlexBin(str){
+  const s=(str||'').trim().toLowerCase().replace(/\s+/g,'').replace(/^0b/,'');
+  if(s==='' || !/^[01]+$/.test(s)) return NaN;
+  return parseInt(s,2);
+}
+function parseFlexHex(str){
+  const s=(str||'').trim().toUpperCase().replace(/\s+/g,'').replace(/^0X/,'');
+  if(s==='' || !/^[0-9A-F]+$/.test(s)) return NaN;
+  return parseInt(s,16);
+}
+function parseFlexDec(str){
+  const s=(str||'').trim().replace(/\s+/g,'').replace('−','-');
+  if(s==='' || !/^-?\d+$/.test(s)) return NaN;
+  return parseInt(s,10);
+}
+const PARSERS={bin:parseFlexBin, hex:parseFlexHex, dec:parseFlexDec};
+const HINTS={bin:'Réponds en binaire (0 et 1).', hex:'Réponds en hexadécimal (ex: 4A).', dec:'Réponds avec un nombre décimal.'};
+
+/* =========================================================================
+   Progression
+   ========================================================================= */
+const progressState={};
+function markProgress(id,ok){ progressState[id]=ok; updateProgressBar(); }
+function updateProgressBar(){
+  const ids=Object.keys(progressState);
+  const doneOk=ids.filter(k=>progressState[k]).length;
+  const totalCheckable = document.querySelectorAll('[data-checkable]').length;
+  document.getElementById('progFill').style.width = Math.min(100, Math.round((ids.length/Math.max(totalCheckable,1))*100))+"%";
+  document.getElementById('progLabel').textContent = `${ids.length} / ${totalCheckable} questions vérifiées · ${doneOk} correcte(s)`;
+}
+
+/* =========================================================================
+   Rendu générique d'un exercice "réponse ouverte"
+   ========================================================================= */
+function scratchBlock(id){
+  return `<div class="scratch-wrap">
+      <div class="scratch-toolbar"><span>✏️ ta démarche (à la souris)</span><button type="button" onclick="clearScratch('${id}')">Effacer</button></div>
+      <canvas class="scratch-canvas" id="${id}"></canvas>
+    </div>`;
+}
+function renderOpenList(mountId, items, withScratch){
+  const mount=document.getElementById(mountId);
+  items.forEach(it=>{
+    const div=document.createElement('div');
+    div.className='q-item'; div.setAttribute('data-checkable','1');
+    const scratchHtml = withScratch ? scratchBlock(it.id+'-scratch') : '';
+    if(it.expectedBin!==undefined){
+      div.innerHTML=`<p class="label">${it.prompt}</p>
+        <div class="answer-row">
+          <input type="text" class="ansval" id="${it.id}-bin" placeholder="résultat en binaire" data-reponse data-question="${it.id.toUpperCase()} · ${it.prompt} (binaire)">
+          <input type="text" class="ansval" id="${it.id}-dec" placeholder="valeur décimale signée" data-reponse data-question="${it.id.toUpperCase()} · ${it.prompt} (décimal)">
+          <button class="chk-btn" onclick="checkDouble('${it.id}','${it.expectedBin}',${it.expectedDec})">Vérifier</button>
+          <span class="status-icon" id="${it.id}-icon"></span>
+        </div>
+        <div class="feedback" id="${it.id}-fb"></div>
+        ${scratchHtml}`;
+    } else {
+      div.innerHTML=`<p class="label">${it.prompt}</p>
+        <div class="answer-row">
+          <input type="text" class="ansval" id="${it.id}" placeholder="ta réponse" data-reponse data-question="${it.id.toUpperCase()} · ${it.prompt}">
+          <button class="chk-btn" onclick="checkItem('${it.id}','${it.expected}','${it.kind}')">Vérifier</button>
+          <span class="status-icon" id="${it.id}-icon"></span>
+        </div>
+        <div class="feedback" id="${it.id}-fb"></div>
+        ${scratchHtml}`;
+    }
+    mount.appendChild(div);
+  });
+  if(withScratch){ items.forEach(it=>initScratch(it.id+'-scratch')); }
+}
+
+/* =========================================================================
+   Tableau à main levée (démarche) — dessin à la souris / au doigt
+   ========================================================================= */
+const scratchPads={};
+function initScratch(id){
+  const canvas=document.getElementById(id);
+  if(!canvas) return;
+  function fit(){
+    const ratio=window.devicePixelRatio||1;
+    const rect=canvas.getBoundingClientRect();
+    if(rect.width===0) return;
+    // Garde le dessin déjà fait quand la taille change.
+    let copie=null;
+    if(canvas.width>0 && canvas.height>0){
+      copie=document.createElement('canvas'); copie.width=canvas.width; copie.height=canvas.height;
+      copie.getContext('2d').drawImage(canvas,0,0);
+    }
+    canvas.width=rect.width*ratio; canvas.height=rect.height*ratio;
+    const ctx=canvas.getContext('2d');
+    if(copie) ctx.drawImage(copie,0,0);
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#2b3a55'; ctx.lineWidth=2.2;
+  }
+  fit();
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(canvas);
+  const ctx=canvas.getContext('2d');
+  let drawing=false, lastX=0, lastY=0;
+  function pos(e){
+    const rect=canvas.getBoundingClientRect();
+    const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+    return [cx,cy];
+  }
+  function start(e){ e.preventDefault(); drawing=true; [lastX,lastY]=pos(e); }
+  function move(e){
+    if(!drawing) return;
+    e.preventDefault();
+    const [x,y]=pos(e);
+    ctx.beginPath(); ctx.moveTo(lastX,lastY); ctx.lineTo(x,y); ctx.stroke();
+    [lastX,lastY]=[x,y];
+  }
+  function end(){ drawing=false; }
+  canvas.addEventListener('mousedown',start);
+  canvas.addEventListener('mousemove',move);
+  window.addEventListener('mouseup',end);
+  canvas.addEventListener('touchstart',start,{passive:false});
+  canvas.addEventListener('touchmove',move,{passive:false});
+  canvas.addEventListener('touchend',end);
+  scratchPads[id]=canvas;
+}
+function clearScratch(id){
+  const canvas=document.getElementById(id);
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+function checkItem(id, expected, kind){
+  const input=document.getElementById(id);
+  const icon=document.getElementById(id+'-icon');
+  const fb=document.getElementById(id+'-fb');
+  const parser=PARSERS[kind];
+  const val=parser(input.value);
+  const exp = kind==='dec' ? parseInt(expected,10) : parser(expected);
+  if(isNaN(val)){ icon.textContent='⚠️'; fb.textContent=HINTS[kind]; fb.className='feedback'; return; }
+  if(val===exp){ icon.textContent='✅'; fb.textContent='Correct !'; fb.className='feedback ok'; markProgress(id,true); }
+  else { icon.textContent='❌'; fb.textContent='Pas tout à fait — réessaie.'; fb.className='feedback err'; markProgress(id,false); }
+}
+function checkDouble(id, expectedBin, expectedDec){
+  const binIn=document.getElementById(id+'-bin');
+  const decIn=document.getElementById(id+'-dec');
+  const icon=document.getElementById(id+'-icon');
+  const fb=document.getElementById(id+'-fb');
+  const vBin=parseFlexBin(binIn.value);
+  const vDec=parseFlexDec(decIn.value);
+  const eBin=parseFlexBin(expectedBin);
+  if(isNaN(vBin)||isNaN(vDec)){ icon.textContent='⚠️'; fb.textContent='Complète les deux champs (binaire puis décimal).'; fb.className='feedback'; return; }
+  const ok = (vBin===eBin) && (vDec===expectedDec);
+  if(ok){ icon.textContent='✅'; fb.textContent='Correct !'; fb.className='feedback ok'; markProgress(id,true); }
+  else { icon.textContent='❌'; fb.textContent=`Pas tout à fait — attendu : ${expectedBin} (soit ${expectedDec} en décimal signé).`; fb.className='feedback err'; markProgress(id,false); }
+}
+
+/* =========================================================================
+   QCM générique
+   ========================================================================= */
+function renderMCQList(mountId, items){
+  const mount=document.getElementById(mountId);
+  items.forEach(q=>{
+    const div=document.createElement('div');
+    div.className='q-item'; div.setAttribute('data-checkable','1');
+    const optsHtml=q.options.map(o=>`<button data-id="${o.id}">${o.label}</button>`).join('');
+    div.innerHTML=`<p class="label">${q.label}</p>
+      <input type="hidden" data-reponse data-question="${q.id.toUpperCase()} · ${q.label}">
+      <div class="mcq-choice" id="${q.id}-choice">${optsHtml}</div>
+      <div class="feedback" id="${q.id}-fb"></div>`;
+    mount.appendChild(div);
+    const btns=div.querySelectorAll('.mcq-choice button');
+    btns.forEach(b=>{
+      b.onclick=()=>{
+        btns.forEach(x=>x.classList.remove('selected','correct','incorrect'));
+        b.classList.add('selected');
+        div.querySelector('[data-reponse]').value=b.textContent;
+        const fb=div.querySelector('.feedback');
+        if(b.dataset.id===q.correctId){
+          b.classList.add('correct'); fb.textContent='Correct !'; fb.className='feedback ok'; markProgress(q.id,true);
+        } else {
+          b.classList.add('incorrect');
+          btns.forEach(x=>{if(x.dataset.id===q.correctId)x.classList.add('correct');});
+          fb.textContent='Pas tout à fait.'; fb.className='feedback err'; markProgress(q.id,false);
+        }
+      };
+    });
+  });
+}
+
+/* =========================================================================
+   Vrai / Faux avec correction toujours affichée
+   ========================================================================= */
+function renderVF(mountId, items){
+  const mount=document.getElementById(mountId);
+  items.forEach((it,i)=>{
+    const div=document.createElement('div');
+    div.className='q-item'; div.setAttribute('data-checkable','1');
+    div.innerHTML=`<p class="label">${i+1}. « ${it.statement} »</p>
+      <input type="hidden" data-reponse data-question="${it.id.toUpperCase()} · « ${it.statement} »">
+      <div class="vf-row">
+        <button data-v="true">Vrai</button>
+        <button data-v="false">Faux</button>
+      </div>
+      <div class="correction-inline" id="${it.id}-corr">${it.correction}</div>`;
+    mount.appendChild(div);
+    const btns=div.querySelectorAll('.vf-row button');
+    const corr=div.querySelector('.correction-inline');
+    btns.forEach(b=>{
+      b.onclick=()=>{
+        btns.forEach(x=>x.classList.remove('correct','incorrect'));
+        div.querySelector('[data-reponse]').value=b.textContent;
+        const chosen = b.dataset.v==='true';
+        if(chosen===it.correct){ b.classList.add('correct'); markProgress(it.id,true); }
+        else {
+          b.classList.add('incorrect');
+          btns.forEach(x=>{ if((x.dataset.v==='true')===it.correct) x.classList.add('correct'); });
+          markProgress(it.id,false);
+        }
+        corr.classList.add('show');
+      };
+    });
+  });
+}
+
+/* =========================================================================
+   Overflow oui/non
+   ========================================================================= */
+function renderOverflow(mountId, items){
+  const mount=document.getElementById(mountId);
+  items.forEach((it,i)=>{
+    const div=document.createElement('div');
+    div.className='q-item'; div.setAttribute('data-checkable','1');
+    div.innerHTML=`<p class="label">${i+1}. <code class="inl">${it.a}</code> + <code class="inl">${it.b}</code></p>
+      <input type="hidden" data-reponse data-question="${it.id.toUpperCase()} · ${it.a} + ${it.b} (overflow ?)">
+      <div class="vf-row">
+        <button data-v="true">Overflow</button>
+        <button data-v="false">Pas overflow</button>
+      </div>
+      <div class="correction-inline" id="${it.id}-corr">${it.justification}</div>`;
+    mount.appendChild(div);
+    const btns=div.querySelectorAll('.vf-row button');
+    const corr=div.querySelector('.correction-inline');
+    btns.forEach(b=>{
+      b.onclick=()=>{
+        btns.forEach(x=>x.classList.remove('correct','incorrect'));
+        div.querySelector('[data-reponse]').value=b.textContent;
+        const chosen=b.dataset.v==='true';
+        if(chosen===it.overflow){ b.classList.add('correct'); markProgress(it.id,true); }
+        else {
+          b.classList.add('incorrect');
+          btns.forEach(x=>{ if((x.dataset.v==='true')===it.overflow) x.classList.add('correct'); });
+          markProgress(it.id,false);
+        }
+        corr.classList.add('show');
+      };
+    });
+  });
+}
+function toggleReveal(id){
+  const el=document.getElementById(id);
+  if(!el.textContent.trim()) el.textContent='🔒 Masqué par le professeur pour le moment.';
+  el.classList.toggle('show');
+}
+
+/* =========================================================================
+   PARTIE A — data
+   ========================================================================= */
+renderMCQList('a0-mount', [
+  {id:'a0-1', label:'74 en binaire sur 8 bits :', correctId:'a', options:[
+    {id:'a', label:'01001010'},{id:'b', label:'01001100'},{id:'c', label:'01001011'}]},
+  {id:'a0-2', label:'200 en binaire sur 8 bits :', correctId:'b', options:[
+    {id:'a', label:'11001001'},{id:'b', label:'11001000'},{id:'c', label:'11001010'}]},
+  {id:'a0-3', label:'33 en binaire sur 8 bits :', correctId:'c', options:[
+    {id:'a', label:'00100011'},{id:'b', label:'00100101'},{id:'c', label:'00100001'}]},
+  {id:'a0-4', label:'151 en binaire sur 8 bits :', correctId:'a', options:[
+    {id:'a', label:'10010111'},{id:'b', label:'10011011'},{id:'c', label:'10011001'}]},
+]);
+
+renderOpenList('a1-mount', [
+  {id:'a1-1', prompt:'14 en binaire (8 bits) =', expected:'00001110', kind:'bin'},
+  {id:'a1-2', prompt:'218 en binaire (8 bits) =', expected:'11011010', kind:'bin'},
+  {id:'a1-3', prompt:'42 en binaire (8 bits) =', expected:'00101010', kind:'bin'},
+  {id:'a1-4', prompt:'57 en binaire (8 bits) =', expected:'00111001', kind:'bin'},
+  {id:'a1-5', prompt:'127 en binaire (8 bits) =', expected:'01111111', kind:'bin'},
+  {id:'a1-6', prompt:'250 en binaire (8 bits) =', expected:'11111010', kind:'bin'},
+], true);
+
+renderOpenList('a2-mount', [
+  {id:'a2-1', prompt:'10110101 en base 10 =', expected:'181', kind:'dec'},
+  {id:'a2-2', prompt:'10001000 en base 10 =', expected:'136', kind:'dec'},
+  {id:'a2-3', prompt:'01101110 en base 10 =', expected:'110', kind:'dec'},
+  {id:'a2-4', prompt:'11011110 en base 10 =', expected:'222', kind:'dec'},
+  {id:'a2-5', prompt:'01010010 en base 10 =', expected:'82', kind:'dec'},
+  {id:'a2-6', prompt:'1001010 en base 10 =', expected:'74', kind:'dec'},
+  {id:'a2-7', prompt:'11001101 en base 10 =', expected:'205', kind:'dec'},
+  {id:'a2-8', prompt:'10100011 en base 10 =', expected:'163', kind:'dec'},
+  {id:'a2-9', prompt:'00011110 en base 10 =', expected:'30', kind:'dec'},
+  {id:'a2-10', prompt:'11110000 en base 10 =', expected:'240', kind:'dec'},
+], true);
+
+renderOpenList('a3-mount', [
+  {id:'a3-1', prompt:'1001010 en hexadécimal =', expected:'4A', kind:'hex'},
+  {id:'a3-2', prompt:'100010001 en hexadécimal =', expected:'111', kind:'hex'},
+  {id:'a3-3', prompt:'1010010011110010 en hexadécimal =', expected:'A4F2', kind:'hex'},
+  {id:'a3-4', prompt:'111100001111 en hexadécimal =', expected:'F0F', kind:'hex'},
+], true);
+
+renderOpenList('a4-mount', [
+  {id:'a4-1', prompt:'BEEF en base 10 =', expected:'48879', kind:'dec'},
+  {id:'a4-2', prompt:'3A en base 10 =', expected:'58', kind:'dec'},
+  {id:'a4-3', prompt:'FF en base 10 =', expected:'255', kind:'dec'},
+  {id:'a4-4', prompt:'7C2 en base 10 =', expected:'1986', kind:'dec'},
+], true);
+
+renderVF('a5-mount', [
+  {id:'a5-1', statement:'4F = 79', correct:true, correction:'Vrai : 4×16 + 15 = 79.'},
+  {id:'a5-2', statement:'9A = 154', correct:true, correction:'Vrai : 9×16 + 10 = 154.'},
+  {id:'a5-3', statement:'C0 = 200', correct:false, correction:'Faux : C0 = 12×16 + 0 = 192 (et non 200).'},
+  {id:'a5-4', statement:'2B = 41', correct:false, correction:'Faux : 2B = 2×16 + 11 = 43 (et non 41).'},
+  {id:'a5-5', statement:'1E = 26', correct:false, correction:'Faux : 1E = 1×16 + 14 = 30 (et non 26).'},
+]);
+
+const miniHex=[
+  {bin:'11100101', eleve:'E5', correct:'E5'},
+  {bin:'1011011110', eleve:'2DE', correct:'2DE'},
+  {bin:'110011110000', eleve:'CF0', correct:'CF0'},
+  {bin:'1010011101010001', eleve:'A751', correct:'A751'},
+];
+(function(){
+  const tbody=document.getElementById('a-mini-mount');
+  miniHex.forEach((row,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="mono">${row.bin}</td><td class="mono">${row.eleve}</td>
+      <td>
+        <button class="chk-btn" style="padding:5px 9px; font-size:12px;" onclick="checkMini(this,${i})">Correct</button>
+        <button class="chk-btn" style="padding:5px 9px; font-size:12px;" onclick="checkMini(this,${i})">Faux</button>
+        <input type="hidden" id="mini-rep-${i}" data-reponse data-question="Bonus · ${row.bin} → ${row.eleve}">
+        <div class="feedback" id="mini-fb-${i}"></div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+})();
+function checkMini(btn, i){
+  const row=miniHex[i];
+  const said = btn.textContent.trim()==='Correct';
+  const actuallyRight = row.eleve.toUpperCase()===row.correct.toUpperCase();
+  const fb=document.getElementById('mini-fb-'+i);
+  document.getElementById('mini-rep-'+i).value=btn.textContent.trim();
+  if(said===actuallyRight){
+    fb.textContent = `✅ Exact — la vraie valeur hexadécimale est ${row.correct}.`;
+    fb.className='feedback ok';
+  } else {
+    fb.textContent = `❌ En fait, la vraie valeur hexadécimale est ${row.correct} (donc l'élève ${actuallyRight?'avait raison':'avait tort'}).`;
+    fb.className='feedback err';
+  }
+}
+
+/* =========================================================================
+   PARTIE B — data
+   ========================================================================= */
+renderOpenList('b1-mount', [
+  {id:'b1-1', prompt:'−12 en complément à 2 (8 bits) =', expected:'11110100', kind:'bin'},
+  {id:'b1-2', prompt:'−39 en complément à 2 (8 bits) =', expected:'11011001', kind:'bin'},
+  {id:'b1-3', prompt:'−7 en complément à 2 (8 bits) =', expected:'11111001', kind:'bin'},
+  {id:'b1-4', prompt:'−100 en complément à 2 (8 bits) =', expected:'10011100', kind:'bin'},
+  {id:'b1-5', prompt:'−64 en complément à 2 (8 bits) =', expected:'11000000', kind:'bin'},
+  {id:'b1-6', prompt:'−10 en complément à 2 (8 bits) =', expected:'11110110', kind:'bin'},
+  {id:'b1-7', prompt:'−42 en complément à 2 (8 bits) =', expected:'11010110', kind:'bin'},
+  {id:'b1-8', prompt:'−1 en complément à 2 (8 bits) =', expected:'11111111', kind:'bin'},
+  {id:'b1-9', prompt:'−128 en complément à 2 (8 bits) =', expected:'10000000', kind:'bin'},
+  {id:'b1-10', prompt:'−75 en complément à 2 (8 bits) =', expected:'10110101', kind:'bin'},
+]);
+
+renderOpenList('b2-mount', [
+  {id:'b2-1', prompt:'11010010 (octet signé) → valeur décimale =', expected:'-46', kind:'dec'},
+  {id:'b2-2', prompt:'11101101 (octet signé) → valeur décimale =', expected:'-19', kind:'dec'},
+  {id:'b2-3', prompt:'10000001 (octet signé) → valeur décimale =', expected:'-127', kind:'dec'},
+  {id:'b2-4', prompt:'11110000 (octet signé) → valeur décimale =', expected:'-16', kind:'dec'},
+  {id:'b2-5', prompt:'01111110 (octet signé) → valeur décimale =', expected:'126', kind:'dec'},
+  {id:'b2-6', prompt:'11100111 (octet signé) → valeur décimale =', expected:'-25', kind:'dec'},
+  {id:'b2-7', prompt:'11000001 (octet signé) → valeur décimale =', expected:'-63', kind:'dec'},
+  {id:'b2-8', prompt:'11111111 (octet signé) → valeur décimale =', expected:'-1', kind:'dec'},
+  {id:'b2-9', prompt:'10000000 (octet signé) → valeur décimale =', expected:'-128', kind:'dec'},
+  {id:'b2-10', prompt:'10110100 (octet signé) → valeur décimale =', expected:'-76', kind:'dec'},
+]);
+
+renderOpenList('b3-mount', [
+  {id:'b3-1', prompt:'Opposé (−x) de 00110101 =', expected:'11001011', kind:'bin'},
+  {id:'b3-2', prompt:'Opposé (−x) de 11110000 =', expected:'00010000', kind:'bin'},
+  {id:'b3-3', prompt:'Opposé (−x) de 00000001 =', expected:'11111111', kind:'bin'},
+  {id:'b3-4', prompt:'Opposé (−x) de 01111111 =', expected:'10000001', kind:'bin'},
+  {id:'b3-5', prompt:'Opposé (−x) de 10000001 =', expected:'01111111', kind:'bin'},
+]);
+
+/* =========================================================================
+   PARTIE C — data
+   ========================================================================= */
+renderOpenList('c1-mount', [
+  {id:'c1-1', prompt:'00110101 + 00001111 =', expected:'01000100', kind:'bin'},
+  {id:'c1-2', prompt:'01010110 + 00100010 =', expected:'01111000', kind:'bin'},
+  {id:'c1-3', prompt:'10010100 + 00010011 =', expected:'10100111', kind:'bin'},
+  {id:'c1-4', prompt:'00010110 + 00001001 =', expected:'00011111', kind:'bin'},
+  {id:'c1-5', prompt:'00100011 + 00011100 =', expected:'00111111', kind:'bin'},
+  {id:'c1-6', prompt:'01010000 + 00001111 =', expected:'01011111', kind:'bin'},
+]);
+
+renderOpenList('c2-mount', [
+  {id:'c2-1', prompt:'01100110 + 11101100 =', expectedBin:'01010010', expectedDec:82},
+  {id:'c2-2', prompt:'10000000 + 11111111 =', expectedBin:'01111111', expectedDec:127},
+  {id:'c2-3', prompt:'11110000 + 00010000 =', expectedBin:'00000000', expectedDec:0},
+  {id:'c2-4', prompt:'10101010 + 01010110 =', expectedBin:'00000000', expectedDec:0},
+  {id:'c2-5', prompt:'01101000 + 11110100 =', expectedBin:'01011100', expectedDec:92},
+  {id:'c2-6', prompt:'10000001 + 10000001 =', expectedBin:'00000010', expectedDec:2},
+]);
+
+renderOverflow('c3-mount', [
+  {id:'c3-1', a:'01011000', b:'01011000', overflow:true, justification:'Overflow : deux positifs (88+88=176) donnent un résultat dont le bit de signe est 1 (interprété comme négatif) — impossible mathématiquement pour une somme de deux positifs.'},
+  {id:'c3-2', a:'00111100', b:'00111100', overflow:false, justification:'Pas d\'overflow : 60+60=120, qui reste dans l\'intervalle représentable [−128 ; 127].'},
+  {id:'c3-3', a:'10000000', b:'10000000', overflow:true, justification:'Overflow : deux négatifs (−128 + −128 = −256) sortent de l\'intervalle représentable ; le résultat binaire redevient positif (00000000), ce qui est impossible pour une somme de deux négatifs.'},
+  {id:'c3-4', a:'01111111', b:'00000001', overflow:true, justification:'Overflow classique : 127+1=128, qui dépasse le maximum représentable (127). Le résultat 10000000 est interprété comme −128.'},
+  {id:'c3-5', a:'11110000', b:'10000000', overflow:true, justification:'Overflow : deux négatifs (−16 + −128 = −144) sortent de l\'intervalle représentable [−128 ; 127].'},
+  {id:'c3-6', a:'01100000', b:'10011000', overflow:false, justification:'Pas d\'overflow : les deux opérandes ont des signes différents (un positif, un négatif). Un overflow ne peut jamais se produire dans ce cas.'},
+]);
+
+/* =========================================================================
+   PARTIE D — data
+   ========================================================================= */
+renderVF('d-mount', [
+  {id:'d-1', statement:'10000000 représente +128.', correct:false, correction:'Faux : sur 8 bits signés (complément à 2), le bit de poids fort indique le signe. 10000000 = −128, pas +128 (qui n\'est d\'ailleurs pas représentable sur 8 bits signés).'},
+  {id:'d-2', statement:'En complément à 2, 11111111 vaut +255.', correct:false, correction:'Faux : en interprétation signée, 11111111 vaut −1. +255 serait la valeur si on l\'interprétait en non signé — cela dépend du contexte.'},
+  {id:'d-3', statement:'11111111 + 00000001 = 00000000, donc aucun problème.', correct:false, correction:'Faux : le résultat "boucle" à 0, ce qui est justement le signe d\'un dépassement (overflow). En non signé, 255+1 devrait valoir 256, ce qui est impossible à coder sur 8 bits.'},
+  {id:'d-4', statement:'Pour trouver −x, il suffit d\'inverser les bits, pas besoin d\'ajouter 1.', correct:false, correction:'Faux : il manque le +1. La méthode correcte est « inversion de tous les bits, PUIS +1 ». Sans le +1, on n\'obtient pas le complément à 2 mais le « complément à 1 ».'},
+  {id:'d-5', statement:'On ne peut JAMAIS avoir overflow quand on additionne deux nombres négatifs.', correct:false, correction:'Faux : on peut au contraire avoir un overflow en additionnant deux négatifs (par exemple −128 + −1), si le résultat mathématique sort de l\'intervalle représentable [−128 ; 127].'},
+  {id:'d-6', statement:'Le binaire signé 01111111 + 00000001 donne 10000000, donc il n\'y a pas de problème.', correct:false, correction:'Faux : 127+1=128 dépasse la valeur maximale représentable (127) sur 8 bits signés. C\'est un overflow : le résultat 10000000 est interprété comme −128, ce qui est faux mathématiquement.'},
+]);
+
+/* =========================================================================
+   PARTIE E — data
+   ========================================================================= */
+renderOpenList('e1-mount', [
+  {id:'e1-1', prompt:'Le plus grand entier représentable sur 8 bits signés est :', expected:'127', kind:'dec'},
+  {id:'e1-2', prompt:'Le plus petit entier représentable sur 8 bits signés est :', expected:'-128', kind:'dec'},
+]);
+
+renderOpenList('e2-mount', [
+  {id:'e2-1', prompt:'Valeur si on interprète 10101100 en NON signé (0–255) :', expected:'172', kind:'dec'},
+  {id:'e2-2', prompt:'Valeur si on interprète 10101100 en SIGNÉ (complément à 2) :', expected:'-84', kind:'dec'},
+]);
+
+updateProgressBar();
+
+/* =========================================================================
+   PARTIE F — Skulpt : cellules de code + tests automatiques
+   ========================================================================= */
+const TESTS = {
+  f1: `
+try:
+    r1 = complement([0,0,0,0,1,0,1,0])
+    print("Test 1 (-10 sur 8 bits) :", "OK" if r1==[1,1,1,1,0,1,1,0] else "ECHEC (obtenu " + str(r1) + ", attendu [1,1,1,1,0,1,1,0])")
+except Exception as e:
+    print("Test 1 : ERREUR -", e)
+try:
+    r2 = complement([0,0,0,0,0,0,0,1])
+    print("Test 2 (-1 sur 8 bits) :", "OK" if r2==[1,1,1,1,1,1,1,1] else "ECHEC (obtenu " + str(r2) + ", attendu [1,1,1,1,1,1,1,1])")
+except Exception as e:
+    print("Test 2 : ERREUR -", e)
+`,
+  f2: `
+try:
+    r1 = binaire(14)
+    print("Test 1 (n=14) :", "OK" if r1==[0,1,1,1,0,0,0,0] else "ECHEC (obtenu " + str(r1) + ", attendu [0,1,1,1,0,0,0,0])")
+except Exception as e:
+    print("Test 1 : ERREUR -", e)
+try:
+    r2 = binaire(255)
+    print("Test 2 (n=255) :", "OK" if r2==[1,1,1,1,1,1,1,1] else "ECHEC (obtenu " + str(r2) + ", attendu [1,1,1,1,1,1,1,1])")
+except Exception as e:
+    print("Test 2 : ERREUR -", e)
+`,
+  f3: `
+try:
+    r1 = entier([0,1,1,1,0,0,0,0])
+    print("Test 1 :", "OK" if r1==14 else "ECHEC (obtenu " + str(r1) + ", attendu 14)")
+except Exception as e:
+    print("Test 1 : ERREUR -", e)
+try:
+    r2 = entier([1,1,1,1,1,1,1,1])
+    print("Test 2 :", "OK" if r2==255 else "ECHEC (obtenu " + str(r2) + ", attendu 255)")
+except Exception as e:
+    print("Test 2 : ERREUR -", e)
+try:
+    r3 = entier([0,0,0,0,0,0,0,1])
+    print("Test 3 :", "OK" if r3==128 else "ECHEC (obtenu " + str(r3) + ", attendu 128)")
+except Exception as e:
+    print("Test 3 : ERREUR -", e)
+`,
+  f4: `
+try:
+    r1 = evalue([9,8,7], 10)
+    print("Test 1 :", "OK" if r1==987 else "ECHEC (obtenu " + str(r1) + ", attendu 987)")
+except Exception as e:
+    print("Test 1 : ERREUR -", e)
+try:
+    r2 = evalue([1,0,1,0], 2)
+    print("Test 2 :", "OK" if r2==10 else "ECHEC (obtenu " + str(r2) + ", attendu 10)")
+except Exception as e:
+    print("Test 2 : ERREUR -", e)
+`
+};
+
+function builtinRead(x){
+  if(Sk.builtinFiles===undefined||Sk.builtinFiles["files"][x]===undefined) throw "File not found: '"+x+"'";
+  return Sk.builtinFiles["files"][x];
+}
+function runCell(cell){
+  const testKey = cell.dataset.tests;
+  const code = cell.querySelector('textarea.code').value + (testKey ? "\n" + TESTS[testKey] : "");
+  const out=cell.querySelector('.out'), btn=cell.querySelector('.run-btn');
+  out.classList.remove('err'); out.textContent=''; out.classList.add('show');
+  if(typeof Sk==='undefined'){ out.classList.add('err'); out.textContent="Le moteur Python n'a pas pu se charger (connexion internet requise)."; return; }
+  Sk.configure({
+    output:function(t){ out.textContent+=t; },
+    read:builtinRead,
+    inputfun:function(p){ return window.prompt(p||"Entrée :")||""; },
+    inputfunTakesPrompt:true,
+    __future__:Sk.python3,
+    execLimit:8000
+  });
+  btn.disabled=true; const lbl=btn.textContent; btn.textContent='…';
+  Sk.misceval.asyncToPromise(function(){ return Sk.importMainWithBody("<stdin>",false,code,true); })
+  .then(function(){
+    btn.disabled=false; btn.textContent=lbl;
+    if(!out.textContent) out.textContent="(aucune sortie — utilise print())";
+    if(testKey){ markProgress(cell.closest('.exo').id, out.textContent.indexOf('ECHEC')===-1 && out.textContent.indexOf('ERREUR')===-1); }
+  }, function(err){
+    btn.disabled=false; btn.textContent=lbl; out.classList.add('err'); out.textContent+="\n"+err.toString();
+    if(testKey){ markProgress(cell.closest('.exo').id, false); }
+  });
+}
+function initCells(){
+  document.querySelectorAll('[data-cell]').forEach(function(cell){
+    if(cell.dataset.inited) return;
+    cell.dataset.inited='1';
+    if(cell.dataset.tests){ cell.closest('.exo').setAttribute('data-checkable','1'); }
+    const ta=cell.querySelector('textarea.code');
+    ta.rows=Math.min(Math.max(ta.value.split('\n').length,3),24);
+    cell.querySelector('.run-btn').addEventListener('click',function(){ runCell(cell); });
+    ta.addEventListener('keydown',function(e){
+      if(e.key==='Tab'){ e.preventDefault(); const s=this.selectionStart,en=this.selectionEnd;
+        this.value=this.value.slice(0,s)+'    '+this.value.slice(en); this.selectionStart=this.selectionEnd=s+4; }
+    });
+  });
+  updateProgressBar();
+}
+initCells();
+
+/* Indices progressifs */
+document.querySelectorAll('.hint-box').forEach(function(box){
+  const steps=box.querySelectorAll('.hint-step'), btn=box.querySelector('.hint-toggle');
+  let shown=0;
+  btn.addEventListener('click',function(){
+    if(shown<steps.length){
+      steps[shown].classList.add('vis'); shown++;
+      if(shown>=steps.length){ btn.textContent='✅ Tous les indices affichés'; btn.style.borderColor='rgba(52,211,153,.4)'; btn.style.color='var(--ok)'; }
+      else { btn.textContent='💡 Indice suivant ('+shown+'/'+steps.length+')'; }
+    }
+  });
+});
+
+/* Thème jour/nuit */
+(function(){
+  const b=document.getElementById('themeToggle'); if(!b) return;
+  function apply(m){ if(m==='light'){document.body.classList.add('light'); b.textContent='☀️';} else {document.body.classList.remove('light'); b.textContent='🌙';} }
+  let saved=null; try{ saved=localStorage.getItem('nadtech-theme'); }catch(e){}
+  apply(saved==='light'?'light':'dark');
+  b.addEventListener('click',function(){ const l=!document.body.classList.contains('light'); apply(l?'light':'dark'); try{ localStorage.setItem('nadtech-theme', l?'light':'dark'); }catch(e){} });
+})();
+</script>
+</body>
+</html>

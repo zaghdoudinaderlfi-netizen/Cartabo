@@ -1,0 +1,16 @@
+node_modules
+.next
+# Keep environment variables out of version control
+.env
+
+/generated/prisma
+*.tsbuildinfo
+.tmp-pdf-test/
+.vercel
+.env*
+# Données personnelles d'élèves (exports Pronote) — jamais dans git, même privé
+/csv-eleves
+
+# Sujets PDF à transformer en cours (non publiés)
+sujets-pdf/*
+!sujets-pdf/.gitkeep

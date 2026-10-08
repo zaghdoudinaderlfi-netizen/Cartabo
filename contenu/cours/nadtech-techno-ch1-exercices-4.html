@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technologie · Chapitre 1 — Du bracelet connecté au smartphone (type brevet)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a31; --code:#0e1526; --ink:#e9eefb; --muted:#9aa7c2;
+  --cyan:#22d3ee; --violet:#8b5cf6; --pink:#ec4899; --ok:#34d399; --err:#fb7185; --amber:#f59e0b;
+  --line:rgba(255,255,255,.09); --glow:0 0 0 1px rgba(255,255,255,.04), 0 18px 40px -20px rgba(0,0,0,.7);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:
+    radial-gradient(1100px 600px at 80% -10%, rgba(139,92,246,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(34,211,238,.14), transparent 55%),
+    var(--bg);
+  color:var(--ink); font-family:'Nunito',system-ui,sans-serif; line-height:1.65;}
+.wrap{max-width:920px; margin:0 auto; padding:0 20px}
+header.hero{padding:48px 0 24px; border-bottom:1px solid var(--line); margin-bottom:20px}
+.kicker{display:inline-flex; align-items:center; gap:8px; font-family:'Space Grotesk',sans-serif; font-weight:600;
+  letter-spacing:.16em; text-transform:uppercase; font-size:12px; color:var(--cyan);
+  border:1px solid var(--line); padding:6px 12px; border-radius:999px; background:rgba(34,211,238,.06)}
+h1{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(26px,5vw,40px); line-height:1.1; margin:16px 0 8px}
+h1 .accent{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.lede{color:var(--muted); max-width:62ch; font-size:17px}
+.meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.chip{font-family:var(--mono); font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 11px}
+section{padding:26px 0; border-bottom:1px solid var(--line)}
+h2{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:23px; margin:0 0 6px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; scroll-margin-top:16px}
+h2 .num{font-family:var(--mono); font-size:13px; color:var(--violet); border:1px solid var(--line); border-radius:8px; padding:3px 9px; background:rgba(139,92,246,.08)}
+h3{font-family:'Space Grotesk',sans-serif; font-size:17px; margin:22px 0 8px; color:var(--ink)}
+p{margin:10px 0}
+.muted{color:var(--muted)}
+strong{color:var(--ink)}
+code.inl{font-family:var(--mono); font-size:.9em; background:rgba(255,255,255,.06); padding:2px 7px; border-radius:6px; color:#cfe6ff; border:1px solid var(--line)}
+ul{margin:10px 0; padding-left:22px}
+li{margin:4px 0}
+.enonce{background:rgba(255,255,255,.03); border:1px solid var(--line); border-left:3px solid var(--cyan); border-radius:0 10px 10px 0; padding:12px 16px; margin:14px 0}
+.note{display:flex; gap:12px; padding:13px 16px; border-radius:12px; background:rgba(245,158,11,.07); border:1px solid rgba(245,158,11,.25); margin:14px 0}
+.note .ico{font-size:18px} .note p{margin:0}
+
+/* Compétences */
+.competences{background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:6px 18px 14px; margin:16px 0; box-shadow:var(--glow)}
+.competences dl{margin:0}
+.competences dt{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--cyan); margin-top:12px}
+.competences dd{margin:2px 0 0; color:var(--muted); font-size:14px}
+
+/* Document d'accroche */
+.doc-texte{background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:4px 18px 16px; margin:16px 0; box-shadow:var(--glow)}
+.doc-texte h3{margin-top:14px}
+.doc-texte p{color:var(--muted); font-size:15px}
+/* Bandeau de photos du sujet : donne à voir l'objet avant de l'analyser */
+.photo-bandeau{display:block; width:100%; height:auto; border-radius:10px; margin:12px 0 4px; border:1px solid var(--line)}
+/* Petite photo de la résidence, posée dans le texte */
+.photo-mini{float:right; width:min(46%,260px); height:auto; border-radius:10px; margin:6px 0 12px 18px; border:1px solid var(--line); box-shadow:var(--glow)}
+.doc-texte::after{content:''; display:block; clear:both}
+@media(max-width:520px){ .photo-mini{float:none; display:block; width:100%; max-width:300px; margin:12px auto} }
+
+/* Image de référence (schéma authentique du document) */
+.doc-img{background:#fff; border-radius:14px; padding:14px; margin:16px 0; box-shadow:var(--glow); border:1px solid var(--line)}
+.doc-img img{display:block; width:100%; height:auto; border-radius:6px}
+.doc-img .cap{margin:10px 2px 0; font-family:var(--mono); font-size:12px; color:var(--muted); text-align:center}
+
+/* Schéma avec zones de saisie superposées directement sur l'image */
+.overlay-wrap{position:relative; width:100%; line-height:0; border-radius:6px; overflow:hidden}
+.overlay-wrap img{display:block; width:100%; height:auto}
+.overlay-field{position:absolute; box-sizing:border-box; padding:1.5%}
+.overlay-field input{
+  width:100%; height:100%; box-sizing:border-box; text-align:center;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; line-height:1.2;
+  border:2px dashed rgba(139,92,246,.65); border-radius:8px;
+  background:rgba(255,255,255,.82); color:#141833; padding:2px 6px;
+}
+.overlay-field input:focus{outline:none; border-color:#0891b2; background:#fff; border-style:solid}
+.overlay-field input::placeholder{color:rgba(20,24,45,.4); font-weight:600; font-size:12px}
+@media(max-width:560px){ .overlay-field input{font-size:11px; border-width:1.5px} .overlay-field input::placeholder{font-size:10px} }
+
+/* Champs de réponse */
+.champ{margin:14px 0}
+.champ label{display:block; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; color:var(--ink); margin-bottom:6px}
+input.rep, textarea.rep{width:100%; padding:11px 14px; border-radius:10px; border:1px solid var(--line);
+  background:var(--code); color:var(--ink); font:inherit; font-size:15px; line-height:1.6}
+textarea.rep{resize:vertical; min-height:80px}
+input.rep:focus, textarea.rep:focus{outline:2px solid var(--cyan); outline-offset:1px; border-color:transparent}
+input.rep::placeholder, textarea.rep::placeholder{color:rgba(154,167,194,.55)}
+
+/* Tableau du cahier des charges à compléter */
+.tableau-wrap{overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:14px; background:var(--bg2)}
+table.cdc{border-collapse:collapse; width:100%; min-width:720px; font-size:14px}
+table.cdc th{background:rgba(255,255,255,.05); font-family:'Space Grotesk',sans-serif; font-size:13px; text-align:left; padding:10px 12px; border:1px solid var(--line); color:var(--ink)}
+table.cdc td{padding:10px 12px; border:1px solid var(--line); vertical-align:top; color:var(--muted)}
+table.cdc td.fonction{font-family:var(--mono); font-weight:700; color:var(--amber); background:rgba(245,158,11,.08); text-align:center; white-space:nowrap; width:64px}
+table.cdc input.rep{padding:8px 10px; font-size:14px}
+table.cdc .sep{display:block; margin:6px 0}
+
+/* Correction */
+.correction{margin:14px 0}
+.reveal-btn{font-family:'Nunito'; font-weight:800; border:1px solid rgba(52,211,153,.4); background:rgba(52,211,153,.1); color:var(--ok); padding:9px 16px; border-radius:10px; cursor:pointer; transition:.15s}
+.reveal-btn:hover{background:rgba(52,211,153,.18)}
+.lock-note{display:flex; gap:10px; align-items:center; font-size:14px; color:var(--muted); border:1px dashed var(--line); border-radius:10px; padding:11px 14px}
+.correction-body{display:none; margin-top:12px; background:rgba(52,211,153,.05); border:1px solid rgba(52,211,153,.25); border-radius:12px; padding:4px 18px 14px}
+.correction-body.show{display:block}
+.correction-body h4{font-family:'Space Grotesk',sans-serif; color:var(--ok); margin:16px 0 6px}
+.correction-body .rep-ok{background:var(--code); border:1px solid rgba(52,211,153,.3); border-radius:10px; padding:10px 14px; margin:8px 0; color:#dff5e9}
+
+/* Rappel méthode + indices progressifs */
+.method-mini{background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin:18px 0}
+.method-mini h3{font-family:'Space Grotesk',sans-serif; font-size:15px; margin:0 0 8px; color:var(--ink); display:flex; align-items:center; gap:8px}
+.method-mini ol{margin:0; padding-left:20px; color:var(--muted); font-size:14px}
+.method-mini li{margin:3px 0}
+.method-mini .tip{margin-top:10px; font-size:13px; color:var(--muted)}
+.hints{margin:12px 0}
+.hint{border:1px solid var(--line); border-radius:12px; margin:8px 0; overflow:hidden; background:rgba(139,92,246,.05)}
+.hint summary{cursor:pointer; padding:11px 14px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; color:var(--ink); list-style:none; display:flex; align-items:center; gap:10px}
+.hint summary::-webkit-details-marker{display:none}
+.hint summary .htag{font-family:var(--mono); font-size:11px; color:var(--violet); border:1px solid var(--line); border-radius:7px; padding:3px 8px; background:rgba(139,92,246,.1)}
+.hint summary:hover{background:rgba(139,92,246,.08)}
+.hint .hbody{padding:0 14px 12px; color:var(--muted); font-size:14px}
+
+/* Badge ludique de progression */
+.badges{display:flex; gap:10px; flex-wrap:wrap; margin:14px 0}
+.badge{display:flex; align-items:center; gap:8px; background:var(--bg2); border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:13px; color:var(--muted); transition:.2s}
+.badge .ico{font-size:16px; filter:grayscale(1); opacity:.5; transition:.2s}
+.badge.done{color:var(--ok); border-color:rgba(52,211,153,.4); background:rgba(52,211,153,.08)}
+.badge.done .ico{filter:none; opacity:1}
+
+footer{padding:36px 0 70px; color:var(--muted); font-size:14px}
+.mono-n{font-family:var(--mono); font-weight:700; font-size:18px; margin-top:12px}
+.mono-n span:nth-child(1){color:var(--cyan)} .mono-n span:nth-child(2){color:var(--pink)} .mono-n span:nth-child(3){color:var(--violet)}
+::selection{background:rgba(139,92,246,.4)}
+
+/* Bouton et thème clair (jour) */
+.theme-toggle{position:fixed; top:16px; right:16px; z-index:60; width:46px; height:46px; border-radius:12px;
+  border:1px solid var(--line); background:var(--bg2); color:var(--ink); font-size:20px; cursor:pointer;
+  box-shadow:0 8px 24px -12px rgba(0,0,0,.5); transition:.15s; display:grid; place-items:center}
+.theme-toggle:hover{border-color:var(--violet); transform:translateY(-1px)}
+body.light{
+  --bg:#eef1fb; --bg2:#ffffff; --code:#f6f7fd; --ink:#1a1f36; --muted:#5b6478; --line:rgba(20,24,45,.12);
+  --glow:0 0 0 1px rgba(20,24,45,.04), 0 18px 40px -24px rgba(20,24,45,.25);
+}
+body.light h3, body.light strong, body.light .method-mini h3, body.light .hint summary,
+body.light table.cdc th{ color:#141833; }
+body.light code.inl{ background:rgba(20,24,45,.06); color:#3730a3; border-color:rgba(20,24,45,.14); }
+body.light .enonce{ background:rgba(20,24,45,.03); }
+body.light .correction-body .rep-ok{ color:#14532d; }
+body.light .theme-toggle{ box-shadow:0 8px 24px -14px rgba(20,24,45,.4); }
+body.light .doc-img{ background:#fff; }
+
+/* Tableau d'analyse fonctionnelle (EX 5) */
+table.cdc td.usage{font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--ink);
+  background:rgba(139,92,246,.12); text-align:center; vertical-align:middle; width:150px; white-space:normal}
+table.cdc td.donne{color:var(--ink); background:rgba(255,255,255,.04)}
+body.light table.cdc td.usage, body.light table.cdc td.donne{ color:#141833; }
+</style>
+</head>
+<body>
+<button id="themeToggle" class="theme-toggle" title="Basculer jour / nuit" aria-label="Basculer jour / nuit">🌙</button>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">Technologie · 3ème · Chapitre 1 · Brevet blanc</span>
+    <h1>Du bracelet connecté au <span class="accent">smartphone</span></h1>
+    <p class="lede">Un sujet de brevet blanc en deux temps. D'abord la montre-bracelet <strong>Runamax</strong> : tu exprimes le besoin avec une <strong>bête à cornes</strong>, puis tu lis un <strong>cahier des charges</strong> et tu compares deux solutions de communication sans fil. Ensuite le <strong>téléphone portable</strong> : tu relies chaque <strong>fonction technique</strong> au composant qui la réalise.</p>
+    <div class="meta">
+      <span class="chip">⌚ montre-bracelet d'activité</span>
+      <span class="chip">🐮 bête à cornes</span>
+      <span class="chip">📋 cahier des charges</span>
+      <span class="chip">📶 Wi-Fi / Bluetooth</span>
+      <span class="chip">📱 analyse fonctionnelle</span>
+      <span class="chip">⏱️ 30 min · /25</span>
+    </div>
+  </header>
+
+  <section id="competences">
+    <h2><span class="num">00</span> Ce que tu travailles</h2>
+    <div class="competences">
+      <dl>
+        <dt>Pratiquer des démarches scientifiques (1.3)</dt>
+        <dd>Lire un tableau technique, en extraire une valeur et justifier une réponse par des chiffres.</dd>
+        <dt>Concevoir, créer, réaliser (2.1)</dt>
+        <dd>Identifier un besoin et l'exprimer sous la forme d'une bête à cornes.</dd>
+        <dt>Concevoir, créer, réaliser (2.2)</dt>
+        <dd>Associer à chaque fonction technique d'un objet la solution technique (le composant) qui la réalise.</dd>
+        <dt>S'approprier des outils et des méthodes (4.2)</dt>
+        <dd>Comparer deux solutions techniques à partir de critères (débit, portée, consommation).</dd>
+      </dl>
+    </div>
+
+    <div class="doc-texte">
+      <h3>📄 Doc. 1 — Le bracelet d'activité</h3>
+      <img class="photo-mini" src="/cours/img/techno-ch1-ex4-1.jpg" alt="Un bracelet connecté et un smartphone affichant tous les deux un rythme cardiaque de 75 battements par minute" loading="lazy">
+      <p>Une entreprise souhaite commercialiser une montre appelée <strong>Runamax</strong>. C'est une <strong>montre-bracelet d'activité</strong> pour les amateurs de <strong>course à pied</strong>. Le bureau d'étude et de conception a débuté le projet, et le service commercial souhaite lancer la commercialisation avant Noël.</p>
+      <p><strong>Présentation du produit.</strong> Ce bracelet d'activité est un concentré de technologie. Avec son design innovant et son impressionnante liste de fonctionnalités, il bouleverse le monde du sport, et particulièrement celui de la course à pied.</p>
+      <p><strong>Liste des fonctionnalités :</strong> comptage des pas, mesure de la fréquence cardiaque, position GPS, communication avec le <em>smartphone</em>…</p>
+    </div>
+
+    <div class="method-mini">
+      <h3>🧭 La méthode du sujet, dans l'ordre</h3>
+      <ol>
+        <li><strong>Le besoin</strong> : la bête à cornes → à qui l'objet rend-il service, sur quoi agit-il, dans quel but ?</li>
+        <li><strong>Le cahier des charges</strong> : pour chaque fonction, un <strong>critère</strong> (ce que l'on mesure) et un <strong>niveau</strong> (la valeur à atteindre). On y <em>lit</em> des réponses, on ne les invente pas.</li>
+        <li><strong>Le choix d'une solution</strong> : on compare deux technologies <em>critère par critère</em>, avec les chiffres du document.</li>
+        <li><strong>L'analyse fonctionnelle</strong> : chaque <strong>fonction technique</strong> (un verbe à l'infinitif) est réalisée par une <strong>solution technique</strong> (un composant de l'objet).</li>
+      </ol>
+      <p class="tip">Les <strong>indices</strong> sont toujours disponibles. La <strong>correction</strong> s'affiche quand ton professeur l'autorise. Le barème du sujet est indiqué à côté de chaque exercice.</p>
+    </div>
+
+    <div class="badges" id="badges">
+      <span class="badge" data-badge="ex1"><span class="ico">🐮</span> Bête à cornes</span>
+      <span class="badge" data-badge="ex2"><span class="ico">🎯</span> Lire un niveau</span>
+      <span class="badge" data-badge="ex3"><span class="ico">🚀</span> Débit</span>
+      <span class="badge" data-badge="ex4"><span class="ico">📡</span> Portée</span>
+      <span class="badge" data-badge="ex5"><span class="ico">📱</span> Analyse fonctionnelle</span>
+      <span class="badge" data-badge="ex6"><span class="ico">🏆</span> Bonus : choisir</span>
+    </div>
+  </section>
+
+  <!-- EX 1 -->
+  <section id="ex1">
+    <h2><span class="num">EX 1</span> La bête à cornes de la montre Runamax <span class="chip">/6</span></h2>
+    <div class="enonce"><p><strong>Réaliser</strong> le diagramme d'expression du besoin (<strong>bête à cornes</strong>) ci-dessous, pour la montre de l'entreprise Runamax. <strong>Écris directement dans les quatre blocs</strong> du schéma : les deux bulles du haut, la bulle centrale (le nom du produit) et l'encadré du bas.</p></div>
+
+    <div class="doc-img">
+      <div class="overlay-wrap">
+        <img src="/cours/img/techno-ch1-ex4-2.png" alt="Doc. 4 : bête à cornes vide — à qui le produit rend-il service, sur quoi agit-il, nom du produit, dans quel but" loading="lazy">
+        <div class="overlay-field" style="left:5%; top:15%; width:28%; height:15%">
+          <input type="text" data-reponse data-question="EX1 · Bête à cornes — à qui le produit rend-il service ?" placeholder="À qui ?" autocomplete="off">
+        </div>
+        <div class="overlay-field" style="left:63%; top:16%; width:28%; height:15%">
+          <input type="text" data-reponse data-question="EX1 · Bête à cornes — sur quoi agit-il ?" placeholder="Sur quoi ?" autocomplete="off">
+        </div>
+        <div class="overlay-field" style="left:34%; top:43%; width:30%; height:13%">
+          <input type="text" data-reponse data-question="EX1 · Bête à cornes — nom du produit" placeholder="Nom ?" autocomplete="off">
+        </div>
+        <div class="overlay-field" style="left:1.5%; top:74%; width:95%; height:15%">
+          <input type="text" data-reponse data-question="EX1 · Bête à cornes — dans quel but ?" placeholder="Dans quel but ? (une phrase complète)" autocomplete="off">
+        </div>
+      </div>
+      <p class="cap">Doc. 4 — Diagramme d'expression du besoin de la montre Runamax (à compléter ici)</p>
+    </div>
+
+    <div class="hints">
+      <details class="hint"><summary><span class="htag">Indice 1</span> Que met-on dans chaque bulle ?</summary><div class="hbody"><p>La bulle de gauche contient <strong>une personne</strong> : celle qui va porter la montre. La bulle de droite contient <strong>ce sur quoi l'objet agit</strong> — attention, ce n'est pas la personne elle-même, c'est ce que la montre mesure chez elle. La bulle du centre contient le <strong>nom du produit</strong>. Le bloc du bas contient <strong>une phrase complète</strong>.</p></div></details>
+      <details class="hint"><summary><span class="htag">Indice 2</span> Relis la fonction principale du Doc. 2</summary><div class="hbody"><p>Le cahier des charges (exercice 2) donne la <strong>FP</strong> presque mot pour mot : « mesurer et enregistrer <em>l'activité du coureur à pied</em> ». Les deux mots importants pour tes deux bulles sont déjà dans cette phrase.</p></div></details>
+      <details class="hint"><summary><span class="htag">Indice 3</span> La forme de la phrase du bas</summary><div class="hbody"><p>Elle s'écrit toujours de la même façon : <em>« [le produit] doit permettre à [l'utilisateur] de [action] »</em>. Commence donc par « La montre Runamax doit permettre… ».</p></div></details>
+    </div>
+
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <p><strong>1. À qui le produit rend-il service ?</strong></p>
+        <div class="rep-ok">Au coureur à pied (l'amateur de course à pied, le sportif).</div>
+        <p><strong>2. Sur quoi agit-il ?</strong></p>
+        <div class="rep-ok">Sur son activité physique (rythme cardiaque, vitesse, nombre de pas, position géographique).</div>
+        <p><strong>3. Nom du produit</strong></p>
+        <div class="rep-ok">La montre-bracelet d'activité Runamax.</div>
+        <p><strong>4. Dans quel but ?</strong></p>
+        <div class="rep-ok">La montre Runamax doit permettre au coureur à pied de <strong>mesurer et d'enregistrer son activité</strong> pendant sa course (et de la transmettre à son smartphone).</div>
+        <p class="muted">Cette phrase du bas, c'est exactement la <strong>fonction principale (FP)</strong> que l'on retrouve ensuite dans le cahier des charges. Erreur classique : écrire « le coureur » dans la bulle de droite — l'objet n'agit pas <em>sur</em> le coureur, il agit sur <em>son activité</em>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 2 -->
+  <section id="ex2">
+    <h2><span class="num">EX 2</span> Lire un niveau dans le cahier des charges <span class="chip">/3</span></h2>
+
+    <div class="tableau-wrap">
+      <table class="cdc">
+        <thead>
+          <tr><th>Repère</th><th>Fonction</th><th>Critère</th><th>Niveau</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="fonction">FP</td>
+            <td>Mesurer et enregistrer l'activité du coureur à pied</td>
+            <td>Rythme cardiaque<span class="sep"></span>Vitesse de course<span class="sep"></span>Comptage des pas<span class="sep"></span>Position géographique</td>
+            <td>+ ou − 2 battements/min<span class="sep"></span>+ ou − 2 km/h<span class="sep"></span>+ ou − 1 pas/min<span class="sep"></span>+ ou − 3 m</td>
+          </tr>
+          <tr>
+            <td class="fonction">FC1</td>
+            <td>Permettre une autonomie suffisante</td>
+            <td>Autonomie en mode « course »<span class="sep"></span>Autonomie en mode « montre »</td>
+            <td>&gt; 4 heures<span class="sep"></span>&gt; 5 jours</td>
+          </tr>
+          <tr>
+            <td class="fonction">FC2</td>
+            <td>Communiquer avec un smartphone</td>
+            <td>Type de connexion<span class="sep"></span>Distance bracelet / smartphone<span class="sep"></span>Débit de la communication</td>
+            <td>Sans fil<span class="sep"></span>Jusqu'à 3 m<span class="sep"></span>Mini 512 Kb/s</td>
+          </tr>
+          <tr>
+            <td class="fonction">FC3</td>
+            <td>Être esthétique et plaire au plus grand nombre</td>
+            <td>Design</td>
+            <td>Moderne et adapté à la pratique sportive</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:13px">Doc. 2 — Extrait du cahier des charges de la montre Runamax.</p>
+
+    <div class="enonce"><p>À l'aide du <em>document 2</em>, <strong>donner</strong> la précision souhaitée pour la <strong>mesure de la vitesse de course</strong>.</p></div>
+
+    <div class="champ">
+      <label for="q2">Ta réponse</label>
+      <textarea class="rep" id="q2" data-reponse data-question="EX2 · Précision souhaitée pour la vitesse de course" placeholder="La précision souhaitée est de…" rows="2"></textarea>
+    </div>
+
+    <div class="hints">
+      <details class="hint"><summary><span class="htag">Indice 1</span> Où chercher ?</summary><div class="hbody"><p>« Vitesse de course » est un <strong>critère</strong> de la fonction <strong>FP</strong>. La précision se lit dans la colonne <strong>Niveau</strong>, sur la <em>même ligne</em> que ce critère. Attention à bien compter les lignes : il y a quatre critères et quatre niveaux, dans le même ordre.</p></div></details>
+      <details class="hint"><summary><span class="htag">Indice 2</span> Recopie l'unité</summary><div class="hbody"><p>Un niveau d'exigence est presque toujours un <strong>nombre avec une unité</strong>. Ici, le « + ou − » signifie que la mesure affichée peut s'écarter de cette valeur, au-dessus comme en dessous.</p></div></details>
+    </div>
+
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <div class="rep-ok">La précision souhaitée pour la mesure de la vitesse de course est de <strong>+ ou − 2 km/h</strong>.</div>
+        <p class="muted">Autrement dit : si le coureur avance réellement à 12 km/h, la montre a le droit d'afficher entre 10 et 14 km/h. Au-delà, le produit ne respecte plus son cahier des charges.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 3 -->
+  <section id="ex3">
+    <h2><span class="num">EX 3</span> Quelle technologie a le meilleur débit ? <span class="chip">/3</span></h2>
+
+    <div class="tableau-wrap">
+      <table class="cdc">
+        <thead>
+          <tr><th></th><th>Wi-Fi</th><th>Bluetooth</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="donne">Débit</td><td>&gt; 1 Mb/s</td><td>&gt; 720 Kb/s</td></tr>
+          <tr><td class="donne">Portée maximale</td><td>100 m</td><td>10 m</td></tr>
+          <tr><td class="donne">Consommation électrique</td><td>Élevée</td><td>Faible</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:13px">Doc. 3 — Comparaison des solutions de communication sans fil.</p>
+
+    <div class="enonce"><p>À l'aide du <em>document 3</em> : quelle solution de communication sans fil a le <strong>meilleur débit</strong> ? <strong>Justifie</strong> ta réponse.</p></div>
+
+    <div class="champ">
+      <label for="q3">Ta réponse (réponse + justification chiffrée)</label>
+      <textarea class="rep" id="q3" data-reponse data-question="EX3 · Meilleur débit : réponse et justification" placeholder="C'est le… car…" rows="3"></textarea>
+    </div>
+
+    <div class="note"><span class="ico">💡</span><p>Le <strong>débit</strong> mesure la <em>quantité d'informations transmises par seconde</em>. On l'exprime en bits par seconde : <code class="inl">1 Mb/s = 1 000 Kb/s</code>. Plus le débit est grand, plus le transfert est rapide.</p></div>
+
+    <div class="hints">
+      <details class="hint"><summary><span class="htag">Indice 1</span> Attention aux unités</summary><div class="hbody"><p>On ne compare pas directement « 1 » et « 720 » : les unités ne sont pas les mêmes ! Convertis d'abord le <strong>Mb/s</strong> en <strong>Kb/s</strong> (multiplie par 1 000), puis compare les deux nombres.</p></div></details>
+      <details class="hint"><summary><span class="htag">Indice 2</span> Ce qu'attend « justifiez »</summary><div class="hbody"><p>« Justifier » = <strong>citer les deux valeurs du document</strong> et les comparer. Une réponse sans chiffres ne rapporte pas tous les points. Modèle : « C'est le … car son débit est de … contre … pour le … ».</p></div></details>
+    </div>
+
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <div class="rep-ok">C'est le <strong>Wi-Fi</strong> qui a le meilleur débit : <strong>&gt; 1 Mb/s</strong>, soit plus de <strong>1 000 Kb/s</strong>, contre <strong>&gt; 720 Kb/s</strong> seulement pour le Bluetooth.</div>
+        <p class="muted">1 000 Kb/s &gt; 720 Kb/s : le Wi-Fi transmet donc davantage d'informations par seconde.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 4 -->
+  <section id="ex4">
+    <h2><span class="num">EX 4</span> Quelle technologie a la plus longue portée ? <span class="chip">/3</span></h2>
+    <div class="enonce"><p>Toujours à l'aide du <em>document 3</em> (exercice 3) : quelle solution de communication sans fil a la <strong>plus longue portée</strong> ? <strong>Justifie</strong> ta réponse.</p></div>
+
+    <div class="champ">
+      <label for="q4">Ta réponse (réponse + justification chiffrée)</label>
+      <textarea class="rep" id="q4" data-reponse data-question="EX4 · Plus longue portée : réponse et justification" placeholder="C'est le… car…" rows="3"></textarea>
+    </div>
+
+    <div class="hints">
+      <details class="hint"><summary><span class="htag">Indice</span> La bonne ligne du tableau</summary><div class="hbody"><p>La <strong>portée</strong>, c'est la distance maximale à laquelle deux appareils arrivent encore à communiquer. Elle se lit sur la ligne « Portée maximale » — et cette fois, les deux valeurs sont déjà dans la même unité (des mètres), donc la comparaison est directe.</p></div></details>
+    </div>
+
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <div class="rep-ok">C'est le <strong>Wi-Fi</strong> qui a la plus longue portée : <strong>100 m</strong>, contre <strong>10 m</strong> seulement pour le Bluetooth.</div>
+        <p class="muted">Le Wi-Fi porte donc <strong>10 fois plus loin</strong> que le Bluetooth.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 5 -->
+  <section id="ex5">
+    <h2><span class="num">EX 5</span> L'analyse fonctionnelle du téléphone portable <span class="chip">/10</span></h2>
+
+    <div class="doc-texte">
+      <h3>📄 Le téléphone portable</h3>
+      <p>Le téléphone portable est un concentré de technologie : il permet de communiquer de façon <strong>nomade</strong> par voix, SMS, Internet. On peut le considérer comme un mini-ordinateur, car il dépasse désormais largement les fonctions de téléphone pour devenir également agenda personnel, console de jeux, appareil photo…</p>
+    </div>
+
+    <div class="doc-img">
+      <img src="/cours/img/techno-ch1-ex4-3.jpg" alt="Doc. 5 : téléphone portable légendé — antenne, haut-parleur, écran et dalle tactile, moteur/vibreur, carte SIM, connecteur USB, batterie" loading="lazy">
+      <p class="cap">Doc. 5 — Représentation structurelle du téléphone portable</p>
+    </div>
+
+    <div class="enonce"><p>À l'aide du texte de présentation et du <em>document 5</em>, <strong>compléter</strong> le document 6 ci-dessous : chaque <strong>fonction technique</strong> (colonne du milieu) est réalisée par une <strong>solution technique</strong>, c'est-à-dire un composant du téléphone (colonne de droite).</p></div>
+
+    <div class="tableau-wrap">
+      <table class="cdc">
+        <thead>
+          <tr><th>Fonction d'usage</th><th>Fonctions techniques</th><th>Solutions techniques (composants)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="usage" rowspan="9">Communiquer avec d'autres utilisateurs</td>
+            <td class="donne">Émettre et recevoir les ondes GSM</td>
+            <td class="donne">Antenne</td>
+          </tr>
+          <tr>
+            <td><input type="text" class="rep" data-reponse data-question="EX5 · Fonction technique réalisée par le haut-parleur" placeholder="Fonction technique ?" autocomplete="off"></td>
+            <td class="donne">Haut-parleur / sortie mini-jack</td>
+          </tr>
+          <tr>
+            <td class="donne">Enregistrer le son</td>
+            <td><input type="text" class="rep" data-reponse data-question="EX5 · Composant qui enregistre le son" placeholder="Quel composant ?" autocomplete="off"></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="rep" data-reponse data-question="EX5 · Fonction technique réalisée par l'écran" placeholder="Fonction technique ?" autocomplete="off"></td>
+            <td class="donne">Écran</td>
+          </tr>
+          <tr>
+            <td class="donne">Identifier l'utilisateur et son abonnement</td>
+            <td class="donne">Carte SIM</td>
+          </tr>
+          <tr>
+            <td><input type="text" class="rep" data-reponse data-question="EX5 · Fonction technique (ligne 6)" placeholder="Fonction technique ?" autocomplete="off"></td>
+            <td><input type="text" class="rep" data-reponse data-question="EX5 · Composant (ligne 6)" placeholder="Quel composant ?" autocomplete="off"></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="rep" data-reponse data-question="EX5 · Fonction technique (ligne 7)" placeholder="Fonction technique ?" autocomplete="off"></td>
+            <td><input type="text" class="rep" data-reponse data-question="EX5 · Composant (ligne 7)" placeholder="Quel composant ?" autocomplete="off"></td>
+          </tr>
+          <tr>
+            <td class="donne">Se connecter à un ordinateur</td>
+            <td><input type="text" class="rep" data-reponse data-question="EX5 · Composant pour se connecter à un ordinateur" placeholder="Quel composant ?" autocomplete="off"></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="rep" data-reponse data-question="EX5 · Fonction technique (ligne 9)" placeholder="Fonction technique ?" autocomplete="off"></td>
+            <td><input type="text" class="rep" data-reponse data-question="EX5 · Composant (ligne 9)" placeholder="Quel composant ?" autocomplete="off"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:13px">Doc. 6 — Analyse fonctionnelle d'un téléphone portable. <em>(Sur le sujet papier, les deux colonnes de droite sont toutes les deux intitulées « Fonctions techniques » ; celle de droite contient en réalité les composants, c'est-à-dire les solutions techniques.)</em></p>
+
+    <div class="note"><span class="ico">💡</span><p>En plus des mots du document 5, tu peux t'aider des mots suivants : <strong>Alimenter en énergie électrique</strong> · <strong>Diffuser le son</strong> · <strong>Afficher</strong> · <strong>Saisir le texte et naviguer dans les menus</strong> · <strong>Vibrer</strong> · <strong>Microphone</strong>.</p></div>
+
+    <div class="hints">
+      <details class="hint"><summary><span class="htag">Indice 1</span> Comment se lit une ligne</summary><div class="hbody"><p>Chaque ligne se lit ainsi : « pour <em>[fonction technique]</em>, le téléphone utilise <em>[composant]</em> ». Une <strong>fonction technique</strong> commence toujours par un <strong>verbe à l'infinitif</strong> (émettre, enregistrer, afficher, vibrer…). Une <strong>solution technique</strong> est un <strong>nom d'objet</strong> que tu peux montrer du doigt sur la photo du document 5.</p></div></details>
+      <details class="hint"><summary><span class="htag">Indice 2</span> Commence par les lignes à moitié remplies</summary><div class="hbody"><p>Ligne 2 : le composant est le haut-parleur → que fait un haut-parleur ? Ligne 3 : la fonction est « enregistrer le son » → quel composant capte le son (il est dans la liste des mots à utiliser) ? Ligne 4 : le composant est l'écran → que fait un écran ? Ligne 8 : « se connecter à un ordinateur » → regarde la légende en bas à gauche de la photo.</p></div></details>
+      <details class="hint"><summary><span class="htag">Indice 3</span> Les trois lignes entièrement vides</summary><div class="hbody"><p>Il te reste trois mots de la liste (« Saisir le texte et naviguer dans les menus », « Vibrer », « Alimenter en énergie électrique ») et trois composants du document 5 qui n'ont pas encore servi (la <em>dalle tactile</em>, le <em>moteur/vibreur</em>, la <em>batterie</em>). Associe-les deux à deux.</p></div></details>
+    </div>
+
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <div class="rep-ok">
+          1. Émettre et recevoir les ondes GSM → <strong>Antenne</strong> <span class="muted">(donné)</span><br>
+          2. <strong>Diffuser le son</strong> → Haut-parleur / sortie mini-jack<br>
+          3. Enregistrer le son → <strong>Microphone</strong><br>
+          4. <strong>Afficher</strong> → Écran<br>
+          5. Identifier l'utilisateur et son abonnement → <strong>Carte SIM</strong> <span class="muted">(donné)</span><br>
+          6. <strong>Saisir le texte et naviguer dans les menus</strong> → <strong>Dalle tactile</strong> (écran et dalle tactile)<br>
+          7. <strong>Vibrer</strong> → <strong>Moteur / vibreur</strong><br>
+          8. Se connecter à un ordinateur → <strong>Connecteur USB</strong><br>
+          9. <strong>Alimenter en énergie électrique</strong> → <strong>Batterie</strong>
+        </div>
+        <p class="muted">Les lignes 6, 7 et 9 peuvent être écrites dans un autre ordre : ce qui compte, c'est que la fonction et le composant soient correctement associés sur la même ligne.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 6 -->
+  <section id="ex6">
+    <h2><span class="num">EX 6</span> Bonus — quelle liaison choisir pour la Runamax ? <span class="chip">hors barème</span></h2>
+    <div class="enonce"><p>Le bureau d'étude doit maintenant <strong>choisir</strong> entre le Wi-Fi et le Bluetooth pour la fonction <strong>FC2</strong> (« communiquer avec un smartphone »). Compare les deux technologies (<em>document 3</em>) aux exigences du cahier des charges (<em>document 2</em>, FC1 et FC2) et <strong>justifie ton choix critère par critère</strong>.</p></div>
+
+    <div class="champ">
+      <label for="q6">Ton choix et ta justification</label>
+      <textarea class="rep" id="q6" data-reponse data-question="EX6 · Bonus — choix Wi-Fi ou Bluetooth pour la FC2" placeholder="Je choisis… Débit : … Distance : … Consommation : …" rows="6"></textarea>
+    </div>
+
+    <div class="hints">
+      <details class="hint"><summary><span class="htag">Indice 1</span> Les trois exigences à vérifier</summary><div class="hbody"><p>FC2 impose : une connexion <strong>sans fil</strong>, une distance <strong>jusqu'à 3 m</strong> et un débit d'<strong>au moins 512 Kb/s</strong>. Vérifie ces trois points pour <em>chacune</em> des deux technologies : le Wi-Fi les respecte-t-il ? Le Bluetooth aussi ?</p></div></details>
+      <details class="hint"><summary><span class="htag">Indice 2</span> Le critère qui départage</summary><div class="hbody"><p>Les deux technologies conviennent pour le débit et la distance : il faut donc un <strong>quatrième critère</strong> pour trancher. Regarde la dernière ligne du document 3, puis relis la fonction <strong>FC1</strong> : de quoi une montre-bracelet manque-t-elle toujours ?</p></div></details>
+    </div>
+
+    <div class="correction" data-correction>
+      <button class="reveal-btn">Voir la correction</button>
+      <div class="lock-note"><span>🔒</span><span>Les corrections seront disponibles quand ton professeur les activera.</span></div>
+      <div class="correction-body">
+        <h4>Correction</h4>
+        <div class="rep-ok">
+          <strong>Choix : le Bluetooth.</strong><br>
+          • <strong>Débit</strong> : FC2 exige au minimum 512 Kb/s ; le Bluetooth offre &gt; 720 Kb/s, c'est donc suffisant (le Wi-Fi le serait aussi, mais ce n'est pas nécessaire).<br>
+          • <strong>Distance</strong> : FC2 exige 3 m ; la portée du Bluetooth est de 10 m, donc largement suffisante (les 100 m du Wi-Fi sont inutiles ici).<br>
+          • <strong>Consommation</strong> : elle est <strong>faible</strong> pour le Bluetooth et <strong>élevée</strong> pour le Wi-Fi. Or <strong>FC1</strong> impose une autonomie de plus de 4 heures en mode course et de plus de 5 jours en mode montre, avec une toute petite batterie.
+        </div>
+        <p class="muted">À retenir : on ne choisit pas la technologie <em>la plus performante</em>, mais <strong>celle qui satisfait le cahier des charges</strong> — ici, sans sacrifier l'autonomie. C'est la démarche attendue au brevet lorsqu'on te demande de comparer deux solutions techniques.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="mono-n"><span>N</span><span>a</span><span>dtech</span> · Technologie · 3ème · Chapitre 1 — Brevet blanc : bracelet d'activité Runamax &amp; téléphone portable</p>
+  </footer>
+</div>
+
+<script>
+/* Corrections : autorisation decidee par le serveur (voir
+   app/cours/[fichier]/route.ts) — sans elle, les corrections ne sont meme
+   pas envoyees au navigateur. */
+(function(){
+  var autorise = window.__CORRECTION_ACTIVE__ === true;
+  document.querySelectorAll('[data-correction]').forEach(function(wrap){
+    var btn  = wrap.querySelector('.reveal-btn');
+    var body = wrap.querySelector('.correction-body');
+    var lock = wrap.querySelector('.lock-note');
+    if (autorise){
+      lock.style.display = 'none';
+      btn.style.display  = 'inline-block';
+      btn.addEventListener('click', function(){
+        var open = body.classList.toggle('show');
+        btn.textContent = open ? 'Masquer la correction' : 'Voir la correction';
+      });
+    } else {
+      btn.style.display = 'none';
+      lock.style.display = 'flex';
+      body.classList.remove('show');
+    }
+  });
+})();
+</script>
+<script>
+/* Theme jour / nuit */
+(function(){
+  var b=document.getElementById('themeToggle'); if(!b) return;
+  function apply(mode){
+    if(mode==='light'){ document.body.classList.add('light'); b.textContent='☀️'; }
+    else { document.body.classList.remove('light'); b.textContent='🌙'; }
+  }
+  var saved=null; try{ saved=localStorage.getItem('nadtech-theme'); }catch(e){}
+  apply(saved==='light' ? 'light' : 'dark');
+  b.addEventListener('click', function(){
+    var light=!document.body.classList.contains('light');
+    apply(light?'light':'dark');
+    try{ localStorage.setItem('nadtech-theme', light?'light':'dark'); }catch(e){}
+  });
+})();
+</script>
+<script>
+/* Badges ludiques : s'allument des qu'on a commence a repondre a la section */
+(function(){
+  function marquer(id){
+    var b = document.querySelector('[data-badge="'+id+'"]');
+    if (b) b.classList.add('done');
+  }
+  ['ex1','ex2','ex3','ex4','ex5','ex6'].forEach(function(id){
+    var section = document.getElementById(id);
+    if (!section) return;
+    section.querySelectorAll('[data-reponse]').forEach(function(champ){
+      champ.addEventListener('input', function(){
+        if (champ.value.trim()) marquer(id);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapitre 7 — Le dépassement de capacité (overflow)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<style>
+:root{
+  --cyan:#22d3ee; --violet:#8b5cf6; --pink:#ec4899; --amber:#f59e0b;
+  --ok:#22c55e; --err:#f43f5e;
+  --bg:#0f1120; --bg2:#161a30; --card:#1b2040; --card2:#212752;
+  --text:#eef0ff; --muted:#a3a8d1; --border:#33396b;
+}
+:root[data-theme="light"]{
+  --bg:#f3f4fb; --bg2:#ffffff; --card:#ffffff; --card2:#f0f1fb;
+  --text:#181b34; --muted:#5b6085; --border:#dcdff2;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0; background:var(--bg); color:var(--text); font-family:'Nunito',sans-serif; line-height:1.55; transition:background .3s,color .3s;}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;}
+code,.mono,.bit,.binbox{font-family:'JetBrains Mono',monospace;}
+
+.cover{
+  position:relative; min-height:40vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  text-align:center; overflow:hidden; padding:50px 20px 40px;
+  background:radial-gradient(circle at 20% 20%, rgba(139,92,246,.35), transparent 55%),
+             radial-gradient(circle at 80% 30%, rgba(34,211,238,.30), transparent 50%),
+             radial-gradient(circle at 50% 90%, rgba(236,72,153,.25), transparent 55%),
+             var(--bg2);
+}
+.cover svg.grid{position:absolute; inset:0; opacity:.22; width:100%; height:100%;}
+.badge-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:16px; position:relative;}
+.badge{background:var(--card); border:1px solid var(--border); border-radius:999px; padding:7px 18px; font-weight:700; font-size:.85rem;}
+.badge.grad{background:linear-gradient(120deg,var(--violet),var(--pink)); color:#fff; border:none;}
+.cover h1{font-size:2rem; margin:6px 0 10px; position:relative; background:linear-gradient(120deg,var(--cyan),var(--violet) 55%,var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.cover p.sub{color:var(--muted); font-size:1.02rem; max-width:640px; position:relative; margin:0 auto;}
+
+.toc{position:sticky; top:0; z-index:50; background:rgba(15,17,32,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); overflow-x:auto; white-space:nowrap; padding:10px 14px; display:flex; gap:8px; align-items:center;}
+:root[data-theme="light"] .toc{background:rgba(255,255,255,.92);}
+.toc a{color:var(--muted); text-decoration:none; font-weight:700; font-size:.82rem; padding:7px 12px; border-radius:10px;}
+.toc a:hover{color:var(--text); border:1px solid var(--border);}
+.toc .themebtn{margin-left:auto; flex:0 0 auto; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px; cursor:pointer; font-size:1rem;}
+
+main{max-width:920px; margin:0 auto; padding:28px 16px 80px;}
+section{margin-bottom:52px; scroll-margin-top:64px;}
+.section-head{display:flex; align-items:center; gap:12px; margin-bottom:16px;}
+.section-num{flex:0 0 auto; width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--violet),var(--pink)); color:#fff; font-weight:700; font-family:'Space Grotesk';}
+.section-head h2{margin:0; font-size:1.3rem;}
+.card{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin-bottom:16px;}
+.card.tint-def{border-left:4px solid var(--cyan);}
+.card.tint-demo{border-left:4px solid var(--violet);}
+.card.tint-quiz{border-left:4px solid var(--pink);}
+
+.reg-wrap{display:flex; flex-wrap:wrap; gap:22px; align-items:flex-start; justify-content:center; margin:18px 0;}
+.reg-visual{display:flex; flex-direction:column; align-items:center; gap:10px;}
+.bits{display:flex; gap:6px;}
+.bit{
+  width:42px; height:56px; border-radius:8px; border:2px solid var(--border); background:var(--card2);
+  display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:700; cursor:pointer;
+  user-select:none; transition:transform .15s, background .2s, border-color .2s;
+}
+.bit:hover{border-color:var(--violet);}
+.bit.on{background:linear-gradient(160deg,var(--violet),var(--pink)); color:#fff; border-color:var(--violet);}
+.bit.flash{animation:flashbit .5s ease;}
+@keyframes flashbit{0%{transform:scale(1);} 40%{transform:scale(1.18); box-shadow:0 0 0 6px rgba(244,63,94,.35);} 100%{transform:scale(1);}}
+.bit-labels{display:flex; gap:6px;}
+.bit-labels span{width:42px; text-align:center; font-size:.68rem; color:var(--muted);}
+.reg-readout{display:flex; flex-direction:column; gap:8px; min-width:220px;}
+.readout-row{background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px;}
+.readout-row .k{color:var(--muted); font-size:.82rem; font-weight:700;}
+.readout-row .v{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.05rem;}
+.reg-controls{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;}
+button.btn{background:linear-gradient(120deg,var(--violet),var(--pink)); border:none; color:#fff; font-weight:700; padding:9px 15px; border-radius:9px; cursor:pointer; font-size:.85rem;}
+button.btn:hover{filter:brightness(1.1);}
+button.btn.ghost{background:transparent; border:1.5px solid var(--border); color:var(--muted);}
+button.btn.ghost:hover{border-color:var(--violet); color:var(--text);}
+.overflow-banner{
+  margin-top:8px; padding:9px 14px; border-radius:10px; background:rgba(244,63,94,.15); border:1px solid var(--err);
+  color:var(--err); font-weight:800; font-size:.88rem; text-align:center; opacity:0; transform:translateY(-4px);
+  transition:opacity .3s, transform .3s; min-height:1em;
+}
+.overflow-banner.show{opacity:1; transform:translateY(0);}
+
+.slider-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:10px 0;}
+input[type=range]{flex:1; min-width:180px; accent-color:var(--violet);}
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:12px;}
+.stat-card{background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center;}
+.stat-card .num{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.2rem; color:var(--violet);}
+.stat-card .lbl{font-size:.75rem; color:var(--muted); margin-top:4px;}
+
+.pycell{background:#0b0d1a; border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-top:10px;}
+.pycell textarea{
+  width:100%; min-height:110px; background:#0b0d1a; color:#e6e8ff; border:none; padding:14px;
+  font-family:'JetBrains Mono',monospace; font-size:.88rem; resize:vertical; outline:none;
+}
+.pycell .bar{display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--card2); border-top:1px solid var(--border);}
+.pyout{background:#05060d; color:#8effa1; font-family:'JetBrains Mono',monospace; font-size:.85rem; padding:12px 14px; white-space:pre-wrap; min-height:1.4em; border-top:1px solid var(--border);}
+
+.q-item{background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px;}
+.q-item .label{font-weight:700; margin-bottom:8px;}
+.answer-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+input.ansval{background:var(--bg2); border:1.5px solid var(--border); border-radius:8px; color:var(--text); padding:8px 10px; font-size:.9rem; flex:1 1 140px; min-width:100px; font-family:'JetBrains Mono',monospace;}
+input.ansval:focus{outline:none; border-color:var(--violet);}
+.status-icon{font-size:1.1rem; width:22px; text-align:center;}
+.feedback{font-size:.82rem; margin-top:6px; color:var(--muted); min-height:1.1em;}
+.feedback.ok{color:var(--ok);}
+.feedback.err{color:var(--err);}
+.mcq-choice{display:flex; flex-direction:column; gap:6px; margin-top:6px;}
+.mcq-choice button{text-align:left; background:var(--bg2); border:1.5px solid var(--border); color:var(--text); padding:8px 12px; border-radius:8px; cursor:pointer; font-size:.87rem;}
+.mcq-choice button.selected{border-color:var(--violet);}
+.mcq-choice button.correct{border-color:var(--ok); background:rgba(34,197,94,.18);}
+.mcq-choice button.incorrect{border-color:var(--err); background:rgba(244,63,94,.18);}
+
+.progress-wrap{position:sticky; top:48px; z-index:40; background:var(--bg); padding:6px 16px 0;}
+.progress-bar{height:6px; border-radius:999px; background:var(--card2); overflow:hidden; max-width:920px; margin:0 auto;}
+.progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink)); transition:width .3s;}
+.progress-label{text-align:center; font-size:.72rem; color:var(--muted); margin:2px 0 8px;}
+
+footer{text-align:center; padding:30px 16px 60px; color:var(--muted); font-size:.82rem;}
+.box-metaphor{display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:center;}
+.box-icon{font-size:3rem;}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <svg class="grid" viewBox="0 0 400 200" preserveAspectRatio="none">
+    <defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="currentColor" stroke-width="0.5"/></pattern></defs>
+    <rect width="400" height="200" fill="url(#g)"/>
+  </svg>
+  <div class="badge-row">
+    <span class="badge">NSI</span>
+    <span class="badge grad">Chapitre 7 — Représentation des entiers</span>
+  </div>
+  <h1>Le dépassement de capacité (overflow)</h1>
+  <p class="sub">Une boîte à chiffres qui ne peut pas grandir : pourquoi 255 + 1 peut redevenir 0, et pourquoi 127 + 1 peut devenir −128.</p>
+</div>
+
+<nav class="toc" id="toc">
+  <a href="#boite">La boîte</a>
+  <a href="#compteur">Le compteur qui déborde</a>
+  <a href="#signe">Entier signé</a>
+  <a href="#taille">Changer de taille</a>
+  <a href="#python">En Python</a>
+  <a href="#quiz">Quiz</a>
+  <button class="themebtn" id="themeBtn" title="Changer de thème">🌙</button>
+</nav>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+  <div class="progress-label" id="progLabel">0 / 0 questions vérifiées</div>
+</div>
+
+<main>
+
+  <!-- ===================================================== -->
+  <section id="boite">
+    <div class="section-head"><div class="section-num">1</div><h2>Une boîte qui ne peut contenir que X chiffres</h2></div>
+    <div class="card tint-def">
+      <p>Un entier dans un ordinateur a un nombre <strong>limité de bits</strong>. Imagine une boîte à 8 cases : chaque case ne peut contenir qu'un 0 ou un 1.</p>
+      <div class="box-metaphor">
+        <div class="box-icon">📦</div>
+        <p style="margin:0; max-width:480px;">
+          <span class="mono">00000000</span> → 0<br>
+          … <br>
+          <span class="mono">11111111</span> → 255<br>
+          Si tu veux mettre un nombre plus grand que 255 dans cette boîte, <strong>elle ne peut pas grandir</strong> : les chiffres « en trop » sont coupés. C'est ça qui crée le <strong>dépassement</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="card tint-demo">
+      <p><strong>Essaie toi-même</strong> — clique sur les cases pour allumer/éteindre des bits, et regarde la valeur décimale se mettre à jour en direct.</p>
+      <div class="reg-wrap">
+        <div class="reg-visual">
+          <div class="bit-labels" id="labels1"></div>
+          <div class="bits" id="bits1"></div>
+        </div>
+        <div class="reg-readout">
+          <div class="readout-row"><span class="k">Binaire</span><span class="v" id="bin1">00000000</span></div>
+          <div class="readout-row"><span class="k">Décimal (non signé)</span><span class="v" id="dec1">0</span></div>
+          <div class="reg-controls">
+            <button class="btn" onclick="reg1.add(1)">+1</button>
+            <button class="btn ghost" onclick="reg1.setValue(255)">Aller à 255</button>
+            <button class="btn ghost" onclick="reg1.setValue(0)">Remettre à 0</button>
+          </div>
+          <div class="overflow-banner" id="overflow1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <section id="compteur">
+    <div class="section-head"><div class="section-num">2</div><h2>Pourquoi « couper des chiffres » fait tout changer</h2></div>
+    <div class="card tint-def">
+      <p>La boîte garde seulement les 8 derniers bits. Exemple : tu veux mettre <strong>256</strong> dans 8 bits.</p>
+      <p class="mono">256 en binaire = 1 0000 0000</p>
+      <p>Mais la boîte n'a que 8 cases, donc elle garde uniquement <span class="mono">0000 0000</span>. Donc <strong>256 devient 0</strong>. Ce n'est pas logique en maths, mais logique pour la machine.</p>
+    </div>
+
+    <div class="card tint-demo">
+      <p>Pars de <strong>250</strong> et clique plusieurs fois sur « +1 » jusqu'à dépasser 255 — regarde ce qui se passe.</p>
+      <div class="reg-wrap">
+        <div class="reg-visual">
+          <div class="bit-labels" id="labels2"></div>
+          <div class="bits" id="bits2"></div>
+        </div>
+        <div class="reg-readout">
+          <div class="readout-row"><span class="k">Binaire</span><span class="v" id="bin2">11111010</span></div>
+          <div class="readout-row"><span class="k">Décimal (non signé)</span><span class="v" id="dec2">250</span></div>
+          <div class="reg-controls">
+            <button class="btn" onclick="reg2.add(1)">+1</button>
+            <button class="btn ghost" onclick="reg2.setValue(250)">Repartir de 250</button>
+          </div>
+          <div class="overflow-banner" id="overflow2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <section id="signe">
+    <div class="section-head"><div class="section-num">3</div><h2>Pour un entier signé, le bit de gauche = signe</h2></div>
+    <div class="card tint-def">
+      <p>Sur 8 bits <strong>signés</strong> (positifs/négatifs) : les valeurs vont de <span class="mono">−128</span> à <span class="mono">+127</span>. Le bit le plus à gauche indique si c'est positif ou négatif.</p>
+      <p>Exemple : <span class="mono">127 = 0111 1111</span>. Si on ajoute 1 : <span class="mono">127 + 1 = 128</span> → interdit sur 8 bits signés. En binaire, <span class="mono">128 s'écrit 1000 0000</span>, mais interprété en <strong>signé</strong>, ce nombre vaut <strong>−128</strong>. Donc 127 + 1 devient −128 !</p>
+    </div>
+
+    <div class="card tint-demo">
+      <p>Active la <strong>vue signée</strong> et pars de 127 — clique « +1 » et observe le saut vers −128.</p>
+      <div class="reg-wrap">
+        <div class="reg-visual">
+          <div class="bit-labels" id="labels3"></div>
+          <div class="bits" id="bits3"></div>
+        </div>
+        <div class="reg-readout">
+          <div class="readout-row"><span class="k">Binaire</span><span class="v" id="bin3">01111111</span></div>
+          <div class="readout-row"><span class="k">Non signé</span><span class="v" id="dec3u">127</span></div>
+          <div class="readout-row"><span class="k">Signé (complément à 2)</span><span class="v" id="dec3s">127</span></div>
+          <div class="reg-controls">
+            <button class="btn" onclick="reg3.add(1)">+1</button>
+            <button class="btn ghost" onclick="reg3.setValue(127)">Repartir de 127</button>
+          </div>
+          <div class="overflow-banner" id="overflow3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <section id="taille">
+    <div class="section-head"><div class="section-num">4</div><h2>Et si la boîte avait une autre taille ?</h2></div>
+    <div class="card tint-demo">
+      <p>Fais varier le nombre de bits <em>n</em> de la boîte et observe comment les limites changent.</p>
+      <div class="slider-row">
+        <span class="mono">n = <span id="nbits-val">8</span> bits</span>
+        <input type="range" id="nbits" min="2" max="16" value="8">
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="num" id="nb-count">256</div><div class="lbl">valeurs représentables (2ⁿ)</div></div>
+        <div class="stat-card"><div class="num" id="nb-umax">0 à 255</div><div class="lbl">intervalle non signé</div></div>
+        <div class="stat-card"><div class="num" id="nb-smax">−128 à 127</div><div class="lbl">intervalle signé</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <section id="python">
+    <div class="section-head"><div class="section-num">5</div><h2>Simuler le dépassement en Python</h2></div>
+    <div class="card tint-demo">
+      <p>Python n'a pas de limite de taille pour ses entiers — mais on peut <strong>simuler</strong> une boîte à <em>n</em> bits avec un modulo. Modifie le code et exécute-le.</p>
+      <div class="pycell">
+        <textarea id="pycode" spellcheck="false">n = 8
+valeur = 255
+valeur = (valeur + 1) % (2 ** n)
+print("Résultat non signé sur", n, "bits :", valeur)</textarea>
+        <div class="bar">
+          <button class="btn" onclick="runPython()">▶ Exécuter</button>
+          <span class="feedback" id="py-status"></span>
+        </div>
+        <div class="pyout" id="pyout">Clique sur « Exécuter » pour voir le résultat…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <section id="quiz">
+    <div class="section-head"><div class="section-num">6</div><h2>Quiz — as-tu bien compris ?</h2></div>
+    <div class="card tint-quiz" id="quizCard"></div>
+  </section>
+
+</main>
+
+<footer>Chapitre 7 — Représentation des entiers · NSI · Le dépassement de capacité — page interactive</footer>
+
+<script>
+/* =========================================================================
+   Registre de bits réutilisable
+   ========================================================================= */
+class BitRegister{
+  constructor(opts){
+    this.n = opts.n || 8;
+    this.value = opts.initial || 0;
+    this.bitsEl = document.getElementById(opts.bitsId);
+    this.labelsEl = document.getElementById(opts.labelsId);
+    this.binEl = document.getElementById(opts.binId);
+    this.decEl = document.getElementById(opts.decId);
+    this.decSignedEl = opts.decSignedId ? document.getElementById(opts.decSignedId) : null;
+    this.overflowEl = document.getElementById(opts.overflowId);
+    this.onChange = opts.onChange || function(){};
+    this.render();
+  }
+  toBinStr(){
+    return this.value.toString(2).padStart(this.n,'0');
+  }
+  signedValue(){
+    const max = Math.pow(2,this.n);
+    let v = this.value;
+    if(v >= max/2) v -= max;
+    return v;
+  }
+  render(bitsFlashed){
+    this.bitsEl.innerHTML='';
+    this.labelsEl.innerHTML='';
+    const bin = this.toBinStr();
+    for(let i=0;i<this.n;i++){
+      const bitVal = bin[i];
+      const power = this.n-1-i;
+      const cell = document.createElement('div');
+      cell.className='bit'+(bitVal==='1'?' on':'');
+      cell.textContent=bitVal;
+      cell.title='poids 2^'+power;
+      if(bitsFlashed && bitsFlashed.includes(i)) cell.classList.add('flash');
+      const idx=i;
+      cell.onclick=()=>{ this.toggleBit(idx); };
+      this.bitsEl.appendChild(cell);
+      const lab=document.createElement('span');
+      lab.textContent = '2'+String(power).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+      this.labelsEl.appendChild(lab);
+    }
+    this.binEl.textContent = bin.match(/.{1,4}/g).join(' ');
+    this.decEl.textContent = this.value;
+    if(this.decSignedEl) this.decSignedEl.textContent = this.signedValue();
+  }
+  toggleBit(indexFromLeft){
+    const power = this.n-1-indexFromLeft;
+    this.value = this.value ^ (1<<power);
+    this.render();
+    this.onChange(this);
+  }
+  setValue(v){
+    const max=Math.pow(2,this.n);
+    this.value = ((v % max)+max) % max;
+    this.render();
+    this.hideOverflow();
+    this.onChange(this);
+  }
+  add(delta){
+    const max=Math.pow(2,this.n);
+    const prev=this.value;
+    const prevSigned=this.signedValue();
+    let next=(this.value+delta);
+    const wrappedUnsigned = next>=max || next<0;
+    next = ((next % max)+max) % max;
+    this.value=next;
+    this.render([0]);
+    const nextSigned=this.signedValue();
+    if(wrappedUnsigned){
+      this.showOverflow(`⚠ Dépassement non signé : ${prev} + ${delta} → ${next} (les bits en trop sont coupés)`);
+    } else if((prevSigned>=0 && nextSigned<0 && delta>0) || (prevSigned<0 && nextSigned>=0 && delta<0 && prev!==0)){
+      this.showOverflow(`⚠ Dépassement signé : ${prevSigned} + ${delta} → ${nextSigned} (le bit de signe a basculé)`);
+    } else {
+      this.hideOverflow();
+    }
+    this.onChange(this);
+  }
+  showOverflow(msg){
+    this.overflowEl.textContent=msg;
+    this.overflowEl.classList.add('show');
+  }
+  hideOverflow(){
+    this.overflowEl.classList.remove('show');
+    this.overflowEl.textContent='';
+  }
+}
+
+const reg1 = new BitRegister({n:8, initial:0, bitsId:'bits1', labelsId:'labels1', binId:'bin1', decId:'dec1', overflowId:'overflow1'});
+const reg2 = new BitRegister({n:8, initial:250, bitsId:'bits2', labelsId:'labels2', binId:'bin2', decId:'dec2', overflowId:'overflow2'});
+const reg3 = new BitRegister({n:8, initial:127, bitsId:'bits3', labelsId:'labels3', binId:'bin3', decId:'dec3u', decSignedId:'dec3s', overflowId:'overflow3'});
+
+/* =========================================================================
+   Section "changer de taille"
+   ========================================================================= */
+const nbitsSlider = document.getElementById('nbits');
+function updateNBits(){
+  const n = parseInt(nbitsSlider.value,10);
+  document.getElementById('nbits-val').textContent = n;
+  const count = Math.pow(2,n);
+  document.getElementById('nb-count').textContent = count.toLocaleString('fr-FR');
+  document.getElementById('nb-umax').textContent = `0 à ${count-1}`;
+  document.getElementById('nb-smax').textContent = `−${count/2} à ${count/2-1}`;
+}
+nbitsSlider.addEventListener('input', updateNBits);
+updateNBits();
+
+/* =========================================================================
+   Cellule Python (Skulpt)
+   ========================================================================= */
+function runPython(){
+  const code = document.getElementById('pycode').value;
+  const outEl = document.getElementById('pyout');
+  const statusEl = document.getElementById('py-status');
+  outEl.textContent='';
+  statusEl.textContent='Exécution…';
+  statusEl.className='feedback';
+  function outf(text){ outEl.textContent += text; }
+  function builtinRead(x){
+    if(Sk.builtinFiles===undefined||Sk.builtinFiles["files"][x]===undefined) throw "Fichier non trouvé: '"+x+"'";
+    return Sk.builtinFiles["files"][x];
+  }
+  Sk.configure({output:outf, read:builtinRead, execLimit:4000});
+  const myPromise = Sk.misceval.asyncToPromise(function(){
+    return Sk.importMainWithBody("<stdin>", false, code, true);
+  });
+  myPromise.then(function(){
+    statusEl.textContent='✅ Terminé';
+    statusEl.className='feedback ok';
+    markProgress('py-run', true);
+  }, function(err){
+    outEl.textContent += "\n"+err.toString();
+    statusEl.textContent='❌ Erreur';
+    statusEl.className='feedback err';
+    markProgress('py-run', false);
+  });
+}
+
+/* =========================================================================
+   Progression
+   ========================================================================= */
+const progressState={};
+function markProgress(id,ok){ progressState[id]=ok; updateProgressBar(); }
+function updateProgressBar(){
+  const ids=Object.keys(progressState);
+  const doneOk=ids.filter(k=>progressState[k]).length;
+  const totalCheckable = document.querySelectorAll('[data-checkable]').length + 1; // +1 pour la cellule python
+  document.getElementById('progFill').style.width = Math.min(100, Math.round((ids.length/Math.max(totalCheckable,1))*100))+"%";
+  document.getElementById('progLabel').textContent = `${ids.length} / ${totalCheckable} questions vérifiées · ${doneOk} correcte(s)`;
+}
+
+/* =========================================================================
+   Quiz
+   ========================================================================= */
+const quizData = [
+  {id:'quiz1', type:'numeric', label:'Sur 8 bits non signés, quelle est la valeur maximale que l\'on peut représenter ?', correct:255},
+  {id:'quiz2', type:'numeric', label:'Sur 8 bits non signés, que devient 255 + 1 ?', correct:0},
+  {id:'quiz3', type:'numeric', label:'Sur 8 bits signés, que devient 127 + 1 ?', correct:-128},
+  {id:'quiz4', type:'numeric', label:'Combien de valeurs différentes peut-on représenter avec n = 4 bits ?', correct:16},
+  {id:'quiz5', type:'mcq', label:'Pourquoi le dépassement se produit-il ?', options:[
+      {id:'a', label:'Parce que l\'ordinateur fait une erreur de calcul'},
+      {id:'b', label:'Parce que le nombre de bits disponibles est limité, donc les bits en trop sont coupés'},
+      {id:'c', label:'Parce que Python interdit les grands nombres'},
+    ], correctId:'b'},
+  {id:'quiz6', type:'mcq', label:'Dans un entier signé, à quoi sert le bit le plus à gauche ?', options:[
+      {id:'a', label:'À rien, c\'est juste un bit comme les autres'},
+      {id:'b', label:'À indiquer si le nombre est positif ou négatif'},
+      {id:'c', label:'À compter le nombre de bits utilisés'},
+    ], correctId:'b'},
+];
+
+function renderQuiz(){
+  const card = document.getElementById('quizCard');
+  quizData.forEach(q=>{
+    const div=document.createElement('div');
+    div.className='q-item';
+    div.setAttribute('data-checkable','1');
+    if(q.type==='numeric'){
+      div.innerHTML = `<p class="label">${q.label}</p>
+        <div class="answer-row">
+          <input type="text" class="ansval" id="${q.id}" placeholder="ta réponse">
+          <button class="btn" onclick="checkNumeric('${q.id}',${q.correct})">Vérifier</button>
+          <span class="status-icon" id="${q.id}-icon"></span>
+        </div>
+        <div class="feedback" id="${q.id}-fb"></div>`;
+    } else if(q.type==='mcq'){
+      const optsHtml = q.options.map(o=>`<button data-id="${o.id}">${o.label}</button>`).join('');
+      div.innerHTML = `<p class="label">${q.label}</p>
+        <div class="mcq-choice" id="${q.id}-choice">${optsHtml}</div>
+        <div class="feedback" id="${q.id}-fb"></div>`;
+    }
+    card.appendChild(div);
+    if(q.type==='mcq'){
+      const btns = div.querySelectorAll('.mcq-choice button');
+      btns.forEach(b=>{
+        b.onclick=()=>{
+          btns.forEach(x=>x.classList.remove('selected','correct','incorrect'));
+          b.classList.add('selected');
+          const fb = div.querySelector('.feedback');
+          if(b.dataset.id===q.correctId){
+            b.classList.add('correct'); fb.textContent='Correct !'; fb.className='feedback ok';
+            markProgress(q.id,true);
+          } else {
+            b.classList.add('incorrect');
+            btns.forEach(x=>{if(x.dataset.id===q.correctId)x.classList.add('correct');});
+            fb.textContent='Pas tout à fait.'; fb.className='feedback err';
+            markProgress(q.id,false);
+          }
+        };
+      });
+    }
+  });
+  updateProgressBar();
+}
+function checkNumeric(id, correct){
+  const input=document.getElementById(id);
+  const icon=document.getElementById(id+'-icon');
+  const fb=document.getElementById(id+'-fb');
+  const raw=(input.value||'').trim().replace(',', '.').replace('−','-');
+  const v=parseFloat(raw);
+  if(raw===''||isNaN(v)){ icon.textContent='⚠️'; fb.textContent='Entre un nombre.'; fb.className='feedback'; return; }
+  if(v===correct){ icon.textContent='✅'; fb.textContent='Correct !'; fb.className='feedback ok'; markProgress(id,true); }
+  else { icon.textContent='❌'; fb.textContent='Pas tout à fait — relis l\'exemple ci-dessus.'; fb.className='feedback err'; markProgress(id,false); }
+}
+renderQuiz();
+
+/* =========================================================================
+   Thème jour/nuit
+   ========================================================================= */
+(function(){
+  const root=document.documentElement;
+  const btn=document.getElementById('themeBtn');
+  const saved=localStorage.getItem('nadtech_theme');
+  if(saved==='light'){ root.setAttribute('data-theme','light'); btn.textContent='☀️'; }
+  else { btn.textContent='🌙'; }
+  btn.onclick=()=>{
+    const isLight=root.getAttribute('data-theme')==='light';
+    if(isLight){ root.removeAttribute('data-theme'); localStorage.setItem('nadtech_theme','dark'); btn.textContent='🌙'; }
+    else { root.setAttribute('data-theme','light'); localStorage.setItem('nadtech_theme','light'); btn.textContent='☀️'; }
+  };
+})();
+</script>
+</body>
+</html>
