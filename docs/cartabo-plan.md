@@ -2,7 +2,7 @@
 
 Rédigé le 8 octobre 2026. Remplace `cartabo-plan-v0-obsolete.md`, qui supposait une branche du dépôt LFI.
 
-**Statut : en attente de validation.** Les points de la section 8 doivent être réglés avant l'étape 1.
+**Statut : validé. Étape 1 terminée.** L'avancement détaillé est dans `ETAT.md`. Les points 1 et 2 de la section 8 bloquent l'étape 2.
 
 ---
 
@@ -96,17 +96,17 @@ Conservé : un établissement de démonstration en lecture seule, avec un compte
 
 Un commit par étape ; `npm run lint` et `npm run build` passent après chacune.
 
-| # | Étape | Contenu |
-|---|---|---|
-| 0 | Préalables | Dépôt GitHub, projet Supabase, projet Vercel (voir section 8). |
-| 1 | Nettoyage | Retrait des contenus et pages propres au LFI, mise de côté de l'espace cours, identité Cartabo. L'application compile et affiche une page d'accueil et la connexion. |
-| 2 | Socle | Nouveau schéma, migration initiale, rôles, `lib/acces.ts`, layouts des six espaces, premiers tests automatisés sur les contrôles d'accès. |
-| 3 | Bilingue | `next-intl`, bascule droite-à-gauche, adaptation de l'`AppShell` et des composants `ui`. |
-| 4 | Structure | Espace direction : années, périodes, niveaux, sections, classes, matières, programmes, enseignements. Espace super-admin. |
-| 5 | Comptes | Création, import, liaison parent ↔ élève, seed de démonstration. |
-| 6 | Absences | Appel par l'enseignant, justification par la vie scolaire, vues élève et parent. |
-| 7 | Cahier de textes | Séances, travail à faire, pièces jointes, vues élève et parent. |
-| 8 | Notes et bulletins | Évaluations, saisie, moyennes, clôture, bulletin imprimable bilingue. |
+| # | Fait | Étape | Contenu |
+|---|---|---|---|
+| 0 | ☐ | Préalables | Dépôt GitHub, projet Supabase, projet Vercel (voir section 8). En attente. |
+| 1 | ☑ | Nettoyage | Retrait des contenus et pages propres au LFI, mise de côté de l'espace cours, identité Cartabo. Fait le 8 octobre 2026 (commit `0136b83`). |
+| 2 | ☐ | Socle | Nouveau schéma, migration initiale, rôles, `lib/acces.ts`, layouts des six espaces, premiers tests automatisés sur les contrôles d'accès, configuration du lint. |
+| 3 | ☐ | Bilingue | `next-intl`, bascule droite-à-gauche, adaptation de l'`AppShell` et des composants `ui`. |
+| 4 | ☐ | Structure | Espace direction : années, périodes, niveaux, sections, classes, matières, programmes, enseignements. Espace super-admin. |
+| 5 | ☐ | Comptes | Création, import, liaison parent ↔ élève, seed de démonstration. |
+| 6 | ☐ | Absences | Appel par l'enseignant, justification par la vie scolaire, vues élève et parent. |
+| 7 | ☐ | Cahier de textes | Séances, travail à faire, pièces jointes, vues élève et parent. |
+| 8 | ☐ | Notes et bulletins | Évaluations, saisie, moyennes, clôture, bulletin imprimable bilingue. |
 
 L'étape 8 est volontairement la dernière : elle dépend des bulletins réels à fournir.
 
@@ -121,7 +121,7 @@ L'étape 8 est volontairement la dernière : elle dépend des bulletins réels �
 | Données de mineurs | Loi tunisienne sur la protection des données personnelles (INPDP) : déclaration et consentement des parents à vérifier avec un juriste avant la première école. |
 | Coûts (Supabase, Vercel, IA) à l'échelle d'une école | Paliers gratuits suffisants pour le développement et un pilote ; à chiffrer avant la commercialisation. Tuteur IA exclu de la phase 1. |
 
-## 8. À faire de ton côté avant l'étape 1
+## 8. À faire de ton côté
 
 1. **Créer un dépôt GitHub privé vide** nommé `cartabo` (sans README). Le jeton de ce Codespace est limité au dépôt LFI : je ne peux pas le créer à ta place.
 2. **Créer un projet Supabase** `cartabo` et me donner `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL` et la clé de service.
