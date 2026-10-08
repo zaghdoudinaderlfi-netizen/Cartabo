@@ -35,7 +35,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, 3 commits, **r
 
 | # | Étape | Bloquée par |
 |---|---|---|
-| 0 | Dépôt GitHub `cartabo`, projet Supabase, projet Vercel | Actions de Nader (voir section 6) |
+| 0 | Dépôt GitHub `cartabo`, projet Vercel, identifiants de la base | Actions de Nader (voir section 6) |
 | 2 | Socle : nouveau schéma, rôles, `lib/acces.ts`, six espaces, tests d'accès, lint | Base Supabase |
 | 3 | Arabe et français, affichage de droite à gauche | Rien : peut démarrer |
 | 4 | Structure de l'établissement, espace super-admin | Étape 2 |
@@ -57,9 +57,12 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, 3 commits, **r
 
 ## 6. Ce qu'il faut de Nader pour continuer
 
-1. Autoriser GitHub : `! env -u GITHUB_TOKEN gh auth login -h github.com -p https -w -s repo`, ou créer à la main un dépôt privé vide `cartabo`.
-2. Créer un projet Supabase `cartabo` et fournir `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
-3. Plus tard : bulletins tunisiens réels anonymisés (étape 8), école pilote et son cycle, logo définitif.
+Projet Supabase **CARTABO** créé le 8 octobre 2026 (`vgftieoofktoimwpvlqq`, région eu-west-1), distinct de celui de Nadtech. Base vérifiée vide. Le `.env` local contient `SUPABASE_URL` et `AUTH_SECRET` ; `DATABASE_URL`, `DIRECT_URL` et `SUPABASE_SERVICE_ROLE_KEY` sont encore vides.
+
+1. **Mot de passe de la base CARTABO** (ou les deux adresses du bouton Connect) : bloque l'étape 2.
+2. Autoriser GitHub : `! env -u GITHUB_TOKEN gh auth login -h github.com -p https -w -s repo`, ou créer à la main un dépôt privé vide `cartabo`.
+3. Clé secrète Supabase (`sb_secret_…`) : nécessaire seulement pour les fichiers (photos, pièces jointes).
+4. Plus tard : bulletins tunisiens réels anonymisés (étape 8), école pilote et son cycle, logo définitif.
 
 ## Récapitulatif
 
