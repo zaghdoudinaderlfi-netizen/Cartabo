@@ -1,7 +1,6 @@
 import type { Notification } from "@prisma/client";
 import { CheckCheck } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { MATIERE_LABELS } from "@/lib/classes-constants";
 
 export function NotificationsListe({
   notifications,
@@ -55,11 +54,6 @@ export function NotificationsListe({
                         className="h-2 w-2 shrink-0 rounded-full bg-neon-pink shadow-[0_0_8px_rgba(244,114,182,0.7)]"
                         aria-hidden="true"
                       />
-                    )}
-                    {notif.matiere && (
-                      <span className="badge shrink-0 bg-space-surface2 px-2 text-ink-muted ring-1 ring-space-border">
-                        {MATIERE_LABELS[notif.matiere]}
-                      </span>
                     )}
                     <span className="text-sm text-ink-primary">{notif.message}</span>
                   </span>

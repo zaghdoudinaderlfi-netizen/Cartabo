@@ -15,7 +15,8 @@
     "menuUtilisateur": "Menu utilisateur",
     "retour": "Retour",
     "retourAccueil": "Retour à l'accueil",
-    "bonjour": "Bonjour"
+    "bonjour": "Bonjour",
+    "bandeauDemo": "Compte de démonstration : tout est visible, rien n'est modifiable."
   },
   "accueil": {
     "surtitre": "Gestion scolaire · primaire, collège, lycée",
@@ -42,9 +43,18 @@
       }
     },
     "publics": {
-      "direction": { "titre": "Direction", "texte": "Pilotez l'établissement et ses comptes." },
-      "enseignants": { "titre": "Enseignants", "texte": "Faites l'appel, notez, remplissez le cahier de textes." },
-      "familles": { "titre": "Parents et élèves", "texte": "Suivez les notes, les absences et les devoirs." }
+      "direction": {
+        "titre": "Direction",
+        "texte": "Pilotez l'établissement et ses comptes."
+      },
+      "enseignants": {
+        "titre": "Enseignants",
+        "texte": "Faites l'appel, notez, remplissez le cahier de textes."
+      },
+      "familles": {
+        "titre": "Parents et élèves",
+        "texte": "Suivez les notes, les absences et les devoirs."
+      }
     }
   },
   "connexion": {
@@ -55,13 +65,17 @@
     "motDePasseOublie": "Mot de passe oublié ?",
     "appareil": {
       "question": "Quel appareil utilisez-vous ?",
-      "personnel": { "titre": "Mon appareil personnel", "detail": "je reste connecté" },
-      "partage": { "titre": "Ordinateur partagé", "detail": "déconnexion automatique" }
+      "personnel": {
+        "titre": "Mon appareil personnel",
+        "detail": "je reste connecté"
+      },
+      "partage": {
+        "titre": "Ordinateur partagé",
+        "detail": "déconnexion automatique"
+      }
     },
     "bouton": "Se connecter",
     "envoiEnCours": "Connexion…",
-    "pasDeCompte": "Pas encore de compte ?",
-    "inscription": "Inscription élève",
     "erreurs": {
       "appareil": "Choisissez le type d'appareil que vous utilisez.",
       "identifiants": "Email, identifiant ou mot de passe incorrect.",
@@ -70,8 +84,6 @@
   },
   "nav": {
     "tableauDeBord": "Tableau de bord",
-    "classes": "Mes classes",
-    "eleves": "Gestion élèves",
     "notifications": "Notifications",
     "profil": "Profil"
   },
@@ -82,17 +94,12 @@
     "infoBulle": "Marque tout comme lu et efface les notifications",
     "aucune": "Aucune notification pour le moment."
   },
-  "tableauDeBord": {
-    "mesClasses": "Mes classes",
-    "gerer": "Gérer",
-    "aucuneClasse": "Aucune classe pour le moment.",
-    "creerPremiereClasse": "Créer une première classe",
-    "nombreEleves": "{nombre, plural, =0 {aucun élève} one {# élève} other {# élèves}}",
-    "annonce": {
-      "titre": "Annonce aux élèves",
-      "active": "Une annonce est actuellement affichée sur leur tableau de bord.",
-      "inactive": "Diffusez un message, une consigne ou un document à toute la classe.",
-      "enDirect": "en direct"
-    }
+  "roles": {
+    "SUPER_ADMIN": "Administration de la plateforme",
+    "DIRECTION": "Direction",
+    "VIE_SCOLAIRE": "Vie scolaire",
+    "ENSEIGNANT": "Enseignant",
+    "ELEVE": "Élève",
+    "PARENT": "Parent"
   }
 }

@@ -1,56 +1,40 @@
-import { createClient } from "@supabase/supabase-js";
+import "server-only";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Stockage de fichiers. Client serveur uniquement : la clé secrète contourne
+// toutes les règles d'accès, elle ne doit jamais atteindre le navigateur.
+//
+// Créé à la première utilisation, et non à l'import : l'application démarre
+// sans clé de stockage, seules les fonctions de fichiers échouent alors.
+let client: SupabaseClient | null = null;
 
-if (!supabaseUrl || !supabaseServiceRoleKey) {
-  throw new Error("SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY doivent être définis.");
+export class StockageIndisponible extends Error {
+  constructor() {
+    super("Le stockage de fichiers n'est pas configuré (SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY).");
+  }
 }
 
-// Client serveur uniquement : la clé service role contourne les policies RLS.
-export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
-  auth: { persistSession: false },
-});
+export function supabaseAdmin(): SupabaseClient {
+  if (client) return client;
+  const url = process.env.SUPABASE_URL;
+  const cle = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !cle) throw new StockageIndisponible();
+  client = createClient(url, cle, { auth: { persistSession: false } });
+  return client;
+}
 
-export const BUCKET_PIECES_JOINTES = "fichiers-lfi";
-
-// Bucket privé : casier numérique (documents partagés par le prof par
-// matière, fichiers personnels déposés par les élèves) — voir lib/casier.ts.
-export const BUCKET_CASIER = "casier-lfi";
-
-// Bucket public : héberge les images extraites des cours importés depuis
-// Word, pour qu'elles puissent être affichées directement (<img src>) sans
-// passer par une URL signée.
-export const BUCKET_IMAGES_COURS = "images-cours-lfi";
-
-// Bucket public : fichiers HTML/PDF/Word déposés via le formulaire de
-// création simplifié (5 boutons). Public pour que `fichierUrl` soit
-// directement utilisable en <a href> / <iframe src> côté élève.
-export const BUCKET_COURS_SIMPLE = "cours";
-
-// Bucket public : fichier optionnel joint à un dépôt de compte-rendu élève
-// (ex: document de recherche). Public pour que `CompteRendu.fichierUrl`
-// soit directement utilisable en <a href> côté prof, sans URL signée.
-export const BUCKET_COMPTES_RENDUS = "comptes-rendus-lfi";
-
-// Bucket public : photo de profil importée par un élève ou un prof (voir
-// lib/avatar-photo.ts). Public pour que User.avatarPhotoUrl soit directement
-// utilisable en <img src>, sans URL signée.
-export const BUCKET_AVATARS_PHOTOS = "avatars-photos-lfi";
+// Bucket public : photos de profil des adultes (voir lib/avatar-photo.ts).
+// Public pour que User.avatarPhotoUrl soit utilisable directement en <img src>.
+export const BUCKET_AVATARS_PHOTOS = "avatars-photos";
 
 const bucketsVerifies = new Set<string>();
 
-/**
- * Crée le bucket public s'il n'existe pas encore. Idempotent : le résultat
- * est mémorisé en mémoire pour éviter un aller-retour Supabase à chaque
- * upload.
- */
-export async function assurerBucketPublic(bucket: string) {
+async function assurerBucket(bucket: string, estPublic: boolean) {
   if (bucketsVerifies.has(bucket)) return;
 
-  const { data } = await supabaseAdmin.storage.getBucket(bucket);
+  const { data } = await supabaseAdmin().storage.getBucket(bucket);
   if (!data) {
-    const { error } = await supabaseAdmin.storage.createBucket(bucket, { public: true });
+    const { error } = await supabaseAdmin().storage.createBucket(bucket, { public: estPublic });
     if (error && !error.message.toLowerCase().includes("already exists")) {
       throw error;
     }
@@ -59,17 +43,12 @@ export async function assurerBucketPublic(bucket: string) {
   bucketsVerifies.add(bucket);
 }
 
-/** Même principe qu'assurerBucketPublic, pour un bucket privé (accès via URL signée). */
-export async function assurerBucketPrive(bucket: string) {
-  if (bucketsVerifies.has(bucket)) return;
+/** Crée le bucket public s'il n'existe pas encore (résultat mémorisé). */
+export function assurerBucketPublic(bucket: string) {
+  return assurerBucket(bucket, true);
+}
 
-  const { data } = await supabaseAdmin.storage.getBucket(bucket);
-  if (!data) {
-    const { error } = await supabaseAdmin.storage.createBucket(bucket, { public: false });
-    if (error && !error.message.toLowerCase().includes("already exists")) {
-      throw error;
-    }
-  }
-
-  bucketsVerifies.add(bucket);
+/** Même principe, pour un bucket privé (accès par URL signée). */
+export function assurerBucketPrive(bucket: string) {
+  return assurerBucket(bucket, false);
 }

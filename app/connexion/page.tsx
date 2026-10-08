@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { SelecteurLangue } from "@/components/ui/selecteur-langue";
 import { COOKIE_PARTAGE } from "@/lib/appareil";
 import { auth } from "@/auth";
+import { accueilDuRole } from "@/lib/roles";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { LegalLinks } from "@/components/legal-links";
 import { LoginForm } from "./login-form";
@@ -31,7 +32,7 @@ export default async function ConnexionPage({
   const sessionRefusee = session?.user?.appareil === "PARTAGE" && !jar.get(COOKIE_PARTAGE);
 
   if (session?.user && !sessionRefusee) {
-    redirect(session.user.role === "ELEVE" ? "/eleve" : "/prof");
+    redirect(accueilDuRole(session.user.role));
   }
 
   const { decor: decorDemande } = await searchParams;
@@ -73,17 +74,6 @@ export default async function ConnexionPage({
         </p>
 
         <LoginForm />
-
-        <p className="mt-6 text-center text-sm text-ink-secondary">
-          {t("pasDeCompte")}{" "}
-          <Link
-            href="/inscription"
-            className="font-medium hover:underline"
-            style={{ color: "rgb(var(--snt-txt))" }}
-          >
-            {t("inscription")}
-          </Link>
-        </p>
 
         <LegalLinks className="glass-sep-t mt-6 justify-center pt-4 text-xs text-ink-secondary" />
       </div>

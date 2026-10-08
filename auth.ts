@@ -5,7 +5,6 @@ import { authConfig } from "./auth.config";
 import { prisma } from "./lib/prisma";
 import { adresseIpAppelant, compteurActuel, enregistrerEchec, reinitialiserCompteur } from "./lib/limite-acces";
 import { lireAppareil } from "./lib/appareil";
-import { EMAIL_ELEVE_DEMO, EMAIL_PROF_DEMO } from "./lib/demo-constants";
 
 // Deux seuils distincts, parce que les deux clés n'ont pas le même sens.
 //
@@ -33,23 +32,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     ...authConfig.callbacks,
     // Version « Node » du callback : en plus des règles de auth.config.ts,
-    // refuse toute session d'élève ouverte avant une déconnexion générale
-    // demandée par le prof. Le middleware (edge) n'a pas accès à la base :
-    // c'est auth(), appelé par les layouts et les actions, qui applique ce test.
+    // refuse toute session d'un compte supprimé ou suspendu, ou ouverte avant
+    // une révocation des sessions, et recale le rôle du jeton sur celui de la
+    // base. Le middleware n'a pas accès à la base : c'est auth(), appelé par
+    // les layouts, les pages et les actions, qui applique ce test.
     async jwt(args) {
       const token = await authConfig.callbacks.jwt(args);
-      if (!token || token.role !== "ELEVE" || token.isDemo) return token;
-      const eleve = await prisma.user.findUnique({
+      if (!token?.id) return token;
+      const compte = await prisma.user.findUnique({
         where: { id: token.id },
-        select: { sessionsRevoqueesLe: true },
+        select: { role: true, statut: true, sessionsRevoqueesLe: true },
       });
-      if (!eleve) return null;
+      if (!compte || compte.statut !== "ACTIF") return null;
       if (
-        eleve.sessionsRevoqueesLe &&
-        eleve.sessionsRevoqueesLe.getTime() > (token.connecteLe ?? 0)
+        compte.sessionsRevoqueesLe &&
+        compte.sessionsRevoqueesLe.getTime() > (token.connecteLe ?? 0)
       ) {
         return null;
       }
+      token.role = compte.role;
       return token;
     },
   },
@@ -71,7 +72,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         // Champ unique pour email (auto-inscription) ou identifiant (import
-        // en masse par le prof, voir lib/import-eleves.ts) — les deux sont
+        // en masse par la direction) — les deux sont
         // stockés en minuscules, donc la même normalisation s'applique.
         const emailNettoye = email.trim().toLowerCase();
         // Espace parasite fréquent avec un mot de passe temporaire (copié-collé
@@ -100,7 +101,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         const valid = await bcrypt.compare(passwordNettoye, user?.motDePasse ?? HASH_FICTIF);
 
-        if (!user || !valid) {
+        if (!user || !valid || user.statut !== "ACTIF") {
           await Promise.all([
             enregistrerEchec(cleEmail, FENETRE_BLOCAGE_MS),
             enregistrerEchec(cleIp, FENETRE_BLOCAGE_MS),
@@ -120,35 +121,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           name: user.nom,
           role: user.role,
           doitChangerMdp: user.doitChangerMdp,
+          isDemo: user.isDemo,
           appareil,
-        };
-      },
-    }),
-    // Bouton "Voir la démo" sur l'accueil (sans connexion) : pas de mot de
-    // passe, juste le rôle demandé. N'authentifie jamais un compte qui n'est
-    // pas explicitement marqué isDemo=true (voir prisma/seed-demo.ts) — les
-    // deux seuls emails possibles sont ceux ci-dessous, ni saisis ni
-    // devinables par le visiteur.
-    Credentials({
-      id: "demo",
-      credentials: {
-        role: { label: "role", type: "text" },
-      },
-      async authorize(credentials) {
-        const role = credentials?.role;
-        if (role !== "ELEVE" && role !== "PROF") return null;
-
-        const email = role === "ELEVE" ? EMAIL_ELEVE_DEMO : EMAIL_PROF_DEMO;
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user || !user.isDemo || user.role !== role) return null;
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.nom,
-          role: user.role,
-          doitChangerMdp: false,
-          isDemo: true,
         };
       },
     }),

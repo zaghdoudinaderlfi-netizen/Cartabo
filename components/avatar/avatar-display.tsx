@@ -41,7 +41,7 @@ export function AvatarDisplay({
   return (
     <span className={`relative inline-flex shrink-0 ${TAILLES[taille]} ${className}`}>
       {user.avatarPhotoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img
           src={user.avatarPhotoUrl}
           alt="Avatar"

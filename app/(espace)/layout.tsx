@@ -1,0 +1,64 @@
+import { prisma } from "@/lib/prisma";
+import { exigerConnexion } from "@/lib/acces";
+import { compterNotificationsNonLues, compterNotificationsNonLuesParType } from "@/lib/notifications";
+import { AppShell } from "@/components/nav/app-shell";
+import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
+import { BandeauDemo } from "@/components/espace/bandeau-demo";
+import { PopupChangerMdpObligatoire } from "@/components/espace/popup-changer-mdp-obligatoire";
+import { OutilsAccessibilite } from "@/components/espace/outils-accessibilite";
+
+// Layout commun aux six espaces et aux pages de compte. Il ne contrôle que la
+// connexion : chaque page vérifie elle-même le rôle (lib/acces.ts).
+export default async function EspaceLayout({ children }: { children: React.ReactNode }) {
+  const acces = await exigerConnexion();
+
+  const [user, notificationsNonLues, notificationsParType] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: acces.id },
+      select: {
+        id: true,
+        nom: true,
+        prenom: true,
+        avatarStyle: true,
+        avatarOptions: true,
+        avatarPhotoUrl: true,
+        doitChangerMdp: true,
+        confortPoliceAdaptee: true,
+        confortInterlignage: true,
+        confortFondTeinte: true,
+        confortAnimationsReduites: true,
+      },
+    }),
+    compterNotificationsNonLues(acces.id),
+    compterNotificationsNonLuesParType(acces.id),
+  ]);
+
+  // Confort de lecture : classes posées côté serveur, donc sans flash.
+  const classesConfort = [
+    user?.confortPoliceAdaptee && "lfi-confort-police",
+    user?.confortInterlignage && "lfi-confort-interligne",
+    user?.confortFondTeinte && "lfi-confort-fond",
+    user?.confortAnimationsReduites && "lfi-confort-anim-reduites",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <>
+      {acces.isDemo && <BandeauDemo />}
+      <div className={`min-h-screen ${classesConfort}`}>
+        <AppShell
+          role={acces.role}
+          user={user ?? { id: acces.id, nom: "" }}
+          notificationsNonLues={notificationsNonLues}
+          notificationsParType={notificationsParType}
+        >
+          {children}
+        </AppShell>
+      </div>
+      <PWAInstallPrompt />
+      <OutilsAccessibilite />
+      {!acces.isDemo && user?.doitChangerMdp && <PopupChangerMdpObligatoire />}
+    </>
+  );
+}

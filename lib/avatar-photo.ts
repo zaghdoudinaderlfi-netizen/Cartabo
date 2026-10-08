@@ -5,7 +5,7 @@
 // supabaseAdmin dans ce module aurait fait fuiter la clé service role dans
 // le bundle client.
 import { randomUUID } from "crypto";
-import { supabaseAdmin, assurerBucketPublic, BUCKET_AVATARS_PHOTOS } from "./supabase";
+import { supabaseAdmin, assurerBucketPublic, BUCKET_AVATARS_PHOTOS, StockageIndisponible } from "./supabase";
 import { nomFichierSur } from "./fichiers";
 
 export class AvatarPhotoError extends Error {}
@@ -24,18 +24,25 @@ export async function televerserPhotoAvatar(userId: string, fichier: File): Prom
     throw new AvatarPhotoError("Format d'image non supporté. Utilise PNG, JPG, GIF ou WebP.");
   }
 
-  await assurerBucketPublic(BUCKET_AVATARS_PHOTOS);
+  try {
+    await assurerBucketPublic(BUCKET_AVATARS_PHOTOS);
+  } catch (erreur) {
+    if (erreur instanceof StockageIndisponible) {
+      throw new AvatarPhotoError("L'envoi de photos n'est pas encore disponible.");
+    }
+    throw erreur;
+  }
 
   const nomNettoye = nomFichierSur(fichier.name);
   const chemin = `${userId}/${randomUUID()}-${nomNettoye}`;
 
-  const { error } = await supabaseAdmin.storage.from(BUCKET_AVATARS_PHOTOS).upload(chemin, fichier, {
+  const { error } = await supabaseAdmin().storage.from(BUCKET_AVATARS_PHOTOS).upload(chemin, fichier, {
     contentType: fichier.type || "image/png",
     upsert: false,
   });
   if (error) throw new AvatarPhotoError("Échec de l'envoi de la photo.");
 
-  const { data } = supabaseAdmin.storage.from(BUCKET_AVATARS_PHOTOS).getPublicUrl(chemin);
+  const { data } = supabaseAdmin().storage.from(BUCKET_AVATARS_PHOTOS).getPublicUrl(chemin);
   return data.publicUrl;
 }
 
@@ -46,5 +53,5 @@ export async function supprimerPhotoAvatar(url: string | null) {
   const index = url.indexOf(marqueur);
   if (index === -1) return;
   const chemin = url.slice(index + marqueur.length);
-  await supabaseAdmin.storage.from(BUCKET_AVATARS_PHOTOS).remove([chemin]);
+  await supabaseAdmin().storage.from(BUCKET_AVATARS_PHOTOS).remove([chemin]);
 }

@@ -1,6 +1,6 @@
-# ÉTAT DES LIEUX — Cartabo (8 octobre 2026)
+# ÉTAT DES LIEUX — Cartabo (9 octobre 2026)
 
-Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est encore poussé sur GitHub**, **aucune base de données n'est configurée**. Plan complet : `docs/cartabo-plan.md`.
+Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est encore poussé sur GitHub**, base de développement Supabase CARTABO configurée. Plan complet : `docs/cartabo-plan.md`.
 
 ---
 
@@ -27,9 +27,33 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 
 **Non vérifié :** connexion et tableaux de bord, faute de base de données.
 
-## 3. Étape 3 — Arabe et français
+## 3. Étape 2 — Socle (schéma, rôles, contrôle d'accès)
 
-**Statut : ⚠️ PARTIEL — le socle est fait, la traduction de toutes les pages ne l'est pas** (faite avant l'étape 2, qui attend la base)
+**Statut : ✅ FAIT** (9 octobre 2026)
+
+- **Base** : projet Supabase CARTABO (`vgftieoofktoimwpvlqq`). Nouveau schéma multi-établissement, 16 tables, en deux migrations (`prisma/migrations/`). L'ancien schéma Nadtech est dans `_reserve/gestion-nadtech/prisma/`.
+- **Protection de la base** : sécurité au niveau des lignes activée sur toutes les tables, sans politique, pour que l'API publique de Supabase (clé « publishable ») ne puisse rien lire. `npm run base:verifier` le contrôle et affiche le projet visé.
+- **Rôles** : `SUPER_ADMIN`, `DIRECTION`, `VIE_SCOLAIRE`, `ENSEIGNANT`, `ELEVE`, `PARENT`. Le rôle `PROF` administrateur global n'existe plus.
+- **Contrôle d'accès** : `lib/roles.ts` (routage, pur, testé) et `lib/acces.ts` (gardes serveur : rôle, statut et établissement relus en base à chaque requête). Un compte suspendu ou supprimé perd sa session immédiatement (`auth.ts`).
+- **Six espaces** sur le même `AppShell` : `/admin`, `/direction`, `/vie-scolaire`, `/enseignant`, `/eleve`, `/parent`, plus `/profil` et `/notifications` communs. Chaque page appelle elle-même sa garde.
+- **Référentiel tunisien** : niveaux (préparatoire → 4ᵉ année secondaire) et sections, en français et en arabe (`lib/referentiel-tunisie.ts`). À valider par un établissement.
+- **Données de développement** : `npm run seed:dev` crée « École Démo Cartabo », une classe et un compte par rôle (`<rôle>@cartabo-dev.invalid`, mot de passe `SEED_DEV_PASSWORD` du `.env`). Refuse de tourner en production.
+- **Outillage** : `npm test` (vitest, 9 tests de routage par rôle), `npm run lint` (ESLint, enfin configuré), `npm run typecheck`.
+- Écrans de gestion hérités (gestion des élèves, import, classes, annonces, inscription libre, mode démo) déplacés dans `_reserve/gestion-nadtech/` : ils servent de référence pour les étapes 4 et 5.
+- Le stockage de fichiers est devenu optionnel au démarrage : sans clé secrète Supabase, seul l'envoi de photo de profil est indisponible.
+
+**Vérifié :** `npm run build` complet (migrations + compilation), `npm test`, `npm run lint`, `npm run base:verifier`. Test dans un vrai navigateur, pour chacun des six rôles : connexion, arrivée dans son espace, refus des cinq autres espaces, accès au profil et aux notifications ; visiteur renvoyé à la connexion ; mauvais mot de passe refusé. Captures du tableau de bord en arabe (menu à droite) et sur téléphone.
+
+**Non fait, reporté :**
+- Deuxième barrière par établissement dans la base (politiques RLS par établissement) : à étudier quand les modules de données sensibles arrivent (étapes 6 à 8). Aujourd'hui l'isolement repose sur `lib/acces.ts`.
+- Tests d'accès sur les données (un parent ne voit que ses enfants, etc.) : à écrire avec chaque module, il n'y a pas encore de donnée sensible à protéger.
+- Langue enregistrée sur le compte (`User.langue` existe, mais le choix reste dans le cookie du navigateur).
+- Inscription libre par code de classe : retirée. Les comptes seront créés ou importés par la direction (étape 5). À confirmer par Nader.
+- Mode démo public : gardes conservées, mais plus de bouton ni de comptes de démonstration. À refaire à l'étape 5.
+
+## 4. Étape 3 — Arabe et français
+
+**Statut : ⚠️ PARTIEL — le socle est fait, la traduction de toutes les pages ne l'est pas** 
 
 **Fait :**
 - `next-intl` sans préfixe d'URL : la langue vient du cookie `cartabo-langue` (`i18n/config.ts`, `i18n/request.ts`).
@@ -41,7 +65,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 
 **Vérifié :** `npx tsc --noEmit` sans erreur ; `npx next build` réussi ; captures d'écran de l'accueil et de la connexion, en français et en arabe, bureau et mobile : sens d'écriture, police et mise en page corrects, aucune erreur dans la console.
 
-**Non vérifié :** les espaces connectés en arabe (menu latéral, tableaux de bord), faute de base de données pour se connecter.
+**Vérifié depuis** (étape 2) : tableau de bord connecté en arabe, menu latéral à droite.
 
 **Reste à faire :**
 - Pages encore en français seulement : `inscription`, `mot-de-passe-oublie`, `mentions-legales`, `politique-confidentialite`, `eleve/profil`, `prof/profil`, `prof/admin`, `prof/annonce`, `prof/classes`.
@@ -52,38 +76,33 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 - Langue enregistrée sur le compte utilisateur (aujourd'hui seulement dans le cookie du navigateur) : à l'étape 2, avec le nouveau schéma.
 - Décors animés de la connexion et bascule de thème : volontairement non inversés en arabe.
 
-## 4. Reste à faire (phase 1)
+## 5. Reste à faire (phase 1)
 
 | # | Étape | Bloquée par |
 |---|---|---|
-| 0 | Dépôt GitHub `cartabo`, projet Vercel, identifiants de la base | Actions de Nader (voir section 6) |
-| 2 | Socle : nouveau schéma, rôles, `lib/acces.ts`, six espaces, tests d'accès, lint | Mot de passe de la base |
-| 3 | Fin de la traduction (voir section 3) | Étapes 2, 4 et 5 pour les pages à réécrire |
-| 4 | Structure de l'établissement, espace super-admin | Étape 2 |
-| 5 | Comptes, import, lien parent ↔ élève, seed de démonstration | Étape 2 |
-| 6 | Absences et retards | Étape 4 |
-| 7 | Cahier de textes | Étape 4 |
-| 8 | Notes et bulletins | Étape 4 + bulletins tunisiens réels |
+| 0 | Dépôt GitHub `cartabo`, projet Vercel | Action de Nader (section 7) |
+| 3 | Fin de la traduction (voir section 4) | Rien ; au fil des étapes 4 et 5 |
+| 4 | Structure de l'établissement, espace super-admin | Rien : peut démarrer |
+| 5 | Comptes, import, lien parent ↔ élève, démonstration | Étape 4 |
+| 6 | Absences et retards | Étape 5 |
+| 7 | Cahier de textes | Étape 5 |
+| 8 | Notes et bulletins | Étape 5 + bulletins tunisiens réels |
 
-## 5. Problèmes rencontrés et limites connues
+## 6. Problèmes rencontrés et limites connues
 
-- **Schéma encore hérité de Nadtech** : `prisma/schema.prisma` et ses 67 migrations sont ceux de Nadtech (niveaux et matières français, rôle `PROF` administrateur global). Ils seront remplacés par une migration initiale unique à l'étape 2. **Ne pas lancer `prisma migrate` sur une base Cartabo avant cela.**
-- **`npm run build` échoue sans base** : le script lance `prisma migrate deploy` avant `next build`. Pour vérifier la compilation seule : `npx next build` avec des variables d'environnement renseignées.
-- **`npm run lint` n'est pas configuré** (jamais fait dans Nadtech) : la commande pose une question interactive. À configurer à l'étape 2.
-- **Mode démo inopérant** : les boutons « Voir la démo » sont retirés de l'accueil et `prisma/seed-demo.ts` référence des cours supprimés. À refaire à l'étape 5.
+- **Mot de passe de la base** : il a été transmis dans la conversation et il est simple. À changer dans Supabase avant toute mise en production (puis mettre à jour `.env` et Vercel).
+- **Hôte de la base** : le projet est en `eu-west-1` ; l'adresse du pooler est `aws-0-eu-west-1.pooler.supabase.com` (pas `aws-1`).
+- **Restes internes** : classes CSS et clés de stockage préfixées `lfi-` (confort de lecture, accessibilité). Sans effet visible ; à renommer à l'occasion.
 - **Pages légales** : seul le titre a changé ; le texte décrit encore Nadtech. À réécrire avant toute mise en ligne.
-- **Restes internes** : clés de stockage et classes CSS préfixées `lfi-`, `MATIERE_PAR_NIVEAU`, `app/prof` (à renommer `app/enseignant`). Traités à l'étape 2.
 - **`Failed to load native binding` au build** après l'ajout de `next-intl` : son module SWC refusait le dossier `~/.cache` du Codespace, modifiable par le groupe. Corrigé par `chmod g-w ~/.cache` (réglage de la machine, à refaire si le Codespace est recréé ; noté dans le README). À surveiller au premier déploiement Vercel.
 - **Création du dépôt GitHub impossible depuis le Codespace LFI** : son jeton est limité au dépôt LFI (`Resource not accessible by integration`).
 - **Dépendances** : `three` retiré. `tiptap`, `mammoth`, `cheerio` ne servent plus qu'au code de `_reserve/` ; conservés pour la phase 2.
 
-## 6. Ce qu'il faut de Nader pour continuer
+## 7. Ce qu'il faut de Nader pour continuer
 
-Projet Supabase **CARTABO** créé le 8 octobre 2026 (`vgftieoofktoimwpvlqq`, région eu-west-1), distinct de celui de Nadtech. Base vérifiée vide. Le `.env` local contient `SUPABASE_URL` et `AUTH_SECRET` ; `DATABASE_URL`, `DIRECT_URL` et `SUPABASE_SERVICE_ROLE_KEY` sont encore vides.
-
-1. **Mot de passe de la base CARTABO** (ou les deux adresses du bouton Connect) : bloque l'étape 2.
-2. Autoriser GitHub : `! env -u GITHUB_TOKEN gh auth login -h github.com -p https -w -s repo`, ou créer à la main un dépôt privé vide `cartabo`.
-3. Clé secrète Supabase (`sb_secret_…`) : nécessaire seulement pour les fichiers (photos, pièces jointes).
+1. **GitHub** : `! env -u GITHUB_TOKEN gh auth login -h github.com -p https -w -s repo`, ou créer à la main un dépôt privé vide `cartabo`. Le code n'existe que dans ce Codespace.
+2. **Clé secrète Supabase** (`sb_secret_…`) dans `.env` : seulement pour les photos de profil et, plus tard, les pièces jointes.
+3. **Décisions** : inscription libre par code de classe (retirée, à confirmer) ; graphie arabe de « Cartabo » ; relecture de l'arabe.
 4. Plus tard : bulletins tunisiens réels anonymisés (étape 8), école pilote et son cycle, logo définitif.
 
 ## Récapitulatif
@@ -91,9 +110,9 @@ Projet Supabase **CARTABO** créé le 8 octobre 2026 (`vgftieoofktoimwpvlqq`, r�
 | # | Chantier | Statut |
 |---|----------|--------|
 | — | Cadrage et plan | ✅ Fait |
-| 0 | Dépôt, base, hébergement | ⏳ En attente de Nader |
+| 0 | Dépôt, base, hébergement | ⚠️ Base faite ; dépôt GitHub et Vercel en attente |
 | 1 | Nettoyage et identité Cartabo | ✅ Fait |
-| 2 | Socle (schéma, rôles, accès) | ❌ À faire |
+| 2 | Socle (schéma, rôles, accès) | ✅ Fait |
 | 3 | Arabe et français | ⚠️ Partiel (socle fait, traduction à finir) |
 | 4 | Structure de l'établissement | ❌ À faire |
 | 5 | Comptes et rôles | ❌ À faire |

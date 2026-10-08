@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { auth } from "@/auth";
+import { autoriserEcriture } from "@/lib/acces";
 import { prisma } from "@/lib/prisma";
 import {
   RAPPELS_MAX,
@@ -11,18 +11,15 @@ import {
   normaliserLienAgendaGoogle,
 } from "@/lib/pense-bete-constants";
 
-// Actions du pense-bête, communes aux tableaux de bord élève et prof :
-// chacun ne lit et ne modifie que ses propres rappels.
+// Actions du pense-bête, communes à tous les tableaux de bord : chacun ne lit
+// et ne modifie que ses propres rappels.
 
 async function utilisateurConnecte() {
-  const session = await auth();
-  if (!session?.user?.id || session.user.isDemo) return null;
-  return session.user;
+  return autoriserEcriture();
 }
 
 function rafraichir() {
-  revalidatePath("/eleve");
-  revalidatePath("/prof");
+  revalidatePath("/", "layout");
 }
 
 export async function ajouterRappelAction(
@@ -62,8 +59,8 @@ export async function supprimerRappelAction(id: string): Promise<string | undefi
 // public ou privé, collé une fois). Chaîne vide = retirer l'agenda.
 export async function enregistrerAgendaGoogleAction(saisie: string): Promise<string | undefined> {
   const user = await utilisateurConnecte();
-  if (!user || (user.role !== "PROF" && user.role !== "COLLEGUE")) {
-    return "Accès réservé aux professeurs.";
+  if (!user || user.role === "ELEVE" || user.role === "PARENT") {
+    return "Accès refusé.";
   }
   const brut = typeof saisie === "string" ? saisie.trim() : "";
   let lien: string | null = null;
@@ -74,5 +71,5 @@ export async function enregistrerAgendaGoogleAction(saisie: string): Promise<str
     }
   }
   await prisma.user.update({ where: { id: user.id }, data: { googleAgendaEmbed: lien } });
-  revalidatePath("/prof");
+  rafraichir();
 }

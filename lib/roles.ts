@@ -1,0 +1,71 @@
+// Rôles et espaces — module pur (aucune dépendance serveur) : utilisé par le
+// middleware (auth.config.ts), les pages et les composants client.
+
+export const ROLES = ["SUPER_ADMIN", "DIRECTION", "VIE_SCOLAIRE", "ENSEIGNANT", "ELEVE", "PARENT"] as const;
+export type RoleCartabo = (typeof ROLES)[number];
+
+// Un espace par rôle : aucun rôle n'accède à l'espace d'un autre.
+export const ESPACE_DU_ROLE: Record<RoleCartabo, string> = {
+  SUPER_ADMIN: "/admin",
+  DIRECTION: "/direction",
+  VIE_SCOLAIRE: "/vie-scolaire",
+  ENSEIGNANT: "/enseignant",
+  ELEVE: "/eleve",
+  PARENT: "/parent",
+};
+
+// Pages communes à tous les comptes connectés.
+export const PAGE_PROFIL = "/profil";
+export const PAGE_NOTIFICATIONS = "/notifications";
+const PAGES_COMMUNES = [PAGE_PROFIL, PAGE_NOTIFICATIONS];
+
+function sousChemin(pathname: string, prefixe: string) {
+  return pathname === prefixe || pathname.startsWith(`${prefixe}/`);
+}
+
+export function estRole(valeur: unknown): valeur is RoleCartabo {
+  return typeof valeur === "string" && (ROLES as readonly string[]).includes(valeur);
+}
+
+export function accueilDuRole(role: RoleCartabo): string {
+  return ESPACE_DU_ROLE[role];
+}
+
+/** Rôle propriétaire de l'espace auquel appartient ce chemin, ou null. */
+export function roleDeLEspace(pathname: string): RoleCartabo | null {
+  return ROLES.find((role) => sousChemin(pathname, ESPACE_DU_ROLE[role])) ?? null;
+}
+
+export function estCheminProtege(pathname: string): boolean {
+  return roleDeLEspace(pathname) !== null || PAGES_COMMUNES.some((p) => sousChemin(pathname, p));
+}
+
+export type DecisionAcces =
+  | { type: "autoriser" }
+  | { type: "connexion" }
+  | { type: "rediriger"; vers: string };
+
+/**
+ * Décision de routage pour une navigation. Ne remplace pas les gardes de
+ * lib/acces.ts appelées dans chaque page et chaque action : c'est un premier
+ * filtre, sans accès à la base.
+ */
+export function deciderAcces(
+  pathname: string,
+  utilisateur: { role: unknown; doitChangerMdp?: boolean } | null | undefined
+): DecisionAcces {
+  if (!estCheminProtege(pathname)) return { type: "autoriser" };
+  if (!utilisateur || !estRole(utilisateur.role)) return { type: "connexion" };
+
+  // Mot de passe provisoire : à changer avant tout le reste.
+  if (utilisateur.doitChangerMdp && !sousChemin(pathname, PAGE_PROFIL)) {
+    return { type: "rediriger", vers: PAGE_PROFIL };
+  }
+
+  const proprietaire = roleDeLEspace(pathname);
+  if (proprietaire && proprietaire !== utilisateur.role) {
+    return { type: "rediriger", vers: accueilDuRole(utilisateur.role) };
+  }
+
+  return { type: "autoriser" };
+}

@@ -9,10 +9,12 @@
     "dev": "next dev",
     "build": "prisma migrate deploy && next build",
     "start": "next start",
-    "lint": "next lint",
-    "seed:demo": "tsx prisma/seed-demo.ts",
+    "lint": "eslint .",
     "i18n:verifier": "node scripts/verifier-messages.mjs",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "base:verifier": "tsx scripts/verifier-base.ts",
+    "seed:dev": "tsx prisma/seed-dev.ts"
   },
   "keywords": [],
   "author": "",
@@ -27,12 +29,15 @@
     "@types/react-dom": "^19.2.3",
     "@types/web-push": "^3.6.4",
     "autoprefixer": "^10.5.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.27",
     "postcss": "^8.5.15",
     "prisma": "^7.8.0",
     "sharp": "^0.35.2",
     "tailwindcss": "^3.4.19",
-    "tsx": "^4.22.4",
-    "typescript": "^6.0.3"
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.3"
   },
   "dependencies": {
     "@dicebear/collection": "^9.4.2",

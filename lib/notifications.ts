@@ -1,10 +1,17 @@
-import { Matiere, Niveau, TypeNotification } from "@prisma/client";
+import type { TypeNotification } from "@prisma/client";
 import { prisma } from "./prisma";
-import { envoyerPushUtilisateur, envoyerPushUtilisateurs } from "./push";
+import { envoyerPushUtilisateurs } from "./push";
 
-/** Titre de la notification push — distingue une note reçue du reste, comme le son côté client. */
+// Les fonctions de lecture prennent toujours l'identifiant du compte connecté :
+// un compte ne lit et ne modifie que ses propres notifications.
+
+export type CompteParType = Record<TypeNotification, number>;
+
+/** Titre de la notification push, selon son type. */
 function titrePush(type: TypeNotification): string {
-  return type === "NOTE" ? "📝 Nouvelle note" : "Cartabo";
+  if (type === "NOTE") return "📝 Cartabo";
+  if (type === "ABSENCE") return "🕒 Cartabo";
+  return "Cartabo";
 }
 
 export async function compterNotificationsNonLues(userId: string) {
@@ -14,21 +21,21 @@ export async function compterNotificationsNonLues(userId: string) {
 }
 
 /** Compte non lues par type — pour le son de notification côté client. */
-export async function compterNotificationsNonLuesParType(userId: string) {
+export async function compterNotificationsNonLuesParType(userId: string): Promise<CompteParType> {
   const groupes = await prisma.notification.groupBy({
     by: ["type"],
     where: { destinataireId: userId, lu: false },
     _count: true,
   });
 
-  const compte = { GENERALE: 0, NOTE: 0 };
+  const compte: CompteParType = { GENERALE: 0, NOTE: 0, ABSENCE: 0 };
   for (const g of groupes) compte[g.type] = g._count;
   return compte;
 }
 
-export async function listerNotifications(userId: string, matiere?: Matiere) {
+export async function listerNotifications(userId: string) {
   return prisma.notification.findMany({
-    where: { destinataireId: userId, ...(matiere ? { matiere } : {}) },
+    where: { destinataireId: userId },
     orderBy: { createdAt: "desc" },
     take: 50,
   });
@@ -48,73 +55,21 @@ export async function effacerToutesNotifications(userId: string) {
   });
 }
 
-/** Notifie un seul destinataire (ex. une note reçue) — voir aussi les variantes de diffusion ci-dessous. */
-export async function notifierEleve(
-  eleveId: string,
+/**
+ * Notifie des comptes précis (notification dans l'application + push).
+ * L'appelant est responsable d'avoir vérifié que ces comptes appartiennent à
+ * son établissement.
+ */
+export async function notifierUtilisateurs(
+  destinataireIds: string[],
   message: string,
-  lien?: string,
-  matiere?: Matiere,
-  type: TypeNotification = "GENERALE"
+  { lien, type = "GENERALE" }: { lien?: string; type?: TypeNotification } = {}
 ) {
-  await prisma.notification.create({
-    data: { destinataireId: eleveId, message, lien, matiere, type },
-  });
-  await envoyerPushUtilisateur(eleveId, { title: titrePush(type), body: message, url: lien });
-}
-
-export async function notifierElevesDuNiveau(
-  niveau: Niveau,
-  message: string,
-  lien?: string,
-  matiere?: Matiere,
-  type: TypeNotification = "GENERALE"
-) {
-  const eleves = await prisma.user.findMany({
-    where: { role: "ELEVE", classe: { niveau } },
-    select: { id: true },
-  });
-
-  if (eleves.length === 0) return;
+  const ids = [...new Set(destinataireIds)];
+  if (ids.length === 0) return;
 
   await prisma.notification.createMany({
-    data: eleves.map((eleve) => ({
-      destinataireId: eleve.id,
-      message,
-      lien,
-      matiere,
-      type,
-    })),
+    data: ids.map((destinataireId) => ({ destinataireId, message, lien, type })),
   });
-  await envoyerPushUtilisateurs(
-    eleves.map((e) => e.id),
-    { title: titrePush(type), body: message, url: lien }
-  );
-}
-
-export async function notifierProfs(
-  message: string,
-  lien?: string,
-  matiere?: Matiere,
-  type: TypeNotification = "GENERALE"
-) {
-  const profs = await prisma.user.findMany({
-    where: { role: "PROF" },
-    select: { id: true },
-  });
-
-  if (profs.length === 0) return;
-
-  await prisma.notification.createMany({
-    data: profs.map((prof) => ({
-      destinataireId: prof.id,
-      message,
-      lien,
-      matiere,
-      type,
-    })),
-  });
-  await envoyerPushUtilisateurs(
-    profs.map((p) => p.id),
-    { title: titrePush(type), body: message, url: lien }
-  );
+  await envoyerPushUtilisateurs(ids, { title: titrePush(type), body: message, url: lien });
 }

@@ -12,7 +12,7 @@ import {
   type AvatarControl,
   type AvatarStyleId,
 } from "@/lib/avatar";
-import { enregistrerAvatarAction } from "@/app/eleve/profil/actions";
+import { enregistrerAvatarAction } from "@/app/(espace)/profil/actions";
 import { useToast } from "@/components/ui/toast";
 
 /** Constructeur d'avatar Avataaars : aperçu en direct + personnalisation complète. */

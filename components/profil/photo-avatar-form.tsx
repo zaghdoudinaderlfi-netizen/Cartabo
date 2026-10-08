@@ -58,7 +58,7 @@ export function PhotoAvatarForm({
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
       <span className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-space-border bg-space-surface2">
         {photoAffichee ? (
-          // eslint-disable-next-line @next/next/no-img-element
+           
           <img src={photoAffichee} alt="Photo de profil" className="h-full w-full object-cover" />
         ) : (
           <span className="flex h-full w-full items-center justify-center text-xs text-ink-muted">

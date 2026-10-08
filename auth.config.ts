@@ -1,11 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
+import { deciderAcces, estCheminProtege } from "./lib/roles";
 import { COOKIE_PARTAGE, INACTIVITE_PARTAGE_MS, TOLERANCE_SERVEUR_MS } from "./lib/appareil";
-
-// Pages /prof fermées au rôle COLLEGUE : il a les mêmes outils que le prof,
-// sauf créer un cours (la suppression et la création de classe sont bloquées
-// dans les actions serveur, le bouton correspondant n'étant pas affiché).
-const PAGES_INTERDITES_COLLEGUE = ["/prof/cours/nouveau"];
 
 export const authConfig = {
   pages: {
@@ -21,10 +17,9 @@ export const authConfig = {
       const { nextUrl } = request;
       const { pathname } = nextUrl;
 
-      // Filet de sécurité serveur (démo publique en lecture seule) : toute
-      // Server Action (mutation) est bloquée ici, avant même d'atteindre le
-      // handler, quelle que soit la route — voir prisma/seed-demo.ts pour
-      // l'origine des comptes isDemo. Next.js envoie l'en-tête "next-action"
+      // Filet de sécurité serveur (démonstration en lecture seule) : toute
+      // Server Action (mutation) d'un compte isDemo est bloquée ici, avant
+      // même d'atteindre le handler, quelle que soit la route. Next.js envoie l'en-tête "next-action"
       // pour distinguer un appel de Server Action d'une navigation normale.
       if (user?.isDemo && request.headers.get("next-action")) {
         return NextResponse.json(
@@ -33,54 +28,20 @@ export const authConfig = {
         );
       }
 
-      // /prof/admin liste tous les vrais élèves (nom, email, classe) et
-      // permet de réinitialiser leur mot de passe : un compte démo ne doit
-      // jamais pouvoir y accéder, même pour lire, contrairement au reste du
-      // tableau de bord prof (filtré à la "Classe Démo" dans les requêtes
-      // elles-mêmes — voir lib/classes.ts et lib/comptes-rendus.ts).
-      if (user?.isDemo && pathname.startsWith("/prof/admin")) {
-        return NextResponse.redirect(new URL("/prof", nextUrl));
-      }
-
-      const isProfRoute = pathname.startsWith("/prof");
-      const isEleveRoute = pathname.startsWith("/eleve");
-
-      // Tout le reste est public.
-      if (!isProfRoute && !isEleveRoute) return true;
-
-      if (!user) return false;
-
-      // PC partagé : sans le cookie de session navigateur (effacé quand on
-      // ferme le navigateur), la session n'est plus valable.
-      if (user.appareil === "PARTAGE" && !request.cookies.get(COOKIE_PARTAGE)) {
-        return false;
-      }
-
-      if (isProfRoute && user.role === "COLLEGUE") {
-        const autorise = !PAGES_INTERDITES_COLLEGUE.some(
-          (p) => pathname === p || pathname.startsWith(`${p}/`)
-        );
-        if (!autorise) {
-          return NextResponse.redirect(new URL("/prof", nextUrl));
+      const decision = deciderAcces(pathname, user);
+      if (decision.type === "autoriser") {
+        // Tout le reste (accueil, connexion, pages légales) est public.
+        if (!estCheminProtege(pathname)) return true;
+        // PC partagé : sans le cookie de session navigateur (effacé quand on
+        // ferme le navigateur), la session n'est plus valable.
+        if (user?.appareil === "PARTAGE" && !request.cookies.get(COOKIE_PARTAGE)) {
+          return false;
         }
-        // Mot de passe provisoire : à changer avant tout le reste.
-        if (user.doitChangerMdp && pathname !== "/prof/profil") {
-          return NextResponse.redirect(new URL("/prof/profil", nextUrl));
-        }
-      } else if (isProfRoute && user.role !== "PROF") {
-        return NextResponse.redirect(new URL("/eleve", nextUrl));
+        return true;
       }
-
-      if (isEleveRoute && user.role !== "ELEVE") {
-        return NextResponse.redirect(new URL("/prof", nextUrl));
-      }
-
-      // Forcer le changement de mot de passe temporaire avant tout accès
-      if (isEleveRoute && user.doitChangerMdp && pathname !== "/eleve/profil") {
-        return NextResponse.redirect(new URL("/eleve/profil", nextUrl));
-      }
-
-      return true;
+      // `false` renvoie vers la page de connexion (pages.signIn).
+      if (decision.type === "connexion") return false;
+      return NextResponse.redirect(new URL(decision.vers, nextUrl));
     },
     jwt({ token, user, trigger, session }) {
       if (user) {

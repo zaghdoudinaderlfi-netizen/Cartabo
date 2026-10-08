@@ -8,8 +8,6 @@ import {
   LayoutDashboard,
   Bell,
   User,
-  Users,
-  UserCog,
   Menu,
   X,
   LogOut,
@@ -26,11 +24,10 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SelecteurLangue } from "@/components/ui/selecteur-langue";
 import { InstallAppButton } from "@/components/install-app-button";
 import { LegalLinks } from "@/components/legal-links";
-import { Icon as SpriteIcon } from "@/components/ui/icon";
 import { NavGlassList, type NavItem } from "@/components/nav/nav-glass-list";
 import { formaterNomComplet } from "@/lib/utilisateurs";
+import { accueilDuRole, PAGE_NOTIFICATIONS, PAGE_PROFIL, type RoleCartabo } from "@/lib/roles";
 
-type Role = "ELEVE" | "PROF" | "COLLEGUE";
 
 
 type ShellUser = {
@@ -42,57 +39,30 @@ type ShellUser = {
 };
 
 // Le collègue a les mêmes outils que le prof : mêmes entrées de menu.
-type CleNav = "tableauDeBord" | "classes" | "eleves" | "notifications" | "profil";
+type CleNav = "tableauDeBord" | "notifications" | "profil";
 type EntreeNav = Omit<NavItem, "label"> & { cle: CleNav };
 
-const NAV_ITEMS: Record<"ELEVE" | "PROF", EntreeNav[]> = {
-  ELEVE: [
-    { href: "/eleve", cle: "tableauDeBord", icon: LayoutDashboard, iconSprite: "dashboard" },
-    { href: "/eleve/notifications", cle: "notifications", icon: Bell, iconSprite: "notifications" },
-    { href: "/eleve/profil", cle: "profil", icon: User, iconSprite: "profil" },
-  ],
-  PROF: [
-    { href: "/prof", cle: "tableauDeBord", icon: LayoutDashboard, iconSprite: "dashboard" },
-    { href: "/prof/classes", cle: "classes", icon: Users, iconSprite: "classes" },
-    { href: "/prof/admin", cle: "eleves", icon: UserCog, iconSprite: "eleves" },
-    { href: "/prof/notifications", cle: "notifications", icon: Bell, iconSprite: "notifications" },
-    { href: "/prof/profil", cle: "profil", icon: User, iconSprite: "profil" },
-  ],
-};
-
-const DASHBOARD_HREF: Record<Role, string> = {
-  ELEVE: "/eleve",
-  PROF: "/prof",
-  COLLEGUE: "/prof",
-};
-
-const NOTIFICATIONS_HREF: Record<Role, string> = {
-  ELEVE: "/eleve/notifications",
-  PROF: "/prof/notifications",
-  COLLEGUE: "/prof/notifications",
-};
-
-const PROFIL_HREF: Record<Role, string> = {
-  ELEVE: "/eleve/profil",
-  PROF: "/prof/profil",
-  COLLEGUE: "/prof/profil",
-};
+// Entrées communes à tous les espaces ; chaque module ajoutera les siennes.
+function entreesDuRole(role: RoleCartabo): EntreeNav[] {
+  return [
+    { href: accueilDuRole(role), cle: "tableauDeBord", icon: LayoutDashboard, iconSprite: "dashboard" },
+    { href: PAGE_NOTIFICATIONS, cle: "notifications", icon: Bell, iconSprite: "notifications" },
+    { href: PAGE_PROFIL, cle: "profil", icon: User, iconSprite: "profil" },
+  ];
+}
 
 export function AppShell({
   role,
   user,
   notificationsNonLues,
   notificationsParType,
-  niveauEleve,
   children,
 }: {
-  role: Role;
+  role: RoleCartabo;
   user: ShellUser;
   notificationsNonLues: number;
   /** Comptes non lues par type au chargement — amorce le son de notification. */
-  notificationsParType?: { GENERALE: number; NOTE: number };
-  /** Niveau de la classe de l'élève (ELEVE uniquement) — filtre les liens réservés à un niveau. */
-  niveauEleve?: string | null;
+  notificationsParType?: { GENERALE: number; NOTE: number; ABSENCE: number };
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -101,12 +71,10 @@ export function AppShell({
 
   const tn = useTranslations("nav");
   const tc = useTranslations("commun");
-  const items: NavItem[] = NAV_ITEMS[role === "COLLEGUE" ? "PROF" : role]
-    .filter((item) => !item.niveaux || (niveauEleve != null && item.niveaux.includes(niveauEleve)))
-    .map(({ cle, ...item }) => ({ ...item, label: tn(cle) }));
-  const dashboardHref = DASHBOARD_HREF[role];
-  const notificationsHref = NOTIFICATIONS_HREF[role];
-  const profilHref = PROFIL_HREF[role];
+  const items: NavItem[] = entreesDuRole(role).map(({ cle, ...item }) => ({ ...item, label: tn(cle) }));
+  const dashboardHref = accueilDuRole(role);
+  const notificationsHref = PAGE_NOTIFICATIONS;
+  const profilHref = PAGE_PROFIL;
   const userName = formaterNomComplet(user);
   // Bouton retour de la barre mobile (élève) : remonte d'un niveau dans
   // l'arborescence (/eleve/cours/x → /eleve/cours → /eleve). Sur téléphone,
@@ -114,7 +82,7 @@ export function AppShell({
   // navigateur et le logo cliquable ne suffisait pas aux élèves pour
   // retrouver l'accueil.
   const retourHref =
-    role === "ELEVE" && pathname.startsWith(`${dashboardHref}/`)
+    pathname.startsWith(`${dashboardHref}/`)
       ? pathname.slice(0, pathname.lastIndexOf("/"))
       : null;
 

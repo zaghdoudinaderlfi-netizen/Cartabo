@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
 import { parserDateNaissance, formaterNomComplet } from "./utilisateurs";
-import { notifierEleve, notifierProfs } from "./notifications";
+import { notifierUtilisateurs } from "./notifications";
 
 export class ReinitMdpError extends Error {}
 
@@ -119,19 +119,26 @@ export async function reinitialiserAvecToken({
     }),
   ]);
 
+  // Prévenir l'élève, et la direction de SON établissement uniquement.
+  const eleve = await prisma.user.findUnique({
+    where: { id: tokenTrouve.userId },
+    select: { etablissementId: true },
+  });
+  const direction = eleve?.etablissementId
+    ? await prisma.user.findMany({
+        where: { etablissementId: eleve.etablissementId, role: "DIRECTION", statut: "ACTIF" },
+        select: { id: true },
+      })
+    : [];
+
   await Promise.all([
-    notifierEleve(
-      tokenTrouve.userId,
-      "Ton mot de passe a été réinitialisé. Si ce n'était pas toi, préviens ton professeur.",
-      undefined,
-      undefined,
-      "GENERALE"
+    notifierUtilisateurs(
+      [tokenTrouve.userId],
+      "Ton mot de passe a été réinitialisé. Si ce n'était pas toi, préviens ton établissement."
     ),
-    notifierProfs(
-      `${formaterNomComplet(tokenTrouve.user)} a réinitialisé son mot de passe lui-même (libre-service).`,
-      undefined,
-      undefined,
-      "GENERALE"
+    notifierUtilisateurs(
+      direction.map((d) => d.id),
+      `${formaterNomComplet(tokenTrouve.user)} a réinitialisé son mot de passe (libre-service).`
     ),
   ]);
 }

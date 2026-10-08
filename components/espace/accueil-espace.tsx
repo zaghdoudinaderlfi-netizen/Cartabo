@@ -1,0 +1,53 @@
+import { getTranslations } from "next-intl/server";
+import { prisma } from "@/lib/prisma";
+import type { Acces } from "@/lib/acces";
+import { AvatarDisplay } from "@/components/avatar/avatar-display";
+import { PenseBete } from "@/components/pense-bete/pense-bete";
+import { listerRappels } from "@/lib/pense-bete";
+
+/**
+ * En-tête commun des tableaux de bord : salutation, rôle, établissement et
+ * pense-bête. Chaque page d'espace appelle sa garde de rôle AVANT de rendre ce
+ * composant, et lui passe l'accès obtenu.
+ */
+export async function AccueilEspace({ acces, children }: { acces: Acces; children?: React.ReactNode }) {
+  const [t, tr, user, rappels] = await Promise.all([
+    getTranslations("commun"),
+    getTranslations("roles"),
+    prisma.user.findUnique({
+      where: { id: acces.id },
+      select: {
+        id: true,
+        nom: true,
+        prenom: true,
+        avatarStyle: true,
+        avatarOptions: true,
+        avatarPhotoUrl: true,
+        etablissement: { select: { nom: true, nomAr: true } },
+        classe: { select: { nom: true } },
+      },
+    }),
+    listerRappels(acces.id),
+  ]);
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <div className="flex items-center gap-4 animate-fade-in-up">
+        {user && <AvatarDisplay user={user} neutre={acces.role !== "ELEVE"} taille="lg" />}
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "rgb(var(--snt-txt))" }}>
+            {t("bonjour")}
+          </p>
+          <h1 className="page-title">{user?.prenom?.trim() || user?.nom || ""}</h1>
+          <p className="text-sm text-ink-secondary">
+            {[tr(acces.role), user?.etablissement?.nom, user?.classe?.nom].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+      </div>
+
+      {children}
+
+      <PenseBete rappels={rappels} />
+    </div>
+  );
+}

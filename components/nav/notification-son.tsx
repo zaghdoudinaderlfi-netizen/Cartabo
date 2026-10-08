@@ -5,7 +5,7 @@ import { jouerSonGeneral, jouerSonNote } from "@/lib/notification-sound";
 
 const INTERVALLE_MS = 30_000;
 
-type CompteParType = { GENERALE: number; NOTE: number };
+type CompteParType = { GENERALE: number; NOTE: number; ABSENCE: number };
 
 /**
  * Interroge périodiquement le nombre de notifications non lues et joue un
@@ -29,7 +29,10 @@ export function NotificationSon({ initial }: { initial: CompteParType }) {
 
         if (compte.NOTE > precedent.current.NOTE) {
           jouerSonNote();
-        } else if (compte.GENERALE > precedent.current.GENERALE) {
+        } else if (
+          compte.GENERALE > precedent.current.GENERALE ||
+          compte.ABSENCE > precedent.current.ABSENCE
+        ) {
           jouerSonGeneral();
         }
         precedent.current = compte;
