@@ -230,6 +230,23 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Vue des notes pour la direction.
 - Saisie rapide (import d'un tableau, passage au champ suivant avec Entrée).
 
+## Mise en ligne
+
+**Statut : ⚠️ EN LIGNE POUR DÉMONSTRATION** (9 octobre 2026) — https://cartabo.vercel.app
+
+- Projet Vercel `cartabo`, séparé du projet `lfi`. Déployé à la main depuis ce Codespace (`vercel deploy --prod` dans `/workspaces/cartabo`) : le dépôt GitHub n'est pas relié à Vercel, un `git push` ne redéploie donc rien.
+- Variables de production posées sur Vercel : `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `AUTH_TRUST_HOST`, et un `AUTH_SECRET` neuf, différent de celui du `.env`.
+- **Le site en ligne utilise la base de développement CARTABO** : elle ne contient que l'école de développement et l'école de démonstration, toutes deux fictives.
+
+**Vérifié sur l'adresse publique, dans un vrai navigateur :** démonstration pour les cinq rôles (notes, appel, cahier, absences, classes), connexion par mot de passe, renvoi d'un rôle hors de l'espace d'un autre, accueil en arabe ; aucune erreur de console.
+
+**À faire avant d'y mettre une vraie école :**
+- Changer le mot de passe de la base dans Supabase (il est simple et a circulé dans une conversation), puis mettre à jour `.env` et Vercel.
+- Changer `SEED_DEV_PASSWORD` ou supprimer les six comptes `@cartabo-dev.invalid`, dont un super-admin : ils sont utilisables sur le site public.
+- Réécrire les pages légales, qui décrivent encore Nadtech ; vérifier les obligations INPDP (plan, section 7).
+- Décider d'une base de production séparée de la base de développement (les tests automatiques écrivent dans la base de `DATABASE_URL`).
+- Clés VAPID (notifications push) et clé secrète Supabase (photos, pièces jointes) : absentes en ligne aussi.
+
 ## En cours
 
 **Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint.
@@ -243,7 +260,6 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 
 | # | Étape | Bloquée par |
 |---|---|---|
-| 0 | Projet Vercel | Au premier déploiement |
 | 3 | Fin de la traduction (voir sections 4 et 4 ter) | Rien |
 | 7 | Pièces jointes du cahier de textes | Clé secrète Supabase |
 | 8 | Moyennes et bulletins (la saisie des notes est faite) | Bulletins tunisiens réels |
@@ -271,7 +287,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 | # | Chantier | Statut |
 |---|----------|--------|
 | — | Cadrage et plan | ✅ Fait |
-| 0 | Dépôt, base, hébergement | ⚠️ Base et dépôt GitHub faits ; Vercel en attente |
+| 0 | Dépôt, base, hébergement | ⚠️ Fait, mais le site en ligne utilise la base de développement (voir « Mise en ligne ») |
 | 1 | Nettoyage et identité Cartabo | ✅ Fait |
 | 2 | Socle (schéma, rôles, accès) | ✅ Fait |
 | 3 | Arabe et français | ⚠️ Partiel (socle fait, traduction à finir) |
