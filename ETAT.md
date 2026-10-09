@@ -287,12 +287,12 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Adresse de contact des pages légales : encore `nader.zaghdoudi@lfisousse.com` (adresse du lycée). À remplacer par une adresse propre à Cartabo, dans `lib/editeur.ts`.
 - Clés VAPID pour les notifications push.
 - Pièces jointes du cahier de textes : la clé secrète du `.env` local n'est pas valide (celle de Vercel l'est).
-- Fin de la traduction : **faite le 9 octobre 2026 pour le profil, le pense-bête, « mot de passe oublié », les fenêtres d'installation et de notifications et la bascule de thème** (677 clés ; français passé au vouvoiement ; graphie « كرتابو » dans tous les textes arabes, le logo reste en lettres latines). Vérifié sur le site en ligne dans un navigateur : 12 puis 8 vérifications, dont les refus traduits et l'absence de fenêtre en français dans un espace en arabe. **Fini le 9 octobre 2026 (soir) :** les outils d'aide (bouton flottant : affichage, lecture à voix haute, calculatrice), le constructeur d'avatar de l'élève (5 catégories, 11 réglages, 142 choix), l'agenda Google, l'avertissement de session partagée, et trois libellés pour lecteurs d'écran (avatar, cloche des notifications, fermeture d'un message). 1219 clés. La lecture à voix haute lit en arabe quand l'interface est en arabe, si l'appareil a une voix arabe. Vérifié en local sur un build de production, dans un navigateur, en arabe puis en français sur téléphone : 25 vérifications (libellés de l'avatar, panneau des outils sans français en arabe, calcul 7 × 6, pas de défilement horizontal, console sans erreur) ; `npm run typecheck`, `npm run lint`, `npm run i18n:verifier`, `npm run build`, `npm test` (181 tests). **Non vérifié :** la lecture à voix haute elle-même (le navigateur de test n'a pas de voix) ; l'agenda Google, qu'aucune page n'affiche aujourd'hui ; l'avertissement de session partagée, qui n'apparaît qu'après 18 minutes d'inactivité sur un poste partagé. **Pas déployé.** L'arabe n'a été relu par personne dont c'est la langue.
+- Fin de la traduction : **faite le 9 octobre 2026 pour le profil, le pense-bête, « mot de passe oublié », les fenêtres d'installation et de notifications et la bascule de thème** (677 clés ; français passé au vouvoiement ; graphie « كرتابو » dans tous les textes arabes, le logo reste en lettres latines). Vérifié sur le site en ligne dans un navigateur : 12 puis 8 vérifications, dont les refus traduits et l'absence de fenêtre en français dans un espace en arabe. **Fini le 9 octobre 2026 (soir) :** les outils d'aide (bouton flottant : affichage, lecture à voix haute, calculatrice), le constructeur d'avatar de l'élève (5 catégories, 11 réglages, 142 choix), l'agenda Google, l'avertissement de session partagée, et trois libellés pour lecteurs d'écran (avatar, cloche des notifications, fermeture d'un message). 1219 clés. La lecture à voix haute lit en arabe quand l'interface est en arabe, si l'appareil a une voix arabe. Vérifié en local sur un build de production, dans un navigateur, en arabe puis en français sur téléphone : 25 vérifications (libellés de l'avatar, panneau des outils sans français en arabe, calcul 7 × 6, pas de défilement horizontal, console sans erreur) ; `npm run typecheck`, `npm run lint`, `npm run i18n:verifier`, `npm run build`, `npm test` (181 tests). **Non vérifié :** la lecture à voix haute elle-même (le navigateur de test n'a pas de voix) ; l'agenda Google, qu'aucune page n'affiche aujourd'hui ; l'avertissement de session partagée, qui n'apparaît qu'après 18 minutes d'inactivité sur un poste partagé. **Déployé le soir même** et revu en ligne (avatar et outils d'aide en arabe sur téléphone). L'arabe n'a été relu par personne dont c'est la langue.
 - Moyennes et bulletin réglables par la direction : **faits** (section 4 octies).
 
 ## 4 nonies. Vente, création d'établissement et accès des utilisateurs (9 octobre 2026)
 
-**Statut : ✅ FAIT dans le code, en cinq commits (`82b543d`, `bc9b241`, `43c9aea`, `ad76a02`, puis celui de la sécurité). ⚠️ Poussé sur GitHub le 9 octobre 2026, mais pas déployé : le site en ligne est encore l'ancienne version, mais sa base a déjà les nouvelles tables (migrations additives, sans effet sur l'ancienne version).**
+**Statut : ✅ FAIT dans le code, en cinq commits (`82b543d`, `bc9b241`, `43c9aea`, `ad76a02`, puis celui de la sécurité). Déployé le 9 octobre 2026 au soir et essayé en ligne : voir « Ce qui reste », plus bas.**
 
 Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, les comptes par la direction.
 
@@ -323,7 +323,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - `npm test` : 181 tests. Nouveaux : règles pures (demande, abonnement, formulaires de la console, lecture des fichiers d'import, liste de démarrage, fiches) ; sur la base, avec des établissements jetables : console refusée à tout autre compte (16 fonctions × 8 intrus), établissement suspendu ou expiré qui ne lit ni n'écrit, réactivation, journal sans mot de passe, imports qui ne peuvent citer que les classes, matières et élèves de leur établissement, modèles Excel sans donnée d'une autre école, génération par classe, limites de la vie scolaire ; et un test statique (`tests/gardes.test.ts`) : chaque page d'espace, chaque Server Action et chaque route API passe par `lib/acces.ts`.
 - Dans un vrai navigateur, en local : accueil et formulaire (10 vérifications, dont un email réellement reçu par Resend), console (41, puis 7 sur les rôles), mise en route et imports (28), identifiants (19, dont un PDF de deux pages et la connexion d'un élève avec le code de sa fiche). Arabe sur téléphone sans défilement horizontal, aucune erreur de console. La base de développement est revenue à son état de départ.
 
-**Non vérifié (à reprendre un par un après le déploiement) :**
+**Non vérifié au moment du chantier** (liste d'origine ; ce qui a été repris en ligne depuis est dans « Ce qui reste », plus bas : déploiement, logo, `/admin`, adresse et QR code des fiches, durée des imports) **:**
 
 *Faute de déploiement*
 - **Rien de tout cela n'a été essayé sur le site en ligne.** Tous les parcours navigateur ont été faits en local, sur un build de production servi sur `localhost` (le serveur de développement faisait planter le navigateur de test, faute de mémoire dans le Codespace).
@@ -365,23 +365,33 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - Le type d'un établissement ne se change plus après sa création.
 - La direction n'est pas journalisée (seule la console l'est).
 
-## Ce qui reste (point du 9 octobre 2026, après les corrections)
+## Ce qui reste (point du 9 octobre 2026 au soir, après le déploiement)
 
-**À faire par Nader avant de déployer**
-1. Régénérer la clé Resend (elle a été collée dans la conversation), puis la poser sur Vercel : `RESEND_API_KEY`.
-2. Poser sur Vercel `EMAIL_DEMANDES` (adresse qui reçoit les demandes) et `NEXT_PUBLIC_SITE_URL` (adresse imprimée sur les fiches et dans le QR code).
-3. Dire quels « détails » restent à corriger sur le site : aucun n'a encore été signalé.
+**Fait le 9 octobre 2026 au soir**
+- Clé Resend remplacée : nouvelle clé « Cartabo production » (envoi seulement), posée dans `.env` et sur Vercel ; l'ancienne clé « Cartabo », qui avait été collée dans une conversation, est supprimée. La nouvelle clé a elle aussi transité par la conversation qui l'a créée : pour une clé jamais vue par personne, en créer une dans le tableau de bord Resend et la poser avec `vercel env add RESEND_API_KEY production`.
+- Variables posées sur Vercel (production) : `RESEND_API_KEY`, `EMAIL_DEMANDES`, `NEXT_PUBLIC_SITE_URL` (`https://cartabo.vercel.app`).
+- Site déployé deux fois (`vercel deploy --prod`), la seconde avec la correction ci-dessous.
 
-**Déploiement** : `vercel deploy --prod` depuis `/workspaces/cartabo`. Le dernier commit (`0bd9f4b`, imports en masse) est à pousser sur GitHub.
+**Essayé sur le site en ligne, dans un vrai navigateur (22 vérifications, toutes réussies, puis 5 après le second déploiement)**
+- une demande de démonstration : acceptée, visible dans la console, email « delivered » chez Resend (quatre demandes d'essai, quatre emails reçus sur l'adresse du compte) ;
+- `/admin` renvoie vers `/plateforme` ;
+- création d'un établissement depuis la console avec un logo : mot de passe provisoire affiché, logo enregistré, affiché et lisible publiquement ;
+- connexion de la direction avec son mot de passe provisoire : retenue sur le profil, puis tableau de bord et « Mise en route » après le changement ;
+- matières courantes, une classe, puis imports : 100 professeurs en 39 s, 60 élèves en 25 s, 60 parents reliés en 25 s (Vercel coupe à 300 s) ;
+- fiches d'identifiants de 60 élèves : adresse `https://cartabo.vercel.app/connexion`, QR code, nom et logo de l'établissement, 60 pages A4 ; connexion d'un élève acceptée avec le code de sa fiche ;
+- suspension (la direction arrive sur `/acces-suspendu`) puis réactivation ;
+- après le second déploiement : connexion par mot de passe, renvoi d'un rôle hors de l'espace d'un autre, avatar et outils d'aide en arabe sur téléphone.
+- Après les essais, les cinq établissements « ESSAI EN LIGNE » (225 comptes) et leurs quatre demandes ont été supprimés de la base ; il reste l'école de développement et l'école de démonstration.
 
-**À essayer en ligne juste après le déploiement** (impossible en local)
-- une demande de démonstration, et l'email reçu ;
-- la création d'un établissement depuis la console, avec l'envoi d'un logo ;
-- la connexion d'une direction avec son mot de passe provisoire, puis la liste de démarrage ;
-- un import de professeurs, d'élèves et de parents, et sa durée (Vercel coupe à 300 s) ;
-- une fiche d'identifiants : adresse du site, QR code scanné avec un téléphone, impression ou PDF ;
-- la suspension puis la réactivation d'un établissement d'essai ;
-- `/admin`, qui doit renvoyer vers `/plateforme`.
+**Défaut trouvé par ces essais et corrigé** : si le formulaire de changement du mot de passe provisoire part avant que la page ait fini de charger, le mot de passe est bien changé mais le jeton de session garde « mot de passe provisoire », et le compte est renvoyé vers son profil à chaque clic jusqu'à sa reconnexion. Le jeton relit maintenant cette information en base (`auth.ts`) et se corrige au chargement de page suivant. Rencontré seulement avec le navigateur de test, qui envoie le formulaire 1,5 s après l'arrivée sur la page ; le cas exact n'a pas été rejoué après la correction.
+
+**Non vérifié en ligne**
+- Le QR code n'a pas été scanné avec un téléphone, et aucune fiche n'a été imprimée sur papier : le PDF de 60 pages vient du navigateur de test.
+- L'envoi des identifiants par email et tout email vers une autre adresse que celle du compte Resend : impossibles sans domaine vérifié.
+- Les cinq logos d'essai sont restés dans le stockage Supabase (dossier `logos-etablissements`), et le journal de la console garde les lignes de ces essais.
+- Les modèles Excel n'ont pas été ouverts dans Excel ; aucun fichier d'une vraie école n'a été importé (les imports d'essai étaient des CSV fabriqués).
+
+**À dire par Nader** : quels « détails » restent à corriger sur le site (aucun n'a encore été signalé).
 
 **Plus tard**
 - Vérifier un domaine chez Resend, puis poser `EMAIL_EXPEDITEUR` : sans cela, aucun email ne part vers les familles ni vers les directions.
@@ -397,7 +407,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 **Statut : ⚠️ EN LIGNE POUR DÉMONSTRATION** (9 octobre 2026) — https://cartabo.vercel.app
 
 - Projet Vercel `cartabo`, séparé du projet `lfi`. Déployé à la main depuis ce Codespace (`vercel deploy --prod` dans `/workspaces/cartabo`) : le dépôt GitHub n'est pas relié à Vercel, un `git push` ne redéploie donc rien.
-- Variables de production posées sur Vercel : `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `AUTH_TRUST_HOST`, et un `AUTH_SECRET` neuf, différent de celui du `.env`.
+- Variables de production posées sur Vercel : `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `AUTH_TRUST_HOST`, un `AUTH_SECRET` neuf, différent de celui du `.env`, et depuis le 9 octobre au soir `RESEND_API_KEY`, `EMAIL_DEMANDES`, `NEXT_PUBLIC_SITE_URL`.
 - **Le site en ligne utilise la base de développement CARTABO** : elle ne contient que l'école de développement et l'école de démonstration, toutes deux fictives.
 
 **Vérifié sur l'adresse publique, dans un vrai navigateur :** démonstration pour les cinq rôles (notes, appel, cahier, absences, classes), connexion par mot de passe, renvoi d'un rôle hors de l'espace d'un autre, accueil en arabe ; aucune erreur de console.
@@ -413,7 +423,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 
 ## En cours
 
-**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint. **Les commits de la section 4 nonies sont poussés sur GitHub mais pas déployés** (un `git push` ne redéploie rien). **La fin de la traduction (9 octobre au soir) est dans le dossier de travail, ni enregistrée dans git ni déployée.**
+**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint. **Tout est poussé sur GitHub et déployé** (9 octobre 2026 au soir ; un `git push` ne redéploie rien, il faut `vercel deploy --prod`).
 
 **Suite demandée par Nader le 9 octobre 2026 :** l'identité visuelle et les interfaces (prompt « Identité visuelle et interfaces de Cartabo », dossier `public/brand/`), à commencer par l'audit et `docs/design-cartabo.md`.
 
@@ -426,7 +436,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 
 **Ce qui reste de la phase 1 :**
 - **Étape 8 : faite avec des règles réglables** (section 4 octies). Quand Nader aura de vrais bulletins tunisiens, il s'agira de comparer leurs règles et leur mise en page à ce qui existe.
-- **Fin de la traduction (étape 3)** : faite (détail en section 4 septies), pas encore déployée ; reste la relecture de l'arabe par un locuteur natif.
+- **Fin de la traduction (étape 3)** : faite et déployée (détail en section 4 septies) ; reste la relecture de l'arabe par un locuteur natif.
 - **Pièces jointes du cahier de textes** : clé secrète Supabase.
 
 ## 5. Reste à faire (phase 1)
@@ -449,11 +459,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 
 ## 7. Ce qu'il faut de Nader pour continuer
 
-0. **Pour mettre en service la vente (section 4 nonies)** :
-   - sur Vercel, poser `RESEND_API_KEY`, `EMAIL_DEMANDES` (l'adresse qui reçoit les demandes) et `NEXT_PUBLIC_SITE_URL` ; puis `EMAIL_EXPEDITEUR` quand un domaine sera vérifié chez Resend (sans domaine, Resend ne livre qu'à l'adresse du compte) ;
-   - **régénérer la clé Resend** : elle a été collée dans la conversation ;
-   - déployer (`vercel deploy --prod`), puis essayer en ligne : une demande, la création d'un établissement, l'envoi d'un logo ;
-   - fixer les tarifs, ou les laisser « sur devis ».
+0. **Vente (section 4 nonies)** : en service depuis le 9 octobre 2026 au soir. Restent : vérifier un domaine chez Resend puis poser `EMAIL_EXPEDITEUR` (sans domaine, Resend ne livre qu'à l'adresse du compte) ; fixer les tarifs, ou les laisser « sur devis ».
 
 1. **GitHub** : fait. Pour pousser depuis ce Codespace (dont le jeton est limité au dépôt LFI) : `env -u GITHUB_TOKEN git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push`.
 2. **Clé secrète Supabase** (`sb_secret_…`) dans `.env` : pour les photos de profil et les pièces jointes du cahier de textes.
@@ -469,12 +475,12 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 | 0 | Dépôt, base, hébergement | ⚠️ Fait, mais le site en ligne utilise la base de développement (voir « Mise en ligne ») |
 | 1 | Nettoyage et identité Cartabo | ✅ Fait |
 | 2 | Socle (schéma, rôles, accès) | ✅ Fait |
-| 3 | Arabe et français | ✅ Fait, ⚠️ pas déployé ; arabe à faire relire |
+| 3 | Arabe et français | ✅ Fait et déployé ; arabe à faire relire |
 | 4 | Structure de l'établissement | ✅ Fait |
 | 5 | Comptes et rôles | ✅ Fait (import des parents en masse reporté) |
 | 6 | Absences et retards | ✅ Fait |
 | 7 | Cahier de textes | ✅ Fait (pièces jointes reportées) |
 | 8 | Notes et bulletins | ✅ Fait, règles réglables par l'établissement (moyenne annuelle et appréciations à faire) |
-| 9 | Vente, création d'établissement, accès | ✅ Fait et poussé, ⚠️ pas déployé (section 4 nonies) |
+| 9 | Vente, création d'établissement, accès | ✅ Fait, déployé et essayé en ligne (section 4 nonies) |
 
 **À savoir pour les déploiements :** le build échoue parfois sur `An error occurred in next/font` (téléchargement des polices Google) ; c'est passager, il suffit de relancer. Un déploiement raté laisse en ligne la version précédente.

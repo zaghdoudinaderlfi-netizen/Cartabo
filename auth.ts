@@ -42,7 +42,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (!token?.id) return token;
       const compte = await prisma.user.findUnique({
         where: { id: token.id },
-        select: { role: true, statut: true, sessionsRevoqueesLe: true },
+        select: { role: true, statut: true, sessionsRevoqueesLe: true, doitChangerMdp: true },
       });
       if (!compte || compte.statut !== "ACTIF") return null;
       if (
@@ -52,6 +52,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return null;
       }
       token.role = compte.role;
+      // Le mot de passe a pu être changé sans que le navigateur mette le jeton
+      // à jour (formulaire envoyé avant le chargement complet de la page) :
+      // la base fait foi, sinon le compte resterait renvoyé vers son profil.
+      token.doitChangerMdp = compte.doitChangerMdp;
       return token;
     },
   },
