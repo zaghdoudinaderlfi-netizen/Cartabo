@@ -154,7 +154,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 - **Parents prévenus** : chaque nouvelle absence ou retard crée une notification (et un push) pour les parents liés à l'élève, dans la langue du compte.
 - **Règles** : un seul appel par classe, jour et heure, qui appartient au cours qui l'a pris ; pas d'appel à une date à venir ni hors de l'année scolaire ; un enseignant corrige ses appels pendant 7 jours ; une absence qui ne change pas garde sa justification quand l'appel est corrigé ; une matière qui a des appels ne se supprime plus. Le jour et l'heure courants sont ceux de la Tunisie.
 - **Base** : migration `20261009100000_absences` (tables `Appel` et `Absence`, RLS activée), appliquée à la base de développement.
-- **Politiques RLS par établissement : on ne les écrit pas (choix fait à l'étape 6, à confirmer par Nader).** L'application se connecte par Prisma avec un rôle qui contourne la RLS ; des politiques par établissement demanderaient un second rôle de base et une variable de session posée à chaque requête. La RLS reste activée sans politique (l'API publique de Supabase ne lit rien), et l'isolement repose sur `lib/` et ses tests. À revoir si un accès direct à la base est ouvert un jour (application mobile, API publique).
+- **Politiques RLS par établissement : on ne les écrit pas (choix fait à l'étape 6, soumis à Nader le 9 octobre 2026).** L'application se connecte par Prisma avec un rôle qui contourne la RLS ; des politiques par établissement demanderaient un second rôle de base et une variable de session posée à chaque requête. La RLS reste activée sans politique (l'API publique de Supabase ne lit rien), et l'isolement repose sur `lib/` et ses tests. À revoir si un accès direct à la base est ouvert un jour (application mobile, API publique).
 - **Démonstration** : `npm run seed:demo` crée quatre appels récents dans la classe 7 B 1 (5 absences ou retards, dont une justifiée).
 - **Code** : `lib/absences.ts`, `lib/absences-regles.ts`, `app/(espace)/absences-actions.ts`, `components/absences/`. Tous les écrans sont en français et en arabe (391 clés) ; les noms des élèves s'affichent en arabe quand ils sont renseignés (`nomCompletLocalise`).
 
@@ -202,13 +202,42 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 - Le cahier affiche les 60 séances les plus récentes d'une classe, sans filtre par matière ni par date.
 - La vie scolaire n'a pas accès au cahier de textes.
 
+## 4 sexies. Étape 8, première partie — Saisie des notes
+
+**Statut : ⚠️ PARTIEL — la saisie et la consultation sont faites ; les moyennes et le bulletin ne le sont pas** (9 octobre 2026)
+
+- **Enseignant, menu « Notes »** (`/enseignant/notes`) : ses classes ; pour chacune (`/enseignant/notes/[classeId]`), créer une évaluation (intitulé, date, barème, 20 par défaut), la modifier ou la supprimer. Feuille de notes (`/enseignant/notes/[classeId]/[evaluationId]`) : une note par élève, ou « Absent », ou rien.
+- **Élève** (`/eleve/notes`) et **parent** (`/parent/notes`, un onglet par enfant) : les notes par trimestre puis par matière, en lecture seule.
+- **Prévenus** : l'élève et ses parents liés reçoivent une notification à chaque première note, sans que la note y figure.
+- **Règles** : le trimestre d'une évaluation est celui qui contient sa date (pas d'évaluation pendant les vacances) ; une note va de 0 au barème, deux décimales au plus, avec une virgule ou un point ; le barème ne descend pas sous une note déjà saisie ; un trimestre clôturé fige ses évaluations et ses notes ; une matière qui a des évaluations ne se supprime plus.
+- **Aucune moyenne n'est calculée ni affichée**, et les écrans le disent. Les règles de calcul attendent des bulletins réels.
+- **Base** : migration `20261009120000_notes` (tables `Evaluation` et `Note`, RLS activée), appliquée à la base de développement.
+- **Démonstration** : `npm run seed:demo` crée trois évaluations notées dans la classe 7 B 1.
+- **Code** : `lib/notes.ts`, `lib/notes-regles.ts`, `app/(espace)/notes-actions.ts`, `components/notes/liste-notes.tsx`. La liste « Mes classes » de l'enseignant est devenue un composant commun à l'appel, au cahier et aux notes (`components/espace/mes-classes.tsx`). Tous les écrans sont en français et en arabe (492 clés).
+
+**Vérifié :**
+- `npm run typecheck`, `npm run lint`, `npm run i18n:verifier`, `npm run build`, `npm run base:verifier` (23 tables protégées).
+- `npm test` : 93 tests. 7 sur les règles pures ; 11 sur la base de développement avec deux établissements jetables (`tests/notes-acces.test.ts`) : un enseignant ne crée, ne modifie, ne note et ne supprime que pour ses classes et ses matières ; un élève d'une autre classe ou d'une autre école glissé dans la feuille refuse tout ; un élève ne lit que ses notes ; un parent que celles des élèves qui lui sont liés ; un trimestre clôturé refuse toute écriture.
+- Dans un vrai navigateur, 50 vérifications : barème et notes invalides refusés avec la saisie conservée ; évaluation créée, modifiée, supprimée ; notes saisies, relues, corrigées (absent) ; notifications de l'élève et du parent ; vues de l'élève et du parent sans champ de saisie ; chaque rôle renvoyé des écrans des autres ; arabe et téléphone sans défilement horizontal ; démonstration (feuille gelée, écriture forcée refusée avec un code 403).
+- Après les essais, l'établissement de développement est revenu à son état de départ.
+
+**Non vérifié :** la liste « Mes classes » partagée n'a été revue dans un navigateur que sur l'écran des notes ; les pages Appel et Cahier qui l'utilisent maintenant compilent mais leurs scénarios n'ont pas été rejoués.
+
+**Reste à faire pour finir l'étape 8 (bloqué par les bulletins réels) :**
+- Type de chaque évaluation (oral, contrôle, synthèse…) et son poids : la liste dépend des règles officielles. Les évaluations déjà saisies n'en ont pas.
+- Moyennes par matière, moyenne générale, moyenne annuelle, rang, mentions.
+- Appréciations, clôture d'un trimestre par la direction (la colonne `Periode.cloturee` existe et fige déjà les notes, mais aucun écran ne la règle), bulletin imprimable en arabe et en français.
+- Vue des notes pour la direction.
+- Saisie rapide (import d'un tableau, passage au champ suivant avec Entrée).
+
 ## En cours
 
 **Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint.
 
-**Il ne reste que deux chantiers de la phase 1 :**
-- **Étape 8, notes et bulletins : bloquée.** Les règles de calcul (moyennes, rang, mentions) ne seront codées qu'à partir de bulletins tunisiens réels ou des textes officiels (plan, section 3.3). Rien n'est commencé.
+**Ce qui reste de la phase 1 :**
+- **Fin de l'étape 8 (moyennes et bulletin) : bloquée.** Nader cherche des bulletins tunisiens réels ou les barèmes officiels (liste de ce qu'il faut en section 7).
 - **Fin de la traduction (étape 3)** : peut se faire à tout moment (liste en section 4 ter).
+- **Pièces jointes du cahier de textes** : clé secrète Supabase.
 
 ## 5. Reste à faire (phase 1)
 
@@ -217,7 +246,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 | 0 | Dépôt GitHub `cartabo`, projet Vercel | Action de Nader (section 7) |
 | 3 | Fin de la traduction (voir sections 4 et 4 ter) | Rien |
 | 7 | Pièces jointes du cahier de textes | Clé secrète Supabase |
-| 8 | Notes et bulletins | Bulletins tunisiens réels |
+| 8 | Moyennes et bulletins (la saisie des notes est faite) | Bulletins tunisiens réels |
 
 ## 6. Problèmes rencontrés et limites connues
 
@@ -231,10 +260,10 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 
 ## 7. Ce qu'il faut de Nader pour continuer
 
-1. **GitHub** : `! env -u GITHUB_TOKEN gh auth login -h github.com -p https -w -s repo`, ou créer à la main un dépôt privé vide `cartabo`. Le code n'existe que dans ce Codespace.
+1. **GitHub** (Nader veut le dépôt sur son compte) : créer un dépôt privé vide `cartabo` sur https://github.com/new, puis taper dans le terminal `! env -u GITHUB_TOKEN gh auth login -h github.com -p https -w -s repo`. Le code n'existe que dans ce Codespace.
 2. **Clé secrète Supabase** (`sb_secret_…`) dans `.env` : pour les photos de profil et les pièces jointes du cahier de textes.
-3. **Décisions** : pas de politiques RLS par établissement (section 4 quater, à confirmer) ; inscription libre par code de classe (retirée, à confirmer) ; graphie arabe de « Cartabo » ; relecture de l'arabe.
-4. **Bulletins tunisiens réels anonymisés** (un par cycle si possible) ou les barèmes officiels : c'est ce qui bloque l'étape 8, la dernière de la phase 1.
+3. **Décisions** : inscription libre par code de classe (retirée, à confirmer) ; graphie arabe de « Cartabo » ; relecture de l'arabe.
+4. **Bulletins tunisiens réels anonymisés** (un par cycle si possible) ou les barèmes officiels, pour finir l'étape 8. Il faut y lire : les coefficients par matière et par niveau (par section au lycée) ; les types de devoirs et leur poids dans la moyenne d'une matière ; le calcul de la moyenne annuelle ; les mentions et le rang ; la notation du primaire ; la mise en page, en arabe et en français.
 5. Plus tard : école pilote et son cycle, logo définitif.
 
 ## Récapitulatif
@@ -250,4 +279,4 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 | 5 | Comptes et rôles | ✅ Fait (import des parents en masse reporté) |
 | 6 | Absences et retards | ✅ Fait |
 | 7 | Cahier de textes | ✅ Fait (pièces jointes reportées) |
-| 8 | Notes et bulletins | ❌ À faire |
+| 8 | Notes et bulletins | ⚠️ Partiel (saisie faite ; moyennes et bulletin à faire) |

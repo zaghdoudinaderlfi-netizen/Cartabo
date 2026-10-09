@@ -319,12 +319,14 @@ export async function ajouterMatieresCourantes(etablissementId: string): Promise
   return count;
 }
 
-/** Supprime la matière, ses coefficients et ses enseignements. Refusé si elle a des appels ou des séances. */
+/** Supprime la matière, ses coefficients et ses enseignements. Refusé si elle a des appels, des séances ou des évaluations. */
 export async function supprimerMatiere(etablissementId: string, matiereId: string): Promise<Resultat> {
   const appels = await prisma.appel.count({ where: { matiereId, etablissementId } });
   if (appels > 0) return echec("matiereAvecAppels");
   const seances = await prisma.seance.count({ where: { matiereId, etablissementId } });
   if (seances > 0) return echec("matiereAvecSeances");
+  const evaluations = await prisma.evaluation.count({ where: { matiereId, etablissementId } });
+  if (evaluations > 0) return echec("matiereAvecEvaluations");
 
   const { count } = await prisma.matiere.deleteMany({ where: { id: matiereId, etablissementId } });
   return count ? OK : echec("introuvable");

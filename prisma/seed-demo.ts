@@ -12,6 +12,7 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { ID_ETABLISSEMENT_DEMO, ROLES_DEMO, emailDemo } from "../lib/demo";
 import { MATIERES_COURANTES, SECTIONS_TUNISIE, niveauxDesCycles } from "../lib/referentiel-tunisie";
+import { periodeDeLaDate } from "../lib/notes-regles";
 import { libelleAnnee, trimestresParDefaut } from "../lib/structure-regles";
 
 // Client dédié : lib/prisma.ts charge "server-only" et ne s'importe pas hors de Next.js.
@@ -227,6 +228,37 @@ async function main() {
         date,
         contenu: sc.contenu,
         travaux: sc.travail ? { create: { etablissementId, ...sc.travail } } : undefined,
+      },
+    });
+  }
+
+  // Notes de la même classe : deux évaluations de mathématiques, une d'arabe.
+  // Placées dans le trimestre qui contient leur date ; aucune hors trimestre.
+  const periodes = await prisma.periode.findMany({ where: { anneeScolaireId: annee.id } });
+  const classeEntiere = [ids.ELEVE, ...camarades.map((e) => e.id)];
+  const evaluationsDemo = [
+    { recul: 8, matiereCode: "MATHS", enseignantId: ids.ENSEIGNANT, titre: "Devoir de contrôle n° 1", notes: [14.5, 11, 16, 9.5, 13] },
+    { recul: 2, matiereCode: "MATHS", enseignantId: ids.ENSEIGNANT, titre: "Interrogation : nombres relatifs", bareme: 10, notes: [8, 6.5, null, 7, 9] },
+    { recul: 5, matiereCode: "ARABE", enseignantId: autresEnseignants[0].id, titre: "فرض مراقبة عدد 1", notes: [15, 12.5, 13, 10, 17] },
+  ];
+  for (const ev of evaluationsDemo) {
+    const date = jour(ev.recul);
+    const periode = periodeDeLaDate(date, periodes);
+    if (!periode) continue;
+    await prisma.evaluation.create({
+      data: {
+        etablissementId,
+        classeId: classeDeYassine,
+        matiereId: matiere(ev.matiereCode),
+        periodeId: periode.id,
+        enseignantId: ev.enseignantId,
+        titre: ev.titre,
+        date,
+        bareme: ev.bareme ?? 20,
+        notes: {
+          // Une note absente du tableau (null) : élève absent à l'évaluation.
+          create: classeEntiere.slice(0, ev.notes.length).map((eleveId, i) => ({ etablissementId, eleveId, valeur: ev.notes[i], absent: ev.notes[i] === null })),
+        },
       },
     });
   }

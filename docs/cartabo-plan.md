@@ -2,7 +2,7 @@
 
 Rédigé le 8 octobre 2026. Remplace `cartabo-plan-v0-obsolete.md`, qui supposait une branche du dépôt LFI.
 
-**Statut : validé. Étapes 1, 2, 4, 5, 6 et 7 terminées, étape 3 en partie.** L'avancement détaillé est dans `ETAT.md`.
+**Statut : validé. Étapes 1, 2, 4, 5, 6 et 7 terminées, étapes 3 et 8 en partie.** L'avancement détaillé est dans `ETAT.md`.
 
 ---
 
@@ -106,7 +106,7 @@ Un commit par étape ; `npm run lint` et `npm run build` passent après chacune.
 | 5 | ☑ | Comptes | Création, import, liaison parent ↔ élève, seed de démonstration. Fait le 9 octobre 2026 (import des parents en masse reporté). |
 | 6 | ☑ | Absences | Appel par l'enseignant, justification par la vie scolaire, vues élève et parent. Fait le 9 octobre 2026. |
 | 7 | ☑ | Cahier de textes | Séances, travail à faire, vues élève, parent et direction. Fait le 9 octobre 2026 ; pièces jointes reportées (clé secrète Supabase). |
-| 8 | ☐ | Notes et bulletins | Évaluations, saisie, moyennes, clôture, bulletin imprimable bilingue. |
+| 8 | ◐ | Notes et bulletins | Évaluations et saisie des notes faites le 9 octobre 2026. Moyennes, clôture et bulletin imprimable bilingue : en attente des bulletins réels. |
 
 L'étape 8 est volontairement la dernière : elle dépend des bulletins réels à fournir.
 

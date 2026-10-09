@@ -95,7 +95,8 @@
     "comptes": "Comptes",
     "appel": "Appel",
     "absences": "Absences",
-    "cahier": "Cahier de textes"
+    "cahier": "Cahier de textes",
+    "notes": "Notes"
   },
   "notifications": {
     "titre": "Notifications",
@@ -241,7 +242,8 @@
       "enseignementExistant": "Cet enseignant est déjà affecté à cette matière dans cette classe.",
       "anneeTropCourte": "Une année scolaire dure au moins trois mois.",
       "matiereAvecAppels": "Cette matière a des appels enregistrés : elle ne peut pas être supprimée.",
-      "matiereAvecSeances": "Cette matière a des séances au cahier de textes : elle ne peut pas être supprimée."
+      "matiereAvecSeances": "Cette matière a des séances au cahier de textes : elle ne peut pas être supprimée.",
+      "matiereAvecEvaluations": "Cette matière a des évaluations : elle ne peut pas être supprimée."
     }
   },
   "admin": {
@@ -572,6 +574,71 @@
       "travailSansDate": "Indiquez pour quel jour le travail est à faire.",
       "echeanceAvantSeance": "Le travail ne peut pas être à faire avant la séance.",
       "echeanceHorsAnnee": "La date du travail dépasse la fin de l'année scolaire."
+    }
+  },
+  "notes": {
+    "titre": "Notes",
+    "date": "Date",
+    "matiere": "Matière",
+    "intitule": "Intitulé",
+    "bareme": "Noté sur",
+    "note": "Note",
+    "absent": "Absent",
+    "surBareme": "sur {bareme}",
+    "cloture": "Trimestre clôturé",
+    "sansMoyenne": "Les moyennes seront calculées avec le bulletin.",
+    "enseignant": {
+      "intro": "Choisissez une classe pour créer une évaluation et saisir les notes. Les élèves et leurs parents sont prévenus de chaque nouvelle note.",
+      "ouvrir": "Ouvrir les notes",
+      "nouvelle": "Nouvelle évaluation",
+      "intituleExemple": "Ex. Devoir de contrôle n° 1",
+      "creer": "Créer l'évaluation",
+      "evaluations": "Mes évaluations dans cette classe",
+      "aucune": "Aucune évaluation pour l'instant.",
+      "saisies": "{n} / {total} élèves saisis",
+      "saisir": "Saisir les notes",
+      "modifier": "Modifier",
+      "enregistrer": "Enregistrer",
+      "supprimer": "Supprimer",
+      "confirmerSuppression": "Supprimer l'évaluation « {titre} » et toutes ses notes ?",
+      "feuille": "Feuille de notes",
+      "aide": "Laissez le champ vide pour un élève qui n'a pas encore de note. Cochez « Absent » s'il n'a pas fait l'évaluation.",
+      "aucunEleve": "Cette classe n'a aucun élève.",
+      "enregistrerNotes": "Enregistrer les notes",
+      "noteDe": "Note de {eleve}",
+      "retourClasse": "Toutes les évaluations de la classe",
+      "retourClasses": "Toutes mes classes"
+    },
+    "eleve": {
+      "intro": "Vos notes, saisies par vos enseignants.",
+      "aucune": "Aucune note pour l'instant."
+    },
+    "parent": {
+      "intro": "Les notes de vos enfants, saisies par leurs enseignants."
+    },
+    "notification": {
+      "eleve": "Nouvelle note en {matiere} : {titre}.",
+      "parent": "Nouvelle note de {eleve} en {matiere} : {titre}."
+    },
+    "succes": {
+      "creee": "Évaluation créée.",
+      "enregistree": "Évaluation enregistrée.",
+      "supprimee": "Évaluation supprimée.",
+      "notes": "Notes enregistrées."
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "introuvable": "Élément introuvable.",
+      "dateInvalide": "Date invalide.",
+      "dateHorsPeriode": "Cette date ne tombe dans aucun trimestre de l'année scolaire.",
+      "periodeCloturee": "Ce trimestre est clôturé : ses notes ne se modifient plus.",
+      "titreObligatoire": "L'intitulé est obligatoire.",
+      "titreTropLong": "L'intitulé est trop long (80 caractères au plus).",
+      "baremeInvalide": "Barème invalide : un nombre de 1 à 100.",
+      "noteInvalide": "Note invalide : un nombre, avec deux décimales au plus.",
+      "noteAuDessusDuBareme": "Une note dépasse le barème de l'évaluation.",
+      "eleveHorsClasse": "Un élève de la feuille n'appartient pas à cette classe."
     }
   }
 }

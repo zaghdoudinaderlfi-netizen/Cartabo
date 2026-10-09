@@ -12,6 +12,7 @@ import {
   CalendarX2,
   ClipboardCheck,
   NotebookPen,
+  GraduationCap,
   School,
   Users,
   User,
@@ -45,7 +46,7 @@ type ShellUser = {
   avatarOptions?: unknown;
 };
 
-type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier";
+type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes";
 type EntreeNav = Omit<NavItem, "label"> & { cle: CleNav };
 
 // Entrées propres à un espace, placées entre le tableau de bord et les entrées communes.
@@ -63,13 +64,16 @@ const ENTREES_DE_L_ESPACE: Partial<Record<RoleCartabo, EntreeNav[]>> = {
   ENSEIGNANT: [
     { href: "/enseignant/appel", cle: "appel", icon: ClipboardCheck },
     { href: "/enseignant/cahier", cle: "cahier", icon: NotebookPen },
+    { href: "/enseignant/notes", cle: "notes", icon: GraduationCap },
   ],
   ELEVE: [
     { href: "/eleve/cahier", cle: "cahier", icon: NotebookPen },
+    { href: "/eleve/notes", cle: "notes", icon: GraduationCap },
     { href: "/eleve/absences", cle: "absences", icon: CalendarX2 },
   ],
   PARENT: [
     { href: "/parent/cahier", cle: "cahier", icon: NotebookPen },
+    { href: "/parent/notes", cle: "notes", icon: GraduationCap },
     { href: "/parent/absences", cle: "absences", icon: CalendarX2 },
   ],
 };

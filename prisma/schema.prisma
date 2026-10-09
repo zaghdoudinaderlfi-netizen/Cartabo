@@ -105,6 +105,8 @@ model Etablissement {
   absences        Absence[]
   seances         Seance[]
   travauxAFaire   TravailAFaire[]
+  evaluations     Evaluation[]
+  notes           Note[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -146,6 +148,8 @@ model Periode {
 
   // Période clôturée : notes et moyennes figées.
   cloturee Boolean @default(false)
+
+  evaluations Evaluation[]
 
   @@unique([anneeScolaireId, ordre])
   @@index([anneeScolaireId])
@@ -209,6 +213,7 @@ model Classe {
   enseignements Enseignement[]
   appels        Appel[]
   seances       Seance[]
+  evaluations   Evaluation[]
 
   createdAt DateTime @default(now())
 
@@ -230,6 +235,7 @@ model Matiere {
   enseignements Enseignement[]
   appels        Appel[]
   seances       Seance[]
+  evaluations   Evaluation[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -382,6 +388,67 @@ model TravailAFaire {
 }
 
 // ───────────────────────────────────────────────
+//  NOTES
+// ───────────────────────────────────────────────
+
+// Devoir ou contrôle noté d'une classe dans une matière. Son trimestre est
+// celui qui contient sa date. Les moyennes ne sont pas calculées ici : leurs
+// règles viendront avec le bulletin.
+model Evaluation {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  classe    Classe  @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId  String
+  // Supprimer une matière qui a des évaluations est refusé par lib/structure.ts.
+  matiere   Matiere @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId String
+  periode   Periode @relation(fields: [periodeId], references: [id], onDelete: Cascade)
+  periodeId String
+
+  // L'évaluation reste si le compte de l'enseignant est supprimé.
+  enseignant   User?   @relation(fields: [enseignantId], references: [id], onDelete: SetNull)
+  enseignantId String?
+
+  titre  String
+  date   DateTime @db.Date
+  // Note maximale (20 par défaut).
+  bareme Float    @default(20)
+
+  notes Note[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([classeId, matiereId])
+  @@index([etablissementId])
+  @@index([periodeId])
+}
+
+// Note d'un élève à une évaluation. Un élève non noté n'a pas de ligne.
+model Note {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  evaluation   Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  evaluationId String
+  eleve        User       @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId      String
+
+  // Nulle quand l'élève était absent à l'évaluation.
+  valeur Float?
+  absent Boolean @default(false)
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([evaluationId, eleveId])
+  @@index([eleveId])
+  @@index([etablissementId])
+}
+
+// ───────────────────────────────────────────────
 //  UTILISATEURS
 // ───────────────────────────────────────────────
 
@@ -445,6 +512,8 @@ model User {
   penseBetes        PenseBete[]
   appelsFaits       Appel[]
   seancesSaisies    Seance[]
+  evaluationsCreees Evaluation[]
+  notes             Note[]
   absences          Absence[]          @relation("AbsencesDeLEleve")
   justifications    Absence[]          @relation("JustificationsSaisies")
 
