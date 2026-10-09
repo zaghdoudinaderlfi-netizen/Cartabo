@@ -123,6 +123,21 @@
       "appareil": "Choisissez le type d'appareil que vous utilisez.",
       "identifiants": "Email, identifiant ou mot de passe incorrect.",
       "generique": "Une erreur est survenue lors de la connexion."
+    },
+    "choix": {
+      "titre": "Choisissez votre espace",
+      "intro": "Vos identifiants vous sont fournis par votre établissement.",
+      "bienvenue": "Bienvenue",
+      "texte": "Absences, notes, bulletins et cahier de textes : chacun retrouve ce qui le concerne dans son espace.",
+      "changer": "Changer d'espace",
+      "espace": "Espace {nom}"
+    },
+    "espaces": {
+      "direction": "Direction",
+      "enseignants": "Enseignants",
+      "vieScolaire": "Vie scolaire",
+      "parents": "Parents",
+      "eleves": "Élèves"
     }
   },
   "nav": {

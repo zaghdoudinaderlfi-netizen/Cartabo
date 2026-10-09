@@ -413,6 +413,12 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - **Non vérifié** : le mode « contraste élevé » n'a pas été regardé dans un navigateur ; l'impression du bulletin et des fiches n'a pas été revue ; les pages de la console et les formulaires de la direction n'ont été vus que sur une capture ; la vitesse (LCP) n'est pas mesurée ; pas d'image Open Graph (`public/brand/` n'en contient pas).
 - **Reste de l'ancien style, prévu aux étapes suivantes** : icônes colorées du menu (sprite), pense-bête en papier jaune, emojis de la connexion, avatars pour tous les rôles, classes `lfi-*`.
 
+*Accueil de la connexion, « choix de l'espace » (9 octobre 2026 au soir, demandé par Nader sur le modèle de la page d'accueil de Pronote ; capture de référence dans `docs/design/references/`) — dans git, PAS déployé.*
+- `/connexion` présente cinq espaces (Direction, Enseignants, Vie scolaire, Parents, Élèves), chacun avec son icône, à côté d'une carte d'accueil et d'un lien vers la démonstration. Un clic ouvre `/connexion?espace=…` : le même formulaire qu'avant, sous le nom de l'espace, avec « Changer d'espace ».
+- Le choix ne décide de rien : c'est toujours le compte qui fixe l'espace d'arrivée. L'administration de la plateforme n'a pas d'entrée et se connecte par n'importe laquelle. Le QR code des fiches d'identifiants mène à ce choix, pas directement au formulaire.
+- Vérifié en local dans un navigateur, en français sur ordinateur et en arabe sur téléphone (11 vérifications) : cinq espaces, formulaire de l'espace choisi, connexion d'un élève, direction passée par « Parents » arrivée dans son espace, retour au choix, pas de défilement horizontal ni d'erreur de page. Captures : `docs/design/apres/connexion-choix*.webp`.
+- Non vérifié : `npm test` n'a pas été relancé après ce changement (typage, lint, clés et build passent).
+
 Restent les étapes 3 à 6 : coquille (menu groupé, barre mobile, en-tête), pages rôle par rôle, fluidité, mesures de vitesse et déploiement.
 
 ## Mise en ligne

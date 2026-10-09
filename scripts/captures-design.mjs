@@ -69,7 +69,7 @@ await prendre(eleveArabe, "tableau-de-bord-eleve-ar-telephone");
 
 if (process.env.SEED_DEV_PASSWORD) {
   const admin = await ouvrir();
-  await admin.goto(`${site}/connexion`);
+  await admin.goto(`${site}/connexion?espace=direction`);
   await admin.fill('[name="email"]', "admin@cartabo-dev.invalid");
   await admin.fill('[name="password"]', process.env.SEED_DEV_PASSWORD);
   await admin.locator('input[name="appareil"]').first().check({ force: true });
