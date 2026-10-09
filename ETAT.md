@@ -323,12 +323,33 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - `npm test` : 180 tests. Nouveaux : règles pures (demande, abonnement, formulaires de la console, lecture des fichiers d'import, liste de démarrage, fiches) ; sur la base, avec des établissements jetables : console refusée à tout autre compte (16 fonctions × 8 intrus), établissement suspendu ou expiré qui ne lit ni n'écrit, réactivation, journal sans mot de passe, imports qui ne peuvent citer que les classes, matières et élèves de leur établissement, modèles Excel sans donnée d'une autre école, génération par classe, limites de la vie scolaire ; et un test statique (`tests/gardes.test.ts`) : chaque page d'espace, chaque Server Action et chaque route API passe par `lib/acces.ts`.
 - Dans un vrai navigateur, en local : accueil et formulaire (10 vérifications, dont un email réellement reçu par Resend), console (41, puis 7 sur les rôles), mise en route et imports (28), identifiants (19, dont un PDF de deux pages et la connexion d'un élève avec le code de sa fiche). Arabe sur téléphone sans défilement horizontal, aucune erreur de console. La base de développement est revenue à son état de départ.
 
-**Non vérifié :**
-- **Rien de tout cela n'a été essayé sur le site en ligne** (pas de déploiement).
-- **Envoi du logo** : la clé de stockage du `.env` local est invalide ; le message d'échec s'affiche proprement, mais un envoi réussi n'a pas été vu. À essayer en ligne (la clé de Vercel est valide).
-- **Emails vers d'autres adresses que celle du compte Resend** : refusés par Resend tant qu'aucun domaine n'est vérifié (erreur 403). Les envois d'identifiants aux familles ne partiront donc pas avant.
-- Le QR code n'a pas été scanné avec un téléphone ; l'impression sur papier n'a pas été regardée.
-- L'arabe des nouveaux écrans, des fiches et des modèles Excel n'a été relu par personne dont c'est la langue.
+**Non vérifié (à reprendre un par un après le déploiement) :**
+
+*Faute de déploiement*
+- **Rien de tout cela n'a été essayé sur le site en ligne.** Tous les parcours navigateur ont été faits en local, sur un build de production servi sur `localhost` (le serveur de développement faisait planter le navigateur de test, faute de mémoire dans le Codespace).
+- La redirection de `/admin` vers `/plateforme`, l'adresse du site imprimée sur les fiches et le QR code n'ont été vus qu'avec `localhost`. En ligne, l'adresse vient de `NEXT_PUBLIC_SITE_URL`, qui n'est pas encore posée sur Vercel.
+- Les trois migrations sont appliquées à la base, mais l'ancienne version du site, encore en ligne, n'a pas été revérifiée depuis.
+
+*Faute de clé ou de domaine*
+- **Envoi du logo** (direction et console) : la clé de stockage du `.env` local est invalide. Seul le message d'échec a été vu ; un envoi réussi, l'affichage du logo sur la fiche de l'établissement et sur les fiches d'identifiants ne l'ont pas été. La clé de Vercel est valide : à essayer en ligne.
+- **Emails vers d'autres adresses que celle du compte Resend** : refusés par Resend tant qu'aucun domaine n'est vérifié (erreur 403). Un seul email est réellement arrivé : une demande de démonstration d'essai, vers l'adresse du compte Resend.
+- **Envoi des identifiants par email** : seul le bilan d'un échec a été vu (« 0 envoyés, 1 en échec »). Aucun email d'identifiants n'a été reçu ni relu dans une boîte.
+
+*Pas essayé du tout*
+- **La limite de 5 demandes par heure et par adresse IP** du formulaire public : le code existe, mais aucun essai n'a envoyé six demandes. Le champ piège, lui, a été essayé.
+- Le QR code n'a pas été scanné avec un téléphone.
+- Aucune fiche d'identifiants n'a été imprimée sur papier ni enregistrée en PDF depuis la fenêtre d'impression d'un vrai navigateur : le PDF de deux pages vu en essai a été produit par le navigateur de test.
+- Les imports n'ont été essayés qu'avec de petits fichiers `.xlsx` (2 à 4 lignes). Pas d'essai avec un fichier `.csv`, ni avec un fichier proche des limites (100 professeurs, 60 élèves, 200 lignes de parents), ni avec un fichier Excel venu d'une vraie école.
+- Les modèles Excel ont été relus par les tests (feuilles, en-têtes, données de l'établissement), mais jamais ouverts dans Excel ni dans LibreOffice.
+- L'effet de la langue par défaut de l'établissement n'est vérifié qu'en base (`User.langue`) : l'interface suit toujours le choix du navigateur.
+- Le tableau de bord de la console n'a été vu qu'avec deux ou trois établissements.
+
+*Relecture*
+- L'arabe des nouveaux écrans, des fiches d'identifiants, des emails et des modèles Excel n'a été relu par personne dont c'est la langue.
+- Les textes commerciaux de la vitrine (formules, « sur devis ») n'ont été relus par personne.
+
+*Limite du test statique*
+- `tests/gardes.test.ts` cherche l'appel d'une garde dans le texte de chaque action. Il repère une action ajoutée sans garde, pas une garde mal placée : les tests sur la base restent la vraie preuve.
 
 **Non fait :**
 - Tarifs : aucun prix affiché (« sur devis »). La formule « Prof particulier » n'est pas sur la vitrine.
