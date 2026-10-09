@@ -240,16 +240,25 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 
 **Vérifié sur l'adresse publique, dans un vrai navigateur :** démonstration pour les cinq rôles (notes, appel, cahier, absences, classes), connexion par mot de passe, renvoi d'un rôle hors de l'espace d'un autre, accueil en arabe ; aucune erreur de console.
 
+**Fait depuis :** mot de passe de la base changé par Nader dans Supabase le 9 octobre 2026 ; `.env` et Vercel mis à jour, site redéployé et revérifié dans un navigateur. Nader a aussi relié Supabase à Vercel (variables `POSTGRES_*` et `SUPABASE_*`, sur le projet CARTABO) ; l'application ne lit que `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`.
+
 **À faire avant d'y mettre une vraie école :**
-- Changer le mot de passe de la base dans Supabase (il est simple et a circulé dans une conversation), puis mettre à jour `.env` et Vercel.
 - Changer `SEED_DEV_PASSWORD` ou supprimer les six comptes `@cartabo-dev.invalid`, dont un super-admin : ils sont utilisables sur le site public.
 - Réécrire les pages légales, qui décrivent encore Nadtech ; vérifier les obligations INPDP (plan, section 7).
 - Décider d'une base de production séparée de la base de développement (les tests automatiques écrivent dans la base de `DATABASE_URL`).
-- Clés VAPID (notifications push) et clé secrète Supabase (photos, pièces jointes) : absentes en ligne aussi.
+- Clés VAPID (notifications push) : absentes.
+- Clé secrète Supabase : présente sur Vercel (posée par l'intégration). Dans le `.env` local, la valeur collée par Nader fait 16 caractères et n'a pas la forme d'une clé (`sb_secret_…` ou `eyJ…`) : à remplacer. Photos de profil non essayées.
 
 ## En cours
 
-**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint.
+**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint. Tout est poussé sur GitHub.
+
+**Point de reprise (séance du 9 octobre 2026, interrompue par une coupure de connexion) :**
+- Nader a fixé ses offres commerciales : « École — gestion », « École — gestion + outils avancés prof », « Prof particulier ». Elles sont décrites dans `docs/cartabo-plan.md`, section 9, avec ce que cela demande dans le code. **Rien de cela n'est commencé.**
+- Nader a aussi un fichier `prompt-claude-code-cartabo-corrections.md` (sécurité des comptes d'essai, base de test séparée, clés push, moyennes et bulletin réglables par la direction, saisie d'absence par la vie scolaire, vue des notes pour la direction, import des parents, pièces jointes, fin de l'arabe, pages légales). **Son contenu n'a jamais été reçu** : seul son résumé a été collé. À redemander.
+- Décisions données dans ce résumé : graphie arabe « كرتابو » ; inscription libre par code de classe retirée pour de bon ; Cartabo présenté comme un produit indépendant.
+- **Question restée sans réponse :** par quoi commencer — les corrections du prompt (sécurité, bulletin) ou les nouvelles offres (espace « prof particulier ») ?
+- Une tentative de changer le mot de passe de la base par SQL a été refusée par Supabase (`permission denied to alter role`) : il ne se change que depuis le tableau de bord.
 
 **Ce qui reste de la phase 1 :**
 - **Fin de l'étape 8 (moyennes et bulletin) : bloquée.** Nader cherche des bulletins tunisiens réels ou les barèmes officiels (liste de ce qu'il faut en section 7).
@@ -278,7 +287,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 
 1. **GitHub** : fait. Pour pousser depuis ce Codespace (dont le jeton est limité au dépôt LFI) : `env -u GITHUB_TOKEN git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push`.
 2. **Clé secrète Supabase** (`sb_secret_…`) dans `.env` : pour les photos de profil et les pièces jointes du cahier de textes.
-3. **Décisions** : inscription libre par code de classe (retirée, à confirmer) ; graphie arabe de « Cartabo » ; relecture de l'arabe.
+3. **Le contenu du fichier `prompt-claude-code-cartabo-corrections.md`**, et la priorité entre ces corrections et les nouvelles offres. Reste aussi la relecture de l'arabe par un locuteur natif.
 4. **Bulletins tunisiens réels anonymisés** (un par cycle si possible) ou les barèmes officiels, pour finir l'étape 8. Il faut y lire : les coefficients par matière et par niveau (par section au lycée) ; les types de devoirs et leur poids dans la moyenne d'une matière ; le calcul de la moyenne annuelle ; les mentions et le rang ; la notation du primaire ; la mise en page, en arabe et en français.
 5. Plus tard : école pilote et son cycle, logo définitif.
 
