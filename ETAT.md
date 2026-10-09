@@ -76,6 +76,14 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 - Langue enregistrée sur le compte utilisateur (aujourd'hui seulement dans le cookie du navigateur) : à l'étape 2, avec le nouveau schéma.
 - Décors animés de la connexion et bascule de thème : volontairement non inversés en arabe.
 
+## En cours
+
+**Aucune étape n'est à moitié faite dans le code.** L'arbre de travail est propre ; le dernier commit compile, passe les tests et le lint.
+
+La seule étape ouverte est l'étape 3 (traduction), volontairement partielle : son socle est terminé et fonctionne ; les pages restantes sont listées en section 4 et seront traduites au fil des étapes 4 et 5.
+
+**Prochaine étape à démarrer : l'étape 4**, structure de l'établissement. Premiers fichiers à créer : `lib/structure.ts` (années, périodes, niveaux, classes, matières, filtrés par établissement), puis `app/(espace)/direction/etablissement/page.tsx` et `app/(espace)/admin/etablissements/page.tsx`. Rien n'est commencé.
+
 ## 5. Reste à faire (phase 1)
 
 | # | Étape | Bloquée par |
