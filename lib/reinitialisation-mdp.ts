@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
+import { chargerCompte } from "./acces-compte";
 import { parserDateNaissance, formaterNomComplet } from "./utilisateurs";
 import { notifierUtilisateurs } from "./notifications";
 
@@ -64,6 +65,12 @@ export async function demanderReinitMdp({
     throw new ReinitMdpError(ERREUR_IDENTITE);
   }
 
+  // Compte suspendu, ou établissement suspendu ou expiré : aucune écriture,
+  // pas même celle d'un nouveau mot de passe. Même message, pour ne rien révéler.
+  if ((await chargerCompte(user.id)).type !== "ok") {
+    throw new ReinitMdpError(ERREUR_IDENTITE);
+  }
+
   const token = randomBytes(32).toString("hex");
 
   await prisma.$transaction([
@@ -101,6 +108,10 @@ export async function reinitialiserAvecToken({
   });
 
   if (!tokenTrouve || tokenTrouve.utilise || tokenTrouve.expiresAt < new Date()) {
+    throw new ReinitMdpError("expire");
+  }
+  // L'établissement a pu être suspendu entre la demande et l'usage du jeton.
+  if ((await chargerCompte(tokenTrouve.userId)).type !== "ok") {
     throw new ReinitMdpError("expire");
   }
 

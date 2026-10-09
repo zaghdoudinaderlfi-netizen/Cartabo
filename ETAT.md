@@ -1,5 +1,7 @@
 # ÉTAT DES LIEUX — Cartabo (9 octobre 2026)
 
+> L'espace du super-admin s'appelle maintenant `/plateforme` : les sections anciennes qui citent `/admin` décrivent le même espace.
+
 Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur GitHub le 9 octobre 2026** (dépôt privé `zaghdoudinaderlfi-netizen/Cartabo`), base de développement Supabase CARTABO configurée. Plan complet : `docs/cartabo-plan.md`.
 
 ---
@@ -288,6 +290,54 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Fin de la traduction : **faite le 9 octobre 2026 pour le profil, le pense-bête, « mot de passe oublié », les fenêtres d'installation et de notifications et la bascule de thème** (677 clés ; français passé au vouvoiement ; graphie « كرتابو » dans tous les textes arabes, le logo reste en lettres latines). Vérifié sur le site en ligne dans un navigateur : 12 puis 8 vérifications, dont les refus traduits et l'absence de fenêtre en français dans un espace en arabe. **Restent en français seulement :** les outils d'accessibilité (bouton flottant), le constructeur d'avatar de l'élève, l'agenda Google, l'avertissement de session partagée. L'arabe n'a été relu par personne dont c'est la langue.
 - Moyennes et bulletin réglables par la direction : **faits** (section 4 octies).
 
+## 4 nonies. Vente, création d'établissement et accès des utilisateurs (9 octobre 2026)
+
+**Statut : ✅ FAIT dans le code, en cinq commits (`82b543d`, `bc9b241`, `43c9aea`, `ad76a02`, puis celui de la sécurité). ⚠️ Ni poussé sur GitHub, ni déployé : le site en ligne est encore l'ancienne version, mais sa base a déjà les nouvelles tables (migrations additives, sans effet sur l'ancienne version).**
+
+Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, les comptes par la direction.
+
+**1. Vitrine publique** (`/`)
+- Modules, quatre captures de la démonstration (français et arabe, `public/captures/`, refaites par `scripts/captures-demo.mjs`), deux formules « sur devis » (la seconde marquée « bientôt »), trois boutons : se connecter, voir la démo, demander une démo / un devis. La phrase « Vos identifiants vous sont fournis par votre établissement » est sous les boutons.
+- Formulaire de demande : champ piège, 5 demandes par heure et par adresse IP. Chaque demande est enregistrée (table `Demande`) puis envoyée par email (`lib/email.ts`, Resend). Si l'email ne part pas, la demande reste et la console le signale.
+
+**2. Console de la plateforme** (`/plateforme`, l'ancien `/admin` y redirige)
+- Tableau de bord (établissements, élèves actifs, abonnements qui expirent sous 30 jours, nouvelles demandes), demandes reçues (statut, notes internes, bouton « Créer l'établissement » qui préremplit l'assistant), établissements, journal.
+- Assistant en une page : fiche (nom, type, ville, pays, logo, langue par défaut), année scolaire, abonnement (formule, statut, dernier jour d'accès, nombre d'élèves prévu), premier compte de direction avec un mot de passe provisoire affiché une seule fois.
+- Abonnement : essai, actif, expiré, suspendu. Une date de fin passée ferme l'accès toute seule. Un établissement fermé : ses comptes arrivent sur `/acces-suspendu`, leurs actions et leurs routes API sont refusées, le « mot de passe oublié » aussi. Rien n'est effacé.
+- Double vérification : garde de page ou d'action (`lib/acces.ts`), puis chaque fonction de `lib/plateforme.ts` relit le compte de l'appelant en base. Journal `JournalPlateforme` : création, modification, suspension, réouverture, comptes de direction, statut des demandes ; jamais de mot de passe.
+
+**3. Mise en route** (direction)
+- Liste de démarrage en sept étapes sur le tableau de bord et page « Mise en route » : progression, étapes cochées d'après les données, liste masquable.
+- Page « Imports » : professeurs (avec leurs classes et matières), élèves par classe, parents reliés à leurs enfants. Modèle Excel par import (`/api/modeles/…`) : feuille à remplir, feuille d'exemples, feuille de référence de l'établissement. Tout ou rien, avec le rapport de toutes les lignes en erreur.
+- Logo de l'établissement ; comptes créés dans la langue par défaut de l'établissement (`User.langue`).
+
+**4. Identifiants**
+- Page « Distribuer les identifiants » : nouveaux mots de passe provisoires pour les élèves ou les parents d'une classe, ou tous les professeurs (par défaut, seulement les comptes jamais connectés).
+- Fiches à imprimer, une page A4 par personne, français et arabe, avec QR code vers la connexion : bouton « Fiches à imprimer (PDF) » partout où des accès sont remis. Le PDF vient de la fenêtre d'impression du navigateur (« Enregistrer au format PDF ») ; il n'y a pas de fichier PDF fabriqué par le serveur.
+- Envoi par email en option ; vie scolaire, menu « Comptes » : nouveau mot de passe pour un élève ou un parent.
+
+**Base** : migrations `20261010000000_demandes`, `20261010010000_plateforme`, `20261010020000_demarrage`, appliquées à la base CARTABO. 27 tables protégées.
+
+**Vérifié :**
+- `npm run typecheck`, `npm run lint`, `npm run i18n:verifier` (1022 clés), `npm run base:verifier`, `npm run build`.
+- `npm test` : 180 tests. Nouveaux : règles pures (demande, abonnement, formulaires de la console, lecture des fichiers d'import, liste de démarrage, fiches) ; sur la base, avec des établissements jetables : console refusée à tout autre compte (16 fonctions × 8 intrus), établissement suspendu ou expiré qui ne lit ni n'écrit, réactivation, journal sans mot de passe, imports qui ne peuvent citer que les classes, matières et élèves de leur établissement, modèles Excel sans donnée d'une autre école, génération par classe, limites de la vie scolaire ; et un test statique (`tests/gardes.test.ts`) : chaque page d'espace, chaque Server Action et chaque route API passe par `lib/acces.ts`.
+- Dans un vrai navigateur, en local : accueil et formulaire (10 vérifications, dont un email réellement reçu par Resend), console (41, puis 7 sur les rôles), mise en route et imports (28), identifiants (19, dont un PDF de deux pages et la connexion d'un élève avec le code de sa fiche). Arabe sur téléphone sans défilement horizontal, aucune erreur de console. La base de développement est revenue à son état de départ.
+
+**Non vérifié :**
+- **Rien de tout cela n'a été essayé sur le site en ligne** (pas de déploiement).
+- **Envoi du logo** : la clé de stockage du `.env` local est invalide ; le message d'échec s'affiche proprement, mais un envoi réussi n'a pas été vu. À essayer en ligne (la clé de Vercel est valide).
+- **Emails vers d'autres adresses que celle du compte Resend** : refusés par Resend tant qu'aucun domaine n'est vérifié (erreur 403). Les envois d'identifiants aux familles ne partiront donc pas avant.
+- Le QR code n'a pas été scanné avec un téléphone ; l'impression sur papier n'a pas été regardée.
+- L'arabe des nouveaux écrans, des fiches et des modèles Excel n'a été relu par personne dont c'est la langue.
+
+**Non fait :**
+- Tarifs : aucun prix affiché (« sur devis »). La formule « Prof particulier » n'est pas sur la vitrine.
+- La formule choisie n'ouvre ni ne ferme encore aucun menu (les outils avancés n'existent pas).
+- Pas de rappel automatique avant l'expiration d'un abonnement (ni email, ni tâche planifiée) : le tableau de bord l'annonce.
+- Pas de suppression d'un établissement ni d'une demande depuis la console.
+- Le type d'un établissement ne se change plus après sa création.
+- La direction n'est pas journalisée (seule la console l'est).
+
 ## Mise en ligne
 
 **Statut : ⚠️ EN LIGNE POUR DÉMONSTRATION** (9 octobre 2026) — https://cartabo.vercel.app
@@ -309,7 +359,9 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 
 ## En cours
 
-**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint. Tout est poussé sur GitHub.
+**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint. **Les cinq commits de la section 4 nonies ne sont pas poussés sur GitHub ni déployés.**
+
+**Suite demandée par Nader le 9 octobre 2026 :** l'identité visuelle et les interfaces (prompt « Identité visuelle et interfaces de Cartabo », dossier `public/brand/`), à commencer par l'audit et `docs/design-cartabo.md`.
 
 **Point de reprise (séance du 9 octobre 2026, interrompue par une coupure de connexion) :**
 - Nader a fixé ses offres commerciales : « École — gestion », « École — gestion + outils avancés prof », « Prof particulier ». Elles sont décrites dans `docs/cartabo-plan.md`, section 9, avec ce que cela demande dans le code. **Rien de cela n'est commencé.**
@@ -343,6 +395,12 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 
 ## 7. Ce qu'il faut de Nader pour continuer
 
+0. **Pour mettre en service la vente (section 4 nonies)** :
+   - sur Vercel, poser `RESEND_API_KEY`, `EMAIL_DEMANDES` (l'adresse qui reçoit les demandes) et `NEXT_PUBLIC_SITE_URL` ; puis `EMAIL_EXPEDITEUR` quand un domaine sera vérifié chez Resend (sans domaine, Resend ne livre qu'à l'adresse du compte) ;
+   - **régénérer la clé Resend** : elle a été collée dans la conversation ;
+   - pousser sur GitHub et déployer (`vercel deploy --prod`), puis essayer en ligne : une demande, la création d'un établissement, l'envoi d'un logo ;
+   - fixer les tarifs, ou les laisser « sur devis ».
+
 1. **GitHub** : fait. Pour pousser depuis ce Codespace (dont le jeton est limité au dépôt LFI) : `env -u GITHUB_TOKEN git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push`.
 2. **Clé secrète Supabase** (`sb_secret_…`) dans `.env` : pour les photos de profil et les pièces jointes du cahier de textes.
 3. **Le contenu du fichier `prompt-claude-code-cartabo-corrections.md`**, et la priorité entre ces corrections et les nouvelles offres. Reste aussi la relecture de l'arabe par un locuteur natif.
@@ -363,5 +421,6 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 | 6 | Absences et retards | ✅ Fait |
 | 7 | Cahier de textes | ✅ Fait (pièces jointes reportées) |
 | 8 | Notes et bulletins | ✅ Fait, règles réglables par l'établissement (moyenne annuelle et appréciations à faire) |
+| 9 | Vente, création d'établissement, accès | ✅ Fait dans le code, ⚠️ ni poussé ni déployé (section 4 nonies) |
 
 **À savoir pour les déploiements :** le build échoue parfois sur `An error occurred in next/font` (téléchargement des polices Google) ; c'est passager, il suffit de relancer. Un déploiement raté laisse en ligne la version précédente.

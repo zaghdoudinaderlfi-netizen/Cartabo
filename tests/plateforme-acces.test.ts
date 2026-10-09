@@ -195,6 +195,12 @@ describe.skipIf(!baseDisponible)("plateforme : console réservée, abonnement, j
       await expect(acces.exigerRole(roles[i])).rejects.toMatchObject({ digest: expect.stringContaining("/acces-suspendu") });
     }
 
+    // « Mot de passe oublié » en libre-service : refusé lui aussi, avec le message habituel.
+    await prisma.user.update({ where: { id: ids.eleveA }, data: { dateNaissance: new Date("2014-03-05") } });
+    const reinit = await import("../lib/reinitialisation-mdp");
+    await expect(reinit.demanderReinitMdp({ email: email("eleve-a"), dateNaissance: "2014-03-05" })).rejects.toBeInstanceOf(reinit.ReinitMdpError);
+    expect(await prisma.tokenReinitMdp.count({ where: { userId: ids.eleveA } })).toBe(0);
+
     // L'autre établissement et l'administrateur ne sont pas touchés.
     session.id = ids.eleveB;
     expect(await acces.exigerRole("ELEVE")).toMatchObject({ id: ids.eleveB, etablissementId: ids.B });
@@ -216,6 +222,9 @@ describe.skipIf(!baseDisponible)("plateforme : console réservée, abonnement, j
     expect(await acces.autoriserEcriture("DIRECTION")).toMatchObject({ id: ids.directionA });
     session.id = null;
     expect(await journalDe("ETABLISSEMENT_REACTIVE", ids.A)).toHaveLength(1);
+    // Et le libre-service refonctionne.
+    const reinit = await import("../lib/reinitialisation-mdp");
+    expect((await reinit.demanderReinitMdp({ email: email("eleve-a"), dateNaissance: "2014-03-05" })).token).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it("un abonnement dont la date est passée ferme l'accès tout seul, et ne se réactive pas sans nouvelle date", async () => {
