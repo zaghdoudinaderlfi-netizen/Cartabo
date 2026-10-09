@@ -11,6 +11,8 @@ import {
   creerParentDe,
   delierParent,
   creerParentsManquants,
+  estCibleAcces,
+  genererAccesEnMasse,
   lierParent,
   modifierCompte,
   reinitialiserMotDePasse,
@@ -23,6 +25,7 @@ import {
   nettoyerEmail,
   type ErreurComptes,
 } from "@/lib/comptes-regles";
+import { enteteFiches, envoyerAccesParEmail } from "@/lib/envoi-acces";
 import { nettoyerNom } from "@/lib/structure-regles";
 
 // Actions de la direction sur les comptes de son établissement. Chacune
@@ -46,7 +49,7 @@ async function executer(succes: "enregistre" | "cree" | "supprime" | "reinitiali
   revalidatePath("/direction", "layout");
   const valeur = resultat.valeur;
   const remis = Array.isArray(valeur) ? (valeur as Acces[]) : valeur ? [valeur as Acces] : undefined;
-  return { ok: true, message: t(`succes.${succes}`), acces: remis };
+  return { ok: true, message: t(`succes.${succes}`), acces: remis, fiche: remis ? await enteteFiches(etablissementDe(acces)) : undefined };
 }
 
 function texte(formData: FormData, champ: string): string | null {
@@ -158,4 +161,36 @@ export async function creerParentsManquantsAction(_p: EtatAction, formData: Form
     if (!classeId) return { erreur: "formulaire" };
     return creerParentsManquants(etablissementId, classeId);
   });
+}
+
+// ─── Remise des identifiants ───
+
+/**
+ * Identifiants d'une classe entière (élèves ou parents) ou des professeurs :
+ * nouveaux mots de passe provisoires, fiches à imprimer et, sur demande, envoi
+ * par email aux comptes qui ont une adresse.
+ */
+export async function genererAccesAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("comptes");
+  const acces = await autoriserEcriture("DIRECTION");
+  if (!acces) return { ok: false, message: t("erreurs.acces") };
+  const etablissementId = etablissementDe(acces);
+
+  const cible = formData.get("cible");
+  if (!estCibleAcces(cible)) return { ok: false, message: t("erreurs.formulaire") };
+  const resultat = await genererAccesEnMasse(etablissementId, acces.id, {
+    cible,
+    classeId: texte(formData, "classeId"),
+    tous: formData.get("tous") === "oui",
+  });
+  if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`) };
+
+  const fiche = await enteteFiches(etablissementId);
+  let message = t("identifiants.generes", { n: resultat.valeur.length });
+  if (formData.get("email") === "oui") {
+    const bilan = await envoyerAccesParEmail(resultat.valeur, fiche?.etablissement ?? null);
+    message += ` ${bilan.configure ? t("identifiants.emails", { envoyes: bilan.envoyes, echecs: bilan.echecs, sans: bilan.sansAdresse }) : t("identifiants.emailNonConfigure")}`;
+  }
+  revalidatePath("/direction", "layout");
+  return { ok: true, message, acces: resultat.valeur, fiche };
 }

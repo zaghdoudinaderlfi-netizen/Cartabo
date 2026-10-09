@@ -363,7 +363,8 @@
       "motDePasse": "Mot de passe provisoire",
       "telecharger": "Télécharger (CSV)",
       "imprimer": "Imprimer",
-      "aide": "Ces mots de passe ne seront plus affichés : enregistrez-les avant de quitter la page."
+      "aide": "Ces mots de passe ne seront plus affichés : imprimez les fiches ou enregistrez la liste avant de quitter la page. Pour un PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.",
+      "fiches": "Fiches à imprimer (PDF)"
     },
     "classe": {
       "eleves": "{n, plural, =0 {Élèves} one {# élève} other {# élèves}}",
@@ -439,7 +440,8 @@
       "importTropLong": "Trop de lignes : 60 élèves au plus par import.",
       "importFichier": "Fichier illisible, ou import à relancer.",
       "ligne": "(ligne {n})",
-      "aucunParentManquant": "Tous les élèves de cette classe ont déjà un parent lié."
+      "aucunParentManquant": "Tous les élèves de cette classe ont déjà un parent lié.",
+      "aucunAcces": "Aucun compte à traiter : tous se sont déjà connectés. Cochez « Tous les comptes » pour leur redonner un mot de passe."
     },
     "parentsManquants": {
       "titre": "Comptes des parents",
@@ -447,7 +449,36 @@
       "bouton": "Créer les comptes parents manquants",
       "confirmation": "Créer un compte parent pour chaque élève de la classe qui n'en a pas ?"
     },
-    "versImports": "Importer des professeurs, des élèves ou des parents"
+    "versImports": "Importer des professeurs, des élèves ou des parents",
+    "versIdentifiants": "Imprimer les identifiants d'une classe",
+    "identifiants": {
+      "titre": "Distribuer les identifiants",
+      "retour": "Mise en route",
+      "intro": "Générez les identifiants et les mots de passe provisoires d'une classe entière, puis imprimez une fiche par personne, en français et en arabe.",
+      "cible": "Pour qui",
+      "cibles": {
+        "ELEVES": "Les élèves d'une classe",
+        "PARENTS": "Les parents d'une classe",
+        "ENSEIGNANTS": "Tous les professeurs"
+      },
+      "classe": "Classe",
+      "classeAide": "Sans effet pour les professeurs.",
+      "tous": "Tous les comptes, y compris ceux qui se sont déjà connectés",
+      "tousAide": "Par défaut, seuls les comptes qui ne se sont jamais connectés reçoivent un nouveau mot de passe : les autres gardent le leur.",
+      "email": "Envoyer aussi les identifiants par email aux comptes qui ont une adresse",
+      "emailAide": "La fiche imprimable reste proposée : un email peut ne pas arriver.",
+      "emailNonConfigure": "L'envoi d'emails n'est pas configuré sur ce site.",
+      "generer": "Générer les identifiants",
+      "confirmer": "Les comptes concernés recevront un nouveau mot de passe provisoire, et l'ancien ne fonctionnera plus. Continuer ?",
+      "aide": "Chaque personne devra choisir son propre mot de passe à sa première connexion.",
+      "generes": "{n, plural, one {# compte a un nouveau mot de passe provisoire.} other {# comptes ont un nouveau mot de passe provisoire.}}",
+      "emails": "Emails : {envoyes} envoyés, {echecs} en échec, {sans} sans adresse."
+    },
+    "vieScolaire": {
+      "titre": "Mots de passe",
+      "intro": "Un élève ou un parent a perdu son mot de passe : donnez-lui en un nouveau, provisoire, et imprimez sa fiche.",
+      "aucun": "Aucun compte."
+    }
   },
   "demo": {
     "titre": "Démonstration",

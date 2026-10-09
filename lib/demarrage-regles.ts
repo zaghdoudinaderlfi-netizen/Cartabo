@@ -30,8 +30,7 @@ const LIEN: Record<EtapeDemarrage, string> = {
   enseignants: "/direction/import#enseignants",
   eleves: "/direction/import#eleves",
   parents: "/direction/import#parents",
-  // Les accès se remettent classe par classe.
-  identifiants: "/direction/classes",
+  identifiants: "/direction/identifiants",
 };
 
 export function etapesDemarrage(c: Compteurs): Etape[] {

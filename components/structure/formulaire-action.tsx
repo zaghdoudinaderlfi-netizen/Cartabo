@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/toast";
+import { construireFiches, type EnteteFiche } from "@/lib/fiches-regles";
 
 export type EtatAction =
   | {
@@ -12,6 +13,8 @@ export type EtatAction =
       secret?: string;
       /** Comptes créés ou réinitialisés : identifiants à remettre, affichés une seule fois. */
       acces?: { nomComplet: string; connexion: string; motDePasse: string; email?: string | null }[];
+      /** En-tête des fiches d'identifiants à imprimer : l'établissement et son logo. */
+      fiche?: EnteteFiche;
       /** Import refusé : chaque ligne du fichier en erreur, avec son numéro et sa raison. */
       lignesEnErreur?: { ligne: number; message: string }[];
     }
@@ -82,7 +85,7 @@ export function FormulaireAction({
         {children}
       </fieldset>
       {etat?.lignesEnErreur && etat.lignesEnErreur.length > 0 && <RapportImport lignes={etat.lignesEnErreur} />}
-      {etat?.acces && etat.acces.length > 0 && <AccesARemettre acces={etat.acces} />}
+      {etat?.acces && etat.acces.length > 0 && <AccesARemettre acces={etat.acces} entete={etat.fiche ?? null} />}
       {etat?.secret && (
         <p
           role="status"
@@ -127,8 +130,35 @@ function champCsv(valeur: string): string {
  * renvoyer. Ils ne sont pas relisibles ensuite : la liste se télécharge ou
  * s'imprime avant de quitter la page.
  */
-function AccesARemettre({ acces }: { acces: AccesCree }) {
+function AccesARemettre({ acces, entete }: { acces: AccesCree; entete: EnteteFiche | null }) {
   const t = useTranslations("comptes.acces");
+  const cadre = useRef<HTMLIFrameElement | null>(null);
+
+  /**
+   * Fiches à imprimer, une page par personne : le document est construit ici,
+   * dans le navigateur (les mots de passe ne repartent pas vers le serveur),
+   * puis imprimé depuis un cadre caché. « Enregistrer au format PDF » dans la
+   * fenêtre d'impression en fait un PDF.
+   */
+  async function imprimerFiches() {
+    const adresseConnexion = `${window.location.origin}/connexion`;
+    const { toString: codeQr } = await import("qrcode");
+    const qrSvg = await codeQr(adresseConnexion, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+    const document_ = construireFiches(acces, { entete, adresseConnexion, qrSvg });
+
+    cadre.current?.remove();
+    const iframe = document.createElement("iframe");
+    iframe.setAttribute("aria-hidden", "true");
+    iframe.title = t("fiches");
+    iframe.style.cssText = "position:fixed;width:0;height:0;border:0;inset-inline-start:-9999px";
+    iframe.srcdoc = document_;
+    iframe.onload = () => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+    };
+    document.body.appendChild(iframe);
+    cadre.current = iframe;
+  }
 
   function telecharger() {
     const lignes = [[t("nom"), t("connexion"), t("motDePasse")], ...acces.map((a) => [a.nomComplet, a.connexion, a.motDePasse])];
@@ -170,6 +200,7 @@ function AccesARemettre({ acces }: { acces: AccesCree }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 print:hidden">
         <button type="button" onClick={telecharger} className="btn-secondary">{t("telecharger")}</button>
+        <button type="button" onClick={imprimerFiches} className="btn-primary">{t("fiches")}</button>
         <button type="button" onClick={() => window.print()} className="btn-secondary">{t("imprimer")}</button>
         <span className="text-xs text-ink-secondary">{t("aide")}</span>
       </div>

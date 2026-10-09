@@ -17,6 +17,7 @@ import {
 import { decouperTexte, type ErreurComptes } from "@/lib/comptes-regles";
 import { masquerDemarrage } from "@/lib/demarrage";
 import { analyserEleves, analyserEnseignants, analyserParents, type Analyse, type ErreurImport } from "@/lib/import-regles";
+import { enteteFiches } from "@/lib/envoi-acces";
 import { lireTableau } from "@/lib/lecture-fichier";
 import { enregistrerLogo } from "@/lib/logo";
 
@@ -67,7 +68,7 @@ async function importer<T>(
   const resultat = await creer(etablissementId, analyse.lignes);
   if (!resultat.ok) return { ok: false, message: message(resultat.erreur) };
   revalidatePath("/direction", "layout");
-  return { ok: true, message: t("importe", { n: resultat.valeur.length }), acces: resultat.valeur };
+  return { ok: true, message: t("importe", { n: resultat.valeur.length }), acces: resultat.valeur, fiche: await enteteFiches(etablissementId) };
 }
 
 export async function importerEnseignantsAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {

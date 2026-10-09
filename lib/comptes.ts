@@ -465,6 +465,110 @@ export async function reinitialiserMotDePasse(
 }
 
 /**
+ * Réinitialisation par la vie scolaire : seulement les comptes des élèves et
+ * des parents. Les comptes du personnel relèvent de la direction.
+ */
+export async function reinitialiserParVieScolaire(etablissementId: string, acteurId: string, id: string): Promise<Resultat<Acces>> {
+  const compte = await compteCible(etablissementId, id);
+  if (!compte || (compte.role !== "ELEVE" && compte.role !== "PARENT")) return echec("introuvable");
+  return reinitialiserMotDePasse(etablissementId, acteurId, id);
+}
+
+/** Élèves et parents de l'établissement, pour la vie scolaire. */
+export function listerPourVieScolaire(etablissementId: string, role: "ELEVE" | "PARENT") {
+  return prisma.user.findMany({
+    where: { etablissementId, role },
+    orderBy: [{ nom: "asc" }, { prenom: "asc" }],
+    take: 500,
+    select: {
+      id: true,
+      nom: true,
+      prenom: true,
+      email: true,
+      identifiant: true,
+      statut: true,
+      derniereConnexionLe: true,
+      classe: { select: { nom: true } },
+      enfants: { select: { eleve: { select: { nom: true, prenom: true, classe: { select: { nom: true } } } } } },
+    },
+  });
+}
+
+export const CIBLES_ACCES = ["ELEVES", "PARENTS", "ENSEIGNANTS"] as const;
+export type CibleAcces = (typeof CIBLES_ACCES)[number];
+
+export function estCibleAcces(valeur: unknown): valeur is CibleAcces {
+  return typeof valeur === "string" && (CIBLES_ACCES as readonly string[]).includes(valeur);
+}
+
+/** Comptes vises par une remise d'identifiants en masse, et combien ne se sont jamais connectés. */
+export async function compterAccesARemettre(etablissementId: string, cible: CibleAcces, classeId: string | null) {
+  const comptes = await comptesDeLaCible(etablissementId, cible, classeId);
+  if (!comptes) return null;
+  return { total: comptes.length, jamaisConnectes: comptes.filter((u) => !u.derniereConnexionLe).length };
+}
+
+async function comptesDeLaCible(etablissementId: string, cible: CibleAcces, classeId: string | null) {
+  const select = { id: true, nom: true, prenom: true, email: true, identifiant: true, derniereConnexionLe: true } as const;
+  const tri = [{ nom: "asc" as const }, { prenom: "asc" as const }];
+  if (cible === "ENSEIGNANTS") {
+    return prisma.user.findMany({ where: { etablissementId, role: "ENSEIGNANT", statut: "ACTIF", isDemo: false }, orderBy: tri, select });
+  }
+  const classe = await classeDeLEtablissement(etablissementId, classeId);
+  if (!classe) return null;
+  return prisma.user.findMany({
+    where:
+      cible === "ELEVES"
+        ? { etablissementId, role: "ELEVE", statut: "ACTIF", isDemo: false, classeId: classe.id }
+        : { etablissementId, role: "PARENT", statut: "ACTIF", isDemo: false, enfants: { some: { eleve: { etablissementId, classeId: classe.id } } } },
+    orderBy: tri,
+    select,
+  });
+}
+
+/**
+ * Identifiants d'une classe entière (ses élèves ou leurs parents), ou de tous
+ * les professeurs : un nouveau mot de passe provisoire pour chacun, à changer
+ * à la première connexion. Par défaut, seulement les comptes qui ne se sont
+ * jamais connectés : un compte déjà utilisé garde son mot de passe, sauf si
+ * `tous` est demandé. Les sessions ouvertes des comptes réinitialisés sont fermées.
+ */
+export async function genererAccesEnMasse(
+  etablissementId: string,
+  acteurId: string,
+  { cible, classeId, tous }: { cible: CibleAcces; classeId: string | null; tous: boolean }
+): Promise<Resultat<Acces[]>> {
+  const vises = await comptesDeLaCible(etablissementId, cible, classeId);
+  if (!vises) return echec("classeInvalide");
+  const comptes = vises.filter((u) => u.id !== acteurId && (tous || !u.derniereConnexionLe));
+  if (comptes.length === 0) return echec("aucunAcces");
+
+  const nouveaux = await Promise.all(
+    comptes.map(async (compte) => {
+      const motDePasse = cible === "ELEVES" ? genererCodeProvisoire() : genererMotDePasseProvisoire();
+      return { compte, motDePasse, hash: await hacher(motDePasse) };
+    })
+  );
+  const maintenant = new Date();
+  await prisma.$transaction(
+    nouveaux.map(({ compte, hash }) =>
+      prisma.user.update({ where: { id: compte.id }, data: { motDePasse: hash, doitChangerMdp: true, sessionsRevoqueesLe: maintenant } })
+    )
+  );
+  // Première remise d'identifiants : dernière étape de la mise en route.
+  await prisma.etablissement.updateMany({ where: { id: etablissementId, identifiantsDistribuesLe: null }, data: { identifiantsDistribuesLe: maintenant } });
+
+  return reussi(
+    nouveaux.map(({ compte, motDePasse }) => ({
+      nomComplet: formaterNomComplet(compte),
+      connexion: compte.email ?? compte.identifiant ?? "",
+      motDePasse,
+      email: compte.email,
+    }))
+  );
+}
+
+/**
  * Seul un compte qui ne s'est jamais connecté se supprime : une erreur de
  * saisie ou d'import. Un compte utilisé se suspend, ses données restent.
  */
