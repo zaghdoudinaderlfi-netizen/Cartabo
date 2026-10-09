@@ -27,6 +27,7 @@ export default async function EspaceLayout({ children }: { children: React.React
         confortInterlignage: true,
         confortFondTeinte: true,
         confortAnimationsReduites: true,
+        etablissement: { select: { nom: true, nomAr: true, logoUrl: true } },
       },
     }),
     compterNotificationsNonLues(acces.id),
@@ -51,6 +52,7 @@ export default async function EspaceLayout({ children }: { children: React.React
           role={acces.role}
           isDemo={acces.isDemo}
           user={user ?? { id: acces.id, nom: "" }}
+          etablissement={user?.etablissement ?? null}
           notificationsNonLues={notificationsNonLues}
           notificationsParType={notificationsParType}
         >

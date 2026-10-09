@@ -115,7 +115,7 @@ export function OutilsAccessibilite() {
   }
 
   return (
-    <div className="fixed bottom-4 end-4 z-40">
+    <div className="fixed bottom-20 end-4 z-40 lg:bottom-4">
       {ouvert && (
         <div className="card absolute bottom-full end-0 mb-2 w-72 max-w-[calc(100vw-2rem)] animate-fade-in-up p-3 text-ink-primary">
           <div className="mb-1 flex items-center justify-between">

@@ -423,8 +423,6 @@ table { font-variant-numeric: tabular-nums; }
   color: rgb(var(--space-surface));
 }
 .lfi-contraste-eleve .glass-nav { border: 2px solid rgb(var(--space-border)); background: rgb(var(--space-surface)); }
-.arcade-sidebar-desktop { border-radius: 12px; }
-.arcade-nav-topbar { border-radius: 12px; }
 
 /* Onglets */
 .tab-arcade-active-toutes,

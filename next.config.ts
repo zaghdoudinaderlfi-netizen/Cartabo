@@ -77,14 +77,6 @@ const nextConfig: NextConfig = {
     { source: "/admin", destination: "/plateforme", permanent: true },
     { source: "/admin/:chemin*", destination: "/plateforme/:chemin*", permanent: true },
   ],
-  outputFileTracingIncludes: {
-    // Le sprite d'icônes (voir app/layout.tsx) est lu sur le disque depuis
-    // le layout racine, donc par TOUTES les routes — sans ça, une
-    // erreur ENOENT casserait le site entier en serverless
-    // (déjà vu en production : le dossier public/ n'est pas inclus dans le
-    // bundle d'une fonction par défaut).
-    "/**": ["./public/icons/**"],
-  },
   experimental: {
     serverActions: {
       allowedOrigins: [

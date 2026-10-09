@@ -400,9 +400,9 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - Fixer les tarifs, ou les laisser « sur devis ».
 - Ce qui n'est pas fait dans ce chantier : voir « Non fait » de la section 4 nonies.
 
-**Identité visuelle** (`docs/design-cartabo.md`) : étapes 1 et 2 faites. Les trois choix du plan (thème sombre retiré, menu limité aux pages qui existent, bloc « Aujourd'hui » sans emploi du temps) ont été acceptés par Nader le 9 octobre 2026.
+**Identité visuelle** (`docs/design-cartabo.md`) : étapes 1, 2 et 3 faites. Les trois choix du plan (thème sombre retiré, menu limité aux pages qui existent, bloc « Aujourd'hui » sans emploi du temps) ont été acceptés par Nader le 9 octobre 2026.
 
-*Étape 2, fondations (9 octobre 2026 au soir) — ⚠️ dans git, PAS déployée : le site en ligne garde l'ancienne apparence tant que Nader n'a pas vu les captures.*
+*Étape 2, fondations (9 octobre 2026 au soir) — déployée le soir même, à la demande de Nader.*
 - Thème clair unique aux couleurs de la charte (vert tableau, craie, cuir, sauge) : jetons dans `app/globals.css`, exposés à Tailwind (`vert`, `cuir`, `craie`, `encre`, `ardoise`, `sauge`, `bordure`, états `succes`/`attention`/`erreur`/`info`, modules `mod-*`). Les anciens noms (`space-*`, `ink-*`, `neon-*`) et les nuances écrites en dur (`emerald`, `amber`, `red`, `sky`) pointent vers la charte : aucune page n'a été réécrite.
 - Polices : Bricolage Grotesque (titres, logo), Atkinson Hyperlegible (texte), Noto Kufi Arabic (arabe) ; police à chasse fixe du système.
 - Composant `Logo` (`components/ui/logo.tsx`) : le symbole de `public/brand/cartabo-symbole.svg` et le nom « cartabo » ; en arabe « كرتابو », symbole retourné. Favicon, icônes d'application et manifeste pris dans `public/brand/` (l'icône « maskable » est refaite à partir du symbole).
@@ -413,13 +413,13 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - **Non vérifié** : le mode « contraste élevé » n'a pas été regardé dans un navigateur ; l'impression du bulletin et des fiches n'a pas été revue ; les pages de la console et les formulaires de la direction n'ont été vus que sur une capture ; la vitesse (LCP) n'est pas mesurée ; pas d'image Open Graph (`public/brand/` n'en contient pas).
 - **Reste de l'ancien style, prévu aux étapes suivantes** : icônes colorées du menu (sprite), pense-bête en papier jaune, emojis de la connexion, avatars pour tous les rôles, classes `lfi-*`.
 
-*Accueil de la connexion, « choix de l'espace » (9 octobre 2026 au soir, demandé par Nader sur le modèle de la page d'accueil de Pronote ; capture de référence dans `docs/design/references/`) — dans git, PAS déployé.*
+*Accueil de la connexion, « choix de l'espace » (9 octobre 2026 au soir, demandé par Nader sur le modèle de la page d'accueil de Pronote ; capture de référence dans `docs/design/references/`) — déployé, et revu en ligne (11 vérifications).*
 - `/connexion` présente cinq espaces (Direction, Enseignants, Vie scolaire, Parents, Élèves), chacun avec son icône, à côté d'une carte d'accueil et d'un lien vers la démonstration. Un clic ouvre `/connexion?espace=…` : le même formulaire qu'avant, sous le nom de l'espace, avec « Changer d'espace ».
 - Le choix ne décide de rien : c'est toujours le compte qui fixe l'espace d'arrivée. L'administration de la plateforme n'a pas d'entrée et se connecte par n'importe laquelle. Le QR code des fiches d'identifiants mène à ce choix, pas directement au formulaire.
 - Vérifié en local dans un navigateur, en français sur ordinateur et en arabe sur téléphone (11 vérifications) : cinq espaces, formulaire de l'espace choisi, connexion d'un élève, direction passée par « Parents » arrivée dans son espace, retour au choix, pas de défilement horizontal ni d'erreur de page. Captures : `docs/design/apres/connexion-choix*.webp`.
 - `npm test` relancé depuis (190 tests).
 
-*Tableau de bord de l'enseignant et « classe à distance » (9 octobre 2026 au soir, demandé par Nader à partir de l'accueil professeur de Pronote, `docs/design/references/pronote-accueil-professeur.png`) — dans git, PAS déployé.*
+*Tableau de bord de l'enseignant et « classe à distance » (9 octobre 2026 au soir, demandé par Nader à partir de l'accueil professeur de Pronote, `docs/design/references/pronote-accueil-professeur.png`) — déployé, et revu en ligne (11 vérifications).*
 - **Tableau de bord** (`/enseignant`, `components/tableau/tableau-enseignant.tsx`, `lib/tableau-de-bord.ts`), en blocs, sur trois colonnes à l'ordinateur :
   - *Mes classes aujourd'hui* : chaque cours (classe et matière) avec « Faire l'appel » (créneau de l'heure en cours), « Cahier de textes », « Notes » ; le bouton devient « Appel fait » ou « Cahier rempli » quand c'est fait ce jour-là ;
   - *Cahiers de textes à compléter* : les cours des sept derniers jours dont l'appel est fait et le cahier vide ;
@@ -431,13 +431,29 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - **Vérifié** : `npm run typecheck`, `npm run lint`, `npm run i18n:verifier` (1266 clés), `npm run base:verifier`, `npm run build`, `npm test` (190 tests, dont 4 sur les règles et 5 sur la base avec deux établissements jetables : un enseignant ne voit et ne règle que ses cours, jamais ceux d'un collègue ni d'une autre école ; l'élève ne lit que les salles de sa classe, le parent que celles de ses enfants). Dans un navigateur, en local : 23 vérifications (les six blocs, l'arabe sur téléphone sans défilement horizontal, démonstration gelée, lien en http refusé avec saisie conservée, lien enregistré, relu, vu par l'élève, retiré). Le cours d'essai créé pour cela dans l'école de développement a été supprimé.
 - **Non vérifié** : les blocs « cahiers à compléter » et « notes à saisir » n'ont été vus remplis que dans les tests sur la base, pas à l'écran ; aucune salle n'a été réellement ouverte.
 - **Non fait, à décider par Nader** :
-  - la classe à distance est ouverte à toutes les formules, alors que le plan (section 9) range la « classe en direct » dans « gestion + outils avancés » ;
+  - ~~formule de la classe à distance~~ : **décidé par Nader le 9 octobre 2026, fait** — elle est réservée à la formule « gestion + outils avancés » (`classeADistanceOuverte`, `lib/tableau-de-bord.ts`). Dans une autre formule, le bloc n'apparaît pas, aucun lien n'est lu ni enregistré (testé sur la base) ; un lien déjà saisi n'est pas effacé et revient avec la formule. L'école de démonstration est passée en formule avancée ; l'école de développement est en « gestion » ;
   - pas de visioconférence ni de tableau blanc intégrés, pas d'horaire de cours à distance, pas de notification aux élèves quand une salle est ouverte ;
   - **les outils par matière de Nadtech (cours interactifs, quiz, logiciels) ne sont pas revenus** : leur code est toujours dans `_reserve/espace-cours/` (147 fichiers), prévu pour la phase 2 ;
   - pas d'emploi du temps (phase 2), donc pas de vue « semaine » ;
-  - les tableaux de bord de la direction, de la vie scolaire, de l'élève et du parent n'ont pas été refaits en blocs.
+  - ~~tableaux de bord des autres rôles~~ : faits, voir ci-dessous.
 
-Restent les étapes 3 à 6 : coquille (menu groupé, barre mobile, en-tête), pages rôle par rôle, fluidité, mesures de vitesse et déploiement.
+*Étape 3, coquille, et tableaux de bord en blocs des autres rôles (9 octobre 2026, nuit).*
+- **Menu** (`components/nav/app-shell.tsx`, réécrit) : entrées rangées par sections titrées (élève : Ma journée, Ma scolarité, Moi ; enseignant : Ma journée, Mes classes, Moi ; parent : Suivi, Scolarité, Moi ; vie scolaire ; direction : Pilotage, Vie scolaire, Établissement, Moi ; plateforme), chacune avec une icône sur une pastille à la couleur de son module. Seules les pages qui existent y figurent. « Tableau de bord » s'appelle « Accueil ».
+- **En-tête** : le logo de l'établissement (ou un monogramme, ses initiales sur un carré vert) et son nom, en français ou en arabe ; le logo Cartabo passe en bas du menu. La plateforme, sans établissement, garde le logo Cartabo.
+- **Téléphone** : barre du bas avec les quatre pages de tous les jours et « Plus », qui ouvre le menu complet (langue, profil, déconnexion) ; en-tête avec retour et cloche. Le bouton des outils d'aide est remonté au-dessus de la barre.
+- **Avatars** réservés aux élèves et aux enseignants ; les autres rôles ont un monogramme (ou leur photo s'ils en ont importé une).
+- **Tableaux de bord en blocs**, sur trois colonnes à l'ordinateur :
+  - *élève* : travail à faire, dernières notes, absences et retards, classe à distance, pense-bête ;
+  - *parent* : les trois mêmes blocs pour chaque enfant, puis classe à distance et pense-bête ;
+  - *vie scolaire* : absences à justifier (les cinq plus récentes), aujourd'hui (absences et retards par classe), raccourcis, pense-bête ;
+  - *direction* : mise en route (tant qu'elle n'est pas finie), absences à justifier, aujourd'hui, l'établissement en chiffres, trimestres (ouvert ou clôturé), pense-bête.
+  - Aucune nouvelle lecture de la base pour ces quatre rôles : les blocs appellent les fonctions existantes de `lib/absences.ts`, `lib/cahier.ts`, `lib/notes.ts`, `lib/bulletins.ts`, `lib/comptes.ts`, qui portent déjà les contrôles d'accès testés.
+- **Retirés** : la pastille animée du menu, le sprite d'icônes colorées (`public/icons/`, lu à chaque requête par le layout) et son réglage dans `next.config.ts`.
+- **Vérifié** : `npm run typecheck`, `npm run lint`, `npm run i18n:verifier` (1318 clés), `npm run build`, `npm test` (192 tests). Dans un navigateur, en local, pour les cinq rôles de la démonstration (50 vérifications) : sections et nombre d'entrées du menu, chaque entrée ouvre sa page et devient l'entrée active, blocs du tableau de bord ; sur téléphone en arabe : pas de défilement horizontal, barre du bas, « Plus » ouvre le menu complet et une navigation le referme ; aucune erreur de console.
+- **Non vérifié** : le menu de la plateforme (super-admin) n'a pas été regardé dans un navigateur ; l'en-tête avec un vrai logo d'établissement non plus (la démonstration n'a qu'un monogramme) ; l'impression du bulletin n'a pas été revue avec la nouvelle coquille.
+- **Non fait** : recherche `Ctrl + K`, menu réductible, squelettes de chargement (étape 5) ; le pense-bête est toujours en « papier jaune » ; le tableau de bord de la plateforme n'a pas changé.
+
+Restent les étapes 4 à 6 : pages rôle par rôle (listes, formulaires, bulletin, fiches, emails), fluidité, mesures de vitesse.
 
 ## Mise en ligne
 

@@ -156,7 +156,23 @@
     "bulletins": "Bulletins",
     "demandes": "Demandes",
     "journal": "Journal",
-    "demarrage": "Mise en route"
+    "demarrage": "Mise en route",
+    "accueil": "Accueil",
+    "plus": "Plus",
+    "principale": "Navigation principale",
+    "barre": "Accès rapides",
+    "sections": {
+      "journee": "Ma journée",
+      "scolarite": "Ma scolarité",
+      "classes": "Mes classes",
+      "suivi": "Suivi",
+      "scolariteEnfants": "Scolarité",
+      "vieScolaire": "Vie scolaire",
+      "pilotage": "Pilotage",
+      "etablissement": "Établissement",
+      "plateforme": "Plateforme",
+      "moi": "Moi"
+    }
   },
   "notifications": {
     "titre": "Notifications",
@@ -1667,6 +1683,67 @@
         "lienInvalide": "L'adresse doit être complète et commencer par https://",
         "lienTropLong": "Cette adresse est trop longue.",
         "formule": "La classe à distance fait partie de la formule « gestion + outils avancés »."
+      }
+    },
+    "eleve": {
+      "travail": {
+        "titre": "Travail à faire",
+        "vide": "Aucun travail à venir.",
+        "tout": "Tout le cahier de textes",
+        "pourLe": "Pour le {date}"
+      },
+      "notes": {
+        "titre": "Dernières notes",
+        "vide": "Aucune note pour l'instant.",
+        "absent": "Absent",
+        "tout": "Toutes les notes"
+      },
+      "absences": {
+        "titre": "Absences et retards",
+        "absences": "Absences",
+        "retards": "Retards",
+        "nonJustifiees": "Non justifiées",
+        "tout": "Voir le détail"
+      },
+      "sansClasse": "Vous n'êtes pas encore dans une classe. Adressez-vous à votre établissement."
+    },
+    "parent": {
+      "aucunEnfant": "Aucun élève n'est relié à votre compte. Adressez-vous à l'établissement."
+    },
+    "vie": {
+      "aJustifier": {
+        "titre": "Absences à justifier",
+        "vide": "Aucune absence à justifier.",
+        "tout": "Toutes les absences à justifier",
+        "nombre": "{n, plural, one {# absence} other {# absences}}"
+      },
+      "jour": {
+        "titre": "Aujourd'hui",
+        "vide": "Aucune absence ni retard signalé aujourd'hui.",
+        "absences": "Absences",
+        "retards": "Retards"
+      },
+      "raccourcis": {
+        "titre": "Raccourcis",
+        "signaler": "Signaler une absence",
+        "suivi": "Suivi des absences",
+        "comptes": "Mots de passe des élèves et des parents"
+      }
+    },
+    "direction": {
+      "chiffres": {
+        "titre": "L'établissement en chiffres",
+        "eleves": "Élèves",
+        "enseignants": "Enseignants",
+        "parents": "Parents",
+        "classes": "Classes"
+      },
+      "trimestres": {
+        "titre": "Trimestres",
+        "ouvert": "Notes en cours de saisie",
+        "cloture": "Clôturé, bulletins publiés",
+        "gerer": "Gérer les bulletins",
+        "aucun": "Aucune année scolaire en cours."
       }
     }
   }

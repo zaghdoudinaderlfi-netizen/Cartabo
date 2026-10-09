@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BookOpenCheck, CalendarClock, Check, GraduationCap, NotebookPen, Video, type LucideIcon } from "lucide-react";
+import { BookOpenCheck, CalendarClock, Check, GraduationCap, NotebookPen, Video } from "lucide-react";
 import type { Acces } from "@/lib/acces";
 import { etablissementDe } from "@/lib/acces";
 import { formaterDate, isoler, nomLocalise } from "@/i18n/config";
@@ -9,24 +9,11 @@ import { tableauDeBordEnseignant } from "@/lib/tableau-de-bord";
 import { LONGUEUR_MAX_LIEN } from "@/lib/tableau-de-bord-regles";
 import { listerRappels } from "@/lib/pense-bete";
 import { PenseBete } from "@/components/pense-bete/pense-bete";
+import { Bloc } from "@/components/tableau/bloc";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { reglerLienVisioAction } from "@/app/(espace)/enseignant/visio-actions";
 
 const ISO = (date: Date) => date.toISOString().slice(0, 10);
-
-function Bloc({ titre, icone: Icone, pastille, className = "", children }: { titre: string; icone: LucideIcon; pastille: string; className?: string; children: React.ReactNode }) {
-  return (
-    <section className={`card animate-fade-in-up p-5 ${className}`}>
-      <h2 className="section-title mb-4 flex items-center gap-3">
-        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${pastille}`}>
-          <Icone className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-        </span>
-        {titre}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 /**
  * Tableau de bord de l'enseignant : ce qu'il a devant lui aujourd'hui, d'après
@@ -45,7 +32,7 @@ export async function TableauEnseignant({ acces }: { acces: Acces }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
-      <Bloc titre={t("cours.titre")} icone={GraduationCap} pastille="bg-mod-notes-fond text-mod-notes" className="lg:col-span-2">
+      <Bloc titre={t("cours.titre")} icone={GraduationCap} module="notes" className="lg:col-span-2">
         <p className="-mt-2 mb-3 text-sm text-ink-secondary">{formaterDate(langue, jour)}</p>
         {cours.length === 0 ? (
           <p className="text-sm text-ink-secondary">{t("cours.aucune")}</p>
@@ -86,7 +73,7 @@ export async function TableauEnseignant({ acces }: { acces: Acces }) {
 
       <PenseBete rappels={rappels} />
 
-      <Bloc titre={t("cahiers.titre")} icone={NotebookPen} pastille="bg-mod-cahier-fond text-mod-cahier">
+      <Bloc titre={t("cahiers.titre")} icone={NotebookPen} module="cahier">
         {cahiersACompleter.length === 0 ? (
           <p className="text-sm text-ink-secondary">{t("cahiers.vide")}</p>
         ) : (
@@ -109,7 +96,7 @@ export async function TableauEnseignant({ acces }: { acces: Acces }) {
         )}
       </Bloc>
 
-      <Bloc titre={t("notes.titre")} icone={BookOpenCheck} pastille="bg-mod-notes-fond text-mod-notes">
+      <Bloc titre={t("notes.titre")} icone={BookOpenCheck} module="notes">
         {notesASaisir.length === 0 ? (
           <p className="text-sm text-ink-secondary">{t("notes.vide")}</p>
         ) : (
@@ -129,7 +116,7 @@ export async function TableauEnseignant({ acces }: { acces: Acces }) {
         )}
       </Bloc>
 
-      <Bloc titre={t("travaux.titre")} icone={CalendarClock} pastille="bg-mod-absences-fond text-mod-absences">
+      <Bloc titre={t("travaux.titre")} icone={CalendarClock} module="absences">
         {travaux.length === 0 ? (
           <p className="text-sm text-ink-secondary">{t("travaux.vide")}</p>
         ) : (
@@ -147,7 +134,7 @@ export async function TableauEnseignant({ acces }: { acces: Acces }) {
       </Bloc>
 
       {classeADistance && cours.length > 0 && (
-        <Bloc titre={t("visio.titre")} icone={Video} pastille="bg-mod-cours-fond text-mod-cours" className="lg:col-span-3">
+        <Bloc titre={t("visio.titre")} icone={Video} module="cours" className="lg:col-span-3">
           <p className="-mt-2 mb-4 max-w-3xl text-sm text-ink-secondary">{t("visio.intro")}</p>
           <fieldset disabled={acces.isDemo} className="contents">
             <ul className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
