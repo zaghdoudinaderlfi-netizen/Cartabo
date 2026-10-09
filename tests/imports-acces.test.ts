@@ -215,6 +215,33 @@ describe.skipIf(!baseDisponible)("mise en route : imports, modèles et liste de 
     expect(eleves[0].lignes).toEqual([["اللقب", "الاسم"]]);
   });
 
+  it("cent professeurs d'un coup : l'import puis la remise des identifiants tiennent dans leur transaction", async () => {
+    // Régression : cent créations une à une dépassaient le délai d'une transaction (5 s).
+    const lignes = Array.from({ length: 100 }, (_, i) => ({
+      nom: `Masse${suffixe}n${i}`,
+      prenom: "Prof",
+      nomAr: null,
+      prenomAr: null,
+      email: i % 2 ? email(`masse-${i}`) : null,
+      affectations: [{ classeId: ids.classeA, matiereId: ids.matiereA }],
+    }));
+    const r = await c.importerEnseignants(A, lignes);
+    if (!r.ok) throw new Error(r.erreur);
+    expect(r.valeur).toHaveLength(100);
+    expect(new Set(r.valeur.map((a) => a.connexion)).size).toBe(100);
+    const filtre = { etablissementId: A, role: "ENSEIGNANT" as const, nom: { startsWith: `Masse${suffixe}` } };
+    expect(await prisma.user.count({ where: filtre })).toBe(100);
+    expect(await prisma.enseignement.count({ where: { enseignant: filtre } })).toBe(100);
+
+    const acteur = (await prisma.user.findFirstOrThrow({ where: { etablissementId: A, role: "PARENT" } })).id;
+    const remise = await c.genererAccesEnMasse(A, acteur, { cible: "ENSEIGNANTS", classeId: null, tous: true });
+    if (!remise.ok) throw new Error(remise.erreur);
+    expect(remise.valeur.length).toBeGreaterThanOrEqual(100);
+    expect(new Set(remise.valeur.map((a) => a.motDePasse)).size).toBe(remise.valeur.length);
+    await prisma.user.deleteMany({ where: filtre });
+    await prisma.etablissement.update({ where: { id: A }, data: { identifiantsDistribuesLe: null } });
+  }, 600_000);
+
   it("la dernière étape se coche à la première remise d'identifiants, et la liste se masque", async () => {
     await d.noterIdentifiantsDistribues(A);
     const premiere = (await prisma.etablissement.findUniqueOrThrow({ where: { id: A } })).identifiantsDistribuesLe;

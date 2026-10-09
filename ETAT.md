@@ -320,7 +320,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 
 **Vérifié :**
 - `npm run typecheck`, `npm run lint`, `npm run i18n:verifier` (1022 clés), `npm run base:verifier`, `npm run build`.
-- `npm test` : 180 tests. Nouveaux : règles pures (demande, abonnement, formulaires de la console, lecture des fichiers d'import, liste de démarrage, fiches) ; sur la base, avec des établissements jetables : console refusée à tout autre compte (16 fonctions × 8 intrus), établissement suspendu ou expiré qui ne lit ni n'écrit, réactivation, journal sans mot de passe, imports qui ne peuvent citer que les classes, matières et élèves de leur établissement, modèles Excel sans donnée d'une autre école, génération par classe, limites de la vie scolaire ; et un test statique (`tests/gardes.test.ts`) : chaque page d'espace, chaque Server Action et chaque route API passe par `lib/acces.ts`.
+- `npm test` : 181 tests. Nouveaux : règles pures (demande, abonnement, formulaires de la console, lecture des fichiers d'import, liste de démarrage, fiches) ; sur la base, avec des établissements jetables : console refusée à tout autre compte (16 fonctions × 8 intrus), établissement suspendu ou expiré qui ne lit ni n'écrit, réactivation, journal sans mot de passe, imports qui ne peuvent citer que les classes, matières et élèves de leur établissement, modèles Excel sans donnée d'une autre école, génération par classe, limites de la vie scolaire ; et un test statique (`tests/gardes.test.ts`) : chaque page d'espace, chaque Server Action et chaque route API passe par `lib/acces.ts`.
 - Dans un vrai navigateur, en local : accueil et formulaire (10 vérifications, dont un email réellement reçu par Resend), console (41, puis 7 sur les rôles), mise en route et imports (28), identifiants (19, dont un PDF de deux pages et la connexion d'un élève avec le code de sa fiche). Arabe sur téléphone sans défilement horizontal, aucune erreur de console. La base de développement est revenue à son état de départ.
 
 **Non vérifié (à reprendre un par un après le déploiement) :**
@@ -336,13 +336,19 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - **Envoi des identifiants par email** : seul le bilan d'un échec a été vu (« 0 envoyés, 1 en échec »). Aucun email d'identifiants n'a été reçu ni relu dans une boîte.
 
 *Pas essayé du tout*
-- **La limite de 5 demandes par heure et par adresse IP** du formulaire public : le code existe, mais aucun essai n'a envoyé six demandes. Le champ piège, lui, a été essayé.
 - Le QR code n'a pas été scanné avec un téléphone.
 - Aucune fiche d'identifiants n'a été imprimée sur papier ni enregistrée en PDF depuis la fenêtre d'impression d'un vrai navigateur : le PDF de deux pages vu en essai a été produit par le navigateur de test.
-- Les imports n'ont été essayés qu'avec de petits fichiers `.xlsx` (2 à 4 lignes). Pas d'essai avec un fichier `.csv`, ni avec un fichier proche des limites (100 professeurs, 60 élèves, 200 lignes de parents), ni avec un fichier Excel venu d'une vraie école.
+- Aucun fichier Excel venu d'une vraie école n'a été importé.
 - Les modèles Excel ont été relus par les tests (feuilles, en-têtes, données de l'établissement), mais jamais ouverts dans Excel ni dans LibreOffice.
 - L'effet de la langue par défaut de l'établissement n'est vérifié qu'en base (`User.langue`) : l'interface suit toujours le choix du navigateur.
 - Le tableau de bord de la console n'a été vu qu'avec deux ou trois établissements.
+- **Durée des gros imports sur Vercel** : en local, 100 professeurs prennent 48 s et 200 parents 94 s (le hachage des mots de passe fait l'essentiel). Vercel coupe une requête à 300 s : la marge existe, mais elle n'a pas été mesurée en ligne.
+
+*Vérifié depuis (9 octobre 2026, en local, après le premier rapport)*
+- **Limite du formulaire public** : cinq demandes acceptées, la sixième refusée, cinq lignes en base. (Cet essai a envoyé cinq emails « ESSAI LIMITE » à l'adresse du compte Resend.)
+- **Imports en CSV et aux tailles limites** : 61 élèves, 101 professeurs et 201 lignes de parents refusés ; 60 élèves, 100 professeurs et 200 parents importés, tous rattachés ou reliés.
+- **Défaut trouvé et corrigé par ces essais** : l'import de 100 professeurs échouait (« délai de transaction dépassé », 5 s), parce que les comptes étaient créés un à un dans une transaction. Les imports de professeurs et de parents, la création des parents manquants d'une classe et la remise d'identifiants en masse passent maintenant par des insertions groupées ou une transaction au délai allongé. Un test sur la base importe 100 professeurs puis leur redonne à tous un mot de passe.
+- `public/brand/cartabo-brand.zip` (qui contenait aussi un fichier de consignes) était servi publiquement : l'archive est retirée, ses onze fichiers d'identité visuelle sont dans `public/brand/`.
 
 *Relecture*
 - L'arabe des nouveaux écrans, des fiches d'identifiants, des emails et des modèles Excel n'a été relu par personne dont c'est la langue.

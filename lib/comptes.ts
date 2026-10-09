@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { Prisma, type StatutCompte } from "@prisma/client";
 import { prisma } from "./prisma";
 import { genererCodeProvisoire, genererMotDePasseProvisoire, hacher } from "./mot-de-passe";
@@ -298,23 +299,27 @@ export async function importerEnseignants(etablissementId: string, lignes: Ensei
     })
   );
 
+  // Deux insertions groupées dans une transaction : cent créations une à une
+  // dépassaient le délai d'une transaction (5 s).
+  const avecId = comptes.map((c) => ({ ...c, id: randomUUID() }));
   try {
-    await prisma.$transaction(
-      comptes.map(({ ligne: { affectations, ...identite }, identifiant, hash }) =>
-        prisma.user.create({
-          data: {
-            etablissementId,
-            role: "ENSEIGNANT",
-            ...identite,
-            identifiant,
-            langue,
-            motDePasse: hash,
-            doitChangerMdp: true,
-            enseignements: { create: affectations },
-          },
-        })
-      )
-    );
+    await prisma.$transaction([
+      prisma.user.createMany({
+        data: avecId.map(({ id, ligne: { affectations: _a, ...identite }, identifiant, hash }) => ({
+          id,
+          etablissementId,
+          role: "ENSEIGNANT" as const,
+          ...identite,
+          identifiant,
+          langue,
+          motDePasse: hash,
+          doitChangerMdp: true,
+        })),
+      }),
+      prisma.enseignement.createMany({
+        data: avecId.flatMap(({ id, ligne }) => ligne.affectations.map((a) => ({ ...a, enseignantId: id }))),
+      }),
+    ]);
   } catch (e) {
     // Adresse ou identifiant pris entre-temps : rien n'a été créé.
     if (estDoublon(e)) return echec("emailUtilise");
@@ -349,23 +354,25 @@ export async function importerParents(etablissementId: string, lignes: ParentImp
     })
   );
 
+  const avecId = comptes.map((c) => ({ ...c, id: randomUUID() }));
   try {
-    await prisma.$transaction(
-      comptes.map(({ ligne: { eleveIds: enfants, lien, ...identite }, identifiant, hash }) =>
-        prisma.user.create({
-          data: {
-            etablissementId,
-            role: "PARENT",
-            ...identite,
-            identifiant,
-            langue,
-            motDePasse: hash,
-            doitChangerMdp: true,
-            enfants: { create: enfants.map((eleveId) => ({ eleveId, lien })) },
-          },
-        })
-      )
-    );
+    await prisma.$transaction([
+      prisma.user.createMany({
+        data: avecId.map(({ id, ligne: { eleveIds: _e, lien: _l, ...identite }, identifiant, hash }) => ({
+          id,
+          etablissementId,
+          role: "PARENT" as const,
+          ...identite,
+          identifiant,
+          langue,
+          motDePasse: hash,
+          doitChangerMdp: true,
+        })),
+      }),
+      prisma.lienParentEleve.createMany({
+        data: avecId.flatMap(({ id, ligne }) => ligne.eleveIds.map((eleveId) => ({ parentId: id, eleveId, lien: ligne.lien }))),
+      }),
+    ]);
   } catch (e) {
     if (estDoublon(e)) return echec("emailUtilise");
     throw e;
@@ -550,10 +557,15 @@ export async function genererAccesEnMasse(
     })
   );
   const maintenant = new Date();
+  // Une mise à jour par compte (chaque mot de passe est différent) : le délai
+  // par défaut d'une transaction (5 s) ne suffit pas pour cent comptes.
   await prisma.$transaction(
-    nouveaux.map(({ compte, hash }) =>
-      prisma.user.update({ where: { id: compte.id }, data: { motDePasse: hash, doitChangerMdp: true, sessionsRevoqueesLe: maintenant } })
-    )
+    async (tx) => {
+      for (const { compte, hash } of nouveaux) {
+        await tx.user.update({ where: { id: compte.id }, data: { motDePasse: hash, doitChangerMdp: true, sessionsRevoqueesLe: maintenant } });
+      }
+    },
+    { timeout: 120_000, maxWait: 10_000 }
   );
   // Première remise d'identifiants : dernière étape de la mise en route.
   await prisma.etablissement.updateMany({ where: { id: etablissementId, identifiantsDistribuesLe: null }, data: { identifiantsDistribuesLe: maintenant } });
@@ -654,24 +666,24 @@ export async function creerParentsManquants(etablissementId: string, classeId: s
     })
   );
 
+  const avecId = comptes.map((c) => ({ ...c, id: randomUUID() }));
   try {
-    await prisma.$transaction(
-      comptes.map(({ eleve, identifiant, hash }) =>
-        prisma.user.create({
-          data: {
-            etablissementId,
-            role: "PARENT",
-            nom: eleve.nom,
-            nomAr: eleve.nomAr,
-            identifiant,
-            langue,
-            motDePasse: hash,
-            doitChangerMdp: true,
-            enfants: { create: { eleveId: eleve.id } },
-          },
-        })
-      )
-    );
+    await prisma.$transaction([
+      prisma.user.createMany({
+        data: avecId.map(({ id, eleve, identifiant, hash }) => ({
+          id,
+          etablissementId,
+          role: "PARENT" as const,
+          nom: eleve.nom,
+          nomAr: eleve.nomAr,
+          identifiant,
+          langue,
+          motDePasse: hash,
+          doitChangerMdp: true,
+        })),
+      }),
+      prisma.lienParentEleve.createMany({ data: avecId.map(({ id, eleve }) => ({ parentId: id, eleveId: eleve.id })) }),
+    ]);
   } catch (e) {
     // Identifiant pris entre-temps : rien n'a été créé, l'opération peut être relancée.
     if (estDoublon(e)) return echec("importFichier");
