@@ -193,7 +193,7 @@ Coquille (`components/nav/`) : `MenuLateral` (sections titrées, réductible), `
 Après chaque étape : `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, puis parcours dans un navigateur en français et en arabe, sur ordinateur et sur téléphone.
 
 1. **Audit** — fait.
-2. **Fondations** : fichiers de `public/brand/` en place (favicon, icônes, manifeste, image Open Graph), jetons, polices, `Logo`, puis les classes `btn-*`, `input`, `card`, `page-title`… redéfinies. À la fin de cette étape, tout le site a déjà les couleurs et les polices de la charte, sans qu'aucune page ait été réécrite. Retrait du hibou, des décors de la connexion, du sprite, des animations décoratives.
+2. **Fondations** — fait le 9 octobre 2026, pas encore déployé (détail dans ETAT.md) ; restent pour plus tard l'image Open Graph et le sprite d'icônes, retiré avec la coquille : fichiers de `public/brand/` en place (favicon, icônes, manifeste, image Open Graph), jetons, polices, `Logo`, puis les classes `btn-*`, `input`, `card`, `page-title`… redéfinies. À la fin de cette étape, tout le site a déjà les couleurs et les polices de la charte, sans qu'aucune page ait été réécrite. Retrait du hibou, des décors de la connexion, du sprite, des animations décoratives.
 3. **Coquille** : menu groupé, barre mobile, en-tête avec le logo de l'établissement, avatars réservés aux élèves et aux professeurs.
 4. **Pages**, rôle par rôle : élève, professeur, vie scolaire, direction, parent, plateforme ; puis accueil public, connexion, bulletin, fiches d'identifiants, emails.
 5. **Fluidité** : appel optimiste, saisie des notes au clavier, validation au fil de la saisie, « Annuler », palette de recherche, squelettes.

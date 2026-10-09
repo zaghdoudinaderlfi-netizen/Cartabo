@@ -10,6 +10,35 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        /* Charte Cartabo (app/globals.css) */
+        vert: "rgb(var(--vert) / <alpha-value>)",
+        cuir: "rgb(var(--cuir) / <alpha-value>)",
+        craie: "rgb(var(--craie) / <alpha-value>)",
+        encre: "rgb(var(--encre) / <alpha-value>)",
+        ardoise: "rgb(var(--ardoise) / <alpha-value>)",
+        sauge: "rgb(var(--sauge) / <alpha-value>)",
+        bordure: "rgb(var(--bordure) / <alpha-value>)",
+        succes: { DEFAULT: "rgb(var(--succes) / <alpha-value>)", fond: "rgb(var(--succes-fond) / <alpha-value>)", texte: "rgb(var(--succes-texte) / <alpha-value>)" },
+        attention: { DEFAULT: "rgb(var(--attention) / <alpha-value>)", fond: "rgb(var(--attention-fond) / <alpha-value>)", texte: "rgb(var(--attention-texte) / <alpha-value>)" },
+        erreur: { DEFAULT: "rgb(var(--erreur) / <alpha-value>)", fond: "rgb(var(--erreur-fond) / <alpha-value>)", texte: "rgb(var(--erreur-texte) / <alpha-value>)" },
+        info: { DEFAULT: "rgb(var(--info) / <alpha-value>)", fond: "rgb(var(--info-fond) / <alpha-value>)", texte: "rgb(var(--info-texte) / <alpha-value>)" },
+        "vert-fonce": "rgb(var(--vert-fonce) / <alpha-value>)",
+        /* Modules : `text-mod-notes` pour l'icône, `bg-mod-notes-fond` pour sa pastille */
+        mod: {
+          notes: "rgb(var(--mod-notes) / <alpha-value>)", "notes-fond": "rgb(var(--mod-notes-fond) / <alpha-value>)",
+          absences: "rgb(var(--mod-absences) / <alpha-value>)", "absences-fond": "rgb(var(--mod-absences-fond) / <alpha-value>)",
+          cahier: "rgb(var(--mod-cahier) / <alpha-value>)", "cahier-fond": "rgb(var(--mod-cahier-fond) / <alpha-value>)",
+          cours: "rgb(var(--mod-cours) / <alpha-value>)", "cours-fond": "rgb(var(--mod-cours-fond) / <alpha-value>)",
+          messages: "rgb(var(--mod-messages) / <alpha-value>)", "messages-fond": "rgb(var(--mod-messages-fond) / <alpha-value>)",
+          reglages: "rgb(var(--mod-reglages) / <alpha-value>)", "reglages-fond": "rgb(var(--mod-reglages-fond) / <alpha-value>)",
+        },
+        /* Nuances Tailwind écrites en dur dans les pages (prévues pour l'ancien
+           fond sombre, trop pâles sur blanc) : ramenées aux couleurs d'état. */
+        emerald: { 300: "rgb(var(--succes-texte) / <alpha-value>)", 400: "rgb(var(--succes-texte) / <alpha-value>)", 500: "rgb(var(--succes-texte) / <alpha-value>)", 600: "rgb(var(--succes-texte) / <alpha-value>)" },
+        amber: { 300: "rgb(var(--attention-texte) / <alpha-value>)", 400: "rgb(var(--attention-texte) / <alpha-value>)", 500: "rgb(var(--attention-texte) / <alpha-value>)", 600: "rgb(var(--attention-texte) / <alpha-value>)" },
+        red: { 300: "rgb(var(--erreur-texte) / <alpha-value>)", 400: "rgb(var(--erreur-texte) / <alpha-value>)", 500: "rgb(var(--erreur-texte) / <alpha-value>)", 600: "rgb(var(--erreur-texte) / <alpha-value>)", 700: "rgb(var(--erreur-texte) / <alpha-value>)" },
+        sky: { 300: "rgb(var(--info-texte) / <alpha-value>)", 600: "rgb(var(--info-texte) / <alpha-value>)" },
+        /* Noms hérités, reliés à la charte */
         space: {
           bg: "rgb(var(--space-bg) / <alpha-value>)",
           deep: "rgb(var(--space-deep) / <alpha-value>)",
@@ -43,16 +72,18 @@ const config: Config = {
       fontFamily: {
         heading: ["var(--font-heading)", "system-ui", "sans-serif"],
         sans: ["var(--font-body)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       boxShadow: {
-        "glow-cyan": "0 0 0 1px rgb(var(--neon-cyan) / 0.25), 0 8px 30px -10px rgb(var(--neon-cyan) / 0.35)",
-        "glow-violet": "0 0 0 1px rgb(var(--neon-violet) / 0.25), 0 8px 30px -10px rgb(var(--neon-violet) / 0.35)",
-        "glow-soft": "0 8px 30px -12px rgb(var(--neon-blue) / 0.25)",
-        card: "var(--shadow-card)",
-        "arcade-sm": "3px 3px 0 rgb(var(--arcade-shadow-clr))",
-        "arcade": "5px 5px 0 rgb(var(--arcade-shadow-clr))",
-        "arcade-lg": "7px 8px 0 rgb(var(--arcade-shadow-clr))",
+        /* Pas d'ombre, sauf sous les éléments flottants (menu, palette, toast). */
+        flottante: "var(--ombre-flottante)",
+        card: "none",
+        "glow-cyan": "none",
+        "glow-violet": "none",
+        "glow-soft": "none",
+        "arcade-sm": "none",
+        "arcade": "none",
+        "arcade-lg": "none",
       },
       keyframes: {
         "blink": { "50%": { opacity: "0" } },

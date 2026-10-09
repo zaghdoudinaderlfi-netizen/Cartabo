@@ -31,7 +31,7 @@ async function ouvrir(langue = "fr", viewport = { width: 1280, height: 900 }) {
 }
 
 async function prendre(page, nom) {
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await page.waitForTimeout(700);
   await sharp(await page.screenshot()).webp({ quality: 80 }).toFile(`${dossier}/${nom}.webp`);
@@ -49,7 +49,7 @@ const TELEPHONE = { width: 390, height: 800 };
 const visiteur = await ouvrir();
 await visiteur.goto(`${site}/`);
 await prendre(visiteur, "accueil");
-await visiteur.goto(`${site}/connexion?decor=foret`);
+await visiteur.goto(`${site}/connexion`);
 await prendre(visiteur, "connexion");
 
 const visiteurArabe = await ouvrir("ar", TELEPHONE);
@@ -69,7 +69,7 @@ await prendre(eleveArabe, "tableau-de-bord-eleve-ar-telephone");
 
 if (process.env.SEED_DEV_PASSWORD) {
   const admin = await ouvrir();
-  await admin.goto(`${site}/connexion?decor=foret`);
+  await admin.goto(`${site}/connexion`);
   await admin.fill('[name="email"]', "admin@cartabo-dev.invalid");
   await admin.fill('[name="password"]', process.env.SEED_DEV_PASSWORD);
   await admin.locator('input[name="appareil"]').first().check({ force: true });

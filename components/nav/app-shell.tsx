@@ -32,13 +32,13 @@ import { NotificationSon } from "@/components/nav/notification-son";
 import { PushNotificationPrompt } from "@/components/push-notification-prompt";
 import { InstallPromptPopup } from "@/components/install-prompt-popup";
 import { PageTransition } from "@/components/ui/page-transition";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SelecteurLangue } from "@/components/ui/selecteur-langue";
 import { InstallAppButton } from "@/components/install-app-button";
 import { LegalLinks } from "@/components/legal-links";
 import { NavGlassList, type NavItem } from "@/components/nav/nav-glass-list";
 import { formaterNomComplet } from "@/lib/utilisateurs";
 import { accueilDuRole, PAGE_NOTIFICATIONS, PAGE_PROFIL, type RoleCartabo } from "@/lib/roles";
+import { Logo as LogoCartabo } from "@/components/ui/logo";
 
 
 
@@ -145,7 +145,7 @@ export function AppShell({
   function Logo() {
     return (
       <Link href={dashboardHref} className="flex items-center">
-        <img src="/cartabo-logo.svg" alt="Cartabo" className="h-10 w-auto" />
+        <LogoCartabo />
       </Link>
     );
   }
@@ -229,7 +229,6 @@ export function AppShell({
           <Logo />
           <div className="flex items-center gap-1">
             <InstallAppButton compact />
-            <ThemeToggle />
           </div>
         </div>
         <div className="glass-sep-b flex flex-col gap-1 px-3 py-2">
@@ -281,7 +280,6 @@ export function AppShell({
               )}
             </Link>
             <InstallAppButton compact />
-            <ThemeToggle />
             <button
               type="button"
               onClick={() => { setMenuOuvert(true); setUserMenuOuvert(false); }}
@@ -306,7 +304,6 @@ export function AppShell({
               <div className="mb-4 flex items-center justify-between">
                 <Logo />
                 <div className="flex items-center gap-1">
-                  <ThemeToggle />
                   <button
                     type="button"
                     onClick={() => setMenuOuvert(false)}

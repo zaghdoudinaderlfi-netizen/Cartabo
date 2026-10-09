@@ -5,8 +5,8 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SelecteurLangue } from "@/components/ui/selecteur-langue";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { InstallAppButton } from "@/components/install-app-button";
+import { Logo } from "@/components/ui/logo";
 
 const NAV_LINKS = [
   { href: "#fonctionnalites", cle: "fonctionnalites" },
@@ -25,7 +25,7 @@ export function LandingHeader() {
     <header className="sticky top-0 z-30 border-b border-space-border bg-space-surface/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center">
-          <img src="/cartabo-logo.svg" alt="Cartabo" className="h-10 w-auto" />
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex">
@@ -39,7 +39,6 @@ export function LandingHeader() {
         <div className="hidden items-center gap-2 lg:flex">
           <SelecteurLangue />
           <InstallAppButton compact />
-          <ThemeToggle />
           <Link href="/connexion" className="btn-primary">
             {tc("seConnecter")}
           </Link>
@@ -48,7 +47,6 @@ export function LandingHeader() {
         <div className="flex items-center gap-1 lg:hidden">
           <SelecteurLangue />
           <InstallAppButton compact />
-          <ThemeToggle />
           <button
             type="button"
             onClick={() => setOuvert((v) => !v)}

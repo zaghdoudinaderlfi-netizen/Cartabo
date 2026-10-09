@@ -2,165 +2,96 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-heading: "Space Grotesk", system-ui, sans-serif;
-  --font-body: "Nunito", system-ui, sans-serif;
-}
-
 /* ───────────────────────────────────────────────
-   Thème clair / sombre — variables de couleur.
-   Les utilitaires Tailwind (space-*, ink-*, neon-*)
-   référencent ces variables via rgb(var(--x) / a),
-   donc tout le site bascule automatiquement quand
-   la classe .dark est ajoutée/retirée sur <html>.
+   Charte Cartabo (docs/design-cartabo.md, section 2).
+   Thème clair unique. Les utilitaires Tailwind lisent
+   ces variables via rgb(var(--x) / a).
+
+   Les noms hérités (space-*, ink-*, neon-*) pointent
+   vers les couleurs de la charte : les pages gardent
+   leurs classes tant qu'elles ne sont pas réécrites.
    ─────────────────────────────────────────────── */
 
 :root {
   color-scheme: light;
 
-  --space-bg: 244 246 253;
-  --space-deep: 231 236 250;
-  --space-surface: 255 255 255;
-  --space-surface2: 238 241 251;
-  --space-border: 215 222 239;
-  --space-borderlight: 195 205 234;
+  --font-heading: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
 
-  --ink-primary: 15 23 42;
-  --ink-secondary: 71 85 105;
-  --ink-muted: 100 116 139;
+  /* Charte */
+  --vert: 31 77 58;        /* #1F4D3A vert tableau */
+  --vert-fonce: 23 59 44;  /* survol des boutons principaux */
+  --cuir: 227 121 59;      /* #E3793B décoratif, jamais du texte sur fond clair */
+  --craie: 246 241 231;    /* #F6F1E7 fond général */
+  --blanc: 255 255 255;
+  --encre: 22 32 27;       /* #16201B texte */
+  --ardoise: 78 90 84;     /* #4E5A54 texte secondaire */
+  --sauge: 220 232 224;    /* #DCE8E0 fond léger, survol, sélection */
+  --bordure: 226 217 198;  /* #E2D9C6 traits des cartes */
+  --bordure-champ: 138 147 141; /* #8A938D bordure des champs (3,16 sur blanc) */
 
-  --neon-cyan: 14 116 144;
-  --neon-blue: 37 99 235;
-  --neon-violet: 124 58 237;
-  --neon-pink: 219 39 119;
+  /* États : couleur (icônes, traits), fond de badge, texte sur ce fond */
+  --succes: 47 122 79;      --succes-fond: 227 241 232;    --succes-texte: 37 107 67;
+  --attention: 183 121 31;  --attention-fond: 250 239 217; --attention-texte: 138 90 18;
+  --erreur: 180 35 24;      --erreur-fond: 251 231 228;    --erreur-texte: 180 35 24;
+  --info: 46 94 140;        --info-fond: 221 232 242;      --info-texte: 46 94 140;
 
-  /* Texte/icônes posés sur un fond saturé (boutons, badges) : clair en
-     thème clair (les neons y sont plus foncés), sombre en thème sombre
-     (les neons y sont plus lumineux) — toujours un bon contraste. */
-  --accent-fg: 255 255 255;
+  /* Modules : icône, pastille */
+  --mod-notes: 31 77 58;      --mod-notes-fond: 220 232 224;
+  --mod-absences: 185 87 42;  --mod-absences-fond: 247 227 214;
+  --mod-cahier: 46 94 140;    --mod-cahier-fond: 221 232 242;
+  --mod-cours: 30 110 106;    --mod-cours-fond: 217 236 234;
+  --mod-messages: 122 62 101; --mod-messages-fond: 240 225 235;
+  --mod-reglages: 78 90 84;   --mod-reglages-fond: 231 234 229;
 
-  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.8) inset, 0 10px 30px -15px rgb(15 23 42 / 0.12);
-  --skeleton-shimmer: rgba(15, 23, 42, 0.05);
+  /* Noms hérités */
+  --space-bg: var(--craie);
+  --space-deep: 238 232 219;
+  --space-surface: var(--blanc);
+  --space-surface2: 243 247 244;
+  --space-border: var(--bordure);
+  --space-borderlight: 201 191 169;
+  --ink-primary: var(--encre);
+  --ink-secondary: var(--ardoise);
+  --ink-muted: 98 109 103;   /* #626D67 : 5,4 sur blanc, 4,8 sur craie */
+  --neon-cyan: var(--vert);
+  --neon-blue: var(--vert);
+  --neon-violet: var(--vert);
+  --neon-pink: var(--mod-messages);
+  --accent-fg: var(--blanc);
+  --arcade-techno: var(--attention);
+  --arcade-snt: var(--mod-cahier);
+  --arcade-nsi: var(--mod-absences);
+  --arcade-shadow-clr: var(--bordure);
+  --techno-txt: var(--attention-texte);
+  --snt-txt: var(--info-texte);
+  --nsi-txt: var(--mod-absences);
 
-  /* ── Palette arcade : Technologie=ambre, SNT=cyan, NSI=magenta ── */
-  --arcade-techno: 255 177 61;
-  --arcade-snt: 61 214 245;
-  --arcade-nsi: 255 93 162;
-  /* Ombre "dure" néo-brutaliste — ton muted en thème clair */
-  --arcade-shadow-clr: 174 183 214;
-  /* Variantes texte : suffisamment sombres pour un fond blanc */
-  --techno-txt: 161 99 0;
-  --snt-txt: 0 128 152;
-  --nsi-txt: 185 14 85;
+  --shadow-card: none;
+  --ombre-flottante: 0 8px 24px -8px rgb(22 32 27 / 0.22), 0 1px 3px rgb(22 32 27 / 0.08);
+  --skeleton-shimmer: rgb(22 32 27 / 0.06);
 }
-
-.dark {
-  color-scheme: dark;
-
-  --space-bg: 6 8 20;
-  --space-deep: 10 14 31;
-  --space-surface: 17 22 43;
-  --space-surface2: 23 29 56;
-  --space-border: 42 51 84;
-  --space-borderlight: 59 70 116;
-
-  --ink-primary: 238 242 255;
-  --ink-secondary: 170 180 212;
-  --ink-muted: 124 135 173;
-
-  --neon-cyan: 34 211 238;
-  --neon-blue: 96 165 250;
-  --neon-violet: 167 139 250;
-  --neon-pink: 244 114 182;
-
-  --accent-fg: 6 8 20;
-
-  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px -15px rgb(0 0 0 / 0.6);
-  --skeleton-shimmer: rgba(255, 255, 255, 0.06);
-
-  /* En thème sombre, ombre arcade profonde et couleurs texte saturées */
-  --arcade-shadow-clr: 13 9 38;
-  --techno-txt: 255 177 61;
-  --snt-txt: 61 214 245;
-  --nsi-txt: 255 93 162;
-}
-
-/* ───────────────────────────────────────────────
-   Fond "espace" : nébuleuses + étoiles (CSS pur,
-   léger, fixe — pas d'images à charger). Version
-   douce en thème clair, plus contrastée en sombre.
-   ─────────────────────────────────────────────── */
 
 html {
   scroll-behavior: smooth;
-  /* Empêche une barre de défilement horizontale fugitive pendant
-     l'animation .animate-shake-screen (translateX de quelques px sur
-     <body>, déclenchée par la bulle d'annonce). */
   overflow-x: hidden;
 }
 
 body {
-  position: relative;
   min-height: 100vh;
-  background-color: rgb(var(--space-bg));
-  color: rgb(var(--ink-primary));
+  background-color: rgb(var(--craie));
+  color: rgb(var(--encre));
   font-size: 1rem;
-  line-height: 1.65;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  line-height: 1.6;
 }
 
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-}
-
-body::before {
-  z-index: -2;
-  background:
-    radial-gradient(ellipse 900px 600px at 10% -10%, rgb(var(--neon-blue) / 0.10), transparent 60%),
-    radial-gradient(ellipse 800px 600px at 110% 0%, rgb(var(--neon-violet) / 0.10), transparent 60%),
-    radial-gradient(ellipse 700px 700px at 50% 120%, rgb(var(--neon-cyan) / 0.08), transparent 60%);
-}
-
-.dark body::before {
-  background:
-    radial-gradient(ellipse 900px 600px at 10% -10%, rgb(var(--neon-blue) / 0.16), transparent 60%),
-    radial-gradient(ellipse 800px 600px at 110% 0%, rgb(var(--neon-violet) / 0.16), transparent 60%),
-    radial-gradient(ellipse 700px 700px at 50% 120%, rgb(var(--neon-cyan) / 0.10), transparent 60%);
-}
-
-body::after {
-  z-index: -1;
-  opacity: 0;
-  background-image:
-    radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.7), transparent 100%),
-    radial-gradient(1px 1px at 70% 65%, rgba(255, 255, 255, 0.5), transparent 100%),
-    radial-gradient(1.5px 1.5px at 40% 80%, rgba(255, 255, 255, 0.6), transparent 100%),
-    radial-gradient(1px 1px at 90% 15%, rgba(255, 255, 255, 0.5), transparent 100%),
-    radial-gradient(1.5px 1.5px at 15% 60%, rgba(255, 255, 255, 0.45), transparent 100%),
-    radial-gradient(1px 1px at 55% 10%, rgba(255, 255, 255, 0.6), transparent 100%);
-  background-repeat: repeat;
-  background-size: 360px 360px;
-  transition: opacity 0.2s ease;
-}
-
-.dark body::after {
-  opacity: 0.55;
-}
-
-/* ───────────────────────────────────────────────
-   Accessibilité : focus clavier visible, mouvement
-   réduit pour celles et ceux qui le demandent.
-   ─────────────────────────────────────────────── */
-
+/* Focus clavier : anneau de 2 px vert tableau, décalé de 2 px. */
 :focus-visible {
-  outline: 2px solid rgb(var(--neon-cyan));
+  outline: 2px solid rgb(var(--vert));
   outline-offset: 2px;
   border-radius: 4px;
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -248,6 +179,19 @@ body::after {
   --neon-violet: 250 204 21;
   --neon-pink: 250 204 21;
   --accent-fg: 0 0 0;
+  --vert: 250 204 21;
+  --vert-fonce: 255 230 100;
+  --craie: 0 0 0;
+  --blanc: 0 0 0;
+  --encre: 255 255 255;
+  --ardoise: 255 255 255;
+  --sauge: 40 40 40;
+  --bordure: 255 255 255;
+  --bordure-champ: 255 255 255;
+  --erreur-texte: 255 160 150; --erreur-fond: 40 0 0;
+  --succes-texte: 150 255 180; --succes-fond: 0 40 10;
+  --attention-texte: 255 220 120; --attention-fond: 40 30 0;
+  --info-texte: 160 210 255; --info-fond: 0 20 40;
   --arcade-shadow-clr: 255 255 255;
   --techno-txt: 255 255 255;
   --snt-txt: 255 255 255;
@@ -302,70 +246,81 @@ body::after {
 
 /* ───────────────────────────────────────────────
    Composants réutilisables
+   Rayons : 8 px (champs, boutons, badges), 12 px (cartes).
+   Bordures de 1 px, pas d'ombre sauf éléments flottants.
    ─────────────────────────────────────────────── */
 
 @layer components {
   /* Cartes */
   .card {
-    @apply rounded-2xl border border-space-border bg-space-surface/70 shadow-card backdrop-blur-sm;
+    @apply rounded-xl border border-space-border bg-space-surface;
   }
   .card-interactive {
-    @apply card transition-all duration-200 hover:-translate-y-0.5 hover:border-neon-blue/40 hover:shadow-glow-soft;
+    @apply card transition-colors duration-150 hover:border-vert/50 hover:bg-sauge/40;
   }
 
-  /* Boutons */
+  /* Boutons : 40 px sur ordinateur, 44 px sur téléphone */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50;
-  }
-  .btn:active:not(:disabled) {
-    transform: scale(0.98);
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10;
   }
   .btn-primary {
-    @apply btn bg-gradient-to-r from-neon-blue to-neon-violet font-semibold text-accent-fg shadow-glow-soft hover:brightness-110 hover:shadow-glow-violet;
+    @apply btn bg-vert text-accent-fg hover:bg-vert-fonce;
   }
   .btn-secondary {
-    @apply btn border border-space-border bg-space-surface2 text-ink-primary hover:border-neon-cyan/50 hover:text-neon-cyan;
+    @apply btn border border-vert/40 bg-space-surface text-vert hover:bg-sauge;
   }
   .btn-ghost {
-    @apply btn text-ink-secondary hover:bg-space-surface2 hover:text-ink-primary;
+    @apply btn text-ink-secondary hover:bg-sauge hover:text-ink-primary;
   }
   .btn-danger {
-    @apply btn border border-red-500/30 bg-red-500/10 text-red-500 hover:bg-red-500/20 dark:text-red-300;
+    @apply btn border border-erreur/40 bg-erreur-fond hover:bg-erreur hover:text-white;
+    color: rgb(var(--erreur-texte));
   }
+  .btn-danger:hover:not(:disabled) { color: #fff !important; }
 
   /* Champs de formulaire */
   .field-label {
-    @apply text-sm font-medium text-ink-secondary;
+    @apply text-sm font-bold text-ink-primary;
   }
   .input {
-    @apply w-full rounded-lg border border-space-border bg-space-surface2/80 px-3 py-2 text-sm text-ink-primary placeholder:text-ink-muted transition-colors focus-visible:border-neon-cyan/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/30;
+    @apply min-h-11 w-full rounded-lg border bg-space-surface px-3 py-2 text-base text-ink-primary placeholder:text-ink-muted transition-colors focus-visible:border-vert focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vert/30 disabled:bg-space-deep/50 sm:min-h-10 sm:text-sm;
+    border-color: rgb(var(--bordure-champ));
   }
+  input[type="checkbox"], input[type="radio"] { accent-color: rgb(var(--vert)); }
 
   /* Titres et libellés */
   .page-title {
-    @apply font-heading text-3xl font-extrabold tracking-tight text-ink-primary sm:text-4xl;
+    @apply font-heading text-2xl font-extrabold text-ink-primary sm:text-3xl;
+    letter-spacing: -0.02em;
   }
   .section-title {
-    @apply font-heading text-xl font-semibold text-ink-primary;
+    @apply font-heading text-lg font-bold text-ink-primary;
+    letter-spacing: -0.02em;
   }
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-wider text-neon-cyan/80;
+    @apply text-xs font-bold uppercase tracking-wider text-ink-secondary;
   }
   .link-muted {
-    @apply text-ink-secondary transition-colors hover:text-neon-cyan;
+    @apply text-ink-secondary underline-offset-2 transition-colors hover:text-vert hover:underline;
   }
   .badge {
-    @apply inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold;
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded-lg px-1.5 text-xs font-bold;
   }
+  .badge-neutre    { @apply badge bg-space-deep text-ink-secondary; }
+  .badge-succes    { @apply badge bg-succes-fond text-succes-texte; }
+  .badge-attention { @apply badge bg-attention-fond text-attention-texte; }
+  .badge-erreur    { @apply badge bg-erreur-fond text-erreur-texte; }
+  .badge-info      { @apply badge bg-info-fond text-info-texte; }
+  .badge-nouveau   { @apply badge bg-cuir text-encre; }
 
-  /* Contenu de cours (lecture) */
+  /* Contenu long (lecture) */
   .prose-cours {
-    @apply prose prose-lg max-w-none prose-headings:font-heading prose-headings:font-extrabold prose-headings:text-ink-primary prose-p:text-base prose-p:leading-relaxed prose-p:text-ink-secondary prose-a:text-neon-cyan prose-a:no-underline hover:prose-a:underline prose-strong:text-ink-primary prose-blockquote:border-neon-violet/50 prose-blockquote:text-ink-secondary prose-li:text-ink-secondary prose-img:mx-auto prose-img:block prose-img:rounded-xl prose-hr:border-space-border dark:prose-invert;
+    @apply prose max-w-none prose-headings:font-heading prose-headings:font-extrabold prose-headings:text-ink-primary prose-p:text-ink-secondary prose-a:text-vert prose-strong:text-ink-primary prose-blockquote:border-vert/50 prose-blockquote:text-ink-secondary prose-li:text-ink-secondary prose-img:mx-auto prose-img:block prose-img:rounded-xl prose-hr:border-space-border;
   }
 
   /* États de chargement */
   .skeleton {
-    @apply relative overflow-hidden rounded-lg bg-space-surface2/80;
+    @apply relative overflow-hidden rounded-lg bg-space-deep/70;
   }
   .skeleton::after {
     content: "";
@@ -375,8 +330,7 @@ body::after {
     animation: shimmer 1.6s infinite;
   }
 
-  /* Avatars : force le SVG DiceBear à remplir son cadre circulaire,
-     quelle que soit la taille demandée au générateur. */
+  /* Avatars : le SVG remplit son cadre circulaire. */
   .avatar-frame svg {
     display: block;
     width: 100%;
@@ -385,867 +339,109 @@ body::after {
 }
 
 @keyframes shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
 }
+
+/* Chiffres alignés dans les tableaux de notes et les bulletins. */
+table { font-variant-numeric: tabular-nums; }
 
 /* ───────────────────────────────────────────────
-   Page d'accueil arcade — styles spécifiques.
-   La fenêtre « screen » est toujours sombre (elle
-   représente un terminal/éditeur), indépendamment
-   du thème global clair/sombre.
+   Classes héritées de Nadtech, ramenées à la charte :
+   elles disparaîtront avec la réécriture de la coquille
+   et des pages (étapes 3 et 4 de docs/design-cartabo.md).
    ─────────────────────────────────────────────── */
 
-.btn-arcade {
-  transition: transform 0.12s, box-shadow 0.12s;
-  box-shadow: 5px 5px 0 #0d0926;
+.arcade-screen,
+.card-hard {
+  border-radius: 12px;
+  border: 1px solid rgb(var(--bordure));
+  background: rgb(var(--blanc));
 }
-.btn-arcade:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #0d0926; }
-.btn-arcade:active { transform: translate(5px, 5px); box-shadow: none; }
-
-.btn-editor {
-  transition: transform 0.1s, box-shadow 0.1s;
-  box-shadow: 3px 3px 0 #0d0926;
-}
-.btn-editor:hover { transform: translate(1px, 1px); box-shadow: 2px 2px 0 #0d0926; }
-
-.cart-arcade {
-  transition: transform 0.14s, box-shadow 0.14s;
-  box-shadow: 5px 5px 0 #0d0926;
-}
-.cart-arcade:hover { transform: translate(-2px, -3px); box-shadow: 7px 9px 0 #0d0926; }
-.cart-arcade:hover .cart-glyph { opacity: 0.28 !important; transform: rotate(8deg) scale(1.05); }
-.cart-glyph { transition: opacity 0.2s, transform 0.2s; }
-
-.topbar-link { transition: border-color 0.15s, color 0.15s; }
-.topbar-link:hover { border-color: #3dd6f5 !important; color: #3dd6f5 !important; }
-
-/* ═══════════════════════════════════════════════════
-   STYLE ARCADE CLAIR — Connexion, Inscription,
-   Dashboards élève et prof.
-   ═══════════════════════════════════════════════════ */
-
-/* Fenêtre / chrome arcade (auth pages) */
-.arcade-screen {
-  border-radius: 20px;
-  border: 2px solid rgb(var(--space-border));
-  background: rgb(var(--space-surface));
-  box-shadow: 6px 6px 0 rgb(var(--arcade-shadow-clr));
-  overflow: hidden;
-}
+.arcade-screen { overflow: hidden; }
+.card-hard-techno, .card-hard-snt, .card-hard-nsi, .card-hard-violet { border-top: 1px solid rgb(var(--bordure)); }
 .arcade-topbar {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
-  border-bottom: 2px solid rgb(var(--space-border));
-  background: rgb(var(--space-surface2));
+  border-bottom: 1px solid rgb(var(--bordure));
 }
-.arcade-winname {
-  font-family: var(--font-mono), monospace;
-  font-size: 12px;
-  color: rgb(var(--ink-muted));
-  letter-spacing: 0.03em;
-}
+.arcade-winname { display: none; }
 
-/* Cartes avec ombre "dure" néo-brutaliste */
-.card-hard {
-  border-radius: 16px;
-  border: 2px solid rgb(var(--space-border));
-  background: rgb(var(--space-surface));
-  box-shadow: 4px 4px 0 rgb(var(--arcade-shadow-clr));
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
-}
-.card-hard:hover {
-  transform: translate(-2px, -3px);
-  box-shadow: 6px 7px 0 rgb(var(--arcade-shadow-clr));
-}
-/* Bandeau couleur en haut selon la matière */
-.card-hard-techno { border-top: 3px solid rgb(var(--arcade-techno)); }
-.card-hard-snt    { border-top: 3px solid rgb(var(--arcade-snt)); }
-.card-hard-nsi    { border-top: 3px solid rgb(var(--arcade-nsi)); }
-.card-hard-violet { border-top: 3px solid rgb(var(--neon-violet)); }
-
-/* Tuiles d'action CTA (liens Créer cours / devoir) */
-.tile-arcade {
-  border-radius: 16px;
-  border: 2px solid rgb(var(--space-border));
-  background: rgb(var(--space-surface));
-  box-shadow: 3px 3px 0 rgb(var(--arcade-shadow-clr));
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 24px;
-}
-.tile-arcade:hover {
-  transform: translate(-1px, -2px);
-  box-shadow: 5px 6px 0 rgb(var(--arcade-shadow-clr));
-}
-
-/* Lignes de liste à l'intérieur d'une card-hard */
-.item-arcade {
-  border-radius: 12px;
-  border: 1.5px solid rgb(var(--space-border));
-  background: rgba(var(--space-surface2), 0.7);
-  transition: border-color 0.15s, background 0.15s;
-}
-.item-arcade:hover {
-  border-color: rgba(var(--arcade-snt), 0.4);
-  background: rgb(var(--space-surface));
-}
-
-/* Bouton principal arcade — effet de pression physique */
 .btn-arcade-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  font-family: var(--font-heading), system-ui, sans-serif;
+  min-height: 44px;
   font-weight: 700;
   font-size: 0.9375rem;
-  padding: 11px 22px;
-  border-radius: 13px;
-  border: 2px solid rgba(0, 0, 0, 0.12);
-  background: rgb(var(--arcade-nsi));
-  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: rgb(var(--vert));
+  color: rgb(var(--accent-fg));
   cursor: pointer;
-  box-shadow: 4px 4px 0 rgb(var(--arcade-shadow-clr));
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition: background-color 0.15s ease;
 }
-.btn-arcade-primary:hover:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 rgb(var(--arcade-shadow-clr));
-}
-.btn-arcade-primary:active:not(:disabled) {
-  transform: translate(4px, 4px);
-  box-shadow: none;
-}
-.btn-arcade-primary:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
+.btn-arcade-primary:hover:not(:disabled) { background: rgb(var(--vert-fonce)); }
+.btn-arcade-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* ── Liquid Glass ────────────────────────────────────────────────────────
-   Verre dépoli translucide pour la navigation (sidebar bureau, barre haute
-   et volet mobile). Le flou est porté par un calque ::before et non par
-   l'élément lui-même : `backdrop-filter` sur l'élément le rendrait
-   « containing block » de ses descendants `fixed` (le fond cliquable du menu
-   utilisateur se réduirait alors à la barre). L'hôte doit être positionné
-   (sticky/absolute/relative) : isolation crée le contexte du calque. */
+/* Navigation (menu latéral, barre haute et volet mobile) */
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.65);
-  --glass-border: rgba(255, 255, 255, 0.75);
-  --glass-highlight: rgba(255, 255, 255, 0.9);
-  --glass-sep: rgba(15, 23, 42, 0.08);
-  --glass-shadow: 0 12px 40px -12px rgba(30, 41, 90, 0.28), 0 2px 8px rgba(30, 41, 90, 0.06);
-  --glass-pill-bg: rgba(var(--arcade-snt), 0.26);
-  --glass-pill-border: rgba(0, 128, 152, 0.30);
-}
-.dark {
-  --glass-bg: rgba(255, 255, 255, 0.12);
-  --glass-border: rgba(255, 255, 255, 0.18);
-  --glass-highlight: rgba(255, 255, 255, 0.28);
-  --glass-sep: rgba(255, 255, 255, 0.10);
-  --glass-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.25);
-  --glass-pill-bg: rgba(255, 255, 255, 0.16);
-  --glass-pill-border: rgba(255, 255, 255, 0.32);
+  --glass-sep: rgb(var(--bordure));
 }
 .glass-nav {
-  isolation: isolate;
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  border: 1px solid rgb(var(--bordure));
+  background: rgb(var(--blanc));
 }
-.glass-nav::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-}
-/* Repli : sans backdrop-filter, fond opaque classique (lisibilité garantie). */
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .glass-nav::before { background: rgb(var(--space-surface)); }
-  .glass-nav { border-color: rgb(var(--space-border)); }
-}
-/* Contraste élevé : pas de transparence, bordure franche. */
-.lfi-contraste-eleve .glass-nav { border: 2px solid rgb(var(--space-border)); box-shadow: none; }
-.lfi-contraste-eleve .glass-nav::before {
-  background: rgb(var(--space-surface));
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-/* Volet mobile : plus opaque, il passe par-dessus le contenu de la page. */
-.glass-drawer::before { background: rgb(var(--space-surface) / 0.62); }
-.glass-sep-b { border-bottom: 1px solid var(--glass-sep); }
-.glass-sep-t { border-top: 1px solid var(--glass-sep); }
+.glass-drawer { box-shadow: var(--ombre-flottante); }
+.glass-sep-b { border-bottom: 1px solid rgb(var(--bordure)); }
+.glass-sep-t { border-top: 1px solid rgb(var(--bordure)); }
 
-/* Navigation (sidebar bureau + volet mobile) */
 .nav-arcade-link {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  border: 1px solid transparent;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
-}
-.nav-arcade-link:focus-visible {
-  outline: 2px solid rgb(var(--snt-txt));
-  outline-offset: 2px;
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  transition: background-color 0.15s, color 0.15s;
 }
 .nav-arcade-link-active {
-  background: var(--glass-pill-bg);
-  color: rgb(var(--snt-txt));
-  border-color: var(--glass-pill-border);
-  box-shadow: 0 4px 14px -6px rgba(var(--arcade-snt), 0.55), inset 0 1px 0 var(--glass-highlight);
+  background: rgb(var(--sauge));
+  color: rgb(var(--vert));
+  font-weight: 700;
 }
-.dark .nav-arcade-link-active {
-  color: rgb(255 255 255);
-}
-.nav-arcade-link-inactive {
-  color: rgb(var(--ink-secondary));
-}
-.nav-arcade-link-inactive:hover {
-  background: var(--glass-sep);
-  color: rgb(var(--ink-primary));
-}
+.nav-arcade-link-inactive { color: rgb(var(--encre)); }
+.nav-arcade-link-inactive:hover { background: rgb(var(--sauge) / 0.6); }
 .lfi-contraste-eleve .nav-arcade-link-active {
   background: rgb(var(--ink-primary));
   color: rgb(var(--space-surface));
-  border-color: rgb(var(--ink-primary));
-  box-shadow: none;
 }
+.lfi-contraste-eleve .glass-nav { border: 2px solid rgb(var(--space-border)); background: rgb(var(--space-surface)); }
+.arcade-sidebar-desktop { border-radius: 12px; }
+.arcade-nav-topbar { border-radius: 12px; }
 
-/* Sidebar bureau : panneau flottant en verre */
-.arcade-sidebar-desktop {
-  border-radius: 28px;
-}
-
-/* Topbar mobile : pilule flottante en verre */
-.arcade-nav-topbar {
-  border-radius: 22px;
-}
-
-/* Badges d'icône colorés par matière */
-.icon-badge-techno {
-  width: 40px; height: 40px;
-  border-radius: 10px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(var(--arcade-techno), 0.15);
-  border: 1.5px solid rgba(var(--arcade-techno), 0.3);
-  color: rgb(var(--techno-txt));
-}
-.icon-badge-snt {
-  width: 40px; height: 40px;
-  border-radius: 10px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(var(--arcade-snt), 0.12);
-  border: 1.5px solid rgba(var(--arcade-snt), 0.28);
-  color: rgb(var(--snt-txt));
-}
-.icon-badge-nsi {
-  width: 40px; height: 40px;
-  border-radius: 10px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(var(--arcade-nsi), 0.12);
-  border: 1.5px solid rgba(var(--arcade-nsi), 0.28);
-  color: rgb(var(--nsi-txt));
-}
-
-/* Onglets matière (dashboard prof, listes de cours, notifications) */
-.tab-arcade-active-toutes {
-  background: rgba(var(--neon-cyan), 0.12);
-  color: rgb(var(--neon-cyan));
-  border: 1.5px solid rgba(var(--neon-cyan), 0.30);
-  box-shadow: 2px 2px 0 rgb(var(--arcade-shadow-clr));
-}
-.tab-arcade-active-techno {
-  background: rgba(var(--arcade-techno), 0.12);
-  color: rgb(var(--techno-txt));
-  border: 1.5px solid rgba(var(--arcade-techno), 0.30);
-  box-shadow: 2px 2px 0 rgb(var(--arcade-shadow-clr));
-}
-.tab-arcade-active-snt {
-  background: rgba(var(--arcade-snt), 0.10);
-  color: rgb(var(--snt-txt));
-  border: 1.5px solid rgba(var(--arcade-snt), 0.28);
-  box-shadow: 2px 2px 0 rgb(var(--arcade-shadow-clr));
-}
+/* Onglets */
+.tab-arcade-active-toutes,
+.tab-arcade-active-techno,
+.tab-arcade-active-snt,
 .tab-arcade-active-nsi {
-  background: rgba(var(--arcade-nsi), 0.10);
-  color: rgb(var(--nsi-txt));
-  border: 1.5px solid rgba(var(--arcade-nsi), 0.28);
-  box-shadow: 2px 2px 0 rgb(var(--arcade-shadow-clr));
+  background: rgb(var(--sauge));
+  color: rgb(var(--vert));
+  border: 1px solid transparent;
+  font-weight: 700;
 }
-.dark .tab-arcade-active-techno { color: rgb(var(--arcade-techno)); }
-.dark .tab-arcade-active-snt    { color: rgb(var(--arcade-snt)); }
-.dark .tab-arcade-active-nsi    { color: rgb(var(--arcade-nsi)); }
 .tab-arcade-inactive {
-  color: rgb(var(--ink-muted));
-  border: 1.5px solid transparent;
+  color: rgb(var(--ardoise));
+  border: 1px solid transparent;
 }
-.tab-arcade-inactive:hover {
-  color: rgb(var(--ink-primary));
-}
+.tab-arcade-inactive:hover { color: rgb(var(--encre)); background: rgb(var(--sauge) / 0.6); }
 
-/* ───────────────────────────────────────────────
-   Hibou-tuteur (components/hibou-tuteur/hibou-tuteur.tsx)
-   Repris de la maquette fournie par l'utilisateur : bob + clignement en
-   continu, plus 4 états pilotables via une classe sur le wrapper.
-   ─────────────────────────────────────────────── */
-.hibou-tuteur-wrap { animation: hibou-bob 2.6s ease-in-out infinite; }
-@keyframes hibou-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-
-.hibou-wing-left, .hibou-wing-right { transform-box: fill-box; transition: transform .35s ease; }
-.hibou-tuft { transition: transform .3s ease; }
-
-.hibou-eye-lid {
-  transform-box: fill-box; transform-origin: center;
-  animation: hibou-blink 4.2s ease-in-out infinite;
-}
-.hibou-eye-lid-r { animation-delay: .05s; }
-@keyframes hibou-blink {
-  0%, 92%, 100% { transform: scaleY(0.01); }
-  94%, 98%      { transform: scaleY(1); }
-}
-
-.hibou-glasses, .hibou-scratch-arm, .hibou-thought, .hibou-sparkles, .hibou-chin-wing, .hibou-zzz {
-  opacity: 0; pointer-events: none; transition: opacity .3s ease;
-}
-.hibou-pupil { transform-box: fill-box; transition: transform .4s ease; }
-.hibou-mouth-idle { transition: opacity .3s ease; }
-.hibou-mouth-happy, .hibou-mouth-smart { opacity: 0; transition: opacity .3s ease; }
-
-@keyframes hibou-floatdots { 0%, 100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-5px); opacity: 1; } }
-@keyframes hibou-scratch { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(6deg); } }
-@keyframes hibou-tilt-r { 0%, 100% { rotate: 0deg; } 50% { rotate: -3deg; } }
-@keyframes hibou-sway-p { 0%, 100% { rotate: 0deg; } 50% { rotate: 3deg; } }
-@keyframes hibou-twinkle { 0%, 100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
-@keyframes hibou-hop { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-16px) scale(1.04); } }
-
-/* ─── état : réfléchit (l'élève tape sa question) ─── */
-.hibou-state-reflechit .hibou-scratch-arm { opacity: 1; animation: hibou-scratch 1s ease-in-out infinite; }
-.hibou-state-reflechit .hibou-wing-right { opacity: 0; }
-.hibou-state-reflechit .hibou-pupil { transform: translate(3px, -4px); }
-.hibou-state-reflechit .hibou-thought { opacity: 1; animation: hibou-floatdots 1.6s ease-in-out infinite; }
-.hibou-state-reflechit { animation: hibou-bob 2.6s ease-in-out infinite, hibou-tilt-r 2s ease-in-out infinite; }
-
-/* ─── état : pense (attend la réponse de l'API) ─── */
-.hibou-state-pense .hibou-chin-wing { opacity: 1; }
-.hibou-state-pense .hibou-wing-left { opacity: 0; }
-.hibou-state-pense .hibou-pupil { transform: translate(0, 2px); }
-.hibou-state-pense .hibou-eye-lid { animation: none; transform: scaleY(.45); }
-.hibou-state-pense { animation: hibou-sway-p 3.2s ease-in-out infinite; }
-.hibou-state-pense .hibou-zzz { opacity: .85; animation: hibou-floatdots 2.4s ease-in-out infinite; }
-
-/* ─── état : lunettes (livre un indice) ─── */
-.hibou-state-lunettes .hibou-glasses { opacity: 1; }
-.hibou-state-lunettes .hibou-mouth-idle { opacity: 0; }
-.hibou-state-lunettes .hibou-mouth-smart { opacity: 1; }
-.hibou-state-lunettes .hibou-sparkles { opacity: 1; animation: hibou-twinkle 1.4s ease-in-out infinite; }
-.hibou-state-lunettes .hibou-wing-left { transform: rotate(10deg); }
-.hibou-state-lunettes .hibou-wing-right { transform: rotate(-10deg); }
-
-/* ─── état : bravo (l'élève dit avoir compris) ─── */
-.hibou-state-bravo { animation: hibou-hop .55s ease-in-out infinite; }
-.hibou-state-bravo .hibou-mouth-idle { opacity: 0; }
-.hibou-state-bravo .hibou-mouth-happy { opacity: 1; }
-.hibou-state-bravo .hibou-wing-left { transform: rotate(-35deg); }
-.hibou-state-bravo .hibou-wing-right { transform: rotate(35deg); }
-.hibou-state-bravo .hibou-sparkles { opacity: 1; animation: hibou-twinkle .7s ease-in-out infinite; }
-.hibou-state-bravo .hibou-eye-lid { animation: none; transform: scaleY(.05); }
-
-/* ─── états de la page de connexion (app/connexion/scene-hibou.tsx) ─── */
-/* `translate` (propriété) et non `transform` : les ellipses portent déjà une
-   rotation en attribut SVG, qu'un transform CSS écraserait. */
-.hibou-ailes-yeux ellipse {
-  translate: 0 46px;
-  opacity: 0;
-  transition: translate .35s cubic-bezier(.3, 1.3, .6, 1), opacity .2s ease;
-}
-.hibou-state-cache .hibou-ailes-yeux ellipse,
-.hibou-state-coucou .hibou-ailes-yeux ellipse { translate: 0 0; opacity: 1; }
-.hibou-state-coucou .hibou-ailes-yeux .hibou-aile-oeil-d { translate: 8px 25px; }
-.hibou-state-cache .hibou-wing-left, .hibou-state-cache .hibou-wing-right,
-.hibou-state-coucou .hibou-wing-left, .hibou-state-coucou .hibou-wing-right { opacity: 0; }
-.hibou-state-suit .hibou-pupil {
-  transform: translate(var(--hibou-regard-x, 0px), 5px);
-  transition-duration: .15s;
-}
-.hibou-state-coucou .hibou-pupil { transform: translate(-1px, -2px); }
-
-@media (prefers-reduced-motion: reduce) {
-  .hibou-tuteur-wrap, .hibou-tuteur-wrap * { animation: none !important; }
-}
-
-/* ───────────────────────────────────────────────
-   Bascule thème jour/nuit (components/ui/theme-toggle.tsx)
-   Adapté d'une maquette fournie par l'utilisateur (ciel/lune/soleil en
-   pleine page) au format compact d'un bouton de barre de navigation :
-   dégradé de piste + étoiles scintillantes + pastille soleil/lune qui
-   glisse et change de lueur.
-   ─────────────────────────────────────────────── */
-.theme-switch {
-  position: relative;
-  flex-shrink: 0;
-  width: 48px;
-  height: 26px;
-  border-radius: 999px;
-  padding: 0;
-  border: none;
-  cursor: pointer;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-  background: linear-gradient(100deg, #a9d3e8 0%, #5e9fd6 100%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 2px 6px rgba(0, 0, 0, 0.25);
-  transition: background 0.6s ease, box-shadow 0.6s ease;
-}
-.theme-switch.theme-switch-night {
-  background: linear-gradient(100deg, #12123f 0%, #2c2f60 100%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 2px 6px rgba(0, 0, 0, 0.4);
-}
-
-.theme-switch-stars {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-.theme-switch.theme-switch-night .theme-switch-stars {
-  opacity: 1;
-}
-.theme-switch-stars span {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: #fff;
-  animation: theme-switch-twinkle 2.6s ease-in-out infinite;
-}
-.theme-switch-stars span:nth-child(1) { top: 30%; left: 60%; animation-delay: 0s; }
-.theme-switch-stars span:nth-child(2) { top: 65%; left: 72%; animation-delay: 0.8s; }
-.theme-switch-stars span:nth-child(3) { top: 45%; left: 85%; animation-delay: 1.6s; }
-@keyframes theme-switch-twinkle {
-  0%, 100% { opacity: 0.2; }
-  50% { opacity: 1; }
-}
-
-.theme-switch-knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 30%, #fff6c8, #ffe98a 60%, #f7d55c 100%);
-  box-shadow: 0 0 8px 2px rgba(255, 233, 138, 0.75);
-  color: #a4670a;
-  transition: left 0.5s cubic-bezier(0.65, -0.1, 0.25, 1.15), background 0.5s ease, box-shadow 0.5s ease, color 0.5s ease;
-}
-.theme-switch.theme-switch-night .theme-switch-knob {
-  left: 25px;
-  background: radial-gradient(circle at 32% 30%, #ffffff, #eef1ff 55%, #dfe6ff 100%);
-  box-shadow: 0 0 8px 3px rgba(255, 255, 255, 0.85), 0 0 16px 5px rgba(160, 190, 255, 0.55);
-  color: #3b4a8f;
-}
-.theme-switch-knob svg {
-  width: 12px;
-  height: 12px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-switch, .theme-switch * { animation: none !important; }
-  .theme-switch-knob { transition-duration: 0.01s; }
-}
-
-/* ───────────────────────────────────────────────
-   Page de connexion : décor animé + carte en verre
-   (app/connexion/scene-connexion.tsx). Adapté d'une maquette fournie par
-   l'utilisateur (public/GlassEffect Login Form) : mêmes animations, mais les
-   images d'origine (orange/automne) sont recolorées dans la palette du site
-   par un filtre, et la carte reprend les variables « Liquid Glass ».
-   ─────────────────────────────────────────────── */
-:root {
-  --connexion-filtre-decor: hue-rotate(195deg) saturate(0.85);
-  --connexion-filtre-feuille: hue-rotate(300deg) saturate(1.1);
-  --connexion-filtre-cycliste: none;
-  --connexion-verre-bg: rgba(255, 255, 255, 0.5);
-  --connexion-voile: none;
-}
-.dark {
-  --connexion-filtre-decor: hue-rotate(205deg) saturate(0.8) brightness(0.38);
-  --connexion-filtre-feuille: hue-rotate(300deg) saturate(1.1) brightness(0.9);
-  --connexion-filtre-cycliste: brightness(0.75);
-  --connexion-verre-bg: rgba(17, 22, 43, 0.5);
-  /* Voile nuit : ramène le ciel (gris une fois assombri) vers le bleu-violet du thème. */
-  --connexion-voile: linear-gradient(rgb(var(--neon-violet) / 0.22), rgb(var(--space-bg) / 0.45));
-}
-
-.connexion-scene {
-  position: fixed;
-  inset: 0;
-  z-index: -10;
-  overflow: hidden;
-  pointer-events: none;
-}
-.connexion-scene::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--connexion-voile);
-}
-.connexion-scene-plein {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.connexion-scene-decor {
-  filter: var(--connexion-filtre-decor);
-}
-
-.connexion-scene-cycliste {
-  position: absolute;
-  left: 50%;
-  bottom: 16%;
-  width: auto;
-  max-width: none;
-  height: clamp(170px, 34vh, 350px);
-  translate: -50% 0;
-  filter: var(--connexion-filtre-cycliste);
-  animation: connexion-cycliste 10s linear infinite;
-}
-/* Aller vers la gauche, demi-tour hors écran (rotateY), retour vers la droite. */
-@keyframes connexion-cycliste {
-  0% { transform: translateX(calc(100% + 100vw)); }
-  50% { transform: translateX(calc(-100% - 100vw)); }
-  50.01% { transform: translateX(calc(-100% - 100vw)) rotateY(180deg); }
-  100% { transform: translateX(calc(100% + 100vw)) rotateY(180deg); }
-}
-
-.connexion-feuilles span {
-  position: absolute;
-  top: 0;
-  display: block;
-  filter: var(--connexion-filtre-feuille);
-  animation: connexion-feuille linear infinite;
-}
-.connexion-feuilles span:nth-child(1) { left: 20%; animation-duration: 20s; }
-.connexion-feuilles span:nth-child(2) { left: 50%; animation-duration: 14s; }
-.connexion-feuilles span:nth-child(3) { left: 70%; animation-duration: 12s; }
-.connexion-feuilles span:nth-child(4) { left: 5%; animation-duration: 15s; }
-.connexion-feuilles span:nth-child(5) { left: 85%; animation-duration: 18s; }
-.connexion-feuilles span:nth-child(6) { left: 90%; animation-duration: 12s; }
-.connexion-feuilles span:nth-child(7) { left: 15%; animation-duration: 14s; }
-.connexion-feuilles span:nth-child(8) { left: 60%; animation-duration: 15s; }
-/* Chute en translateY (et non `top` comme la maquette) : animation composée
-   par le GPU, sans recalcul de mise en page à chaque image. */
-@keyframes connexion-feuille {
-  0% { opacity: 0; transform: translate(20px, -10vh) rotate(0deg); }
-  10% { opacity: 1; }
-  20% { transform: translate(-20px, 14vh) rotate(45deg); }
-  40% { transform: translate(-20px, 38vh) rotate(90deg); }
-  60% { transform: translate(20px, 62vh) rotate(180deg); }
-  80% { transform: translate(-20px, 86vh) rotate(45deg); }
-  100% { opacity: 1; transform: translate(20px, 110vh) rotate(225deg); }
-}
-
-/* Carte en verre. Le flou est posé sur l'élément lui-même (contrairement à
-   .glass-nav) : la carte n'a aucun descendant `fixed`, et son animation
-   d'apparition en opacité couperait le flou d'un calque ::before. */
-.connexion-verre {
-  overflow: hidden;
-  border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: var(--connexion-verre-bg);
-  -webkit-backdrop-filter: blur(15px) saturate(160%);
-  backdrop-filter: blur(15px) saturate(160%);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
-}
-.connexion-verre .arcade-topbar {
-  background: transparent;
-  border-bottom: 1px solid var(--glass-sep);
-}
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .connexion-verre { background: rgb(var(--space-surface)); border-color: rgb(var(--space-border)); }
-}
-.lfi-contraste-eleve .connexion-scene { display: none; }
-.lfi-contraste-eleve .connexion-verre {
-  background: rgb(var(--space-surface));
-  border: 2px solid rgb(var(--space-border));
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .connexion-scene-cycliste, .connexion-feuilles { display: none; }
-}
-
-/* ───────────────────────────────────────────────
-   Page de connexion : décor « lampe » (app/connexion/scene-lampe.tsx).
-   Adapté d'une maquette fournie par l'utilisateur (public/Animated Lamp
-   Login) : mêmes animations, couleurs de la palette du site (pièce bleu
-   nuit, lumière ambre). Tiré au sort avec le décor « forêt » ci-dessus.
-   ─────────────────────────────────────────────── */
-.lampe-piece {
-  --lampe-lumiere: var(--arcade-techno);
-  position: relative;
-  display: flex;
-  min-height: 100vh;
-  overflow: hidden;
-  background: rgb(var(--space-bg));
-  color: rgb(var(--ink-primary));
-  transition: background-color 0.8s ease;
-}
-.lampe-piece.lampe-on { background: rgb(var(--space-deep)); }
-
-.lampe-halo {
-  position: absolute;
-  top: -30%;
-  left: 0;
-  width: 1000px;
-  height: 1000px;
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.5);
-  background: radial-gradient(circle, rgb(var(--lampe-lumiere) / 0.16) 0%, rgb(var(--lampe-lumiere) / 0.05) 30%, transparent 70%);
-  transition: opacity 0.8s ease, transform 0.8s ease;
-}
-.lampe-on .lampe-halo { opacity: 1; transform: scale(1.5); }
-
-.lampe-lucioles {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.lampe-lucioles span {
-  position: absolute;
-  border-radius: 50%;
-  background: rgb(var(--couleur));
-  box-shadow: 0 0 10px 3px rgb(var(--couleur) / 0.9), 0 0 20px rgb(var(--couleur) / 0.6);
-  /* backwards : pendant le délai, la luciole est déjà à son point de départ
-     (sinon elle attend, visible, dans le coin haut-gauche). */
-  animation: lampe-luciole var(--duree) ease-in-out var(--delai) infinite alternate backwards;
-}
-@keyframes lampe-luciole {
-  0% { transform: translate(var(--x1), var(--y1)); opacity: 0.45; }
-  25% { transform: translate(var(--x2), var(--y2)); opacity: 1; }
-  50% { transform: translate(var(--x3), var(--y3)); opacity: 0.65; }
-  75% { transform: translate(var(--x4), var(--y4)); opacity: 1; }
-  100% { transform: translate(var(--x5), var(--y5)); opacity: 0.5; }
-}
-
-.lampe-cote {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-.lampe-bloc {
-  --lampe-pied: 290px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: scale(1.1);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.lampe-tete {
-  position: relative;
-  z-index: 6;
-  width: 140px;
-  height: 50px;
-  border-radius: 140px 140px 4px 4px;
-  border-bottom: 2px solid rgb(var(--space-bg));
-  background: rgb(var(--space-surface2));
-  box-shadow: inset 0 2px 5px rgb(255 255 255 / 0.1), 0 10px 20px rgb(0 0 0 / 0.9);
-  transition: box-shadow 0.4s ease;
-}
-.lampe-on .lampe-tete {
-  box-shadow: inset 0 -3px 10px rgb(var(--lampe-lumiere) / 0.45), inset 0 2px 5px rgb(255 255 255 / 0.1);
-}
-
-.lampe-lueur {
-  position: absolute;
-  top: 40px;
-  z-index: 5;
-  width: 90px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 40px 20px rgb(var(--lampe-lumiere) / 0.9), 0 0 80px 40px rgb(var(--lampe-lumiere) / 0.55);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease-in-out;
-}
-.lampe-faisceau {
-  position: absolute;
-  top: 45px;
-  z-index: 3;
-  width: 500px;
-  height: 350px;
-  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
-  background: linear-gradient(to bottom, rgb(var(--lampe-lumiere) / 0.75) 0%, rgb(var(--lampe-lumiere) / 0.2) 60%, transparent 100%);
-  filter: blur(8px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease-in-out;
-}
-.lampe-table {
-  position: absolute;
-  bottom: -40px;
-  z-index: 1;
-  width: 550px;
-  height: 100px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgb(var(--lampe-lumiere) / 0.25) 0%, rgb(var(--lampe-lumiere) / 0.05) 50%, transparent 70%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease-in-out;
-}
-.lampe-on .lampe-lueur,
-.lampe-on .lampe-faisceau,
-.lampe-on .lampe-table { opacity: 1; }
-
-.lampe-pied {
-  position: relative;
-  z-index: 4;
-  width: 6px;
-  height: var(--lampe-pied);
-  background: linear-gradient(to right, rgb(var(--space-bg)) 0%, rgb(var(--space-borderlight)) 50%, rgb(var(--space-bg)) 100%);
-  transition: box-shadow 0.4s ease;
-}
-.lampe-on .lampe-pied { box-shadow: 0 0 10px rgb(var(--lampe-lumiere) / 0.15); }
-
-.lampe-socle {
-  position: relative;
-  z-index: 5;
-  width: 100px;
-  height: 16px;
-  border-radius: 30px 30px 4px 4px;
-  border-bottom: 2px solid rgb(var(--space-bg));
-  background: rgb(var(--space-surface2));
-  box-shadow: inset 0 2px 5px rgb(255 255 255 / 0.1), 0 10px 20px rgb(0 0 0 / 0.9);
-  transition: box-shadow 0.4s ease;
-}
-.lampe-on .lampe-socle {
-  box-shadow: inset 0 2px 6px rgb(var(--lampe-lumiere) / 0.3), 0 10px 20px rgb(0 0 0 / 0.9);
-}
-
-.lampe-ficelle {
-  position: absolute;
-  top: 45px;
-  left: calc(50% + 55px);
-  z-index: 5;
-  width: 2px;
-  height: 2px;
-  overflow: visible;
-  pointer-events: none;
-}
-.lampe-ficelle path {
-  fill: none;
-  stroke: rgb(var(--space-borderlight));
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.lampe-poignee {
-  position: absolute;
-  top: 125px;
-  left: calc(50% + 49px);
-  z-index: 6;
-  width: 10px;
-  height: 20px;
-  padding: 0;
-  border: none;
-  border-radius: 5px;
-  background: linear-gradient(to bottom, rgb(255 214 140), rgb(var(--lampe-lumiere)));
-  box-shadow: inset 0 2px 3px rgb(255 255 255 / 0.5), 0 3px 5px rgb(0 0 0 / 0.7);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-/* Zone de saisie élargie : la poignée fait 10 px de large, trop peu au doigt. */
-.lampe-poignee::after {
-  content: "";
-  position: absolute;
-  inset: -16px -20px;
-}
-.lampe-poignee-tiree { cursor: grabbing; transition: none; }
-
-.lampe-invite {
-  margin-top: 56px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: rgb(var(--ink-muted));
-  pointer-events: none;
-  transition: opacity 0.5s ease, transform 0.5s ease;
-}
-.lampe-on .lampe-invite { opacity: 0; transform: translateY(-12px); }
-
-.lampe-formulaire {
-  z-index: 10;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 10% 40px 16px;
-}
-/* La carte n'apparaît qu'une fois la lampe allumée. `filter: none` (et non
-   blur(0)) à l'arrivée : un filtre sur le parent couperait le flou d'arrière-
-   plan de la carte en verre. */
-.lampe-carte {
-  width: 100%;
-  max-width: 24rem;
-  opacity: 0;
-  transform: translateX(50px);
-  filter: blur(10px);
-  pointer-events: none;
-  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.6s ease;
-}
-.lampe-on .lampe-carte {
-  opacity: 1;
-  transform: none;
-  filter: none;
-  pointer-events: auto;
-  transition-delay: 0.2s;
-}
-
-@media (max-width: 900px) {
-  .lampe-piece { flex-direction: column; }
-  .lampe-cote { flex: 0 0 auto; padding: 28px 0 8px; }
-  .lampe-bloc { --lampe-pied: 120px; transform: scale(0.85); }
-  .lampe-invite { margin-top: 28px; }
-  .lampe-formulaire { flex: 0 0 auto; padding: 20px 16px 48px; }
-  .lampe-carte { transform: translateY(30px); }
-}
-@media (max-height: 760px) and (min-width: 901px) {
-  .lampe-bloc { transform: scale(0.85); }
-}
 
 /* Impression d'une fiche de révision (voir ImprimerFicheBouton) : seule la
    zone `.zone-impression` sort sur le papier, avec ses couleurs — tout le
@@ -1274,10 +470,12 @@ body::after {
 }
 
 /* ── Arabe ─────────────────────────────────────────────────────────────
-   Les polices latines du site n'ont pas de glyphes arabes : en arabe, Cairo
-   remplace la police de corps et celle des titres (voir app/layout.tsx).
-   La police à chasse fixe reste latine (identifiants, codes). */
+   Les polices latines n'ont pas de glyphes arabes : en arabe, Noto Kufi
+   Arabic remplace la police de texte et celle des titres (app/layout.tsx).
+   La police à chasse fixe reste celle du système (identifiants, codes). */
 html[lang="ar"] {
   --font-heading: var(--font-arabe);
   --font-body: var(--font-arabe);
 }
+html[lang="ar"] .page-title,
+html[lang="ar"] .section-title { letter-spacing: 0; }

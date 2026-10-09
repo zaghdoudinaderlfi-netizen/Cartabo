@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Space_Mono, Nunito, Cairo } from "next/font/google";
+import { Bricolage_Grotesque, Atkinson_Hyperlegible, Noto_Kufi_Arabic } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { estLangue, LANGUE_PAR_DEFAUT, sensEcriture } from "@/i18n/config";
@@ -10,30 +10,27 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 import { AuthSessionProvider } from "@/components/session-provider";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
+// Charte Cartabo (docs/design-cartabo.md, 2.6) : Bricolage Grotesque pour les
+// titres et le logo, Atkinson Hyperlegible pour le texte et l'interface.
+const titres = Bricolage_Grotesque({
+  subsets: ["latin", "latin-ext"],
+  weight: ["700", "800"],
   variable: "--font-heading",
   display: "swap",
 });
 
-const spaceMono = Space_Mono({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
-const nunito = Nunito({
+const texte = Atkinson_Hyperlegible({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "700"],
   variable: "--font-body",
   display: "swap",
 });
 
-// Police arabe : Nunito et Space Grotesk n'ont pas de glyphes arabes. Cairo
-// couvre l'arabe et le latin, et remplace les deux en arabe (voir globals.css).
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
+// Les deux polices latines n'ont pas de glyphes arabes : Noto Kufi Arabic les
+// remplace quand la page est en arabe (voir la fin de globals.css).
+const arabe = Noto_Kufi_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "700"],
   variable: "--font-arabe",
   display: "swap",
 });
@@ -46,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
     manifest: "/manifest.webmanifest",
     appleWebApp: {
       capable: true,
-      statusBarStyle: "black-translucent",
+      statusBarStyle: "default",
       title: "Cartabo",
     },
     other: {
@@ -56,23 +53,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#22d3ee" },
-    { media: "(prefers-color-scheme: light)", color: "#0e7490" },
-  ],
+  themeColor: "#1F4D3A",
 };
-
-// Applique le thème (clair/sombre) choisi par l'utilisateur avant le premier
-// rendu, pour éviter tout flash. Par défaut le site est en thème sombre
-// (classe "dark" déjà présente côté serveur) : ce script ne fait que la
-// retirer si l'utilisateur a explicitement choisi le thème clair.
-const THEME_INIT_SCRIPT = `
-try {
-  if (localStorage.getItem("theme") === "light") {
-    document.documentElement.classList.remove("dark");
-  }
-} catch (e) {}
-`;
 
 // Capture "beforeinstallprompt" le plus tôt possible. Cet événement ne se
 // déclenche qu'une fois, et le composant React qui affiche le bouton
@@ -129,16 +111,13 @@ export default async function RootLayout({
     <html
       lang={langue}
       dir={sensEcriture(langue)}
-      className={`${spaceGrotesk.variable} ${spaceMono.variable} ${nunito.variable} ${cairo.variable} dark`}
+      className={`${titres.variable} ${texte.variable} ${arabe.variable}`}
       suppressHydrationWarning
     >
       <head>
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
       <body className="font-sans antialiased">
-        <Script id="theme-init" strategy="beforeInteractive">
-          {THEME_INIT_SCRIPT}
-        </Script>
         <Script id="pwa-install-capture" strategy="beforeInteractive">
           {PWA_INSTALL_CAPTURE_SCRIPT}
         </Script>

@@ -5,6 +5,7 @@ import { etatDuCompteCourant } from "@/lib/acces";
 import { EDITEUR } from "@/lib/editeur";
 import { accueilDuRole } from "@/lib/roles";
 import { SelecteurLangue } from "@/components/ui/selecteur-langue";
+import { Logo } from "@/components/ui/logo";
 
 // Affichée aux comptes d'un établissement dont l'abonnement est suspendu ou
 // expiré. Aucune donnée de l'établissement n'est lue ici.
@@ -18,7 +19,7 @@ export default async function AccesSuspenduPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-4 py-10">
       <div className="flex items-center justify-between">
-        <img src="/cartabo-logo.svg" alt="Cartabo" className="h-10 w-auto" />
+        <Logo />
         <SelecteurLangue />
       </div>
       <section className="card flex flex-col gap-3 p-6">

@@ -400,7 +400,20 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - Fixer les tarifs, ou les laisser « sur devis ».
 - Ce qui n'est pas fait dans ce chantier : voir « Non fait » de la section 4 nonies.
 
-**Identité visuelle** (`docs/design-cartabo.md`) : seule l'étape 1 est faite (audit, jetons, captures « avant »). Restent les étapes 2 à 6 : fondations (couleurs, polices, logo), menu et en-tête, pages rôle par rôle, fluidité, captures « après » et mesures de vitesse. Trois choix attendent l'avis de Nader : thème sombre reporté, menu limité aux pages qui existent, bloc « Aujourd'hui » sans emploi du temps.
+**Identité visuelle** (`docs/design-cartabo.md`) : étapes 1 et 2 faites. Les trois choix du plan (thème sombre retiré, menu limité aux pages qui existent, bloc « Aujourd'hui » sans emploi du temps) ont été acceptés par Nader le 9 octobre 2026.
+
+*Étape 2, fondations (9 octobre 2026 au soir) — ⚠️ dans git, PAS déployée : le site en ligne garde l'ancienne apparence tant que Nader n'a pas vu les captures.*
+- Thème clair unique aux couleurs de la charte (vert tableau, craie, cuir, sauge) : jetons dans `app/globals.css`, exposés à Tailwind (`vert`, `cuir`, `craie`, `encre`, `ardoise`, `sauge`, `bordure`, états `succes`/`attention`/`erreur`/`info`, modules `mod-*`). Les anciens noms (`space-*`, `ink-*`, `neon-*`) et les nuances écrites en dur (`emerald`, `amber`, `red`, `sky`) pointent vers la charte : aucune page n'a été réécrite.
+- Polices : Bricolage Grotesque (titres, logo), Atkinson Hyperlegible (texte), Noto Kufi Arabic (arabe) ; police à chasse fixe du système.
+- Composant `Logo` (`components/ui/logo.tsx`) : le symbole de `public/brand/cartabo-symbole.svg` et le nom « cartabo » ; en arabe « كرتابو », symbole retourné. Favicon, icônes d'application et manifeste pris dans `public/brand/` (l'icône « maskable » est refaite à partir du symbole).
+- Classes `btn-*`, `input`, `card`, `page-title`, `badge`… redéfinies ; champs à bordure soutenue ; plus d'ombres ni de dégradés. Nouvelles classes `badge-succes`, `badge-attention`, `badge-erreur`, `badge-info`, `badge-nouveau`.
+- Retirés : thème sombre et sa bascule, fond étoilé, hibou, trois décors animés de la connexion (`?decor=…` n'existe plus), `public/connexion/`, ancien logo. La connexion et « mot de passe oublié » sont une carte simple.
+- Le mode « contraste élevé » des outils d'aide suit les nouveaux jetons.
+- **Vérifié** : `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` (181 tests). Dans un navigateur, en local sur un build de production : dix captures `docs/design/apres/` (mêmes écrans que `docs/design/avant/`), dix pages intérieures par la démonstration sans erreur de page, et contraste de chaque texte mesuré sur ces dix pages (tous ≥ 4,5:1 ; trois pastilles trop pâles trouvées et corrigées).
+- **Non vérifié** : le mode « contraste élevé » n'a pas été regardé dans un navigateur ; l'impression du bulletin et des fiches n'a pas été revue ; les pages de la console et les formulaires de la direction n'ont été vus que sur une capture ; la vitesse (LCP) n'est pas mesurée ; pas d'image Open Graph (`public/brand/` n'en contient pas).
+- **Reste de l'ancien style, prévu aux étapes suivantes** : icônes colorées du menu (sprite), pense-bête en papier jaune, emojis de la connexion, avatars pour tous les rôles, classes `lfi-*`.
+
+Restent les étapes 3 à 6 : coquille (menu groupé, barre mobile, en-tête), pages rôle par rôle, fluidité, mesures de vitesse et déploiement.
 
 ## Mise en ligne
 
