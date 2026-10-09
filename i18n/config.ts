@@ -20,3 +20,13 @@ export function estLangue(valeur: string | null | undefined): valeur is Langue {
 export function sensEcriture(langue: Langue): "ltr" | "rtl" {
   return langue === "ar" ? "rtl" : "ltr";
 }
+
+/** Nom dans la langue de l'interface ; le nom français sert de repli. */
+export function nomLocalise(langue: string, { nom, nomAr }: { nom: string; nomAr?: string | null }): string {
+  return langue === "ar" && nomAr?.trim() ? nomAr : nom;
+}
+
+/** Date du calendrier scolaire (stockée à minuit UTC). Chiffres latins en arabe, comme en Tunisie. */
+export function formaterDate(langue: string, date: Date): string {
+  return new Intl.DateTimeFormat(langue === "ar" ? "ar-TN" : "fr-FR", { dateStyle: "medium", timeZone: "UTC" }).format(date);
+}

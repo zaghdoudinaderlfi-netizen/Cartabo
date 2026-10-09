@@ -7,6 +7,9 @@ import { useState } from "react";
 import {
   LayoutDashboard,
   Bell,
+  Building2,
+  BookOpen,
+  School,
   User,
   Menu,
   X,
@@ -38,14 +41,23 @@ type ShellUser = {
   avatarOptions?: unknown;
 };
 
-// Le collègue a les mêmes outils que le prof : mêmes entrées de menu.
-type CleNav = "tableauDeBord" | "notifications" | "profil";
+type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "etablissements";
 type EntreeNav = Omit<NavItem, "label"> & { cle: CleNav };
 
-// Entrées communes à tous les espaces ; chaque module ajoutera les siennes.
+// Entrées propres à un espace, placées entre le tableau de bord et les entrées communes.
+const ENTREES_DE_L_ESPACE: Partial<Record<RoleCartabo, EntreeNav[]>> = {
+  SUPER_ADMIN: [{ href: "/admin/etablissements", cle: "etablissements", icon: Building2 }],
+  DIRECTION: [
+    { href: "/direction/etablissement", cle: "etablissement", icon: Building2 },
+    { href: "/direction/classes", cle: "classes", icon: School, iconSprite: "classes" },
+    { href: "/direction/matieres", cle: "matieres", icon: BookOpen, iconSprite: "cours" },
+  ],
+};
+
 function entreesDuRole(role: RoleCartabo): EntreeNav[] {
   return [
     { href: accueilDuRole(role), cle: "tableauDeBord", icon: LayoutDashboard, iconSprite: "dashboard" },
+    ...(ENTREES_DE_L_ESPACE[role] ?? []),
     { href: PAGE_NOTIFICATIONS, cle: "notifications", icon: Bell, iconSprite: "notifications" },
     { href: PAGE_PROFIL, cle: "profil", icon: User, iconSprite: "profil" },
   ];

@@ -48,6 +48,38 @@ export const SECTIONS_TUNISIE: SectionReference[] = [
   { code: "SPORT", nom: "Sport", nomAr: "الرياضة", ordre: 10 },
 ];
 
+export type MatiereReference = { code: string; nom: string; nomAr: string };
+
+// Matières courantes, proposées en un clic à la direction. Liste de départ,
+// À VALIDER : elle ne fixe ni les matières de chaque niveau ni leurs
+// coefficients, que la direction saisit elle-même.
+export const MATIERES_COURANTES: MatiereReference[] = [
+  { code: "ARABE", nom: "Arabe", nomAr: "العربية" },
+  { code: "FRANCAIS", nom: "Français", nomAr: "الفرنسية" },
+  { code: "ANGLAIS", nom: "Anglais", nomAr: "الإنجليزية" },
+  { code: "MATHS", nom: "Mathématiques", nomAr: "الرياضيات" },
+  { code: "EVEIL_SC", nom: "Éveil scientifique", nomAr: "الإيقاظ العلمي" },
+  { code: "SC_PHYSIQUES", nom: "Sciences physiques", nomAr: "العلوم الفيزيائية" },
+  { code: "SVT", nom: "Sciences de la vie et de la Terre", nomAr: "علوم الحياة والأرض" },
+  { code: "HIST_GEO", nom: "Histoire-géographie", nomAr: "التاريخ والجغرافيا" },
+  { code: "EDU_ISLAMIQUE", nom: "Éducation islamique", nomAr: "التربية الإسلامية" },
+  { code: "EDU_CIVIQUE", nom: "Éducation civique", nomAr: "التربية المدنية" },
+  { code: "TECHNOLOGIE", nom: "Éducation technologique", nomAr: "التربية التكنولوجية" },
+  { code: "INFORMATIQUE", nom: "Informatique", nomAr: "الإعلامية" },
+  { code: "PHILOSOPHIE", nom: "Philosophie", nomAr: "الفلسفة" },
+  { code: "EDU_ARTISTIQUE", nom: "Éducation artistique", nomAr: "التربية التشكيلية" },
+  { code: "EDU_MUSICALE", nom: "Éducation musicale", nomAr: "التربية الموسيقية" },
+  { code: "EPS", nom: "Éducation physique", nomAr: "التربية البدنية" },
+];
+
+// Cycles ouverts par défaut à la création d'un établissement, selon son type.
+export const CYCLES_DU_TYPE: Record<"ECOLE" | "COLLEGE" | "LYCEE" | "GROUPE_SCOLAIRE", CycleScolaire[]> = {
+  ECOLE: ["PREPARATOIRE", "PRIMAIRE"],
+  COLLEGE: ["COLLEGE"],
+  LYCEE: ["LYCEE"],
+  GROUPE_SCOLAIRE: ["PREPARATOIRE", "PRIMAIRE", "COLLEGE", "LYCEE"],
+};
+
 /** Niveaux d'un ou plusieurs cycles, dans l'ordre de la scolarité. */
 export function niveauxDesCycles(cycles: CycleScolaire[]): NiveauReference[] {
   return NIVEAUX_TUNISIE.filter((n) => cycles.includes(n.cycle));

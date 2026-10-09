@@ -2,7 +2,7 @@
 
 Rédigé le 8 octobre 2026. Remplace `cartabo-plan-v0-obsolete.md`, qui supposait une branche du dépôt LFI.
 
-**Statut : validé. Étapes 1 et 2 terminées, étape 3 en partie.** L'avancement détaillé est dans `ETAT.md`.
+**Statut : validé. Étapes 1, 2 et 4 terminées, étape 3 en partie.** L'avancement détaillé est dans `ETAT.md`.
 
 ---
 
@@ -102,7 +102,7 @@ Un commit par étape ; `npm run lint` et `npm run build` passent après chacune.
 | 1 | ☑ | Nettoyage | Retrait des contenus et pages propres au LFI, mise de côté de l'espace cours, identité Cartabo. Fait le 8 octobre 2026 (commit `0136b83`). |
 | 2 | ☑ | Socle | Nouveau schéma, migration initiale, rôles, `lib/acces.ts`, layouts des six espaces, premiers tests automatisés sur les contrôles d'accès, configuration du lint. Fait le 9 octobre 2026. |
 | 3 | ◐ | Bilingue | `next-intl`, bascule droite-à-gauche, adaptation de l'`AppShell` et des composants `ui`. Socle fait le 8 octobre 2026 ; traduction des pages restantes à finir (liste dans `ETAT.md`). |
-| 4 | ☐ | Structure | Espace direction : années, périodes, niveaux, sections, classes, matières, programmes, enseignements. Espace super-admin. |
+| 4 | ☑ | Structure | Espace direction : années, périodes, niveaux, sections, classes, matières, programmes, enseignements. Espace super-admin. Fait le 9 octobre 2026. |
 | 5 | ☐ | Comptes | Création, import, liaison parent ↔ élève, seed de démonstration. |
 | 6 | ☐ | Absences | Appel par l'enseignant, justification par la vie scolaire, vues élève et parent. |
 | 7 | ☐ | Cahier de textes | Séances, travail à faire, pièces jointes, vues élève et parent. |

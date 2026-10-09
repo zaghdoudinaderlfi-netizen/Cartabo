@@ -85,7 +85,11 @@
   "nav": {
     "tableauDeBord": "Tableau de bord",
     "notifications": "Notifications",
-    "profil": "Profil"
+    "profil": "Profil",
+    "etablissement": "Établissement",
+    "classes": "Classes",
+    "matieres": "Matières",
+    "etablissements": "Établissements"
   },
   "notifications": {
     "titre": "Notifications",
@@ -101,5 +105,163 @@
     "ENSEIGNANT": "Enseignant",
     "ELEVE": "Élève",
     "PARENT": "Parent"
+  },
+  "types": {
+    "ECOLE": "École primaire",
+    "COLLEGE": "Collège",
+    "LYCEE": "Lycée",
+    "GROUPE_SCOLAIRE": "Groupe scolaire"
+  },
+  "structure": {
+    "enregistrer": "Enregistrer",
+    "supprimer": "Supprimer",
+    "cycles": {
+      "PREPARATOIRE": "Préparatoire",
+      "PRIMAIRE": "Primaire",
+      "COLLEGE": "Collège",
+      "LYCEE": "Lycée"
+    },
+    "etablissement": {
+      "titre": "Établissement",
+      "intro": "L'identité de l'établissement, son calendrier, et les niveaux qu'il enseigne.",
+      "identite": "Identité",
+      "nom": "Nom",
+      "nomAr": "Nom en arabe",
+      "ville": "Ville"
+    },
+    "annees": {
+      "titre": "Années scolaires et trimestres",
+      "intro": "Chaque année est créée avec trois trimestres de même durée : réglez ensuite leurs dates. Les classes sont rattachées à une année.",
+      "aucune": "Aucune année scolaire pour le moment.",
+      "courante": "Année en cours",
+      "rendreCourante": "Définir comme année en cours",
+      "confirmerSuppression": "Supprimer l'année {annee} et ses trimestres ?",
+      "nbClasses": "{n, plural, =0 {aucune classe} one {# classe} other {# classes}}",
+      "du": "Du",
+      "au": "Au",
+      "cloturee": "Trimestre clôturé",
+      "nouvelle": "Nouvelle année",
+      "dateDebut": "Rentrée",
+      "dateFin": "Fin de l'année",
+      "creer": "Créer l'année"
+    },
+    "niveaux": {
+      "titre": "Niveaux enseignés",
+      "intro": "Cochez les niveaux ouverts dans l'établissement. Un niveau qui a des classes ne peut pas être fermé ; fermer un niveau efface ses coefficients."
+    },
+    "sections": {
+      "titre": "Sections du secondaire",
+      "intro": "Les sections proposées aux classes du lycée."
+    },
+    "classes": {
+      "titre": "Classes",
+      "intro": "Les classes de l'année choisie. Ouvrez une classe pour lui affecter ses enseignants.",
+      "aucuneAnnee": "Créez d'abord une année scolaire :",
+      "aucunNiveau": "Ouvrez d'abord au moins un niveau :",
+      "nouvelle": "Nouvelle classe",
+      "liste": "Classes",
+      "niveau": "Niveau",
+      "section": "Section",
+      "sansSection": "Sans section",
+      "nom": "Nom de la classe",
+      "nomExemple": "Ex. 7 B 1",
+      "creer": "Créer la classe",
+      "aucune": "Aucune classe pour cette année.",
+      "enseignants": "Enseignants",
+      "nbEleves": "{n, plural, =0 {aucun élève} one {# élève} other {# élèves}}",
+      "nbEnseignements": "{n, plural, =0 {aucun enseignement} one {# enseignement} other {# enseignements}}",
+      "confirmerSuppression": "Supprimer la classe {classe} ?"
+    },
+    "enseignements": {
+      "titre": "Enseignants de la classe",
+      "intro": "Qui enseigne quelle matière à cette classe. Un même enseignant peut porter plusieurs matières.",
+      "aucun": "Aucun enseignant affecté pour le moment.",
+      "aucuneMatiere": "Créez d'abord des matières dans le menu Matières.",
+      "aucunEnseignant": "Aucun compte enseignant actif dans l'établissement.",
+      "matiere": "Matière",
+      "enseignant": "Enseignant",
+      "ajouter": "Affecter",
+      "retirer": "Retirer"
+    },
+    "matieres": {
+      "titre": "Matières",
+      "intro": "Les matières de l'établissement, puis leur coefficient pour chaque niveau.",
+      "liste": "Matières",
+      "ajouterCourantes": "Ajouter les matières courantes",
+      "aucune": "Aucune matière pour le moment.",
+      "nouvelle": "Nouvelle matière",
+      "nom": "Nom en français",
+      "nomAr": "Nom en arabe",
+      "code": "Code",
+      "creer": "Créer la matière",
+      "confirmerSuppression": "Supprimer la matière {matiere}, ses coefficients et ses affectations d'enseignants ?"
+    },
+    "programme": {
+      "titre": "Coefficients par niveau",
+      "intro": "Choisissez un niveau, puis saisissez le coefficient de chaque matière qui y est enseignée.",
+      "coefficient": "Coefficient",
+      "aide": "Laissez vide une matière qui n'est pas enseignée à ce niveau. Aucun coefficient n'est prérempli : saisissez ceux de votre barème."
+    },
+    "succes": {
+      "enregistre": "Enregistré.",
+      "cree": "Créé.",
+      "supprime": "Supprimé."
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "introuvable": "Élément introuvable.",
+      "dateInvalide": "Date invalide.",
+      "datesInversees": "La date de fin doit être après la date de début.",
+      "anneeTropLongue": "Une année scolaire ne peut pas dépasser un an.",
+      "anneeExistante": "Cette année scolaire existe déjà.",
+      "anneeAvecClasses": "Cette année a des classes : elle ne peut pas être supprimée.",
+      "periodeHorsAnnee": "Le trimestre doit rester dans les dates de l'année scolaire.",
+      "periodesChevauchent": "Ce trimestre chevauche un autre trimestre.",
+      "periodeCloturee": "Ce trimestre est clôturé.",
+      "nomObligatoire": "Le nom est obligatoire.",
+      "nomTropLong": "Le nom est trop long (80 caractères au plus).",
+      "niveauAvecClasses": "Un niveau qui a des classes ne peut pas être fermé.",
+      "sectionAvecClasses": "Une section qui a des classes ne peut pas être fermée.",
+      "sectionHorsLycee": "Les sections ne concernent que les niveaux du lycée.",
+      "classeExistante": "Une classe porte déjà ce nom cette année.",
+      "classeAvecEleves": "Cette classe a des élèves : elle ne peut pas être supprimée.",
+      "codeInvalide": "Code invalide : 2 à 20 lettres majuscules, chiffres ou « _ ».",
+      "matiereExistante": "Une matière porte déjà ce code.",
+      "coefficientInvalide": "Coefficient invalide : un nombre entre 0,01 et 20.",
+      "enseignantInvalide": "Ce compte n'est pas un enseignant actif de l'établissement.",
+      "enseignementExistant": "Cet enseignant est déjà affecté à cette matière dans cette classe.",
+      "anneeTropCourte": "Une année scolaire dure au moins trois mois."
+    }
+  },
+  "admin": {
+    "titre": "Établissements",
+    "intro": "Les établissements de la plateforme et leur compte de direction. Les données des élèves ne sont pas visibles ici.",
+    "liste": "{n, plural, =0 {Aucun établissement} one {# établissement} other {# établissements}}",
+    "aucun": "Aucun établissement pour le moment.",
+    "demo": "Démonstration",
+    "creeLe": "créé le {date}",
+    "nbComptes": "{n, plural, =0 {aucun compte} one {# compte} other {# comptes}}",
+    "nbClasses": "{n, plural, =0 {aucune classe} one {# classe} other {# classes}}",
+    "direction": "Direction :",
+    "aucuneDirection": "aucun compte",
+    "suspendu": "suspendu",
+    "nouveau": "Nouvel établissement",
+    "nouveauIntro": "L'établissement est créé avec les niveaux de son type, que la direction pourra ajuster.",
+    "nom": "Nom",
+    "nomAr": "Nom en arabe",
+    "type": "Type",
+    "ville": "Ville",
+    "compteDirection": "Premier compte de direction",
+    "prenomDirection": "Prénom",
+    "nomDirection": "Nom",
+    "email": "Adresse email",
+    "creer": "Créer l'établissement",
+    "aideMotDePasse": "Un mot de passe provisoire s'affichera une seule fois après la création : transmettez-le à la direction, qui devra le changer à sa première connexion.",
+    "cree": "Établissement créé. Mot de passe provisoire de {email} :",
+    "erreurs": {
+      "email": "Adresse email invalide.",
+      "emailUtilise": "Cette adresse email est déjà utilisée par un autre compte."
+    }
   }
 }

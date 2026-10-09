@@ -39,7 +39,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 - **Référentiel tunisien** : niveaux (préparatoire → 4ᵉ année secondaire) et sections, en français et en arabe (`lib/referentiel-tunisie.ts`). À valider par un établissement.
 - **Données de développement** : `npm run seed:dev` crée « École Démo Cartabo », une classe et un compte par rôle (`<rôle>@cartabo-dev.invalid`, mot de passe `SEED_DEV_PASSWORD` du `.env`). Refuse de tourner en production.
 - **Outillage** : `npm test` (vitest, 9 tests de routage par rôle), `npm run lint` (ESLint, enfin configuré), `npm run typecheck`.
-- Écrans de gestion hérités (gestion des élèves, import, classes, annonces, inscription libre, mode démo) déplacés dans `_reserve/gestion-nadtech/` : ils servent de référence pour les étapes 4 et 5.
+- Écrans de gestion hérités (gestion des élèves, import, classes, annonces, inscription libre, mode démo) déplacés dans `_reserve/gestion-nadtech/` : ils servent de référence pour l'étape 5.
 - Le stockage de fichiers est devenu optionnel au démarrage : sans clé secrète Supabase, seul l'envoi de photo de profil est indisponible.
 
 **Vérifié :** `npm run build` complet (migrations + compilation), `npm test`, `npm run lint`, `npm run base:verifier`. Test dans un vrai navigateur, pour chacun des six rôles : connexion, arrivée dans son espace, refus des cinq autres espaces, accès au profil et aux notifications ; visiteur renvoyé à la connexion ; mauvais mot de passe refusé. Captures du tableau de bord en arabe (menu à droite) et sur téléphone.
@@ -76,22 +76,51 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 - Langue enregistrée sur le compte utilisateur (aujourd'hui seulement dans le cookie du navigateur) : à l'étape 2, avec le nouveau schéma.
 - Décors animés de la connexion et bascule de thème : volontairement non inversés en arabe.
 
+## 4 bis. Étape 4 — Structure de l'établissement
+
+**Statut : ✅ FAIT** (9 octobre 2026)
+
+- **Direction, menu « Établissement »** (`/direction/etablissement`) : identité (nom, nom arabe, ville) ; années scolaires, créées avec trois trimestres de même durée dont les dates se règlent ensuite ; année en cours (une seule) ; niveaux et sections ouverts, cochés depuis le référentiel tunisien.
+- **Direction, menu « Classes »** (`/direction/classes`) : classes par année, création et suppression ; page d'une classe (`/direction/classes/[id]`) pour lui affecter ses enseignants, matière par matière.
+- **Direction, menu « Matières »** (`/direction/matieres`) : matières de l'établissement (bouton « Ajouter les matières courantes » : 16 matières du référentiel), puis coefficient de chaque matière par niveau, et par section au lycée.
+- **Super-admin, menu « Établissements »** (`/admin/etablissements`) : liste des établissements avec leur compte de direction et des décomptes (aucune donnée d'élève) ; création d'un établissement avec les niveaux de son type et son premier compte de direction. Le mot de passe provisoire s'affiche une seule fois, et la direction doit le changer à sa première connexion.
+- **Code** : `lib/structure.ts` (toutes les lectures et écritures, filtrées par établissement), `lib/structure-regles.ts` (règles pures : dates, trimestres, coefficients), `lib/etablissements.ts` (super-admin), `app/(espace)/direction/structure-actions.ts`, `components/structure/formulaire-action.tsx` (formulaire commun avec notification).
+- **Garde-fous** : une année ou un niveau qui a des classes, une classe qui a des élèves ne se suppriment pas ; les trimestres restent dans leur année et ne se chevauchent pas ; une section n'est acceptée que pour un niveau du lycée.
+- **Aucun coefficient n'est prérempli** : la direction saisit ceux de son barème.
+- Tous les nouveaux écrans sont en français et en arabe (195 clés).
+
+**Vérifié :**
+- `npm run typecheck`, `npm run lint`, `npm run i18n:verifier`, `npm run build`, `npm run base:verifier`.
+- `npm test` : 26 tests. 9 sur les règles pures ; 8 d'isolement (`tests/structure-isolement.test.ts`) qui créent deux établissements jetables dans la base de développement et vérifient que chaque fonction appelée au nom de l'un ignore ou refuse les années, niveaux, sections, classes, matières, enseignants et coefficients de l'autre, puis les suppriment.
+- Dans un vrai navigateur, 44 vérifications : parcours complet de la direction (trimestre qui chevauche refusé, année créée, en double refusée, supprimée ; matières courantes ; coefficients relus après rechargement et distincts par niveau et par section ; classe créée, en double refusée, section refusée hors lycée ; enseignant affecté, doublon refusé) ; les cinq autres rôles renvoyés vers leur espace ; super-admin (email déjà pris refusé, établissement créé, mot de passe provisoire affiché puis disparu) ; la nouvelle direction se connecte et reste bloquée sur son profil tant que le mot de passe est provisoire. Captures en arabe et sur téléphone, sans défilement horizontal ni erreur de console.
+- Après les essais, la base de développement est revenue à son état de départ (École Démo, une année, la classe 7 B 1, six comptes).
+
+**Non fait, reporté :**
+- Renommer une classe ou une matière, changer le niveau d'une classe : aujourd'hui il faut supprimer et recréer (possible tant que la classe n'a pas d'élèves). À ajouter à l'étape 5.
+- Trimestres : seules les dates se règlent ; pas d'ajout ni de retrait (semestres).
+- Super-admin : pas de modification ni de suppression d'un établissement, pas de second compte de direction ni de réinitialisation de son mot de passe. À faire avec la gestion des comptes (étape 5).
+- Supprimer une matière efface ses coefficients et ses affectations, après une confirmation. Il faudra l'interdire dès qu'une matière aura des notes (étape 8).
+- En arabe, les matières restent triées sur leur nom français.
+- Les 16 matières courantes et leurs noms arabes sont à valider par un établissement, comme les niveaux et les sections.
+- Politiques RLS par établissement : toujours reportées (étapes 6 à 8).
+
+**À savoir :** `npm test` écrit dans la base de `DATABASE_URL` (deux établissements temporaires, supprimés à la fin). Sans `DATABASE_URL`, les tests d'isolement sont sautés. La page de connexion tire un décor au sort ; le décor « lampe » cache le formulaire tant que la lampe est éteinte, `/connexion?decor=foret` le force pour un test automatique.
+
 ## En cours
 
-**Aucune étape n'est à moitié faite dans le code.** L'arbre de travail est propre ; le dernier commit compile, passe les tests et le lint.
+**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint.
 
-La seule étape ouverte est l'étape 3 (traduction), volontairement partielle : son socle est terminé et fonctionne ; les pages restantes sont listées en section 4 et seront traduites au fil des étapes 4 et 5.
+La seule étape ouverte est l'étape 3 (traduction), volontairement partielle : les pages restantes sont listées en section 4 et seront traduites au fil de l'étape 5.
 
-**Prochaine étape à démarrer : l'étape 4**, structure de l'établissement. Premiers fichiers à créer : `lib/structure.ts` (années, périodes, niveaux, classes, matières, filtrés par établissement), puis `app/(espace)/direction/etablissement/page.tsx` et `app/(espace)/admin/etablissements/page.tsx`. Rien n'est commencé.
+**Prochaine étape à démarrer : l'étape 5**, comptes et rôles. La direction crée et importe les comptes (enseignants, vie scolaire, élèves, parents), lie les parents aux élèves, suspend un compte et réinitialise un mot de passe ; le super-admin gère les comptes de direction ; un établissement de démonstration en lecture seule est recréé. Référence : `_reserve/gestion-nadtech/` (import CSV/Excel, gestion des élèves). Premier fichier à créer : `lib/comptes.ts`, sur le modèle de `lib/structure.ts`. Rien n'est commencé.
 
 ## 5. Reste à faire (phase 1)
 
 | # | Étape | Bloquée par |
 |---|---|---|
 | 0 | Dépôt GitHub `cartabo`, projet Vercel | Action de Nader (section 7) |
-| 3 | Fin de la traduction (voir section 4) | Rien ; au fil des étapes 4 et 5 |
-| 4 | Structure de l'établissement, espace super-admin | Rien : peut démarrer |
-| 5 | Comptes, import, lien parent ↔ élève, démonstration | Étape 4 |
+| 3 | Fin de la traduction (voir section 4) | Rien ; au fil de l'étape 5 |
+| 5 | Comptes, import, lien parent ↔ élève, démonstration | Rien : peut démarrer |
 | 6 | Absences et retards | Étape 5 |
 | 7 | Cahier de textes | Étape 5 |
 | 8 | Notes et bulletins | Étape 5 + bulletins tunisiens réels |
@@ -122,7 +151,7 @@ La seule étape ouverte est l'étape 3 (traduction), volontairement partielle : 
 | 1 | Nettoyage et identité Cartabo | ✅ Fait |
 | 2 | Socle (schéma, rôles, accès) | ✅ Fait |
 | 3 | Arabe et français | ⚠️ Partiel (socle fait, traduction à finir) |
-| 4 | Structure de l'établissement | ❌ À faire |
+| 4 | Structure de l'établissement | ✅ Fait |
 | 5 | Comptes et rôles | ❌ À faire |
 | 6 | Absences et retards | ❌ À faire |
 | 7 | Cahier de textes | ❌ À faire |
