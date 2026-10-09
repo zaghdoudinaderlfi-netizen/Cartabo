@@ -128,3 +128,23 @@ L'étape 8 est volontairement la dernière : elle dépend des bulletins réels �
 3. **Projet Vercel** : à créer plus tard, au premier déploiement.
 4. **Bulletins réels anonymisés**, un par cycle si possible, ou les barèmes officiels de coefficients.
 5. **École pilote** : en as-tu une, et quel cycle ?
+
+## 9. Offres commerciales (décidé par Nader le 9 octobre 2026)
+
+Nader reste le seul super-admin. Il ouvre lui-même chaque espace client ; il n'y a pas d'inscription libre.
+
+| Formule | Client | Contenu | Qui crée les comptes |
+|---|---|---|---|
+| **École — gestion** | École privée | Structure, comptes, absences, cahier de textes, notes, bulletins, espace parent | La direction de l'école |
+| **École — gestion + outils avancés** | École privée | La gestion, plus les outils d'enseignement pour ses professeurs (cours interactifs, classe en direct, tableau blanc, groupes, outils par matière) | La direction de l'école |
+| **Prof particulier** | Professeur de cours particuliers (dont Nader lui-même) | Gestion de ses cours : ses groupes, ses élèves, cahier, notes, présence, et les outils d'enseignement | Le professeur lui-même |
+
+Les packs de cours interactifs se vendent en plus, aux professeurs des trois formules.
+
+Ce que cela demande dans le code :
+
+1. **Formule de l'établissement**, choisie par le super-admin à la création et modifiable : elle ouvre ou ferme les menus d'outils avancés.
+2. **Espace « prof particulier »** : un établissement d'une seule personne, où le même compte gère (classes, élèves, parents) et enseigne (appel, cahier, notes). Aujourd'hui un compte n'a qu'un rôle : c'est le changement le plus délicat, il touche `lib/acces.ts` et le routage par rôle.
+3. **Lien d'invitation** d'un élève dans un groupe, pour le prof particulier.
+4. **Outils avancés** : réactivation de l'espace cours (`_reserve/`), puis classe en direct avec un service de visioconférence et un tableau blanc intégrés, non développés en interne.
+5. **Paiement** : à la main au départ ; en ligne plus tard.
