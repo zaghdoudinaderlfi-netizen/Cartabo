@@ -1,4 +1,4 @@
-# ÉTAT DES LIEUX — Cartabo (9 octobre 2026)
+# ÉTAT DES LIEUX — Cartabo (10 octobre 2026, fin de séance)
 
 > L'espace du super-admin s'appelle maintenant `/plateforme` : les sections anciennes qui citent `/admin` décrivent le même espace.
 
@@ -511,7 +511,30 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
-**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint. **Tout est poussé sur GitHub et déployé** (9 octobre 2026 au soir ; un `git push` ne redéploie rien, il faut `vercel deploy --prod`).
+**Aucune étape n'est à moitié faite dans le code.** **Tout est poussé sur GitHub et déployé** (dernier commit de code : `f149872`, déployé le 10 octobre 2026 vers 0 h 30, heure de Tunis ; un `git push` ne redéploie rien, il faut `vercel deploy --prod`).
+
+**POINT DE REPRISE — séance du 9 au 10 octobre 2026, arrêtée par Nader (« à demain »)**
+
+Fait pendant cette séance, dans l'ordre (dix commits, de `ac4c5df` à `f149872`) :
+1. fin de la traduction (outils d'aide, avatar, agenda, session partagée) ;
+2. clé Resend remplacée, variables posées sur Vercel, premier déploiement du chantier « vente », essais en ligne, correction du jeton de session ;
+3. identité visuelle, étape 2 (charte en thème clair unique, polices, logo, connexion simplifiée) ;
+4. accueil de la connexion en « choix de l'espace », sur le modèle de Pronote ;
+5. tableau de bord de l'enseignant en blocs et classe à distance (lien de visio), réservée à la formule « gestion + outils avancés » ;
+6. identité visuelle, étape 3 (menu par sections, barre du bas sur téléphone, en-tête à l'établissement) et tableaux de bord en blocs des quatre autres rôles ;
+7. plan « outils par matière » validé, puis ses étapes 1 (tableau de bord par matière), 2 (logiciels et liens) et 3, première partie (tirage au sort et groupes).
+
+À reprendre, dans l'ordre du plan validé (`/home/codespace/.claude/plans/luminous-percolating-hippo.md`, résumé plus haut dans « Outils d'enseignement par matière ») :
+1. **Mains levées et présence en ligne** pendant un cours à distance (fin de l'étape 3). Question à trancher en commençant : comment un cours à distance « commence » et « finit » (bouton de l'enseignant, ou simple présence sur la page).
+2. **Quiz et flashcards** (étape 4).
+3. **Cours par matière et par chapitre**, avec fichiers (étape 5) ; apporte aussi les pièces jointes du cahier de textes. Les fichiers ne s'essaient qu'en ligne.
+4. **Casier, comptes rendus, suivi de l'oral** (étape 6).
+
+À vérifier en premier à la reprise :
+- relancer `npm test` en entier : la suite complète n'a pas été relancée après la correction de `tests/plateforme-acces.test.ts` ni après le tirage au sort (dernier résultat complet : 202 réussis, 1 échec, celui qui a été corrigé) ;
+- ce que Nader pense des écrans, qu'il n'a vus que par ce compte rendu : captures dans `docs/design/apres/`, ou `/demo` sur le site.
+
+Toujours en attente de Nader : domaine vérifié chez Resend (`EMAIL_EXPEDITEUR`), relecture de l'arabe, vrais bulletins tunisiens, juriste pour les pages légales, tarifs, « détails » à corriger sur le site.
 
 **Suite demandée par Nader le 9 octobre 2026 :** l'identité visuelle et les interfaces (prompt « Identité visuelle et interfaces de Cartabo », dossier `public/brand/`), à commencer par l'audit et `docs/design-cartabo.md`.
 
@@ -570,5 +593,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 | 7 | Cahier de textes | ✅ Fait (pièces jointes reportées) |
 | 8 | Notes et bulletins | ✅ Fait, règles réglables par l'établissement (moyenne annuelle et appréciations à faire) |
 | 9 | Vente, création d'établissement, accès | ✅ Fait, déployé et essayé en ligne (section 4 nonies) |
+| 10 | Identité visuelle | ⚠️ Étapes 1 à 3 faites et déployées ; restent les pages rôle par rôle, la fluidité, la vitesse |
+| 11 | Outils d'enseignement par matière (formule avancée) | ⚠️ Tableau de bord par matière, classe à distance, logiciels et liens, tirage au sort : faits et déployés ; mains levées, quiz, cours, casier : pas commencés |
 
 **À savoir pour les déploiements :** le build échoue parfois sur `An error occurred in next/font` (téléchargement des polices Google) ; c'est passager, il suffit de relancer. Un déploiement raté laisse en ligne la version précédente.
