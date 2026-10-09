@@ -1,6 +1,6 @@
 # ÉTAT DES LIEUX — Cartabo (9 octobre 2026)
 
-Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est encore poussé sur GitHub**, base de développement Supabase CARTABO configurée. Plan complet : `docs/cartabo-plan.md`.
+Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur GitHub le 9 octobre 2026** (dépôt privé `zaghdoudinaderlfi-netizen/Cartabo`), base de développement Supabase CARTABO configurée. Plan complet : `docs/cartabo-plan.md`.
 
 ---
 
@@ -243,7 +243,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 
 | # | Étape | Bloquée par |
 |---|---|---|
-| 0 | Dépôt GitHub `cartabo`, projet Vercel | Action de Nader (section 7) |
+| 0 | Projet Vercel | Au premier déploiement |
 | 3 | Fin de la traduction (voir sections 4 et 4 ter) | Rien |
 | 7 | Pièces jointes du cahier de textes | Clé secrète Supabase |
 | 8 | Moyennes et bulletins (la saisie des notes est faite) | Bulletins tunisiens réels |
@@ -260,7 +260,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 
 ## 7. Ce qu'il faut de Nader pour continuer
 
-1. **GitHub** (Nader veut le dépôt sur son compte) : créer un dépôt privé vide `cartabo` sur https://github.com/new, puis taper dans le terminal `! env -u GITHUB_TOKEN gh auth login -h github.com -p https -w -s repo`. Le code n'existe que dans ce Codespace.
+1. **GitHub** : fait. Pour pousser depuis ce Codespace (dont le jeton est limité au dépôt LFI) : `env -u GITHUB_TOKEN git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push`.
 2. **Clé secrète Supabase** (`sb_secret_…`) dans `.env` : pour les photos de profil et les pièces jointes du cahier de textes.
 3. **Décisions** : inscription libre par code de classe (retirée, à confirmer) ; graphie arabe de « Cartabo » ; relecture de l'arabe.
 4. **Bulletins tunisiens réels anonymisés** (un par cycle si possible) ou les barèmes officiels, pour finir l'étape 8. Il faut y lire : les coefficients par matière et par niveau (par section au lycée) ; les types de devoirs et leur poids dans la moyenne d'une matière ; le calcul de la moyenne annuelle ; les mentions et le rang ; la notation du primaire ; la mise en page, en arabe et en français.
@@ -271,7 +271,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 | # | Chantier | Statut |
 |---|----------|--------|
 | — | Cadrage et plan | ✅ Fait |
-| 0 | Dépôt, base, hébergement | ⚠️ Base faite ; dépôt GitHub et Vercel en attente |
+| 0 | Dépôt, base, hébergement | ⚠️ Base et dépôt GitHub faits ; Vercel en attente |
 | 1 | Nettoyage et identité Cartabo | ✅ Fait |
 | 2 | Socle (schéma, rôles, accès) | ✅ Fait |
 | 3 | Arabe et français | ⚠️ Partiel (socle fait, traduction à finir) |
