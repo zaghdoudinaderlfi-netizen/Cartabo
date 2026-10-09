@@ -147,6 +147,7 @@ model Etablissement {
   appels          Appel[]
   absences        Absence[]
   seances         Seance[]
+  ressources      Ressource[]
   travauxAFaire   TravailAFaire[]
   evaluations     Evaluation[]
   notes           Note[]
@@ -260,6 +261,7 @@ model Classe {
   appels        Appel[]
   seances       Seance[]
   evaluations   Evaluation[]
+  ressources    RessourceClasse[]
 
   createdAt DateTime @default(now())
 
@@ -282,6 +284,7 @@ model Matiere {
   appels        Appel[]
   seances       Seance[]
   evaluations   Evaluation[]
+  ressources    Ressource[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -592,8 +595,8 @@ model User {
   googleAgendaEmbed String?
 
   enseignements     Enseignement[]
-  enfants           LienParentEleve[]  @relation("LiensDuParent")
-  parents           LienParentEleve[]  @relation("LiensDeLEleve")
+  enfants           LienParentEleve[]   @relation("LiensDuParent")
+  parents           LienParentEleve[]   @relation("LiensDeLEleve")
   notifications     Notification[]
   tokensReinit      TokenReinitMdp[]
   pushSubscriptions PushSubscription[]
@@ -602,9 +605,10 @@ model User {
   seancesSaisies    Seance[]
   evaluationsCreees Evaluation[]
   notes             Note[]
-  absences          Absence[]          @relation("AbsencesDeLEleve")
-  justifications    Absence[]          @relation("JustificationsSaisies")
+  absences          Absence[]           @relation("AbsencesDeLEleve")
+  justifications    Absence[]           @relation("JustificationsSaisies")
   actionsPlateforme JournalPlateforme[]
+  ressources        Ressource[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -750,4 +754,44 @@ model LimiteAcces {
   expireA  DateTime
 
   @@index([expireA])
+}
+
+// ───────────────────────────────────────────────
+//  Outils d'enseignement par matière (formule « gestion + outils avancés »)
+// ───────────────────────────────────────────────
+
+// Logiciel ou lien utile proposé par un enseignant aux classes où il enseigne
+// la matière : un titre, une courte description, une adresse https.
+model Ressource {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  enseignant   User    @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  enseignantId String
+  matiere      Matiere @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId    String
+
+  titre       String
+  description String?
+  lien        String
+
+  classes RessourceClasse[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([etablissementId])
+  @@index([enseignantId, matiereId])
+}
+
+// Classes auxquelles une ressource est proposée.
+model RessourceClasse {
+  ressource   Ressource @relation(fields: [ressourceId], references: [id], onDelete: Cascade)
+  ressourceId String
+  classe      Classe    @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId    String
+
+  @@id([ressourceId, classeId])
+  @@index([classeId])
 }

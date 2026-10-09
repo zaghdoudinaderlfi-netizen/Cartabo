@@ -16,6 +16,7 @@ import {
   GraduationCap,
   House,
   Inbox,
+  Link2,
   ListChecks,
   LogOut,
   Menu,
@@ -62,7 +63,7 @@ const PASTILLES = {
   reglages: "bg-mod-reglages-fond text-mod-reglages",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
+type CleNav = "accueil" | "mesMatieres" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -71,6 +72,8 @@ type Entree = {
   module: keyof typeof PASTILLES;
   /** Aussi dans la barre du bas, sur téléphone (quatre au plus par rôle). */
   barre?: boolean;
+  /** Outil de la formule « gestion + outils avancés » : absent du menu des autres établissements. */
+  avance?: boolean;
 };
 type Section = { cle: CleSection; entrees: Entree[] };
 
@@ -150,7 +153,11 @@ const MENUS: Record<RoleCartabo, Section[]> = {
   ELEVE: [
     {
       cle: "journee",
-      entrees: [accueil("ELEVE"), { href: "/eleve/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true }],
+      entrees: [
+        accueil("ELEVE"),
+        { href: "/eleve/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
+        { href: "/eleve/ressources", cle: "ressources", icone: Link2, module: "cours", avance: true },
+      ],
     },
     {
       cle: "scolarite",
@@ -164,7 +171,11 @@ const MENUS: Record<RoleCartabo, Section[]> = {
   PARENT: [
     {
       cle: "suivi",
-      entrees: [accueil("PARENT"), { href: "/parent/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true }],
+      entrees: [
+        accueil("PARENT"),
+        { href: "/parent/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
+        { href: "/parent/ressources", cle: "ressources", icone: Link2, module: "cours", avance: true },
+      ],
     },
     {
       cle: "scolariteEnfants",
@@ -192,6 +203,7 @@ export function AppShell({
   role,
   user,
   etablissement,
+  outilsAvances = false,
   isDemo = false,
   notificationsNonLues,
   notificationsParType,
@@ -201,6 +213,8 @@ export function AppShell({
   user: ShellUser;
   /** Établissement du compte ; absent pour l'administration de la plateforme. */
   etablissement: ShellEtablissement | null;
+  /** Formule « gestion + outils avancés » : montre les entrées des outils d'enseignement. */
+  outilsAvances?: boolean;
   /** Compte de démonstration : il sort par une route API, les Server Actions lui sont refusées. */
   isDemo?: boolean;
   notificationsNonLues: number;
@@ -222,8 +236,9 @@ export function AppShell({
   }, [pathname]);
 
   const deconnexion = isDemo ? { action: "/api/demo/quitter", method: "post" as const } : { action: logout };
-  const sections = [...MENUS[role], MOI];
-  const barre = MENUS[role].flatMap((s) => s.entrees).filter((e) => e.barre).slice(0, 4);
+  const propres = MENUS[role].map((s) => ({ ...s, entrees: s.entrees.filter((e) => !e.avance || outilsAvances) }));
+  const sections = [...propres, MOI];
+  const barre = propres.flatMap((s) => s.entrees).filter((e) => e.barre).slice(0, 4);
   const accueilHref = accueilDuRole(role);
   const nomUtilisateur = formaterNomComplet(user);
   const nomEtablissement = etablissement ? (langue === "ar" && etablissement.nomAr) || etablissement.nom : null;

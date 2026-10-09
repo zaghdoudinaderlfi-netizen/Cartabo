@@ -4,6 +4,7 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { aujourdHui } from "../lib/absences-regles";
 
 // Session simulée : lib/acces.ts relit ensuite tout en base, comme en vrai.
 const session: { id: string | null } = { id: null };
@@ -23,7 +24,9 @@ describe.skipIf(!baseDisponible)("plateforme : console réservée, abonnement, j
   const ids = { admin: "", adminSuspendu: "", A: "", B: "", directionA: "", enseignantA: "", eleveA: "", parentA: "", vieScolaireA: "", directionB: "", eleveB: "", demande: "" };
   let motDePasseDirectionA = "";
 
-  const jourRelatif = (jours: number) => new Date(new Date(Date.now() + jours * 86_400_000).toISOString().slice(0, 10) + "T00:00:00.000Z");
+  // Le jour courant est celui de la Tunisie, comme dans lib/abonnement-regles.ts : avec le
+  // jour UTC, ce fichier échouait entre 23 h et minuit UTC (déjà le lendemain à Tunis).
+  const jourRelatif = (jours: number) => new Date(aujourdHui().getTime() + jours * 86_400_000);
   const etablissement = (nom: string, finDans: number | null) => ({
     nom,
     nomAr: null,

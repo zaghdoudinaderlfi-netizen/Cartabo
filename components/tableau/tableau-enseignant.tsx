@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BookOpenCheck, CalendarClock, Check, ChevronRight, GraduationCap, ListTodo, NotebookPen, Video, Wrench } from "lucide-react";
+import { BookOpenCheck, CalendarClock, Check, ChevronRight, GraduationCap, Link2, ListTodo, NotebookPen, Video, Wrench } from "lucide-react";
 import type { Acces } from "@/lib/acces";
 import { etablissementDe } from "@/lib/acces";
 import { formaterDate, isoler, nomLocalise } from "@/i18n/config";
@@ -27,7 +27,10 @@ export const adresseMatiere = (matiereId: string) => `/enseignant/matieres/${mat
  * Outils d'une matière, réservés à la formule « gestion + outils avancés ». Une
  * tuile par outil livré : la liste s'allonge à mesure qu'ils reviennent.
  */
-const OUTILS = [{ cle: "visio", ancre: "#visio", icone: Video, module: "cours" }] as const;
+const OUTILS = [
+  { cle: "visio", chemin: "#visio", icone: Video, module: "cours" },
+  { cle: "ressources", chemin: "/ressources", icone: Link2, module: "cahier" },
+] as const;
 
 function BlocClasses({ cours, jour, avecMatiere, t, langue, className = "" }: Contexte & { cours: Cours; jour: Date; avecMatiere: boolean; className?: string }) {
   const creneau = `date=${ISO(jour)}&heure=${heureDeCoursCourante()}`;
@@ -186,7 +189,7 @@ function BlocOutils({ matiereId, t, large = false }: { matiereId: string; t: T; 
       <ul className={`grid gap-2 ${large ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
         {OUTILS.map((o) => (
           <li key={o.cle}>
-            <Link href={`${adresseMatiere(matiereId)}${o.ancre}`} className="flex h-full items-center gap-3 rounded-lg border border-space-border p-3 transition-colors hover:border-vert/50 hover:bg-sauge/40">
+            <Link href={`${adresseMatiere(matiereId)}${o.chemin}`} className="flex h-full items-center gap-3 rounded-lg border border-space-border p-3 transition-colors hover:border-vert/50 hover:bg-sauge/40">
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${PASTILLES[o.module]}`}>
                 <o.icone className="h-5 w-5" strokeWidth={1.75} aria-hidden />
               </span>

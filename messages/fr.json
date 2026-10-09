@@ -173,7 +173,8 @@
       "plateforme": "Plateforme",
       "moi": "Moi"
     },
-    "mesMatieres": "Mes matières"
+    "mesMatieres": "Mes matières",
+    "ressources": "Ressources"
   },
   "notifications": {
     "titre": "Notifications",
@@ -1765,8 +1766,53 @@
         "visio": {
           "titre": "Classe à distance",
           "texte": "La salle de visioconférence de chaque classe."
+        },
+        "ressources": {
+          "titre": "Logiciels et liens",
+          "texte": "Ce que vous proposez à vos classes."
         }
       }
+    }
+  },
+  "ressources": {
+    "titre": "Logiciels et liens",
+    "titreEleve": "Ressources",
+    "intro": "Les logiciels, sites et documents en ligne que vous proposez à vos classes pour cette matière. Les élèves de ces classes et leurs parents les trouvent dans « Ressources ».",
+    "introEleve": "Les logiciels et les liens proposés par vos enseignants, matière par matière.",
+    "introParent": "Les logiciels et les liens proposés par les enseignants de vos enfants.",
+    "ajouter": "Ajouter une ressource",
+    "champTitre": "Titre",
+    "champDescription": "Description (facultative)",
+    "champLien": "Adresse (https://…)",
+    "classes": "Classes concernées",
+    "classesAide": "Sans rien cocher, la ressource est proposée à toutes vos classes de la matière.",
+    "enregistrer": "Enregistrer",
+    "modifier": "Modifier",
+    "supprimer": "Supprimer",
+    "supprimerConfirmer": "Supprimer « {titre} » ?",
+    "ouvrir": "Ouvrir",
+    "vide": "Vous n'avez encore proposé aucune ressource pour cette matière.",
+    "videEleve": "Aucune ressource n'est proposée pour l'instant.",
+    "par": "proposé par {nom}",
+    "pour": "Pour : {classes}",
+    "externe": "Chaque lien s'ouvre sur un site extérieur à Cartabo.",
+    "ajoutee": "Ressource ajoutée.",
+    "modifiee": "Ressource modifiée.",
+    "supprimee": "Ressource supprimée.",
+    "retour": "Retour à la matière",
+    "erreurs": {
+      "acces": "Vous n'avez pas le droit de faire cela.",
+      "formulaire": "Formulaire incomplet.",
+      "formule": "Les ressources par matière font partie de la formule « gestion + outils avancés ».",
+      "introuvable": "Cette ressource est introuvable.",
+      "titreObligatoire": "Donnez un titre à la ressource.",
+      "titreTropLong": "Ce titre est trop long.",
+      "descriptionTropLongue": "Cette description est trop longue.",
+      "lienObligatoire": "Indiquez l'adresse de la ressource.",
+      "lienInvalide": "L'adresse doit être complète et commencer par https://",
+      "lienTropLong": "Cette adresse est trop longue.",
+      "classeInconnue": "Une des classes cochées n'est pas une de vos classes pour cette matière.",
+      "trop": "Vous avez atteint le nombre maximal de ressources pour cette matière."
     }
   }
 }

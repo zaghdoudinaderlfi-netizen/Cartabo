@@ -48,6 +48,13 @@ const ELEVES = [
   ["Ferchichi", "Yasmine", "الفرشيشي", "ياسمين"],
 ] as const;
 
+// Ressources de démonstration : sites publics et gratuits, par matière ; « classes » = rangs dans la liste des classes.
+const RESSOURCES_DEMO = [
+  { matiere: "MATHS", titre: "GeoGebra", description: "Tracer des figures et des courbes, en ligne, sans rien installer.", lien: "https://www.geogebra.org/classic", classes: [0, 1, 2] },
+  { matiere: "MATHS", titre: "Khan Academy — Mathématiques", description: "Leçons en vidéo et exercices corrigés.", lien: "https://fr.khanacademy.org/math", classes: [0, 1] },
+  { matiere: "INFORMATIQUE", titre: "Scratch", description: "Programmer en assemblant des blocs.", lien: "https://scratch.mit.edu/", classes: [0] },
+] as const;
+
 async function main() {
   const existant = await prisma.etablissement.findUnique({ where: { id: etablissementId }, select: { estDemo: true } });
   if (existant && !existant.estDemo) throw new Error("L'identifiant de démonstration désigne un vrai établissement : arrêt.");
@@ -290,6 +297,23 @@ async function main() {
   // et le parent y voient un bulletin publié.
   const trimestreEnCours = periodeDeLaDate(jour(0), periodes);
   if (trimestreEnCours) await prisma.periode.update({ where: { id: trimestreEnCours.id }, data: { cloturee: true } });
+
+  // Logiciels et liens par matière (outils avancés) : ce que l'enseignante propose à ses classes.
+  const idsDesClasses: string[] = classes.map((c) => c.id);
+  const nomsDesClasses = (rangs: readonly number[]) => rangs.map((i) => idsDesClasses[i]);
+  for (const r of RESSOURCES_DEMO) {
+    await prisma.ressource.create({
+      data: {
+        etablissementId,
+        enseignantId: ids.ENSEIGNANT,
+        matiereId: matiere(r.matiere),
+        titre: r.titre,
+        description: r.description,
+        lien: r.lien,
+        classes: { create: nomsDesClasses(r.classes).map((classeId) => ({ classeId })) },
+      },
+    });
+  }
 
   const comptes = await prisma.user.count({ where: { etablissementId } });
   console.log(`Établissement de démonstration recréé : ${classes.length} classes, ${matieres.length} matières, ${comptes} comptes.`);
