@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { isoler, nomLocalise } from "@/i18n/config";
+import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { exigerConnexion } from "@/lib/acces";
 import { prisma } from "@/lib/prisma";
 import { configAvatarUtilisateur } from "@/lib/avatar";
@@ -16,19 +18,19 @@ export default async function ProfilPage() {
   const acces = await exigerConnexion();
   const isDemo = acces.isDemo;
   const estEleve = acces.role === "ELEVE";
-  const tr = await getTranslations("roles");
+  const [tr, t, langue] = await Promise.all([getTranslations("roles"), getTranslations("profil"), getLocale()]);
 
   const user = await prisma.user.findUnique({
     where: { id: acces.id },
     include: {
-      etablissement: { select: { nom: true } },
-      classe: { include: { niveau: { select: { nom: true } }, anneeScolaire: { select: { libelle: true } } } },
+      etablissement: { select: { nom: true, nomAr: true } },
+      classe: { include: { niveau: { select: { nom: true, nomAr: true } }, anneeScolaire: { select: { libelle: true } } } },
     },
   });
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <h1 className="page-title animate-fade-in-up">Profil</h1>
+      <h1 className="page-title animate-fade-in-up">{t("titre")}</h1>
 
       {/* Carte identité */}
       <section className="card animate-fade-in-up flex flex-col gap-4 p-6">
@@ -36,26 +38,26 @@ export default async function ProfilPage() {
           {user && <AvatarDisplay user={user} neutre={!estEleve} taille="xl" />}
           <div>
             <p className="text-lg font-semibold text-ink-primary">
-              {[user?.prenom, user?.nom].filter(Boolean).join(" ")}
+              {user && nomCompletLocalise(langue, user)}
             </p>
             <p className="text-sm text-ink-secondary">
-              {user?.email ?? (user?.identifiant ? `identifiant : ${user.identifiant}` : "")}
+              {user?.email ? <span dir="ltr">{user.email}</span> : user?.identifiant ? t("identifiant", { id: user.identifiant }) : ""}
             </p>
           </div>
         </div>
 
         <dl className="grid grid-cols-1 gap-4 border-t border-space-border pt-4 sm:grid-cols-3">
           <div>
-            <dt className="eyebrow mb-1">Rôle</dt>
+            <dt className="eyebrow mb-1">{t("role")}</dt>
             <dd className="text-sm text-ink-primary">
-              {[tr(acces.role), user?.etablissement?.nom].filter(Boolean).join(" · ")}
+              {[tr(acces.role), user?.etablissement && nomLocalise(langue, user.etablissement)].filter(Boolean).join(" · ")}
             </dd>
           </div>
           {user?.classe && (
             <div className="sm:col-span-2">
-              <dt className="eyebrow mb-1">Classe</dt>
+              <dt className="eyebrow mb-1">{t("classe")}</dt>
               <dd className="text-sm text-ink-primary">
-                {user.classe.nom} · {user.classe.niveau.nom} · {user.classe.anneeScolaire.libelle}
+                {isoler(user.classe.nom)} · {nomLocalise(langue, user.classe.niveau)} · <span dir="ltr">{user.classe.anneeScolaire.libelle}</span>
               </dd>
             </div>
           )}
@@ -64,59 +66,44 @@ export default async function ProfilPage() {
 
       {isDemo && (
         <p className="card animate-fade-in-up p-4 text-sm text-ink-secondary">
-          Ceci est une démonstration — connecte-toi avec ton compte pour modifier ton profil. Les
-          champs ci-dessous sont désactivés.
+          {t("demo")}
         </p>
       )}
 
       <fieldset disabled={isDemo} className="contents">
       {estEleve ? (
         <section className="card animate-fade-in-up p-6 [animation-delay:60ms]">
-          <h2 className="section-title mb-1">Avatar</h2>
-          <p className="mb-4 text-sm text-ink-secondary">
-            Personnalise ton avatar : il s&apos;affiche dans le menu et partout sur la plateforme.
-          </p>
+          <h2 className="section-title mb-1">{t("avatar.titre")}</h2>
+          <p className="mb-4 text-sm text-ink-secondary">{t("avatar.intro")}</p>
           {user && <AvatarBuilder seed={user.id} configInitiale={configAvatarUtilisateur(user)} />}
         </section>
       ) : (
         <section className="card animate-fade-in-up p-6 [animation-delay:60ms]">
-          <h2 className="section-title mb-1">Photo de profil</h2>
-          <p className="mb-4 text-sm text-ink-secondary">
-            Importez une photo à la place de l&apos;avatar par défaut.
-          </p>
+          <h2 className="section-title mb-1">{t("photo.titre")}</h2>
+          <p className="mb-4 text-sm text-ink-secondary">{t("photo.intro")}</p>
           <PhotoAvatarForm action={modifierPhotoAvatarAction} photoActuelle={user?.avatarPhotoUrl ?? null} />
         </section>
       )}
 
       {/* Prénom et nom */}
       <section className="card animate-fade-in-up p-6 [animation-delay:120ms]">
-        <h2 className="section-title mb-1">Prénom et nom</h2>
-        <p className="mb-4 text-sm text-ink-secondary">
-          Ces informations apparaissent partout sur la plateforme.
-        </p>
+        <h2 className="section-title mb-1">{t("identite.titre")}</h2>
+        <p className="mb-4 text-sm text-ink-secondary">{t("identite.intro")}</p>
         <ProfilForm nom={user?.nom ?? ""} prenom={user?.prenom ?? ""} />
       </section>
 
       {/* Adresse email */}
       <section className="card animate-fade-in-up p-6 [animation-delay:180ms]">
-        <h2 className="section-title mb-1">Adresse email</h2>
-        <p className="mb-4 text-sm text-ink-secondary">
-          {user?.identifiant
-            ? "Ajoute une adresse email pour pouvoir réinitialiser ton mot de passe toi-même si tu l'oublies."
-            : "Ton adresse email sert à te connecter, et d'identifiant si tu dois réinitialiser ton mot de passe."}
-        </p>
+        <h2 className="section-title mb-1">{t("email.titre")}</h2>
+        <p className="mb-4 text-sm text-ink-secondary">{t(user?.identifiant ? "email.introAjout" : "email.introConnexion")}</p>
         <EmailForm emailActuel={user?.email ?? ""} action={modifierEmailAction} />
       </section>
 
       {/* Date de naissance : sert à la réinitialisation en libre-service des élèves */}
       {estEleve && (
         <section className="card animate-fade-in-up p-6 [animation-delay:210ms]">
-          <h2 className="section-title mb-1">Date de naissance</h2>
-          <p className="mb-4 text-sm text-ink-secondary">
-            {user?.dateNaissance
-              ? "Sert à vérifier ton identité si tu oublies ton mot de passe."
-              : "Pas encore renseignée : sans elle, tu ne pourras pas réinitialiser ton mot de passe toi-même si tu l'oublies (ton établissement restera ton seul recours)."}
-          </p>
+          <h2 className="section-title mb-1">{t("naissance.titre")}</h2>
+          <p className="mb-4 text-sm text-ink-secondary">{t(user?.dateNaissance ? "naissance.introOk" : "naissance.introVide")}</p>
           <DateNaissanceForm
             dateNaissance={user?.dateNaissance ? user.dateNaissance.toISOString().slice(0, 10) : ""}
           />
@@ -125,10 +112,8 @@ export default async function ProfilPage() {
 
       {/* Confort de lecture */}
       <section className="card animate-fade-in-up p-6 [animation-delay:225ms]">
-        <h2 className="section-title mb-1">Confort de lecture</h2>
-        <p className="mb-4 text-sm text-ink-secondary">
-          Réglages d&apos;affichage appliqués automatiquement partout sur la plateforme.
-        </p>
+        <h2 className="section-title mb-1">{t("confort.titre")}</h2>
+        <p className="mb-4 text-sm text-ink-secondary">{t("confort.intro")}</p>
         {user && (
           <ConfortLectureForm
             prefs={{
@@ -143,11 +128,9 @@ export default async function ProfilPage() {
 
       {/* Changer le mot de passe */}
       <section id="securite" className="card animate-fade-in-up p-6 [animation-delay:240ms]">
-        <h2 className="section-title mb-1">Mot de passe</h2>
+        <h2 className="section-title mb-1">{t("mdp.titre")}</h2>
         {!user?.doitChangerMdp && (
-          <p className="mb-4 text-sm text-ink-secondary">
-            Confirme ton mot de passe actuel avant d&apos;en définir un nouveau.
-          </p>
+          <p className="mb-4 text-sm text-ink-secondary">{t("mdp.intro")}</p>
         )}
         <ChangerMdpForm action={changerMdpAction} forcé={user?.doitChangerMdp ?? false} />
       </section>

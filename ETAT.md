@@ -255,7 +255,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Adresse de contact des pages légales : encore `nader.zaghdoudi@lfisousse.com` (adresse du lycée). À remplacer par une adresse propre à Cartabo, dans `lib/editeur.ts`.
 - Clés VAPID pour les notifications push.
 - Pièces jointes du cahier de textes : la clé secrète du `.env` local n'est pas valide (celle de Vercel l'est).
-- Fin de la traduction : profil, pense-bête, « mot de passe oublié », fenêtres d'installation. Graphie « كرتابو » à appliquer dans les textes arabes.
+- Fin de la traduction : **profil et pense-bête faits le 9 octobre 2026** (630 clés ; français passé au vouvoiement ; graphie « كرتابو » appliquée dans tous les textes arabes, le logo reste en lettres latines ; vérifié sur le site en ligne, 12 vérifications). **Restent en français seulement :** « mot de passe oublié » (page, assistant, messages de `lib/reinitialisation-mdp.ts`), fenêtres d'installation et de notifications push, bascule de thème, outils d'accessibilité, constructeur d'avatar, agenda Google.
 - Moyennes et bulletin réglables par la direction.
 
 ## Mise en ligne

@@ -22,20 +22,20 @@ export function nomCompletLocalise(langue: string, compte: NomsDUnCompte): strin
  * plausibilité (pas dans le futur, pas absurde). Utilisé à l'inscription et
  * quand un élève complète sa date de naissance depuis son profil.
  */
-export function parserDateNaissance(valeur: string): { date: Date } | { erreur: string } {
+export function parserDateNaissance(valeur: string): { date: Date } | { erreur: "naissanceInvalide" | "naissanceFuture" } {
   const date = new Date(`${valeur}T00:00:00.000Z`);
   if (Number.isNaN(date.getTime())) {
-    return { erreur: "Date de naissance invalide." };
+    return { erreur: "naissanceInvalide" };
   }
 
   const maintenant = new Date();
   if (date > maintenant) {
-    return { erreur: "La date de naissance ne peut pas être dans le futur." };
+    return { erreur: "naissanceFuture" };
   }
 
   const ageEnAnnees = (maintenant.getTime() - date.getTime()) / (365.25 * 24 * 3600 * 1000);
   if (ageEnAnnees > 100) {
-    return { erreur: "Date de naissance invalide." };
+    return { erreur: "naissanceInvalide" };
   }
 
   return { date };

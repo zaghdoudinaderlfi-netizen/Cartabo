@@ -8,7 +8,12 @@ import { randomUUID } from "crypto";
 import { supabaseAdmin, assurerBucketPublic, BUCKET_AVATARS_PHOTOS, StockageIndisponible } from "./supabase";
 import { nomFichierSur } from "./fichiers";
 
-export class AvatarPhotoError extends Error {}
+/** Le message est un code d'erreur, traduit par l'action (messages « profil.erreurs »). */
+export class AvatarPhotoError extends Error {
+  constructor(public readonly code: "photoTaille" | "photoFormat" | "photoIndisponible" | "photoEchec") {
+    super(code);
+  }
+}
 
 const TAILLE_MAX_PHOTO = 5 * 1024 * 1024; // 5 Mo
 const EXTENSIONS_PHOTO = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
@@ -16,19 +21,19 @@ const EXTENSIONS_PHOTO = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
 /** Upload la photo et renvoie son URL publique complète (à stocker telle quelle). */
 export async function televerserPhotoAvatar(userId: string, fichier: File): Promise<string> {
   if (fichier.size > TAILLE_MAX_PHOTO) {
-    throw new AvatarPhotoError("La photo dépasse la taille maximale autorisée (5 Mo).");
+    throw new AvatarPhotoError("photoTaille");
   }
 
   const ext = fichier.name.split(".").pop()?.toLowerCase() ?? "";
   if (!EXTENSIONS_PHOTO.has(ext)) {
-    throw new AvatarPhotoError("Format d'image non supporté. Utilise PNG, JPG, GIF ou WebP.");
+    throw new AvatarPhotoError("photoFormat");
   }
 
   try {
     await assurerBucketPublic(BUCKET_AVATARS_PHOTOS);
   } catch (erreur) {
     if (erreur instanceof StockageIndisponible) {
-      throw new AvatarPhotoError("L'envoi de photos n'est pas encore disponible.");
+      throw new AvatarPhotoError("photoIndisponible");
     }
     throw erreur;
   }
@@ -40,7 +45,7 @@ export async function televerserPhotoAvatar(userId: string, fichier: File): Prom
     contentType: fichier.type || "image/png",
     upsert: false,
   });
-  if (error) throw new AvatarPhotoError("Échec de l'envoi de la photo.");
+  if (error) throw new AvatarPhotoError("photoEchec");
 
   const { data } = supabaseAdmin().storage.from(BUCKET_AVATARS_PHOTOS).getPublicUrl(chemin);
   return data.publicUrl;

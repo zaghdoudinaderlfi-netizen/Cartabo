@@ -1,34 +1,20 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { Switch } from "@/components/ui/switch";
 import { modifierConfortLectureAction } from "./actions";
 import type { PrefsConfortLecture } from "@/lib/confort-lecture";
 
-const REGLAGES: { champ: keyof PrefsConfortLecture; label: string; description: string }[] = [
-  {
-    champ: "confortPoliceAdaptee",
-    label: "Police adaptée",
-    description: "Des lettres plus espacées et plus faciles à distinguer (b/d, p/q).",
-  },
-  {
-    champ: "confortInterlignage",
-    label: "Interlignage augmenté",
-    description: "Plus d'espace entre les lignes de texte des cours.",
-  },
-  {
-    champ: "confortFondTeinte",
-    label: "Fond teinté",
-    description: "Un fond crème à la place du blanc pur, moins agressif pour les yeux.",
-  },
-  {
-    champ: "confortAnimationsReduites",
-    label: "Réduire les animations",
-    description: "Désactive les transitions et animations non essentielles, partout sur la plateforme.",
-  },
+const REGLAGES: (keyof PrefsConfortLecture)[] = [
+  "confortPoliceAdaptee",
+  "confortInterlignage",
+  "confortFondTeinte",
+  "confortAnimationsReduites",
 ];
 
 export function ConfortLectureForm({ prefs }: { prefs: PrefsConfortLecture }) {
+  const t = useTranslations("profil.confort.reglages");
   const [valeurs, setValeurs] = useState(prefs);
   const [isPending, startTransition] = useTransition();
 
@@ -43,17 +29,17 @@ export function ConfortLectureForm({ prefs }: { prefs: PrefsConfortLecture }) {
 
   return (
     <ul className="flex flex-col divide-y divide-space-border">
-      {REGLAGES.map(({ champ, label, description }) => (
+      {REGLAGES.map((champ) => (
         <li key={champ} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
           <div>
-            <p className="text-sm font-medium text-ink-primary">{label}</p>
-            <p className="text-xs text-ink-secondary">{description}</p>
+            <p className="text-sm font-medium text-ink-primary">{t(`${champ}.label`)}</p>
+            <p className="text-xs text-ink-secondary">{t(`${champ}.description`)}</p>
           </div>
           <Switch
             checked={valeurs[champ]}
             onChange={() => basculer(champ)}
             disabled={isPending}
-            label={label}
+            label={t(`${champ}.label`)}
           />
         </li>
       ))}

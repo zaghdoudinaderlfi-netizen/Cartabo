@@ -14,18 +14,19 @@ export async function modifierProfilAction(
   _prevState: string | undefined,
   formData: FormData
 ): Promise<string | undefined> {
+  const t = await getTranslations("profil.erreurs");
   const acces = await autoriserEcriture();
-  if (!acces) return "Accès refusé.";
+  if (!acces) return t("acces");
 
   const nom = formData.get("nom");
   const prenom = formData.get("prenom");
 
   if (typeof nom !== "string" || typeof prenom !== "string") {
-    return "Formulaire invalide.";
+    return t("formulaire");
   }
 
   if (!nom.trim()) {
-    return "Le nom est obligatoire.";
+    return t("nomObligatoire");
   }
 
   await prisma.user.update({
@@ -34,23 +35,24 @@ export async function modifierProfilAction(
   });
 
   revalidatePath("/profil");
-  return "Profil mis à jour.";
+  return "ok";
 }
 
 export async function modifierDateNaissanceAction(
   _prevState: string | undefined,
   formData: FormData
 ): Promise<string | undefined> {
+  const t = await getTranslations("profil.erreurs");
   const acces = await autoriserEcriture();
-  if (!acces) return "Accès refusé.";
+  if (!acces) return t("acces");
 
   const dateNaissance = formData.get("dateNaissance");
   if (typeof dateNaissance !== "string" || !dateNaissance) {
-    return "Date de naissance invalide.";
+    return t("naissanceInvalide");
   }
 
   const resultat = parserDateNaissance(dateNaissance);
-  if ("erreur" in resultat) return resultat.erreur;
+  if ("erreur" in resultat) return t(resultat.erreur);
 
   await prisma.user.update({
     where: { id: acces.id },
@@ -58,7 +60,7 @@ export async function modifierDateNaissanceAction(
   });
 
   revalidatePath("/profil");
-  return "Date de naissance mise à jour.";
+  return "ok";
 }
 
 export async function changerMdpAction(
@@ -116,22 +118,23 @@ export async function modifierEmailAction(
   _prev: string | undefined,
   formData: FormData,
 ): Promise<string | undefined> {
+  const t = await getTranslations("profil.erreurs");
   const acces = await autoriserEcriture();
-  if (!acces) return "Accès refusé.";
+  if (!acces) return t("acces");
 
   const email = formData.get("email");
-  if (typeof email !== "string") return "Formulaire invalide.";
+  if (typeof email !== "string") return t("formulaire");
 
   const emailNettoye = email.trim().toLowerCase();
   if (emailNettoye && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNettoye)) {
-    return "Adresse email invalide.";
+    return t("emailInvalide");
   }
 
   if (emailNettoye) {
     const existant = await prisma.user.findFirst({
       where: { email: emailNettoye, NOT: { id: acces.id } },
     });
-    if (existant) return "Cette adresse email est déjà utilisée par un autre compte.";
+    if (existant) return t("emailUtilise");
   }
 
   await prisma.user.update({
@@ -148,11 +151,12 @@ export async function enregistrerAvatarAction(
   style: string,
   options: Record<string, string>
 ): Promise<string> {
+  const t = await getTranslations("profil.erreurs");
   const acces = await autoriserEcriture();
-  if (!acces) return "Accès refusé.";
+  if (!acces) return t("acces");
 
   if (!estStyleAvatar(style)) {
-    return "Style d'avatar invalide.";
+    return t("avatarInvalide");
   }
 
   // On ne garde que les options connues, avec une valeur autorisée pour
@@ -210,8 +214,9 @@ export async function modifierPhotoAvatarAction(
   _prevState: string | undefined,
   formData: FormData
 ): Promise<string | undefined> {
+  const t = await getTranslations("profil.erreurs");
   const acces = await autoriserEcriture("SUPER_ADMIN", "DIRECTION", "VIE_SCOLAIRE", "ENSEIGNANT", "PARENT");
-  if (!acces) return "Accès refusé.";
+  if (!acces) return t("acces");
 
   const utilisateur = await prisma.user.findUnique({
     where: { id: acces.id },
@@ -228,14 +233,14 @@ export async function modifierPhotoAvatarAction(
 
   const fichier = formData.get("photo");
   if (!(fichier instanceof File) || fichier.size === 0) {
-    return "Choisis une photo.";
+    return t("photoChoisir");
   }
 
   let avatarPhotoUrl: string;
   try {
     avatarPhotoUrl = await televerserPhotoAvatar(acces.id, fichier);
   } catch (err) {
-    if (err instanceof AvatarPhotoError) return err.message;
+    if (err instanceof AvatarPhotoError) return t(err.code);
     throw err;
   }
 

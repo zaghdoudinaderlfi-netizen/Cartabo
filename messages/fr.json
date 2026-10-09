@@ -741,5 +741,126 @@
         }
       }
     }
+  },
+  "profil": {
+    "titre": "Profil",
+    "identifiant": "identifiant : {id}",
+    "role": "Rôle",
+    "classe": "Classe",
+    "demo": "Ceci est une démonstration : les champs ci-dessous sont désactivés. Connectez-vous avec votre compte pour modifier votre profil.",
+    "enregistrer": "Enregistrer",
+    "envoi": "Enregistrement…",
+    "avatar": {
+      "titre": "Avatar",
+      "intro": "Personnalisez votre avatar : il s'affiche dans le menu et partout sur la plateforme."
+    },
+    "photo": {
+      "titre": "Photo de profil",
+      "intro": "Importez une photo à la place de l'avatar par défaut.",
+      "alt": "Photo de profil",
+      "aucune": "Aucune",
+      "importer": "Importer",
+      "envoi": "Envoi…",
+      "revenir": "Revenir à l'avatar dessiné",
+      "aide": "PNG, JPG, GIF ou WebP, 5 Mo maximum. Elle remplace l'avatar dessiné tant qu'elle est active.",
+      "maj": "Photo mise à jour.",
+      "supprimee": "Photo supprimée, avatar dessiné rétabli."
+    },
+    "identite": {
+      "titre": "Prénom et nom",
+      "intro": "Ces informations apparaissent partout sur la plateforme.",
+      "prenom": "Prénom",
+      "nom": "Nom"
+    },
+    "email": {
+      "titre": "Adresse email",
+      "introAjout": "Ajoutez une adresse email pour pouvoir réinitialiser votre mot de passe vous-même si vous l'oubliez.",
+      "introConnexion": "Votre adresse email sert à vous connecter et à réinitialiser votre mot de passe.",
+      "label": "Adresse email",
+      "bouton": "Mettre à jour l'email",
+      "maj": "Adresse email mise à jour."
+    },
+    "naissance": {
+      "titre": "Date de naissance",
+      "introOk": "Elle sert à vérifier votre identité si vous oubliez votre mot de passe.",
+      "introVide": "Elle n'est pas encore renseignée : sans elle, vous ne pourrez pas réinitialiser votre mot de passe vous-même. Votre établissement restera votre seul recours.",
+      "label": "Date de naissance"
+    },
+    "confort": {
+      "titre": "Confort de lecture",
+      "intro": "Réglages d'affichage appliqués partout sur la plateforme.",
+      "reglages": {
+        "confortPoliceAdaptee": {
+          "label": "Police adaptée",
+          "description": "Des lettres plus espacées et plus faciles à distinguer (b/d, p/q)."
+        },
+        "confortInterlignage": {
+          "label": "Interlignage augmenté",
+          "description": "Plus d'espace entre les lignes de texte."
+        },
+        "confortFondTeinte": {
+          "label": "Fond teinté",
+          "description": "Un fond crème à la place du blanc pur, plus doux pour les yeux."
+        },
+        "confortAnimationsReduites": {
+          "label": "Réduire les animations",
+          "description": "Désactive les transitions et les animations non essentielles."
+        }
+      }
+    },
+    "mdp": {
+      "titre": "Mot de passe",
+      "intro": "Confirmez votre mot de passe actuel avant d'en définir un nouveau."
+    },
+    "succes": {
+      "profil": "Profil mis à jour.",
+      "naissance": "Date de naissance mise à jour."
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "nomObligatoire": "Le nom est obligatoire.",
+      "naissanceInvalide": "Date de naissance invalide.",
+      "naissanceFuture": "La date de naissance ne peut pas être dans le futur.",
+      "emailInvalide": "Adresse email invalide.",
+      "emailUtilise": "Cette adresse email est déjà utilisée par un autre compte.",
+      "photoChoisir": "Choisissez une photo.",
+      "photoTaille": "La photo dépasse la taille maximale autorisée (5 Mo).",
+      "photoFormat": "Format d'image non accepté. Utilisez PNG, JPG, GIF ou WebP.",
+      "photoIndisponible": "L'envoi de photos n'est pas encore disponible.",
+      "photoEchec": "L'envoi de la photo a échoué.",
+      "avatarInvalide": "Style d'avatar invalide."
+    }
+  },
+  "penseBete": {
+    "titre": "Pense-bête",
+    "urgents": "{n, plural, one {# urgent} other {# urgents}}",
+    "vide": "Rien à retenir pour l'instant. Notez ici vos dates importantes : elles passeront en orange puis en rouge à l'approche de l'échéance.",
+    "fait": "Fait : {texte}",
+    "faitTitre": "Fait (retirer)",
+    "agenda": "Agenda",
+    "agendaTitre": "Ajouter à Google Agenda",
+    "nouveau": "Nouveau rappel",
+    "nouveauExemple": "Nouveau rappel…",
+    "date": "Date (facultatif)",
+    "heure": "Heure (facultatif)",
+    "ajouter": "Ajouter",
+    "echeance": {
+      "retard": "en retard",
+      "aujourdhui": "aujourd'hui",
+      "demain": "demain",
+      "dans": "dans {n} j"
+    },
+    "erreurs": {
+      "connexion": "Connectez-vous pour utiliser le pense-bête.",
+      "vide": "Écrivez votre rappel.",
+      "tropLong": "{max} caractères au plus.",
+      "date": "Date invalide.",
+      "heure": "Heure invalide.",
+      "trop": "{max} rappels au plus : cochez ceux qui sont faits.",
+      "introuvable": "Rappel introuvable.",
+      "acces": "Accès refusé.",
+      "agenda": "Ce n'est pas un lien d'intégration Google Agenda (il commence par https://calendar.google.com/calendar/embed)."
+    }
   }
 }

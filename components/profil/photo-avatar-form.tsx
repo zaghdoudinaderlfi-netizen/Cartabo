@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Upload, X } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
 
@@ -29,28 +30,29 @@ export function PhotoAvatarForm({
     suppressionEnCours,
   ] = useActionState(action, undefined);
   const { addToast } = useToast();
+  const t = useTranslations("profil.photo");
   const [apercu, setApercu] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!message) return;
     if (message === "ok") {
-      addToast({ type: "success", message: "Photo mise à jour." });
+      addToast({ type: "success", message: t("maj") });
       setApercu(null);
       if (inputRef.current) inputRef.current.value = "";
     } else {
       addToast({ type: "error", message });
     }
-  }, [message, addToast]);
+  }, [message, addToast, t]);
 
   useEffect(() => {
     if (!messageSuppression) return;
     if (messageSuppression === "ok") {
-      addToast({ type: "success", message: "Photo supprimée, avatar dessiné rétabli." });
+      addToast({ type: "success", message: t("supprimee") });
     } else {
       addToast({ type: "error", message: messageSuppression });
     }
-  }, [messageSuppression, addToast]);
+  }, [messageSuppression, addToast, t]);
 
   const photoAffichee = apercu ?? photoActuelle;
 
@@ -59,10 +61,10 @@ export function PhotoAvatarForm({
       <span className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-space-border bg-space-surface2">
         {photoAffichee ? (
            
-          <img src={photoAffichee} alt="Photo de profil" className="h-full w-full object-cover" />
+          <img src={photoAffichee} alt={t("alt")} className="h-full w-full object-cover" />
         ) : (
           <span className="flex h-full w-full items-center justify-center text-xs text-ink-muted">
-            Aucune
+            {t("aucune")}
           </span>
         )}
       </span>
@@ -90,7 +92,7 @@ export function PhotoAvatarForm({
           />
           <button type="submit" disabled={isPending} className="btn-secondary shrink-0">
             <Upload className="h-4 w-4" />
-            {isPending ? "Envoi…" : "Importer"}
+            {isPending ? t("envoi") : t("importer")}
           </button>
         </form>
 
@@ -103,13 +105,13 @@ export function PhotoAvatarForm({
               className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-red-400"
             >
               <X className="h-3.5 w-3.5" />
-              Revenir à l&apos;avatar dessiné
+              {t("revenir")}
             </button>
           </form>
         )}
 
         <p className="text-xs text-ink-muted">
-          PNG, JPG, GIF ou WebP, 5 Mo maximum. Remplace l&apos;avatar dessiné tant qu&apos;elle est active.
+          {t("aide")}
         </p>
       </div>
     </div>

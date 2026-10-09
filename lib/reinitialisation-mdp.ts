@@ -42,7 +42,10 @@ export async function demanderReinitMdp({
 }): Promise<{ token: string }> {
   const resultatDate = parserDateNaissance(dateNaissance);
   if ("erreur" in resultatDate) {
-    throw new ReinitMdpError(resultatDate.erreur);
+    // Parcours encore en français seulement : le code est rendu en clair ici.
+    throw new ReinitMdpError(
+      resultatDate.erreur === "naissanceFuture" ? "La date de naissance ne peut pas être dans le futur." : "Date de naissance invalide."
+    );
   }
 
   const emailNettoye = email.trim().toLowerCase();
