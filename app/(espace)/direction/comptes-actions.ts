@@ -13,6 +13,7 @@ import {
   creerParentDe,
   delierParent,
   importerEleves,
+  creerParentsManquants,
   lierParent,
   modifierCompte,
   reinitialiserMotDePasse,
@@ -203,5 +204,14 @@ export async function creerParentAction(_p: EtatAction, formData: FormData): Pro
     const identite = lireIdentite(formData);
     if ("erreur" in identite) return identite;
     return creerParentDe(etablissementId, eleveId, identite, texte(formData, "lien")?.slice(0, 40) ?? null);
+  });
+}
+
+/** Un compte parent pour chaque élève de la classe qui n'en a pas. */
+export async function creerParentsManquantsAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  return executer("cree", async (etablissementId) => {
+    const classeId = texte(formData, "classeId");
+    if (!classeId) return { erreur: "formulaire" };
+    return creerParentsManquants(etablissementId, classeId);
   });
 }

@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import { formaterDate, nomLocalise } from "@/i18n/config";
 import type { EtatAction } from "@/components/structure/formulaire-action";
-import { definirJustification, enregistrerAppel, parentsAPrevenir } from "@/lib/absences";
+import { definirJustification, enregistrerAppel, parentsAPrevenir, signalerAbsence } from "@/lib/absences";
 import {
   JOURS_DE_CORRECTION,
   formaterHeure,
@@ -32,25 +32,23 @@ function texte(formData: FormData, champ: string): string | null {
 async function prevenirLesParents(
   etablissementId: string,
   nouvelles: Marque[],
-  { matiereId, date, heure }: { matiereId: string; date: Date; heure: number }
+  { matiereId, date, heure }: { matiereId: string | null; date: Date; heure: number }
 ) {
   try {
     const [liens, matiere] = await Promise.all([
       parentsAPrevenir(etablissementId, nouvelles.map((m) => m.eleveId)),
-      prisma.matiere.findFirst({ where: { id: matiereId, etablissementId }, select: { nom: true, nomAr: true } }),
+      matiereId ? prisma.matiere.findFirst({ where: { id: matiereId, etablissementId }, select: { nom: true, nomAr: true } }) : null,
     ]);
-    if (!matiere) return;
 
     for (const lien of liens) {
       const langue = lien.parent.langue === "AR" ? "ar" : "fr";
       const t = await getTranslations({ locale: langue, namespace: "absences.notification" });
       const type = nouvelles.find((m) => m.eleveId === lien.eleveId)!.type;
-      const message = t(type, {
-        eleve: nomCompletLocalise(langue, lien.eleve),
-        date: formaterDate(langue, date),
-        heure: formaterHeure(heure),
-        matiere: nomLocalise(langue, matiere),
-      });
+      const commun = { eleve: nomCompletLocalise(langue, lien.eleve), date: formaterDate(langue, date), heure: formaterHeure(heure) };
+      // Sans matière : absence signalée par la vie scolaire.
+      const message = matiere
+        ? t(type, { ...commun, matiere: nomLocalise(langue, matiere) })
+        : t(type === "ABSENCE" ? "ABSENCE_SIGNALEE" : "RETARD_SIGNALE", commun);
       await notifierUtilisateurs([lien.parent.id], message, { lien: `/parent/absences?enfant=${lien.eleveId}`, type: "ABSENCE" });
     }
   } catch (e) {
@@ -104,4 +102,28 @@ export async function justifierAbsenceAction(_p: EtatAction, formData: FormData)
   revalidatePath("/vie-scolaire", "layout");
   revalidatePath("/direction", "layout");
   return { ok: true, message: t(justifiee ? "succes.justifiee" : "succes.retiree") };
+}
+
+/** Absence ou retard signalé par la vie scolaire ou la direction, hors appel d'un enseignant. */
+export async function signalerAbsenceAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("absences");
+  const acces = await autoriserEcriture("VIE_SCOLAIRE", "DIRECTION");
+  if (!acces) return { ok: false, message: t("erreurs.acces") };
+  const etablissementId = etablissementDe(acces);
+
+  const eleveId = texte(formData, "eleveId");
+  const date = parserDate(formData.get("date"));
+  const heure = parserHeure(formData.get("heure"));
+  const type = formData.get("type") === "RETARD" ? "RETARD" : "ABSENCE";
+  if (!eleveId) return { ok: false, message: t("erreurs.formulaire") };
+  if (!date) return { ok: false, message: t("erreurs.dateInvalide") };
+  if (heure === null) return { ok: false, message: t("erreurs.heureInvalide") };
+
+  const resultat = await signalerAbsence(etablissementId, { eleveId, date, heure, type });
+  if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`, { jours: JOURS_DE_CORRECTION }) };
+
+  if (resultat.valeur.nouvelle) await prevenirLesParents(etablissementId, [{ eleveId, type }], { matiereId: null, date, heure });
+  revalidatePath("/vie-scolaire", "layout");
+  revalidatePath("/direction", "layout");
+  return { ok: true, message: t("succes.signalee") };
 }

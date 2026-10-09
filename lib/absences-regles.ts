@@ -59,11 +59,12 @@ export function formaterHeure(heure: number): string {
 export function validerDateAppel(
   date: Date,
   annee: { dateDebut: Date; dateFin: Date },
-  jour: Date = aujourdHui()
+  jour: Date = aujourdHui(),
+  joursDeCorrection: number = JOURS_DE_CORRECTION
 ): ErreurAbsences | null {
   if (date > jour) return "dateFuture";
   if (date < annee.dateDebut || date > annee.dateFin) return "dateHorsAnnee";
-  if (jour.getTime() - date.getTime() > JOURS_DE_CORRECTION * JOUR_MS) return "appelTropAncien";
+  if (jour.getTime() - date.getTime() > joursDeCorrection * JOUR_MS) return "appelTropAncien";
   return null;
 }
 

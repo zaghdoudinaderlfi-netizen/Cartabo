@@ -10,7 +10,7 @@ import { IMPORT_MAX_LIGNES } from "@/lib/comptes-regles";
 import { EtatCompte } from "@/components/comptes/champs-identite";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { ajouterEnseignementAction, renommerClasseAction, retirerEnseignementAction } from "../../structure-actions";
-import { importerElevesAction } from "../../comptes-actions";
+import { creerParentsManquantsAction, importerElevesAction } from "../../comptes-actions";
 
 export default async function ClassePage({ params }: { params: Promise<{ id: string }> }) {
   const acces = await exigerRole("DIRECTION");
@@ -131,6 +131,13 @@ export default async function ClassePage({ params }: { params: Promise<{ id: str
               <textarea name="texte" rows={5} placeholder={tc("import.exemple")} className="input font-mono" dir="auto" />
             </label>
             <button type="submit" className="btn-primary self-start">{tc("import.bouton")}</button>
+          </FormulaireAction>
+
+          <h3 className="eyebrow mb-1 mt-6">{tc("parentsManquants.titre")}</h3>
+          <p className="mb-3 text-sm text-ink-secondary">{tc("parentsManquants.intro")}</p>
+          <FormulaireAction action={creerParentsManquantsAction} confirmation={tc("parentsManquants.confirmation")} className="flex flex-col gap-3">
+            <input type="hidden" name="classeId" value={classe.id} />
+            <button type="submit" className="btn-secondary self-start">{tc("parentsManquants.bouton")}</button>
           </FormulaireAction>
         </section>
 

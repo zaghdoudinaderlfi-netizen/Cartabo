@@ -7,7 +7,8 @@ type Ligne = {
   type: "ABSENCE" | "RETARD";
   statut: "NON_JUSTIFIEE" | "JUSTIFIEE";
   motif: string | null;
-  appel: { date: Date; heure: number; matiere: { nom: string; nomAr: string } };
+  // Sans matière : absence signalée par la vie scolaire, hors appel d'un enseignant.
+  appel: { date: Date; heure: number; matiere: { nom: string; nomAr: string } | null };
 };
 
 export function EtiquetteType({ type, libelle }: { type: Ligne["type"]; libelle: string }) {
@@ -48,7 +49,7 @@ export async function ListeAbsences({ lignes }: { lignes: Ligne[] }) {
               <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
                 <EtiquetteType type={l.type} libelle={t(`types.${l.type}`)} />
                 <span className="text-sm text-ink-primary">
-                  {formaterDate(langue, l.appel.date)} · <span dir="ltr">{formaterHeure(l.appel.heure)}</span> · {nomLocalise(langue, l.appel.matiere)}
+                  {formaterDate(langue, l.appel.date)} · <span dir="ltr">{formaterHeure(l.appel.heure)}</span> · {l.appel.matiere ? nomLocalise(langue, l.appel.matiere) : t("sansMatiere")}
                 </span>
                 {l.type === "ABSENCE" && (
                   <span className="ms-auto">

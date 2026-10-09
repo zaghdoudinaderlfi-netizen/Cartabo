@@ -223,4 +223,14 @@ describe.skipIf(!baseDisponible)("notes : isolement et périmètre des rôles", 
     expect(await n.supprimerEvaluation(A, a.t1, a.evalT1)).toEqual(OK);
     expect(await prisma.note.count({ where: { etablissementId: A } })).toBe(0);
   });
+
+  it("la direction lit les notes de ses classes, pas celles d'une autre école", async () => {
+    const r = await n.creerEvaluation(A, a.t2, evaluation(a.classe2, a.m1, "Pour la direction"));
+    if (!r.ok) throw new Error(r.erreur);
+    expect(await n.enregistrerNotes(A, a.t2, r.valeur.id, [note(a.e3, 12)])).toMatchObject({ ok: true });
+    const vue = await n.listerNotesDeLaClasse(A, a.classe2);
+    expect(vue?.evaluations.map((e) => [e.titre, e.notes.map((x) => [x.eleve.id, x.valeur])])).toEqual([["Pour la direction", [[a.e3, 12]]]]);
+    expect(await n.listerNotesDeLaClasse(A, b.classe)).toBeNull();
+    expect((await n.listerNotesDeLaClasse(B, b.classe))?.evaluations).toHaveLength(1);
+  });
 });

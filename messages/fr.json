@@ -391,7 +391,14 @@
       "importColonnes": "Colonnes « Nom » et « Prénom » introuvables sur la première ligne.",
       "importTropLong": "Trop de lignes : 60 élèves au plus par import.",
       "importFichier": "Fichier illisible, ou import à relancer.",
-      "ligne": "(ligne {n})"
+      "ligne": "(ligne {n})",
+      "aucunParentManquant": "Tous les élèves de cette classe ont déjà un parent lié."
+    },
+    "parentsManquants": {
+      "titre": "Comptes des parents",
+      "intro": "Crée un compte parent pour chaque élève de la classe qui n'en a pas encore, et le lie à cet élève. Le parent porte le nom de famille de l'élève ; vous le corrigez ensuite sur sa fiche.",
+      "bouton": "Créer les comptes parents manquants",
+      "confirmation": "Créer un compte parent pour chaque élève de la classe qui n'en a pas ?"
     }
   },
   "demo": {
@@ -469,7 +476,8 @@
       "enregistrer": "Enregistrer l'appel",
       "tousPresents": "Par défaut, chaque élève est noté présent.",
       "eleve": "Élève",
-      "retourClasses": "Toutes mes classes"
+      "retourClasses": "Toutes mes classes",
+      "signale": "La vie scolaire a déjà signalé une absence sur ce créneau : complétez l'appel."
     },
     "suivi": {
       "intro": "Absences et retards notés par les enseignants. Justifiez une absence en indiquant son motif.",
@@ -495,12 +503,15 @@
     },
     "notification": {
       "ABSENCE": "Absence de {eleve} le {date} à {heure} ({matiere}).",
-      "RETARD": "Retard de {eleve} le {date} à {heure} ({matiere})."
+      "RETARD": "Retard de {eleve} le {date} à {heure} ({matiere}).",
+      "ABSENCE_SIGNALEE": "Absence de {eleve} le {date} à {heure}.",
+      "RETARD_SIGNALE": "Retard de {eleve} le {date} à {heure}."
     },
     "succes": {
       "appel": "Appel enregistré.",
       "justifiee": "Absence justifiée.",
-      "retiree": "Justification retirée."
+      "retiree": "Justification retirée.",
+      "signalee": "Absence signalée."
     },
     "erreurs": {
       "acces": "Accès refusé.",
@@ -514,6 +525,15 @@
       "creneauPris": "L'appel de ce créneau a déjà été fait par un autre cours.",
       "eleveHorsClasse": "Un élève de la feuille n'appartient pas à cette classe.",
       "motifTropLong": "Le motif est trop long (200 caractères au plus)."
+    },
+    "sansMatiere": "signalée par la vie scolaire",
+    "signalement": {
+      "titre": "Signaler une absence",
+      "aide": "Pour une absence connue hors de l'appel d'un enseignant (un parent prévient, un élève est renvoyé chez lui).",
+      "choisirClasse": "Choisissez d'abord une classe dans les filtres ci-dessus.",
+      "eleve": "Élève",
+      "type": "Type",
+      "bouton": "Signaler"
     }
   },
   "cahier": {
@@ -639,6 +659,87 @@
       "noteInvalide": "Note invalide : un nombre, avec deux décimales au plus.",
       "noteAuDessusDuBareme": "Une note dépasse le barème de l'évaluation.",
       "eleveHorsClasse": "Un élève de la feuille n'appartient pas à cette classe."
+    },
+    "direction": {
+      "intro": "Notes de chaque classe, saisies par les enseignants, en lecture seule.",
+      "nbNotes": "{n, plural, =0 {aucune note saisie} one {# note saisie} other {# notes saisies}}"
+    }
+  },
+  "legal": {
+    "maj": "Dernière mise à jour : 9 octobre 2026.",
+    "mentions": {
+      "titre": "Mentions légales",
+      "sections": {
+        "editeur": {
+          "titre": "Éditeur",
+          "texte": "Cartabo est une plateforme de gestion scolaire éditée et exploitée par {nom}.\nContact : {email}"
+        },
+        "publication": {
+          "titre": "Directeur de la publication",
+          "texte": "{nom}."
+        },
+        "hebergement": {
+          "titre": "Hébergement",
+          "texte": "L'application est hébergée par Vercel Inc. (vercel.com/legal).\nLa base de données et les fichiers sont hébergés par Supabase, Inc. (supabase.com/legal), dans l'Union européenne."
+        },
+        "propriete": {
+          "titre": "Propriété intellectuelle",
+          "texte": "La plateforme, son nom et son interface appartiennent à leur éditeur. Les contenus saisis par un établissement ou par ses enseignants (cahier de textes, évaluations, documents) restent la propriété de leurs auteurs."
+        },
+        "donnees": {
+          "titre": "Données personnelles",
+          "texte": "Le traitement des données personnelles est décrit dans la politique de confidentialité."
+        },
+        "contact": {
+          "titre": "Contact",
+          "texte": "Pour toute question sur la plateforme : {email}"
+        }
+      }
+    },
+    "confidentialite": {
+      "titre": "Politique de confidentialité",
+      "sections": {
+        "roles": {
+          "titre": "Qui est responsable de vos données",
+          "texte": "Chaque établissement qui utilise Cartabo décide des données qu'il y enregistre : il est le responsable du traitement des données de ses élèves, de leurs parents et de son personnel.\nL'éditeur de Cartabo, {nom}, héberge et fait fonctionner la plateforme pour le compte de l'établissement. Il n'utilise pas ces données pour son propre compte et ne les vend pas.\nPour toute question sur vos données, adressez-vous d'abord à votre établissement. Contact de l'éditeur : {email}"
+        },
+        "donnees": {
+          "titre": "Données enregistrées",
+          "texte": "Compte : nom et prénom (en français et en arabe), adresse email ou identifiant, mot de passe (conservé sous forme hachée, jamais en clair), rôle, date de dernière connexion.\nÉlève : classe, date de naissance si elle est renseignée, avatar choisi, parents liés au compte.\nVie scolaire : absences et retards, leur justification et son motif ; cahier de textes de la classe ; évaluations et notes.\nTechniques : adresse IP, utilisée uniquement pour limiter les tentatives de connexion abusives ; abonnement aux notifications si vous l'activez ; préférences d'affichage."
+        },
+        "finalites": {
+          "titre": "À quoi servent ces données",
+          "texte": "Elles servent uniquement à la gestion de la scolarité par l'établissement : tenir les classes, suivre les absences, tenir le cahier de textes, enregistrer les notes et informer les élèves et leurs parents.\nElles ne servent ni à la publicité, ni à l'établissement de profils commerciaux."
+        },
+        "acces": {
+          "titre": "Qui voit quoi",
+          "texte": "Un élève ne voit que ses propres données. Un parent ne voit que celles des élèves qui lui sont liés par l'établissement. Un enseignant ne voit que ses classes et ses matières. La vie scolaire et la direction voient les données de leur seul établissement.\nAucun établissement ne voit les données d'un autre.\nL'éditeur et ses prestataires d'hébergement (Vercel, Supabase) y accèdent uniquement pour faire fonctionner et dépanner la plateforme."
+        },
+        "hebergement": {
+          "titre": "Lieu d'hébergement",
+          "texte": "Les données sont hébergées hors de Tunisie : la base de données dans l'Union européenne, l'application sur l'infrastructure de Vercel.\nLes formalités prévues par la loi organique n° 2004-63 du 27 juillet 2004 sur la protection des données à caractère personnel relèvent de l'établissement, responsable du traitement, auprès de l'Instance nationale de protection des données personnelles (INPDP)."
+        },
+        "conservation": {
+          "titre": "Durée de conservation",
+          "texte": "Les données sont conservées tant que l'établissement utilise Cartabo. L'établissement peut supprimer un compte à tout moment. À la fin du service, les données de l'établissement sont supprimées à sa demande."
+        },
+        "securite": {
+          "titre": "Sécurité",
+          "texte": "Les échanges avec la plateforme sont chiffrés. Les mots de passe sont hachés. Les tentatives de connexion sont limitées. Chaque page vérifie le rôle et l'établissement du compte avant d'afficher une donnée."
+        },
+        "mineurs": {
+          "titre": "Élèves mineurs",
+          "texte": "La plupart des élèves sont mineurs. Leur compte est créé par leur établissement, jamais par eux-mêmes. Le parent ou le tuteur exerce les droits de l'élève auprès de l'établissement."
+        },
+        "droits": {
+          "titre": "Vos droits",
+          "texte": "Vous pouvez demander à consulter vos données, à les faire corriger, ou vous opposer à leur traitement, comme le prévoit la loi organique n° 2004-63. Adressez votre demande à votre établissement, ou à l'éditeur : {email}\nVous pouvez aussi saisir l'INPDP."
+        },
+        "cookies": {
+          "titre": "Cookies",
+          "texte": "Cartabo n'utilise que deux cookies techniques : l'un garde votre session ouverte, l'autre retient la langue choisie. Aucun cookie publicitaire ni de mesure d'audience n'est utilisé."
+        }
+      }
     }
   }
 }

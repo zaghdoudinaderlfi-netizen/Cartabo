@@ -202,4 +202,29 @@ describe.skipIf(!baseDisponible)("comptes : isolement entre établissements", ()
     const fiche = await e.lireEtablissementAdmin(A);
     expect(fiche?.utilisateurs.map((u) => u.id)).toEqual([ids.directionA]);
   });
+
+  it("les comptes parents manquants se créent pour la classe de A seulement, une seule fois", async () => {
+    // Classe de B demandée au nom de A : refusée, aucun compte créé.
+    expect(await c.creerParentsManquants(A, ids.classeB)).toEqual({ ok: false, erreur: "classeInvalide" });
+    const avant = await prisma.user.count({ where: { role: "PARENT", etablissementId: { in: [A, B] } } });
+
+    // Un élève sans parent dans la classe de A.
+    const orphelin = await creer(A, "ELEVE", "sans-parent-a", ids.classeA);
+    const dejaLies = await prisma.lienParentEleve.count({ where: { eleve: { classeId: ids.classeA } } });
+    const elevesSansParent = await prisma.user.count({ where: { classeId: ids.classeA, role: "ELEVE", parents: { none: {} } } });
+    const r = await c.creerParentsManquants(A, ids.classeA);
+    if (!r.ok) throw new Error(r.erreur);
+    expect(r.valeur).toHaveLength(elevesSansParent);
+    expect(r.valeur.every((x) => x.motDePasse.length >= 12 && x.connexion.length > 0)).toBe(true);
+    expect(await prisma.lienParentEleve.count({ where: { eleve: { classeId: ids.classeA } } })).toBe(dejaLies + elevesSansParent);
+
+    const parent = await prisma.user.findFirstOrThrow({ where: { enfants: { some: { eleveId: orphelin } } } });
+    expect(parent).toMatchObject({ role: "PARENT", etablissementId: A, doitChangerMdp: true, nom: "sans-parent-a" });
+    expect(await bcrypt.compare(r.valeur.find((x) => x.connexion === parent.identifiant)!.motDePasse, parent.motDePasse)).toBe(true);
+
+    // Relancé : plus rien à créer. Rien n'a bougé en B.
+    expect(await c.creerParentsManquants(A, ids.classeA)).toEqual({ ok: false, erreur: "aucunParentManquant" });
+    expect(await prisma.user.count({ where: { role: "PARENT", etablissementId: B } })).toBe(1);
+    expect(await prisma.user.count({ where: { role: "PARENT", etablissementId: { in: [A, B] } } })).toBe(avant + elevesSansParent);
+  });
 });

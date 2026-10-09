@@ -21,6 +21,7 @@ export type ErreurComptes =
   | "pasUnEleve"
   | "pasUnParent"
   | "lienExistant"
+  | "aucunParentManquant"
   | "importVide"
   | "importColonnes"
   | "importTropLong"

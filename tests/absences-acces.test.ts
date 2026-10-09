@@ -214,4 +214,31 @@ describe.skipIf(!baseDisponible)("absences : isolement et périmètre des rôles
     expect(r).toMatchObject({ ok: true, valeur: { nouvelles: [{ eleveId: a.e3, type: "RETARD" }] } });
     expect(await ab.listerAbsencesDeLEleve(A, a.e3)).toHaveLength(1);
   });
+
+  it("la vie scolaire signale une absence dans son établissement seulement ; l'enseignant reprend le créneau", async () => {
+    // Élève de B signalé au nom de A : introuvable, rien n'est créé.
+    expect(await ab.signalerAbsence(A, { eleveId: b.e, date: jour, heure: 16, type: "ABSENCE" })).toEqual(introuvable);
+    expect(await prisma.appel.count({ where: { heure: 16, etablissementId: { in: [A, B] } } })).toBe(0);
+    expect((await ab.listerElevesDuSuivi(A, b.classe))).toEqual([]);
+
+    const demain = new Date(jour.getTime() + JOUR_MS);
+    expect(await ab.signalerAbsence(A, { eleveId: a.e2, date: demain, heure: 16, type: "ABSENCE" })).toEqual({ ok: false, erreur: "dateFuture" });
+    // Pas de délai de sept jours pour la vie scolaire.
+    const ilYA20Jours = new Date(jour.getTime() - 20 * JOUR_MS);
+    expect(await ab.signalerAbsence(A, { eleveId: a.e2, date: ilYA20Jours, heure: 16, type: "RETARD" })).toEqual({ ok: true, valeur: { nouvelle: true } });
+
+    expect(await ab.signalerAbsence(A, { eleveId: a.e2, date: jour, heure: 16, type: "ABSENCE" })).toEqual({ ok: true, valeur: { nouvelle: true } });
+    // Signalée deux fois : une seule ligne, dont le type est mis à jour.
+    expect(await ab.signalerAbsence(A, { eleveId: a.e2, date: jour, heure: 16, type: "RETARD" })).toEqual({ ok: true, valeur: { nouvelle: false } });
+    const creneau = await prisma.appel.findFirstOrThrow({ where: { classeId: a.classe1, date: jour, heure: 16 }, include: { absences: true } });
+    expect(creneau).toMatchObject({ matiereId: null, enseignantId: null, absences: [{ eleveId: a.e2, type: "RETARD" }] });
+    expect((await ab.listerAbsencesDeLEleve(A, a.e2)).find((l) => l.appel.heure === 16 && l.appel.date.getTime() === jour.getTime())?.appel.matiere).toBeNull();
+
+    // T1 fait l'appel de ce créneau : il le reprend avec sa matière, l'absence signalée est conservée.
+    const feuille = await ab.lireFeuilleAppel(A, a.t1, { classeId: a.classe1, date: jour, heure: 16 });
+    expect(feuille?.appel?.absences).toMatchObject([{ eleveId: a.e2, type: "RETARD" }]);
+    const repris = await ab.enregistrerAppel(A, a.t1, appelDe(a.classe1, a.m1, 16, [{ eleveId: a.e2, type: "RETARD" }, { eleveId: a.e1, type: "ABSENCE" }]));
+    expect(repris).toMatchObject({ ok: true, valeur: { nouvelles: [{ eleveId: a.e1, type: "ABSENCE" }] } });
+    expect(await prisma.appel.findUniqueOrThrow({ where: { id: creneau.id } })).toMatchObject({ matiereId: a.m1, enseignantId: a.t1 });
+  });
 });

@@ -283,16 +283,18 @@ model Enseignement {
 
 // Appel d'une classe pour une heure de cours. Sans emploi du temps (phase 2),
 // le créneau est l'heure de début : un seul appel par classe, jour et heure.
+// Sans matière ni enseignant : créneau ouvert par la vie scolaire pour signaler
+// une absence ; l'enseignant qui fait ensuite l'appel de ce créneau le reprend.
 model Appel {
   id              String        @id @default(cuid())
   etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
   etablissementId String
 
-  classe    Classe  @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classe    Classe   @relation(fields: [classeId], references: [id], onDelete: Cascade)
   classeId  String
   // Supprimer une matière qui a des appels est refusé par lib/structure.ts.
-  matiere   Matiere @relation(fields: [matiereId], references: [id], onDelete: Cascade)
-  matiereId String
+  matiere   Matiere? @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId String?
 
   // Enseignant qui a fait l'appel ; l'appel reste si son compte est supprimé.
   enseignant   User?   @relation(fields: [enseignantId], references: [id], onDelete: SetNull)

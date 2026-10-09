@@ -164,10 +164,11 @@ export async function enregistrerAppel(
         select: { id: true, matiereId: true, absences: { select: { eleveId: true, type: true } } },
       });
       // Le créneau appartient au cours qui l'a pris : un autre cours ne l'écrase pas.
-      if (existant && existant.matiereId !== matiereId) return echec("creneauPris");
+      // Un créneau ouvert par la vie scolaire (sans matière) est repris par ce cours.
+      if (existant?.matiereId && existant.matiereId !== matiereId) return echec("creneauPris");
 
       const appel = existant
-        ? await tx.appel.update({ where: { id: existant.id }, data: { enseignantId }, select: { id: true } })
+        ? await tx.appel.update({ where: { id: existant.id }, data: { enseignantId, matiereId }, select: { id: true } })
         : await tx.appel.create({ data: { etablissementId, classeId, matiereId, enseignantId, date, heure }, select: { id: true } });
 
       const { aCreer, aChanger, aRetirer } = comparerMarques(existant?.absences ?? [], marques);
@@ -238,6 +239,50 @@ export function listerClassesDuSuivi(etablissementId: string) {
     where: { etablissementId, anneeScolaire: { courante: true } },
     orderBy: [{ niveau: { ordre: "asc" } }, { nom: "asc" }],
     select: { id: true, nom: true },
+  });
+}
+
+/** Élèves d'une classe de l'établissement, pour le signalement d'une absence. */
+export function listerElevesDuSuivi(etablissementId: string, classeId: string) {
+  return prisma.user.findMany({
+    where: { etablissementId, classeId, role: "ELEVE", statut: "ACTIF" },
+    orderBy: [{ nom: "asc" }, { prenom: "asc" }],
+    select: NOM_ELEVE,
+  });
+}
+
+/**
+ * Absence ou retard signalé par la vie scolaire ou la direction, hors appel
+ * d'un enseignant (parent qui prévient, élève renvoyé chez lui…). Le créneau
+ * de la classe est créé s'il n'existe pas ; une absence déjà notée à ce
+ * créneau prend le type signalé.
+ */
+export async function signalerAbsence(
+  etablissementId: string,
+  { eleveId, date, heure, type }: { eleveId: string; date: Date; heure: number; type: TypeAbsence }
+): Promise<Resultat<{ nouvelle: boolean }>> {
+  const eleve = await prisma.user.findFirst({
+    where: { id: eleveId, etablissementId, role: "ELEVE", classe: { etablissementId } },
+    select: { classe: { select: { id: true, anneeScolaire: { select: { dateDebut: true, dateFin: true } } } } },
+  });
+  if (!eleve?.classe) return echec("introuvable");
+  const { id: classeId, anneeScolaire } = eleve.classe;
+
+  // Pas de délai de correction ici : la vie scolaire régularise aussi le passé.
+  const erreurDate = validerDateAppel(date, anneeScolaire, undefined, Infinity);
+  if (erreurDate) return echec(erreurDate);
+
+  return prisma.$transaction(async (tx) => {
+    const appel = await tx.appel.upsert({
+      where: { classeId_date_heure: { classeId, date, heure } },
+      update: {},
+      create: { etablissementId, classeId, date, heure },
+      select: { id: true },
+    });
+    const existante = await tx.absence.findUnique({ where: { appelId_eleveId: { appelId: appel.id, eleveId } }, select: { id: true } });
+    if (existante) await tx.absence.update({ where: { id: existante.id }, data: { type } });
+    else await tx.absence.create({ data: { etablissementId, appelId: appel.id, eleveId, type } });
+    return reussi({ nouvelle: !existante });
   });
 }
 

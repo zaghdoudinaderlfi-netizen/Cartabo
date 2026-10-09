@@ -373,3 +373,53 @@ export async function creerParentDe(
   await prisma.lienParentEleve.create({ data: { parentId: creation.valeur.id, eleveId: eleve.id, lien } });
   return reussi(creation.valeur.acces);
 }
+
+/**
+ * Crée un compte parent pour chaque élève de la classe qui n'en a aucun, et le
+ * lie à cet élève. Le parent porte le nom de famille de l'élève ; la direction
+ * le corrige ensuite sur sa fiche. Tout ou rien.
+ */
+export async function creerParentsManquants(etablissementId: string, classeId: string): Promise<Resultat<Acces[]>> {
+  const classe = await classeDeLEtablissement(etablissementId, classeId);
+  if (!classe) return echec("classeInvalide");
+
+  const eleves = await prisma.user.findMany({
+    where: { etablissementId, classeId: classe.id, role: "ELEVE", parents: { none: {} } },
+    orderBy: [{ nom: "asc" }, { prenom: "asc" }],
+    select: { id: true, nom: true, prenom: true, nomAr: true },
+  });
+  if (eleves.length === 0) return echec("aucunParentManquant");
+
+  const identifiants = await identifiantsLibres(eleves.map((e) => ({ nom: e.nom })), REPLI_IDENTIFIANT.PARENT);
+  const comptes = await Promise.all(
+    eleves.map(async (eleve, i) => {
+      const motDePasse = genererMotDePasseProvisoire();
+      return { eleve, identifiant: identifiants[i], motDePasse, hash: await hacher(motDePasse) };
+    })
+  );
+
+  try {
+    await prisma.$transaction(
+      comptes.map(({ eleve, identifiant, hash }) =>
+        prisma.user.create({
+          data: {
+            etablissementId,
+            role: "PARENT",
+            nom: eleve.nom,
+            nomAr: eleve.nomAr,
+            identifiant,
+            motDePasse: hash,
+            doitChangerMdp: true,
+            enfants: { create: { eleveId: eleve.id } },
+          },
+        })
+      )
+    );
+  } catch (e) {
+    // Identifiant pris entre-temps : rien n'a été créé, l'opération peut être relancée.
+    if (estDoublon(e)) return echec("importFichier");
+    throw e;
+  }
+  // Le nom affiché est celui de l'élève : c'est à sa famille que l'accès est remis.
+  return reussi(comptes.map((c) => ({ nomComplet: formaterNomComplet(c.eleve), connexion: c.identifiant, motDePasse: c.motDePasse })));
+}

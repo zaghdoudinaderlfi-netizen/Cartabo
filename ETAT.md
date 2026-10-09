@@ -230,6 +230,34 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Vue des notes pour la direction.
 - Saisie rapide (import d'un tableau, passage au champ suivant avec Entrée).
 
+## 4 septies. Corrections avant un premier client (9 octobre 2026)
+
+**Statut : ✅ FAIT pour les points ci-dessous ; le reste de la liste de corrections est en fin de section**
+
+- **Comptes d'essai** : `SEED_DEV_PASSWORD` remplacé par 28 caractères aléatoires (dans `.env`, jamais affiché), les six comptes `@cartabo-dev.invalid` re-hachés. Ils existent toujours, pour les essais.
+- **Compte super-admin de Nader** : identifiant `nader.zaghdoudi`, créé avec un mot de passe provisoire à changer à la première connexion. Le compte `admin@cartabo-dev.invalid` reste, avec le mot de passe aléatoire.
+- **Pages légales réécrites pour Cartabo**, en français et en arabe (`messages/*.json`, clé `legal` ; `components/page-legale.tsx` ; éditeur dans `lib/editeur.ts`). L'établissement y est le responsable du traitement, l'éditeur son prestataire ; référence à la loi organique n° 2004-63 et à l'INPDP ; hébergement hors de Tunisie dit clairement. Plus aucune mention de Nadtech, du RGPD ni de la CNIL.
+- **Absence signalée par la vie scolaire ou la direction** (écran « Absences », après avoir choisi une classe dans les filtres) : élève, date, heure, absence ou retard. Pas de délai de sept jours. Les parents sont prévenus. Le créneau est créé sans matière (`Appel.matiereId` devient facultatif, migration `20261009130000_appel_sans_matiere`) ; l'enseignant qui fait ensuite l'appel de ce créneau le reprend avec sa matière et trouve l'élève déjà coché.
+- **Direction, menu « Notes »** (`/direction/notes`) : par classe, les évaluations de toutes les matières et leurs notes, en lecture seule.
+- **Comptes parents en masse** (page d'une classe) : un compte parent pour chaque élève qui n'en a pas, lié à cet élève, au nom de famille de l'élève ; accès à télécharger ou imprimer, comme pour l'import des élèves.
+
+**Vérifié :**
+- `npm run typecheck`, `npm run lint`, `npm run i18n:verifier` (545 clés), `npm run base:verifier`, `npm test` (96 tests, dont trois nouveaux sur la base : signalement et reprise du créneau, vue de la direction, parents manquants, chacun avec le refus pour une autre école).
+- **Sur le site en ligne**, dans un vrai navigateur, 32 vérifications : signalement, notification du parent, reprise du créneau par l'enseignant, liste « Mes classes » sur les trois écrans de l'enseignant, parents manquants créés puis relance refusée, vue des notes de la direction, pages légales en arabe sur téléphone, connexion du nouveau super-admin retenue sur le profil, mot de passe deviné refusé. Puis la démonstration des cinq rôles.
+- Après les essais, l'établissement de développement est revenu à ses cinq comptes.
+
+**Non vérifié :**
+- **Le build local ne passe plus dans ce Codespace** : il est arrêté en cours de route (code 143), sans erreur de compilation, quand trois fenêtres VS Code sont ouvertes et qu'il reste moins de 2 Go de mémoire. Le build de Vercel passe. Les essais navigateur de cette section ont donc été faits sur le site en ligne, après déploiement, et non avant.
+- Les pages légales n'ont été relues par aucun juriste, et leur arabe par aucun locuteur natif.
+
+**Reste de la liste de corrections :**
+- Base de test séparée : impossible sans un troisième projet Supabase (l'offre gratuite en donne deux). Les tests écrivent toujours dans la base du site en ligne, dans des établissements jetables.
+- Adresse de contact des pages légales : encore `nader.zaghdoudi@lfisousse.com` (adresse du lycée). À remplacer par une adresse propre à Cartabo, dans `lib/editeur.ts`.
+- Clés VAPID pour les notifications push.
+- Pièces jointes du cahier de textes : la clé secrète du `.env` local n'est pas valide (celle de Vercel l'est).
+- Fin de la traduction : profil, pense-bête, « mot de passe oublié », fenêtres d'installation. Graphie « كرتابو » à appliquer dans les textes arabes.
+- Moyennes et bulletin réglables par la direction.
+
 ## Mise en ligne
 
 **Statut : ⚠️ EN LIGNE POUR DÉMONSTRATION** (9 octobre 2026) — https://cartabo.vercel.app
@@ -243,8 +271,8 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 **Fait depuis :** mot de passe de la base changé par Nader dans Supabase le 9 octobre 2026 ; `.env` et Vercel mis à jour, site redéployé et revérifié dans un navigateur. Nader a aussi relié Supabase à Vercel (variables `POSTGRES_*` et `SUPABASE_*`, sur le projet CARTABO) ; l'application ne lit que `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`.
 
 **À faire avant d'y mettre une vraie école :**
-- Changer `SEED_DEV_PASSWORD` ou supprimer les six comptes `@cartabo-dev.invalid`, dont un super-admin : ils sont utilisables sur le site public.
-- Réécrire les pages légales, qui décrivent encore Nadtech ; vérifier les obligations INPDP (plan, section 7).
+- Supprimer les six comptes `@cartabo-dev.invalid` (leur mot de passe est maintenant aléatoire, mais ils n'ont rien à faire dans une base de production).
+- Faire relire les pages légales par un juriste ; vérifier les obligations INPDP (plan, section 7).
 - Décider d'une base de production séparée de la base de développement (les tests automatiques écrivent dans la base de `DATABASE_URL`).
 - Clés VAPID (notifications push) : absentes.
 - Clé secrète Supabase : présente sur Vercel (posée par l'intégration). Dans le `.env` local, la valeur collée par Nader fait 16 caractères et n'a pas la forme d'une clé (`sb_secret_…` ou `eyJ…`) : à remplacer. Photos de profil non essayées.
@@ -257,7 +285,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Nader a fixé ses offres commerciales : « École — gestion », « École — gestion + outils avancés prof », « Prof particulier ». Elles sont décrites dans `docs/cartabo-plan.md`, section 9, avec ce que cela demande dans le code. **Rien de cela n'est commencé.**
 - Nader a aussi un fichier `prompt-claude-code-cartabo-corrections.md` (sécurité des comptes d'essai, base de test séparée, clés push, moyennes et bulletin réglables par la direction, saisie d'absence par la vie scolaire, vue des notes pour la direction, import des parents, pièces jointes, fin de l'arabe, pages légales). **Son contenu n'a jamais été reçu** : seul son résumé a été collé. À redemander.
 - Décisions données dans ce résumé : graphie arabe « كرتابو » ; inscription libre par code de classe retirée pour de bon ; Cartabo présenté comme un produit indépendant.
-- **Question restée sans réponse :** par quoi commencer — les corrections du prompt (sécurité, bulletin) ou les nouvelles offres (espace « prof particulier ») ?
+- Nader a répondu « commence » : les corrections d'abord, à partir du résumé (section 4 septies). L'espace « prof particulier » vient après.
 - Une tentative de changer le mot de passe de la base par SQL a été refusée par Supabase (`permission denied to alter role`) : il ne se change que depuis le tableau de bord.
 
 **Ce qui reste de la phase 1 :**

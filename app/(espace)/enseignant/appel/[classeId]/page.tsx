@@ -46,7 +46,9 @@ export default async function FeuilleAppelPage({
 
   const erreurDate = validerDateAppel(date, classe.anneeScolaire, jour);
   // Créneau déjà pris par un cours que cet enseignant ne donne pas à cette classe.
-  const prisParUnAutreCours = !!appel && !matieres.some((m) => m.id === appel.matiereId);
+  const prisParUnAutreCours = !!appel?.matiereId && !matieres.some((m) => m.id === appel.matiereId);
+  // Matière imposée : celle de l'appel déjà fait, ou la seule que l'enseignant donne ici.
+  const matiereFixee = appel?.matiere ? { id: appel.matiereId!, ...appel.matiere } : matieres.length === 1 ? matieres[0] : null;
   const marque = new Map(appel?.absences.map((a) => [a.eleveId, a.type]));
 
   return (
@@ -84,13 +86,13 @@ export default async function FeuilleAppelPage({
         </p>
       ) : prisParUnAutreCours ? (
         <p role="alert" className="card animate-fade-in-up p-6 text-sm text-ink-secondary">
-          {t("appel.creneauPris", { matiere: nomLocalise(langue, appel.matiere) })}
+          {t("appel.creneauPris", { matiere: appel?.matiere ? nomLocalise(langue, appel.matiere) : "" })}
         </p>
       ) : eleves.length === 0 ? (
         <p className="card animate-fade-in-up p-6 text-sm text-ink-muted">{t("appel.aucunEleve")}</p>
       ) : (
         <section className="card animate-fade-in-up p-6 [animation-delay:60ms]">
-          <p className="mb-4 text-sm text-ink-secondary">{t(appel ? "appel.dejaFait" : "appel.nouveau")}</p>
+          <p className="mb-4 text-sm text-ink-secondary">{t(appel?.matiereId ? "appel.dejaFait" : appel ? "appel.signale" : "appel.nouveau")}</p>
           {/* La clé change avec le créneau : les boutons repartent de ce qui est enregistré. */}
           <FormulaireAction key={`${dateIso(date)}-${heure}`} action={enregistrerAppelAction} className="flex flex-col gap-4">
             <fieldset disabled={acces.isDemo} className="contents">
@@ -98,11 +100,11 @@ export default async function FeuilleAppelPage({
               <input type="hidden" name="date" value={dateIso(date)} />
               <input type="hidden" name="heure" value={heure} />
 
-              {appel || matieres.length === 1 ? (
+              {matiereFixee ? (
                 <>
-                  <input type="hidden" name="matiereId" value={appel?.matiereId ?? matieres[0].id} />
+                  <input type="hidden" name="matiereId" value={matiereFixee.id} />
                   <p className="text-sm text-ink-secondary">
-                    {t("matiere")} : <strong className="text-ink-primary">{nomLocalise(langue, appel?.matiere ?? matieres[0])}</strong>
+                    {t("matiere")} : <strong className="text-ink-primary">{nomLocalise(langue, matiereFixee)}</strong>
                   </p>
                 </>
               ) : (

@@ -38,7 +38,7 @@ export default async function AppelPage() {
                   >
                     <span className="font-semibold text-ink-primary">{isoler(a.classe.nom)}</span>
                     <span className="text-sm text-ink-secondary">
-                      {formaterDate(langue, a.date)} · <span dir="ltr">{formaterHeure(a.heure)}</span> · {nomLocalise(langue, a.matiere)}
+                      {formaterDate(langue, a.date)} · <span dir="ltr">{formaterHeure(a.heure)}</span> {a.matiere && ` · ${nomLocalise(langue, a.matiere)}`}
                     </span>
                     <span className="ms-auto text-xs text-ink-muted">
                       {t("appel.resume", { absents, retards: a.absences.length - absents })}

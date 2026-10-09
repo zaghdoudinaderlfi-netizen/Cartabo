@@ -59,6 +59,7 @@ const ENTREES_DE_L_ESPACE: Partial<Record<RoleCartabo, EntreeNav[]>> = {
     { href: "/direction/comptes", cle: "comptes", icon: Users, iconSprite: "eleves" },
     { href: "/direction/absences", cle: "absences", icon: CalendarX2 },
     { href: "/direction/cahier", cle: "cahier", icon: NotebookPen },
+    { href: "/direction/notes", cle: "notes", icon: GraduationCap },
   ],
   VIE_SCOLAIRE: [{ href: "/vie-scolaire/absences", cle: "absences", icon: CalendarX2 }],
   ENSEIGNANT: [

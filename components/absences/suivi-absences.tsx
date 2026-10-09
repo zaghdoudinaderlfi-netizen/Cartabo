@@ -2,11 +2,12 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { Acces } from "@/lib/acces";
 import { etablissementDe } from "@/lib/acces";
 import { formaterDate, isoler, nomLocalise } from "@/i18n/config";
-import { compterAbsencesAJustifier, listerAbsences, listerClassesDuSuivi, type FiltreAbsences } from "@/lib/absences";
-import { LONGUEUR_MAX_MOTIF, formaterHeure } from "@/lib/absences-regles";
+import { compterAbsencesAJustifier, listerAbsences, listerClassesDuSuivi, listerElevesDuSuivi, type FiltreAbsences } from "@/lib/absences";
+import { HEURES_DE_COURS, LONGUEUR_MAX_MOTIF, aujourdHui, formaterHeure, heureDeCoursCourante } from "@/lib/absences-regles";
+import { dateIso } from "@/lib/structure-regles";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
-import { justifierAbsenceAction } from "@/app/(espace)/absences-actions";
+import { justifierAbsenceAction, signalerAbsenceAction } from "@/app/(espace)/absences-actions";
 import { EtiquetteStatut, EtiquetteType } from "./liste-absences";
 
 const LIMITE = 200;
@@ -35,7 +36,11 @@ export async function SuiviAbsences({ acces, recherche }: { acces: Acces; recher
     type: TYPES.find((x) => x === recherche.type),
     classeId: classes.find((c) => c.id === recherche.classe)?.id,
   };
-  const lignes = await listerAbsences(etablissementId, filtre);
+  const [lignes, eleves] = await Promise.all([
+    listerAbsences(etablissementId, filtre),
+    filtre.classeId ? listerElevesDuSuivi(etablissementId, filtre.classeId) : [],
+  ]);
+  const jour = dateIso(aujourdHui());
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -67,6 +72,50 @@ export async function SuiviAbsences({ acces, recherche }: { acces: Acces; recher
         <button type="submit" className="btn-secondary">{t("suivi.filtrer")}</button>
       </form>
 
+      <section className="card animate-fade-in-up p-6">
+        <h2 className="section-title mb-1">{t("signalement.titre")}</h2>
+        <p className="mb-4 text-sm text-ink-secondary">{t("signalement.aide")}</p>
+        {eleves.length === 0 ? (
+          <p className="text-sm text-ink-muted">{t(filtre.classeId ? "appel.aucunEleve" : "signalement.choisirClasse")}</p>
+        ) : (
+          <fieldset disabled={acces.isDemo} className="contents">
+            <FormulaireAction action={signalerAbsenceAction} className="grid gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1 sm:col-span-2">
+                <span className="field-label">{t("signalement.eleve")}</span>
+                <select name="eleveId" required className="input">
+                  {eleves.map((e) => (
+                    <option key={e.id} value={e.id}>{nomCompletLocalise(langue, e)}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="field-label">{t("date")}</span>
+                <input type="date" name="date" required defaultValue={jour} max={jour} className="input" />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="field-label">{t("heure")}</span>
+                <select name="heure" defaultValue={heureDeCoursCourante()} className="input" dir="ltr">
+                  {HEURES_DE_COURS.map((h) => (
+                    <option key={h} value={h}>{formaterHeure(h)}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="field-label">{t("signalement.type")}</span>
+                <select name="type" className="input">
+                  {TYPES.map((x) => (
+                    <option key={x} value={x}>{t(`types.${x}`)}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="flex items-end">
+                <button type="submit" className="btn-primary">{t("signalement.bouton")}</button>
+              </div>
+            </FormulaireAction>
+          </fieldset>
+        )}
+      </section>
+
       <section className="card animate-fade-in-up p-6 [animation-delay:60ms]">
         {lignes.length === 0 ? (
           <p className="text-sm text-ink-muted">{t("aucune")}</p>
@@ -84,7 +133,7 @@ export async function SuiviAbsences({ acces, recherche }: { acces: Acces; recher
                     </span>
                   </div>
                   <p className="text-sm text-ink-secondary">
-                    {formaterDate(langue, l.appel.date)} · <span dir="ltr">{formaterHeure(l.appel.heure)}</span> · {nomLocalise(langue, l.appel.matiere)}
+                    {formaterDate(langue, l.appel.date)} · <span dir="ltr">{formaterHeure(l.appel.heure)}</span> · {l.appel.matiere ? nomLocalise(langue, l.appel.matiere) : t("sansMatiere")}
                   </p>
                   {l.statut === "JUSTIFIEE" ? (
                     <FormulaireAction action={justifierAbsenceAction} className="flex flex-wrap items-center gap-2">

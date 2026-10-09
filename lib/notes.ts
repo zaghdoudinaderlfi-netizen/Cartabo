@@ -273,3 +273,32 @@ export async function listerNotesDeLEnfant(etablissementId: string, parentId: st
   if (!lien) return null;
   return listerNotesDeLEleve(etablissementId, eleveId);
 }
+
+// ───────────────────────────────────────────────
+//  Direction : consultation
+// ───────────────────────────────────────────────
+
+/** Évaluations d'une classe de l'établissement, toutes matières, avec leurs notes. Null si la classe n'est pas à lui. */
+export async function listerNotesDeLaClasse(etablissementId: string, classeId: string) {
+  const classe = await prisma.classe.findFirst({ where: { id: classeId, etablissementId }, select: { id: true, nom: true } });
+  if (!classe) return null;
+
+  const evaluations = await prisma.evaluation.findMany({
+    where: { etablissementId, classeId: classe.id },
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    select: {
+      id: true,
+      titre: true,
+      date: true,
+      bareme: true,
+      matiere: { select: NOMS },
+      periode: { select: { nom: true, nomAr: true } },
+      enseignant: { select: { nom: true, prenom: true, nomAr: true, prenomAr: true } },
+      notes: {
+        orderBy: [{ eleve: { nom: "asc" } }, { eleve: { prenom: "asc" } }],
+        select: { id: true, valeur: true, absent: true, eleve: { select: NOM_ELEVE } },
+      },
+    },
+  });
+  return { classe, evaluations };
+}
