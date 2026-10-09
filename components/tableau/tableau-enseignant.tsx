@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BookOpenCheck, CalendarClock, Check, ChevronRight, GraduationCap, Link2, ListTodo, NotebookPen, Video, Wrench } from "lucide-react";
+import { BookOpenCheck, CalendarClock, Check, ChevronRight, Dices, GraduationCap, Link2, ListTodo, NotebookPen, Video, Wrench } from "lucide-react";
 import type { Acces } from "@/lib/acces";
 import { etablissementDe } from "@/lib/acces";
 import { formaterDate, isoler, nomLocalise } from "@/i18n/config";
@@ -30,6 +30,7 @@ export const adresseMatiere = (matiereId: string) => `/enseignant/matieres/${mat
 const OUTILS = [
   { cle: "visio", chemin: "#visio", icone: Video, module: "cours" },
   { cle: "ressources", chemin: "/ressources", icone: Link2, module: "cahier" },
+  { cle: "tirage", chemin: "/tirage", icone: Dices, module: "absences" },
 ] as const;
 
 function BlocClasses({ cours, jour, avecMatiere, t, langue, className = "" }: Contexte & { cours: Cours; jour: Date; avecMatiere: boolean; className?: string }) {

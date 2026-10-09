@@ -142,3 +142,32 @@ export async function classeADistanceDesEnfants(etablissementId: string, parentI
     liens.map(async ({ eleve }) => ({ eleve, salles: eleve.classeId ? await liensDeLaClasse(etablissementId, eleve.classeId) : [] }))
   );
 }
+
+/**
+ * Listes d'élèves des classes où l'enseignant porte cette matière, pour les
+ * outils de classe (tirage au sort, groupes). Null hors formule, ou s'il
+ * n'enseigne pas cette matière. Seuls les comptes actifs y figurent.
+ */
+export async function listesDeLaMatiere(etablissementId: string, enseignantId: string, matiereId: string) {
+  if (!(await outilsAvancesOuverts(etablissementId))) return null;
+  const enseignements = await prisma.enseignement.findMany({
+    where: { enseignantId, matiereId, classe: { etablissementId, anneeScolaire: { courante: true } } },
+    orderBy: [{ classe: { niveau: { ordre: "asc" } } }, { classe: { nom: "asc" } }],
+    select: {
+      matiere: MATIERE,
+      classe: {
+        select: {
+          id: true,
+          nom: true,
+          eleves: {
+            where: { etablissementId, role: "ELEVE", statut: "ACTIF" },
+            orderBy: [{ nom: "asc" }, { prenom: "asc" }],
+            select: { id: true, nom: true, prenom: true, nomAr: true, prenomAr: true },
+          },
+        },
+      },
+    },
+  });
+  if (enseignements.length === 0) return null;
+  return { matiere: enseignements[0].matiere, classes: enseignements.map((e) => e.classe) };
+}

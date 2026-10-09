@@ -142,6 +142,20 @@ describe.skipIf(!baseDisponible)("tableau de bord enseignant et classe à distan
     expect(await d.classeADistanceDesEnfants(B, a.p1)).toEqual([]); // au nom d'une autre école
   });
 
+  it("les listes d'élèves des outils de classe : seulement les classes où il enseigne la matière, élèves actifs", async () => {
+    const listes = await d.listesDeLaMatiere(A, a.t1, a.m1);
+    expect(listes?.classes.map((c) => [c.id, c.eleves.map((e) => e.id).sort()])).toEqual([[a.classe1, [a.e1, a.e2].sort()]]);
+    expect(await d.listesDeLaMatiere(A, a.t1, a.m2)).toBeNull(); // matière d'un collègue
+    expect(await d.listesDeLaMatiere(B, a.t1, a.m1)).toBeNull(); // au nom d'une autre école
+    expect(await d.listesDeLaMatiere(A, b.t, a.m1)).toBeNull(); // enseignant d'une autre école
+    await prisma.user.update({ where: { id: a.e2 }, data: { statut: "SUSPENDU" } });
+    expect((await d.listesDeLaMatiere(A, a.t1, a.m1))?.classes[0].eleves.map((e) => e.id)).toEqual([a.e1]);
+    await prisma.user.update({ where: { id: a.e2 }, data: { statut: "ACTIF" } });
+    await prisma.etablissement.update({ where: { id: A }, data: { formule: "GESTION" } });
+    expect(await d.listesDeLaMatiere(A, a.t1, a.m1)).toBeNull();
+    await prisma.etablissement.update({ where: { id: A }, data: { formule: "GESTION_AVANCEE" } });
+  });
+
   it("sans la formule « gestion + outils avancés », aucun lien n'est lu ni enregistré", async () => {
     expect(await d.reglerLienVisio(A, a.t1, a.ens.t1c1, LIEN)).toEqual({ ok: true });
     await prisma.etablissement.update({ where: { id: A }, data: { formule: "GESTION" } });

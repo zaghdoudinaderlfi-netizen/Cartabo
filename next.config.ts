@@ -71,6 +71,10 @@ async function headersSecurite() {
 }
 
 const nextConfig: NextConfig = {
+  // Codespace à court de mémoire : `BUILD_SANS_TYPES=1 npx next build` saute la
+  // vérification des types de Next.js, qui y est tuée en cours de route. Elle
+  // reste faite par `npm run typecheck`, et par le build de Vercel (variable absente).
+  typescript: { ignoreBuildErrors: process.env.BUILD_SANS_TYPES === "1" },
   headers: headersSecurite,
   // L'espace de l'administrateur de la plateforme s'appelait /admin.
   redirects: async () => [

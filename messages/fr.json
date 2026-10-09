@@ -1770,6 +1770,10 @@
         "ressources": {
           "titre": "Logiciels et liens",
           "texte": "Ce que vous proposez à vos classes."
+        },
+        "tirage": {
+          "titre": "Tirage au sort et groupes",
+          "texte": "Qui passe à l'oral, et des groupes au hasard."
         }
       }
     }
@@ -1813,6 +1817,32 @@
       "lienTropLong": "Cette adresse est trop longue.",
       "classeInconnue": "Une des classes cochées n'est pas une de vos classes pour cette matière.",
       "trop": "Vous avez atteint le nombre maximal de ressources pour cette matière."
+    }
+  },
+  "tirage": {
+    "titre": "Tirage au sort et groupes",
+    "intro": "Choisissez une classe, décochez les absents, puis tirez un élève au sort ou formez des groupes. Rien n'est enregistré.",
+    "classe": "Classe",
+    "presents": "{n, plural, =0 {Aucun élève présent} one {# élève présent} other {# élèves présents}}",
+    "tousCocher": "Tout cocher",
+    "aucunEleve": "Cette classe n'a pas encore d'élèves.",
+    "tirage": {
+      "titre": "Tirage au sort",
+      "tirer": "Tirer au sort",
+      "suivant": "Suivant",
+      "recommencer": "Recommencer",
+      "sansRemise": "Ne pas tirer deux fois le même élève",
+      "attente": "Appuyez sur « Tirer au sort ».",
+      "tousPasses": "Tout le monde est passé.",
+      "dejaPasses": "Déjà passés : {noms}"
+    },
+    "groupes": {
+      "titre": "Groupes",
+      "taille": "Élèves par groupe",
+      "former": "Former les groupes",
+      "reformer": "Refaire au hasard",
+      "groupe": "Groupe {n}",
+      "attente": "Choisissez une taille, puis formez les groupes."
     }
   }
 }
