@@ -26,6 +26,7 @@ export type ErreurStructure =
   | "codeInvalide"
   | "matiereExistante"
   | "matiereAvecAppels"
+  | "matiereAvecSeances"
   | "coefficientInvalide"
   | "enseignantInvalide"
   | "enseignementExistant";

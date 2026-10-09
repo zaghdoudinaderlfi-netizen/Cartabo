@@ -103,6 +103,8 @@ model Etablissement {
   programmes      Programme[]
   appels          Appel[]
   absences        Absence[]
+  seances         Seance[]
+  travauxAFaire   TravailAFaire[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -206,6 +208,7 @@ model Classe {
   eleves        User[]
   enseignements Enseignement[]
   appels        Appel[]
+  seances       Seance[]
 
   createdAt DateTime @default(now())
 
@@ -226,6 +229,7 @@ model Matiere {
   programmes    Programme[]
   enseignements Enseignement[]
   appels        Appel[]
+  seances       Seance[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -330,6 +334,54 @@ model Absence {
 }
 
 // ───────────────────────────────────────────────
+//  CAHIER DE TEXTES
+// ───────────────────────────────────────────────
+
+// Séance d'un cours : ce qui a été fait en classe, saisi par l'enseignant.
+model Seance {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  classe    Classe  @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId  String
+  // Supprimer une matière qui a des séances est refusé par lib/structure.ts.
+  matiere   Matiere @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId String
+
+  // La séance reste si le compte de l'enseignant est supprimé.
+  enseignant   User?   @relation(fields: [enseignantId], references: [id], onDelete: SetNull)
+  enseignantId String?
+
+  date    DateTime @db.Date
+  contenu String
+
+  travaux TravailAFaire[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([classeId, date])
+  @@index([etablissementId])
+}
+
+// Travail donné à une séance, à rendre ou à préparer pour une date.
+model TravailAFaire {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  seance   Seance @relation(fields: [seanceId], references: [id], onDelete: Cascade)
+  seanceId String
+
+  pourLe      DateTime @db.Date
+  description String
+
+  @@index([seanceId])
+  @@index([etablissementId, pourLe])
+}
+
+// ───────────────────────────────────────────────
 //  UTILISATEURS
 // ───────────────────────────────────────────────
 
@@ -392,6 +444,7 @@ model User {
   pushSubscriptions PushSubscription[]
   penseBetes        PenseBete[]
   appelsFaits       Appel[]
+  seancesSaisies    Seance[]
   absences          Absence[]          @relation("AbsencesDeLEleve")
   justifications    Absence[]          @relation("JustificationsSaisies")
 

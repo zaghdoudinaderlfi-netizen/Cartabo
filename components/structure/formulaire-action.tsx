@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/toast";
 
@@ -16,6 +16,20 @@ export type EtatAction =
   | undefined;
 
 export type ActionFormulaire = (precedent: EtatAction, formData: FormData) => Promise<EtatAction>;
+
+/** Remet dans le formulaire ce que la personne venait d'envoyer. */
+function restaurerSaisie(formulaire: HTMLFormElement, saisie: FormData) {
+  for (const champ of Array.from(formulaire.elements)) {
+    if (!(champ instanceof HTMLInputElement || champ instanceof HTMLTextAreaElement || champ instanceof HTMLSelectElement)) continue;
+    if (!champ.name || champ.type === "hidden" || champ.type === "file") continue;
+    if (champ instanceof HTMLInputElement && (champ.type === "radio" || champ.type === "checkbox")) {
+      champ.checked = saisie.getAll(champ.name).includes(champ.value);
+    } else {
+      const valeur = saisie.get(champ.name);
+      if (typeof valeur === "string") champ.value = valeur;
+    }
+  }
+}
 
 /**
  * Formulaire relié à une Server Action : le résultat s'affiche dans une
@@ -35,16 +49,27 @@ export function FormulaireAction({
   children: React.ReactNode;
 }) {
   const { addToast } = useToast();
+  const formulaire = useRef<HTMLFormElement>(null);
+  const saisieRefusee = useRef<FormData | null>(null);
   // La notification part dès la réponse de l'action, et non dans un effet : une
   // suppression réussie retire ce formulaire de la page avant tout effet.
   const [etat, formAction, enCours] = useActionState(async (precedent: EtatAction, formData: FormData) => {
     const suivant = await action(precedent, formData);
     if (suivant) addToast({ type: suivant.ok ? "success" : "error", message: suivant.message });
+    saisieRefusee.current = suivant && !suivant.ok ? formData : null;
     return suivant;
   }, undefined);
 
+  // React vide le formulaire après chaque envoi. Si l'action a refusé, la saisie
+  // est remise en place : un texte long n'est pas à retaper pour une date oubliée.
+  useEffect(() => {
+    if (saisieRefusee.current && formulaire.current) restaurerSaisie(formulaire.current, saisieRefusee.current);
+    saisieRefusee.current = null;
+  }, [etat]);
+
   return (
     <form
+      ref={formulaire}
       action={formAction}
       onSubmit={(e) => {
         if (confirmation && !window.confirm(confirmation)) e.preventDefault();

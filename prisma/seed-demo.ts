@@ -205,6 +205,32 @@ async function main() {
     });
   }
 
+  // Cahier de textes de la même classe : séances récentes et travail à venir.
+  const dans = (jours: number) => {
+    const date = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate() + jours));
+    return date > dateFin ? dateFin : date;
+  };
+  const seancesDemo = [
+    { recul: 1, matiereCode: "MATHS", enseignantId: ids.ENSEIGNANT, contenu: "Les nombres relatifs : addition et soustraction.\nExercices 1 à 4 corrigés en classe.", travail: { description: "Exercices 5 et 6 page 32.", pourLe: dans(2) } },
+    { recul: 2, matiereCode: "ARABE", enseignantId: autresEnseignants[0].id, contenu: "دراسة نص: «الوطن». شرح المفردات والأفكار الرئيسية.", travail: { description: "تحرير فقرة من خمسة أسطر حول حبّ الوطن.", pourLe: dans(4) } },
+    { recul: 3, matiereCode: "MATHS", enseignantId: ids.ENSEIGNANT, contenu: "Introduction aux nombres relatifs. Repérage sur une droite graduée.", travail: null },
+    { recul: 6, matiereCode: "FRANCAIS", enseignantId: autresEnseignants[1].id, contenu: "Lecture : extrait du « Petit Prince ». Les temps du récit.", travail: { description: "Relire le texte et relever cinq verbes à l'imparfait.", pourLe: dans(1) } },
+  ];
+  for (const sc of seancesDemo) {
+    const date = jour(sc.recul);
+    await prisma.seance.create({
+      data: {
+        etablissementId,
+        classeId: classeDeYassine,
+        matiereId: matiere(sc.matiereCode),
+        enseignantId: sc.enseignantId,
+        date,
+        contenu: sc.contenu,
+        travaux: sc.travail ? { create: { etablissementId, ...sc.travail } } : undefined,
+      },
+    });
+  }
+
   const comptes = await prisma.user.count({ where: { etablissementId } });
   console.log(`Établissement de démonstration recréé : ${classes.length} classes, ${matieres.length} matières, ${comptes} comptes.`);
   console.log("Entrée : /demo");

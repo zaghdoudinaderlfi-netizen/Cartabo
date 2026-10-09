@@ -94,7 +94,8 @@
     "etablissements": "Établissements",
     "comptes": "Comptes",
     "appel": "Appel",
-    "absences": "Absences"
+    "absences": "Absences",
+    "cahier": "Cahier de textes"
   },
   "notifications": {
     "titre": "Notifications",
@@ -239,7 +240,8 @@
       "enseignantInvalide": "Ce compte n'est pas un enseignant actif de l'établissement.",
       "enseignementExistant": "Cet enseignant est déjà affecté à cette matière dans cette classe.",
       "anneeTropCourte": "Une année scolaire dure au moins trois mois.",
-      "matiereAvecAppels": "Cette matière a des appels enregistrés : elle ne peut pas être supprimée."
+      "matiereAvecAppels": "Cette matière a des appels enregistrés : elle ne peut pas être supprimée.",
+      "matiereAvecSeances": "Cette matière a des séances au cahier de textes : elle ne peut pas être supprimée."
     }
   },
   "admin": {
@@ -510,6 +512,66 @@
       "creneauPris": "L'appel de ce créneau a déjà été fait par un autre cours.",
       "eleveHorsClasse": "Un élève de la feuille n'appartient pas à cette classe.",
       "motifTropLong": "Le motif est trop long (200 caractères au plus)."
+    }
+  },
+  "cahier": {
+    "titre": "Cahier de textes",
+    "date": "Date",
+    "matiere": "Matière",
+    "contenu": "Ce qui a été fait",
+    "travail": "Travail à faire",
+    "pourLe": "Pour le",
+    "pourLeDate": "Pour le {date}",
+    "donneLe": "donné le {date}",
+    "aFaire": "Travail à faire",
+    "aucunTravail": "Aucun travail à faire pour les jours à venir.",
+    "seances": "Séances",
+    "aucuneSeance": "Aucune séance n'a encore été notée.",
+    "limite": "Seules les {n} séances les plus récentes sont affichées.",
+    "enseignant": {
+      "intro": "Choisissez une classe pour noter ce qui a été fait en cours et le travail donné. Les élèves et leurs parents le consultent.",
+      "ouvrir": "Ouvrir le cahier",
+      "nouvelle": "Nouvelle séance",
+      "contenuExemple": "Ex. Chapitre 2 : les fractions. Exercices 1 à 4 corrigés.",
+      "travailExemple": "Ex. Exercices 5 et 6 page 32.",
+      "travailAide": "Facultatif. Si vous donnez un travail, indiquez pour quel jour.",
+      "ajouter": "Ajouter la séance",
+      "modifier": "Modifier",
+      "enregistrer": "Enregistrer",
+      "supprimer": "Supprimer",
+      "confirmerSuppression": "Supprimer la séance du {date} et son travail à faire ?",
+      "mesSeances": "Mes séances dans cette classe",
+      "retourClasses": "Toutes mes classes"
+    },
+    "eleve": {
+      "intro": "Ce qui a été fait en classe et le travail à faire, notés par vos enseignants.",
+      "sansClasse": "Vous n'êtes inscrit dans aucune classe. Adressez-vous à la direction de l'établissement."
+    },
+    "parent": {
+      "intro": "Ce qui a été fait en classe et le travail à faire de vos enfants.",
+      "sansClasse": "Cet élève n'est inscrit dans aucune classe."
+    },
+    "direction": {
+      "intro": "Cahier de textes de chaque classe, en lecture seule.",
+      "classes": "Classes",
+      "aucuneClasse": "Aucune classe pour l'année en cours."
+    },
+    "succes": {
+      "ajoutee": "Séance ajoutée.",
+      "enregistree": "Séance enregistrée.",
+      "supprimee": "Séance supprimée."
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "introuvable": "Élément introuvable.",
+      "dateInvalide": "Date invalide.",
+      "dateHorsAnnee": "Cette date est en dehors de l'année scolaire de la classe.",
+      "contenuObligatoire": "Indiquez ce qui a été fait pendant la séance.",
+      "texteTropLong": "Le texte est trop long (2000 caractères au plus).",
+      "travailSansDate": "Indiquez pour quel jour le travail est à faire.",
+      "echeanceAvantSeance": "Le travail ne peut pas être à faire avant la séance.",
+      "echeanceHorsAnnee": "La date du travail dépasse la fin de l'année scolaire."
     }
   }
 }

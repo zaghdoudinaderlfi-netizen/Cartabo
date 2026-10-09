@@ -174,11 +174,41 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 - Le créneau est une heure de début ; il sera relié à l'emploi du temps en phase 2.
 - La notification est écrite dans la langue du compte, qui reste le français tant que `User.langue` n'est pas réglée par l'utilisateur.
 
+## 4 quinquies. Étape 7 — Cahier de textes
+
+**Statut : ✅ FAIT** (9 octobre 2026), sans les pièces jointes (voir « Non fait »)
+
+- **Enseignant, menu « Cahier de textes »** (`/enseignant/cahier`) : ses classes ; pour chacune (`/enseignant/cahier/[classeId]`), ajouter une séance (date, matière, ce qui a été fait, travail à faire et sa date), la modifier ou la supprimer. Il ne voit et n'écrit que les séances des matières qu'il enseigne dans la classe.
+- **Élève** (`/eleve/cahier`), **parent** (`/parent/cahier`, un onglet par enfant) et **direction** (`/direction/cahier`, un onglet par classe) : le travail à faire des jours à venir, puis les séances de la classe, toutes matières, en lecture seule.
+- **Règles** : une séance a un contenu et une date dans l'année scolaire de la classe (une séance à venir est acceptée) ; le travail est pour le jour de la séance ou après, et il lui faut une date ; 2000 caractères au plus par texte ; une matière qui a des séances ne se supprime plus.
+- **Formulaires** : quand le serveur refuse un envoi, la saisie reste en place (`components/structure/formulaire-action.tsx`). Cela vaut pour tous les formulaires de l'application.
+- **Base** : migration `20261009110000_cahier_de_textes` (tables `Seance` et `TravailAFaire`, RLS activée), appliquée à la base de développement.
+- **Démonstration** : `npm run seed:demo` crée quatre séances dans la classe 7 B 1 (trois matières, dont une en arabe) et trois travaux à venir.
+- **Code** : `lib/cahier.ts`, `lib/cahier-regles.ts`, `app/(espace)/cahier-actions.ts`, `components/cahier/cahier-de-textes.tsx`. Tous les écrans sont en français et en arabe (439 clés).
+
+**Vérifié :**
+- `npm run typecheck`, `npm run lint`, `npm run i18n:verifier`, `npm run build`, `npm run base:verifier` (21 tables protégées).
+- `npm test` : 75 tests. 4 sur les règles pures ; 9 sur la base de développement avec deux établissements jetables (`tests/cahier-acces.test.ts`) : un enseignant n'ouvre, n'écrit, ne modifie et ne supprime que pour ses classes et ses matières ; un élève ne lit que le cahier de sa classe ; un parent que celui d'un élève qui lui est lié ; la direction que ses classes.
+- Dans un vrai navigateur, 43 vérifications : travail sans date et travail daté avant la séance refusés ; séance ajoutée, relue, modifiée, supprimée ; vues de l'élève, du parent et de la direction sans formulaire ; chaque rôle renvoyé des écrans des autres ; arabe et téléphone sans défilement horizontal ; démonstration (formulaire gelé, écriture forcée refusée avec un code 403). Puis 8 vérifications de la saisie : conservée après un refus, vidée après un succès, feuille d'appel à jour sans rechargement.
+- Après les essais, l'établissement de développement est revenu à son état de départ.
+
+**Non vérifié :** les scénarios navigateur des étapes 4, 5 et 6 n'ont pas été rejoués en entier après le changement du formulaire commun (seule la feuille d'appel l'a été).
+
+**Non fait, reporté :**
+- **Pièces jointes** (`PieceJointe` du plan) : le stockage demande la clé secrète Supabase, toujours absente.
+- Un seul travail à faire par séance dans les écrans (la base en accepte plusieurs).
+- Pas de notification à l'élève ni aux parents quand un travail est donné.
+- L'élève ne coche pas un travail comme fait.
+- Le cahier affiche les 60 séances les plus récentes d'une classe, sans filtre par matière ni par date.
+- La vie scolaire n'a pas accès au cahier de textes.
+
 ## En cours
 
 **Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint.
 
-**Prochaine étape à démarrer : l'étape 7**, cahier de textes. L'enseignant note pour chaque séance ce qui a été fait et le travail à faire ; l'élève et le parent le consultent. Elle demande de nouvelles tables (`Seance`, `TravailAFaire`), donc une migration avec RLS activée. Les pièces jointes attendent la clé secrète Supabase. Rien n'est commencé.
+**Il ne reste que deux chantiers de la phase 1 :**
+- **Étape 8, notes et bulletins : bloquée.** Les règles de calcul (moyennes, rang, mentions) ne seront codées qu'à partir de bulletins tunisiens réels ou des textes officiels (plan, section 3.3). Rien n'est commencé.
+- **Fin de la traduction (étape 3)** : peut se faire à tout moment (liste en section 4 ter).
 
 ## 5. Reste à faire (phase 1)
 
@@ -186,7 +216,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 |---|---|---|
 | 0 | Dépôt GitHub `cartabo`, projet Vercel | Action de Nader (section 7) |
 | 3 | Fin de la traduction (voir sections 4 et 4 ter) | Rien |
-| 7 | Cahier de textes | Rien : peut démarrer (pièces jointes : clé secrète Supabase) |
+| 7 | Pièces jointes du cahier de textes | Clé secrète Supabase |
 | 8 | Notes et bulletins | Bulletins tunisiens réels |
 
 ## 6. Problèmes rencontrés et limites connues
@@ -202,9 +232,10 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 ## 7. Ce qu'il faut de Nader pour continuer
 
 1. **GitHub** : `! env -u GITHUB_TOKEN gh auth login -h github.com -p https -w -s repo`, ou créer à la main un dépôt privé vide `cartabo`. Le code n'existe que dans ce Codespace.
-2. **Clé secrète Supabase** (`sb_secret_…`) dans `.env` : seulement pour les photos de profil et, plus tard, les pièces jointes.
+2. **Clé secrète Supabase** (`sb_secret_…`) dans `.env` : pour les photos de profil et les pièces jointes du cahier de textes.
 3. **Décisions** : pas de politiques RLS par établissement (section 4 quater, à confirmer) ; inscription libre par code de classe (retirée, à confirmer) ; graphie arabe de « Cartabo » ; relecture de l'arabe.
-4. Plus tard : bulletins tunisiens réels anonymisés (étape 8), école pilote et son cycle, logo définitif.
+4. **Bulletins tunisiens réels anonymisés** (un par cycle si possible) ou les barèmes officiels : c'est ce qui bloque l'étape 8, la dernière de la phase 1.
+5. Plus tard : école pilote et son cycle, logo définitif.
 
 ## Récapitulatif
 
@@ -218,5 +249,5 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 | 4 | Structure de l'établissement | ✅ Fait |
 | 5 | Comptes et rôles | ✅ Fait (import des parents en masse reporté) |
 | 6 | Absences et retards | ✅ Fait |
-| 7 | Cahier de textes | ❌ À faire |
+| 7 | Cahier de textes | ✅ Fait (pièces jointes reportées) |
 | 8 | Notes et bulletins | ❌ À faire |
