@@ -1,11 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState } from "react";
 import { ChampMotDePasse } from "@/components/ui/champ-mot-de-passe";
 import { demanderReinitMdpAction, reinitialiserMdpAction } from "./actions";
 
 export function ReinitMdpWizard() {
+  const t = useTranslations("oubli");
   const [etapeDemande, formActionDemande, pendingDemande] = useActionState(
     demanderReinitMdpAction,
     undefined
@@ -22,7 +24,7 @@ export function ReinitMdpWizard() {
           <p className="text-sm font-medium text-emerald-400">{etapeFinale.message}</p>
         </div>
         <Link href="/connexion" className="btn-primary self-start">
-          Se connecter
+          {t("seConnecter")}
         </Link>
       </div>
     );
@@ -32,7 +34,7 @@ export function ReinitMdpWizard() {
     return (
       <form action={formActionFinale} className="flex flex-col gap-4">
         <p className="text-sm text-ink-secondary">
-          Identité vérifiée. Choisis ton nouveau mot de passe.
+          {t("verifie")}
         </p>
 
         <input type="hidden" name="token" value={etapeDemande.token} />
@@ -40,16 +42,16 @@ export function ReinitMdpWizard() {
         <ChampMotDePasse
           id="nouveau"
           name="nouveau"
-          label="Nouveau mot de passe"
+          label={t("nouveau")}
           minLength={8}
           autoComplete="new-password"
-          aide="8 caractères minimum."
+          aide={t("nouveauAide")}
         />
 
         <ChampMotDePasse
           id="confirmation"
           name="confirmation"
-          label="Confirmer le nouveau mot de passe"
+          label={t("confirmation")}
           minLength={8}
           autoComplete="new-password"
         />
@@ -61,7 +63,7 @@ export function ReinitMdpWizard() {
         )}
 
         <button type="submit" disabled={pendingFinale} className="btn-arcade-primary">
-          {pendingFinale ? "Enregistrement…" : "Changer le mot de passe"}
+          {pendingFinale ? t("envoi") : t("changer")}
         </button>
       </form>
     );
@@ -70,12 +72,12 @@ export function ReinitMdpWizard() {
   return (
     <form action={formActionDemande} className="flex flex-col gap-4">
       <p className="text-sm text-ink-secondary">
-        Renseigne ton email et ta date de naissance pour vérifier ton identité.
+        {t("consigne")}
       </p>
 
       <div className="flex flex-col gap-1">
         <label htmlFor="email" className="field-label">
-          Email
+          {t("email")}
         </label>
         <input
           id="email"
@@ -89,7 +91,7 @@ export function ReinitMdpWizard() {
 
       <div className="flex flex-col gap-1">
         <label htmlFor="dateNaissance" className="field-label">
-          Date de naissance
+          {t("naissance")}
         </label>
         <input
           id="dateNaissance"
@@ -108,13 +110,11 @@ export function ReinitMdpWizard() {
       )}
 
       <button type="submit" disabled={pendingDemande} className="btn-arcade-primary">
-        {pendingDemande ? "Vérification…" : "Continuer"}
+        {pendingDemande ? t("verification") : t("continuer")}
       </button>
 
       <p className="text-xs text-ink-muted">
-        Ta date de naissance n&apos;est pas enregistrée, ou tu ne t&apos;en souviens plus ?
-        Demande à ton professeur de réinitialiser ton compte depuis son interface
-        d&apos;administration.
+        {t("aide")}
       </p>
     </form>
   );

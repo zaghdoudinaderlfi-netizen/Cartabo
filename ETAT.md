@@ -255,7 +255,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Adresse de contact des pages légales : encore `nader.zaghdoudi@lfisousse.com` (adresse du lycée). À remplacer par une adresse propre à Cartabo, dans `lib/editeur.ts`.
 - Clés VAPID pour les notifications push.
 - Pièces jointes du cahier de textes : la clé secrète du `.env` local n'est pas valide (celle de Vercel l'est).
-- Fin de la traduction : **profil et pense-bête faits le 9 octobre 2026** (630 clés ; français passé au vouvoiement ; graphie « كرتابو » appliquée dans tous les textes arabes, le logo reste en lettres latines ; vérifié sur le site en ligne, 12 vérifications). **Restent en français seulement :** « mot de passe oublié » (page, assistant, messages de `lib/reinitialisation-mdp.ts`), fenêtres d'installation et de notifications push, bascule de thème, outils d'accessibilité, constructeur d'avatar, agenda Google.
+- Fin de la traduction : **faite le 9 octobre 2026 pour le profil, le pense-bête, « mot de passe oublié », les fenêtres d'installation et de notifications et la bascule de thème** (677 clés ; français passé au vouvoiement ; graphie « كرتابو » dans tous les textes arabes, le logo reste en lettres latines). Vérifié sur le site en ligne dans un navigateur : 12 puis 8 vérifications, dont les refus traduits et l'absence de fenêtre en français dans un espace en arabe. **Restent en français seulement :** les outils d'accessibilité (bouton flottant), le constructeur d'avatar de l'élève, l'agenda Google, l'avertissement de session partagée. L'arabe n'a été relu par personne dont c'est la langue.
 - Moyennes et bulletin réglables par la direction.
 
 ## Mise en ligne
@@ -290,14 +290,14 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 
 **Ce qui reste de la phase 1 :**
 - **Fin de l'étape 8 (moyennes et bulletin) : bloquée.** Nader cherche des bulletins tunisiens réels ou les barèmes officiels (liste de ce qu'il faut en section 7).
-- **Fin de la traduction (étape 3)** : peut se faire à tout moment (liste en section 4 ter).
+- **Fin de la traduction (étape 3)** : presque finie (détail en section 4 septies) ; restent les outils d'accessibilité, le constructeur d'avatar, l'agenda Google.
 - **Pièces jointes du cahier de textes** : clé secrète Supabase.
 
 ## 5. Reste à faire (phase 1)
 
 | # | Étape | Bloquée par |
 |---|---|---|
-| 3 | Fin de la traduction (voir sections 4 et 4 ter) | Rien |
+| 3 | Fin de la traduction (accessibilité, avatar, agenda) et relecture de l'arabe | Rien ; un locuteur natif pour la relecture |
 | 7 | Pièces jointes du cahier de textes | Clé secrète Supabase |
 | 8 | Moyennes et bulletins (la saisie des notes est faite) | Bulletins tunisiens réels |
 
@@ -327,9 +327,11 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 | 0 | Dépôt, base, hébergement | ⚠️ Fait, mais le site en ligne utilise la base de développement (voir « Mise en ligne ») |
 | 1 | Nettoyage et identité Cartabo | ✅ Fait |
 | 2 | Socle (schéma, rôles, accès) | ✅ Fait |
-| 3 | Arabe et français | ⚠️ Partiel (socle fait, traduction à finir) |
+| 3 | Arabe et français | ⚠️ Presque fait (restent accessibilité, avatar, agenda ; relecture de l'arabe) |
 | 4 | Structure de l'établissement | ✅ Fait |
 | 5 | Comptes et rôles | ✅ Fait (import des parents en masse reporté) |
 | 6 | Absences et retards | ✅ Fait |
 | 7 | Cahier de textes | ✅ Fait (pièces jointes reportées) |
 | 8 | Notes et bulletins | ⚠️ Partiel (saisie faite ; moyennes et bulletin à faire) |
+
+**À savoir pour les déploiements :** le build échoue parfois sur `An error occurred in next/font` (téléchargement des polices Google) ; c'est passager, il suffit de relancer. Un déploiement raté laisse en ligne la version précédente.

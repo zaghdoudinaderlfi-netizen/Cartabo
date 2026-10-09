@@ -1,9 +1,11 @@
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { LegalLinks } from "@/components/legal-links";
 import { ReinitMdpWizard } from "./reinit-mdp-wizard";
 
-export default function MotDePasseOublieePage() {
+export default async function MotDePasseOublieePage() {
+  const t = await getTranslations("oubli");
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
       <div
@@ -37,10 +39,10 @@ export default function MotDePasseOublieePage() {
             </Link>
 
             <h1 className="font-heading mb-1 text-2xl font-bold text-ink-primary">
-              Mot de passe oublié
+              {t("titre")}
             </h1>
             <p className="mb-6 text-sm text-ink-secondary">
-              Réinitialise-le toi-même en vérifiant ton identité, sans attendre ton professeur.
+              {t("intro")}
             </p>
 
             <ReinitMdpWizard />
@@ -51,7 +53,7 @@ export default function MotDePasseOublieePage() {
                 className="font-medium hover:underline"
                 style={{ color: "rgb(var(--snt-txt))" }}
               >
-                ← Retour à la connexion
+                ← {t("retour")}
               </Link>
             </p>
           </div>

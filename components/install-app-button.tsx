@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Smartphone, X, Share, PlusSquare, Check } from "lucide-react";
 import { usePwaInstall } from "@/lib/use-pwa-install";
 
@@ -24,6 +25,7 @@ export function InstallAppButton({
 }) {
   const { canInstallNative, isIOS, isStandalone, promptInstall } = usePwaInstall();
   const [modale, setModale] = useState<"ios" | "generique" | null>(null);
+  const t = useTranslations("installation");
 
   if (isStandalone) return null;
 
@@ -40,18 +42,20 @@ export function InstallAppButton({
       <button
         type="button"
         onClick={handleClick}
-        aria-label="Installer l'application"
-        title="Installer l'application"
+        aria-label={t("titre")}
+        title={t("titre")}
         className={compact ? `btn-ghost !px-2 ${className}` : `btn-secondary ${className}`}
       >
         <Smartphone className="h-5 w-5" aria-hidden />
-        {!compact && <span>📲 Installer l&apos;application</span>}
+        {!compact && <span>📲 {t("titre")}</span>}
       </button>
 
       {modale && <InstallInstructionsModal type={modale} onClose={() => setModale(null)} />}
     </>
   );
 }
+
+const GRAS = { b: (morceaux: React.ReactNode) => <strong>{morceaux}</strong> };
 
 /** Exportée pour être réutilisée par InstallPromptPopup (même modale d'instructions). */
 export function InstallInstructionsModal({
@@ -61,6 +65,7 @@ export function InstallInstructionsModal({
   type: "ios" | "generique";
   onClose: () => void;
 }) {
+  const t = useTranslations("installation");
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
@@ -72,12 +77,12 @@ export function InstallInstructionsModal({
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 id="install-modal-titre" className="section-title flex items-center gap-2">
-            📲 Installer l&apos;application
+            📲 {t("titre")}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer"
+            aria-label={t("fermer")}
             className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-space-surface2 hover:text-ink-primary"
           >
             <X className="h-5 w-5" />
@@ -87,25 +92,23 @@ export function InstallInstructionsModal({
         {type === "ios" ? (
           <ol className="flex flex-col gap-4">
             <Etape numero={1} icone={<Share className="h-5 w-5" />}>
-              Appuie sur le bouton <strong>Partager</strong> (le carré avec la flèche) en bas de Safari.
+              {t.rich("ios1", GRAS)}
             </Etape>
             <Etape numero={2} icone={<PlusSquare className="h-5 w-5" />}>
-              Fais défiler et appuie sur <strong>« Sur l&apos;écran d&apos;accueil »</strong>.
+              {t.rich("ios2", GRAS)}
             </Etape>
             <Etape numero={3} icone={<Check className="h-5 w-5" />}>
-              Appuie sur <strong>Ajouter</strong> en haut à droite.
+              {t.rich("ios3", GRAS)}
             </Etape>
           </ol>
         ) : (
           <p className="text-sm leading-relaxed text-ink-secondary">
-            Ouvre le menu de ton navigateur (souvent en haut à droite, icône ⋮ ou ☰) puis choisis{" "}
-            <strong>« Installer l&apos;application »</strong> ou{" "}
-            <strong>« Ajouter à l&apos;écran d&apos;accueil »</strong>.
+            {t.rich("generique", GRAS)}
           </p>
         )}
 
         <button type="button" onClick={onClose} className="btn-primary mt-5 w-full">
-          Compris !
+          {t("compris")}
         </button>
       </div>
     </div>

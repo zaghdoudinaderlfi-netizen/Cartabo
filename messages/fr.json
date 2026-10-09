@@ -862,5 +862,62 @@
       "acces": "Accès refusé.",
       "agenda": "Ce n'est pas un lien d'intégration Google Agenda (il commence par https://calendar.google.com/calendar/embed)."
     }
+  },
+  "oubli": {
+    "titre": "Mot de passe oublié",
+    "intro": "Réinitialisez-le vous-même en vérifiant votre identité.",
+    "retour": "Retour à la connexion",
+    "consigne": "Indiquez votre adresse email et votre date de naissance pour vérifier votre identité.",
+    "email": "Adresse email",
+    "naissance": "Date de naissance",
+    "continuer": "Continuer",
+    "verification": "Vérification…",
+    "aide": "Votre date de naissance n'est pas enregistrée, ou vous n'avez pas d'adresse email ? Demandez à votre établissement de réinitialiser votre mot de passe.",
+    "verifie": "Identité vérifiée. Choisissez votre nouveau mot de passe.",
+    "nouveau": "Nouveau mot de passe",
+    "nouveauAide": "8 caractères au moins.",
+    "confirmation": "Confirmer le nouveau mot de passe",
+    "changer": "Changer le mot de passe",
+    "envoi": "Enregistrement…",
+    "succes": "Mot de passe changé : vous pouvez vous connecter.",
+    "seConnecter": "Se connecter",
+    "erreurs": {
+      "formulaire": "Formulaire invalide.",
+      "tentatives": "Trop de tentatives. Réessayez dans 30 minutes, ou adressez-vous à votre établissement.",
+      "serveur": "Erreur du serveur. Réessayez.",
+      "different": "Les deux mots de passe ne correspondent pas.",
+      "identite": "Adresse email ou date de naissance incorrecte, ou date de naissance non renseignée sur votre compte.",
+      "expire": "Cette demande a expiré ou a déjà servi. Recommencez.",
+      "tropCourt": "Le nouveau mot de passe doit faire au moins 8 caractères.",
+      "naissanceInvalide": "Date de naissance invalide.",
+      "naissanceFuture": "La date de naissance ne peut pas être dans le futur."
+    }
+  },
+  "installation": {
+    "titre": "Installer l'application",
+    "question": "Installer l'application ?",
+    "intro": "Ouvrez Cartabo d'un seul geste depuis votre écran d'accueil, comme une application.",
+    "bandeau": "Installer Cartabo sur votre appareil",
+    "installer": "Installer",
+    "plusTard": "Plus tard",
+    "fermer": "Fermer",
+    "compris": "Compris",
+    "ios1": "Touchez le bouton <b>Partager</b> (le carré avec la flèche) en bas de Safari.",
+    "ios2": "Faites défiler et touchez <b>« Sur l'écran d'accueil »</b>.",
+    "ios3": "Touchez <b>Ajouter</b> en haut à droite.",
+    "generique": "Ouvrez le menu de votre navigateur (souvent en haut à droite, icône ⋮ ou ☰) puis choisissez <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>."
+  },
+  "push": {
+    "question": "Activer les notifications ?",
+    "intro": "Recevez une alerte sur votre téléphone pour chaque absence, retard ou nouvelle note, même quand le site n'est pas ouvert.",
+    "activer": "Activer",
+    "activation": "Activation…",
+    "erreur": "Impossible d'activer les notifications pour le moment."
+  },
+  "theme": {
+    "versClair": "Passer au thème clair",
+    "versSombre": "Passer au thème sombre",
+    "clair": "Thème clair",
+    "sombre": "Thème sombre"
   }
 }

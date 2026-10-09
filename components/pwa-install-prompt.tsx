@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { X, Download } from "lucide-react";
 import { usePwaInstall } from "@/lib/use-pwa-install";
 
 export function PWAInstallPrompt() {
+  const t = useTranslations("installation");
   const { canInstallNative, isStandalone, promptInstall } = usePwaInstall();
   const [dismissed, setDismissed] = useState(false);
 
@@ -25,17 +27,17 @@ export function PWAInstallPrompt() {
         <Download size={16} />
       </span>
       <p className="flex-1 text-sm font-medium text-ink-primary">
-        Installer Cartabo sur votre appareil
+        {t("bandeau")}
       </p>
       <button
         onClick={promptInstall}
         className="rounded-lg bg-neon-cyan px-3 py-1.5 text-xs font-semibold text-space-bg transition-opacity hover:opacity-80"
       >
-        Installer
+        {t("installer")}
       </button>
       <button
         onClick={handleDismiss}
-        aria-label="Fermer"
+        aria-label={t("fermer")}
         className="shrink-0 text-ink-muted transition-colors hover:text-ink-primary"
       >
         <X size={16} />

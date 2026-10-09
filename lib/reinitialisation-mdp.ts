@@ -4,15 +4,19 @@ import { prisma } from "./prisma";
 import { parserDateNaissance, formaterNomComplet } from "./utilisateurs";
 import { notifierUtilisateurs } from "./notifications";
 
-export class ReinitMdpError extends Error {}
+/** Le message est un code d'erreur, traduit par l'action (messages « oubli.erreurs »). */
+export class ReinitMdpError extends Error {
+  constructor(public readonly code: "identite" | "expire" | "tropCourt" | "naissanceInvalide" | "naissanceFuture") {
+    super(code);
+  }
+}
 
 // Assez court pour qu'un jeton non utilisé ne traîne pas, assez long pour
 // laisser le temps de finir le formulaire (étape 1 → étape 2 sur la même
 // page, pas d'email à ouvrir).
 const DUREE_TOKEN_MS = 15 * 60 * 1000;
 
-const ERREUR_IDENTITE =
-  "Email ou date de naissance incorrects, ou date de naissance non renseignée sur ton compte.";
+const ERREUR_IDENTITE = "identite";
 
 function memeJour(a: Date, b: Date): boolean {
   return (
@@ -42,10 +46,7 @@ export async function demanderReinitMdp({
 }): Promise<{ token: string }> {
   const resultatDate = parserDateNaissance(dateNaissance);
   if ("erreur" in resultatDate) {
-    // Parcours encore en français seulement : le code est rendu en clair ici.
-    throw new ReinitMdpError(
-      resultatDate.erreur === "naissanceFuture" ? "La date de naissance ne peut pas être dans le futur." : "Date de naissance invalide."
-    );
+    throw new ReinitMdpError(resultatDate.erreur);
   }
 
   const emailNettoye = email.trim().toLowerCase();
@@ -100,13 +101,11 @@ export async function reinitialiserAvecToken({
   });
 
   if (!tokenTrouve || tokenTrouve.utilise || tokenTrouve.expiresAt < new Date()) {
-    throw new ReinitMdpError(
-      "Cette session de réinitialisation a expiré ou a déjà été utilisée. Relance une demande."
-    );
+    throw new ReinitMdpError("expire");
   }
 
   if (nouveauMdp.length < 8) {
-    throw new ReinitMdpError("Le nouveau mot de passe doit faire au moins 8 caractères.");
+    throw new ReinitMdpError("tropCourt");
   }
 
   const hash = await bcrypt.hash(nouveauMdp, 12);

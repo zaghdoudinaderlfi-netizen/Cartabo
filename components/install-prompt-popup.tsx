@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Download, X } from "lucide-react";
 import { usePwaInstall } from "@/lib/use-pwa-install";
 import { InstallInstructionsModal } from "@/components/install-app-button";
@@ -17,6 +18,7 @@ const DELAI_REAPPARITION_MS = 3 * 24 * 60 * 60 * 1000; // 3 jours
  * faite.
  */
 export function InstallPromptPopup() {
+  const t = useTranslations("installation");
   const { canInstallNative, isIOS, isStandalone, promptInstall } = usePwaInstall();
   const [visible, setVisible] = useState(false);
   const [modale, setModale] = useState<"ios" | "generique" | null>(null);
@@ -64,15 +66,15 @@ export function InstallPromptPopup() {
             <Download className="h-5 w-5" />
           </span>
           <div className="flex-1">
-            <p className="font-medium text-ink-primary">Installer l&apos;application ?</p>
+            <p className="font-medium text-ink-primary">{t("question")}</p>
             <p className="mt-1 text-sm text-ink-secondary">
-              Accède au site en un tap depuis ton écran d&apos;accueil, comme une vraie appli.
+              {t("intro")}
             </p>
           </div>
           <button
             type="button"
             onClick={ignorer}
-            aria-label="Fermer"
+            aria-label={t("fermer")}
             className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-space-surface2 hover:text-ink-primary"
           >
             <X className="h-4 w-4" />
@@ -80,10 +82,10 @@ export function InstallPromptPopup() {
         </div>
         <div className="flex justify-end gap-2">
           <button type="button" onClick={ignorer} className="btn-secondary">
-            Plus tard
+            {t("plusTard")}
           </button>
           <button type="button" onClick={installer} className="btn-primary">
-            Installer
+            {t("installer")}
           </button>
         </div>
       </div>

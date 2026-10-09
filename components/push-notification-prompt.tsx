@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { BellRing, X } from "lucide-react";
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -21,6 +22,8 @@ function urlBase64VersUint8Array(base64: string): Uint8Array {
  * de le montrer à froid sans contexte.
  */
 export function PushNotificationPrompt() {
+  const t = useTranslations("push");
+  const ti = useTranslations("installation");
   const [visible, setVisible] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -74,7 +77,7 @@ export function PushNotificationPrompt() {
 
       setVisible(false);
     } catch {
-      setErreur("Impossible d'activer les notifications pour le moment.");
+      setErreur(t("erreur"));
     } finally {
       setEnCours(false);
     }
@@ -89,18 +92,16 @@ export function PushNotificationPrompt() {
           <BellRing className="h-5 w-5" />
         </span>
         <div className="flex-1">
-          <p className="font-medium text-ink-primary">Activer les notifications ?</p>
+          <p className="font-medium text-ink-primary">{t("question")}</p>
           <p className="mt-1 text-sm text-ink-secondary">
-            Reçois une alerte directement sur ton téléphone dès qu&apos;un nouveau cours est publié,
-            qu&apos;une note tombe ou qu&apos;une correction est disponible — même quand le site
-            n&apos;est pas ouvert.
+            {t("intro")}
           </p>
           {erreur && <p className="mt-1 text-xs text-red-400">{erreur}</p>}
         </div>
         <button
           type="button"
           onClick={masquer}
-          aria-label="Fermer"
+          aria-label={ti("fermer")}
           className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-space-surface2 hover:text-ink-primary"
         >
           <X className="h-4 w-4" />
@@ -108,10 +109,10 @@ export function PushNotificationPrompt() {
       </div>
       <div className="flex justify-end gap-2">
         <button type="button" onClick={masquer} className="btn-secondary">
-          Plus tard
+          {ti("plusTard")}
         </button>
         <button type="button" onClick={activer} disabled={enCours} className="btn-primary">
-          {enCours ? "Activation…" : "Activer"}
+          {enCours ? t("activation") : t("activer")}
         </button>
       </div>
     </div>

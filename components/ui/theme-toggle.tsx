@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Moon, Sun } from "lucide-react";
 
 /**
@@ -15,6 +16,7 @@ import { Moon, Sun } from "lucide-react";
  * flash au chargement).
  */
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const t = useTranslations("theme");
   const [sombre, setSombre] = useState(true);
 
   useEffect(() => {
@@ -38,8 +40,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       type="button"
       onClick={basculer}
       aria-pressed={sombre}
-      aria-label={sombre ? "Passer au thème clair" : "Passer au thème sombre"}
-      title={sombre ? "Thème clair" : "Thème sombre"}
+      aria-label={sombre ? t("versClair") : t("versSombre")}
+      title={sombre ? t("clair") : t("sombre")}
       dir="ltr"
       className={`theme-switch ${sombre ? "theme-switch-night" : ""} ${className}`}
     >
