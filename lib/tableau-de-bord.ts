@@ -9,7 +9,9 @@ import { cleDuCours, coursSansCahier, type ErreurVisio } from "./tableau-de-bord
 //  - isolement : chaque fonction reçoit l'établissement de l'appelant ;
 //  - périmètre : un enseignant ne voit et ne règle que ses propres cours, un
 //    élève ne lit que les liens de sa classe, un parent que ceux des élèves qui
-//    lui sont liés.
+//    lui sont liés ;
+//  - formule : la classe à distance est réservée aux établissements en formule
+//    « gestion + outils avancés ». Ailleurs, aucun lien n'est lu ni enregistré.
 
 type Resultat = { ok: true } | { ok: false; erreur: ErreurVisio };
 
@@ -19,12 +21,19 @@ export const JOURS_DE_RAPPEL = 7;
 
 const MATIERE = { select: { id: true, nom: true, nomAr: true } } as const;
 
+/** La classe à distance fait partie des outils avancés : vrai seulement pour cette formule. */
+export async function classeADistanceOuverte(etablissementId: string): Promise<boolean> {
+  const etablissement = await prisma.etablissement.findUnique({ where: { id: etablissementId }, select: { formule: true } });
+  return etablissement?.formule === "GESTION_AVANCEE";
+}
+
 /** Ce que l'enseignant a devant lui aujourd'hui, d'après ses appels, son cahier et ses notes. */
 export async function tableauDeBordEnseignant(etablissementId: string, enseignantId: string) {
   const jour = aujourdHui();
   const depuis = new Date(jour.getTime() - JOURS_DE_RAPPEL * JOUR_MS);
 
-  const [enseignements, appels, seances, evaluations, travaux] = await Promise.all([
+  const [classeADistance, enseignements, appels, seances, evaluations, travaux] = await Promise.all([
+    classeADistanceOuverte(etablissementId),
     prisma.enseignement.findMany({
       where: { enseignantId, classe: { etablissementId, anneeScolaire: { courante: true } } },
       orderBy: [{ classe: { niveau: { ordre: "asc" } } }, { classe: { nom: "asc" } }, { matiere: { nom: "asc" } }],
@@ -70,9 +79,10 @@ export async function tableauDeBordEnseignant(etablissementId: string, enseignan
 
   return {
     jour,
+    classeADistance,
     cours: enseignements.map((e) => {
       const cle = cleDuCours(e.classe.id, e.matiere.id, jour);
-      return { ...e, appelFait: appelsDuJour.has(cle), cahierFait: seancesDuJour.has(cle) };
+      return { ...e, lienVisio: classeADistance ? e.lienVisio : null, appelFait: appelsDuJour.has(cle), cahierFait: seancesDuJour.has(cle) };
     }),
     cahiersACompleter: coursSansCahier(appels, seances),
     notesASaisir: evaluations
@@ -85,6 +95,7 @@ export async function tableauDeBordEnseignant(etablissementId: string, enseignan
 
 /** Règle (ou retire, avec null) le lien de visioconférence d'un cours de l'enseignant. */
 export async function reglerLienVisio(etablissementId: string, enseignantId: string, enseignementId: string, lien: string | null): Promise<Resultat> {
+  if (!(await classeADistanceOuverte(etablissementId))) return { ok: false, erreur: "formule" };
   const { count } = await prisma.enseignement.updateMany({
     where: { id: enseignementId, enseignantId, classe: { etablissementId } },
     data: { lienVisio: lien },
@@ -92,7 +103,8 @@ export async function reglerLienVisio(etablissementId: string, enseignantId: str
   return count === 1 ? { ok: true } : { ok: false, erreur: "introuvable" };
 }
 
-function liensDeLaClasse(etablissementId: string, classeId: string) {
+async function liensDeLaClasse(etablissementId: string, classeId: string) {
+  if (!(await classeADistanceOuverte(etablissementId))) return [];
   return prisma.enseignement.findMany({
     where: { classeId, lienVisio: { not: null }, classe: { etablissementId }, enseignant: { etablissementId, statut: "ACTIF" } },
     orderBy: { matiere: { nom: "asc" } },

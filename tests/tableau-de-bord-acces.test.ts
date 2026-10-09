@@ -33,7 +33,7 @@ describe.skipIf(!baseDisponible)("tableau de bord enseignant et classe à distan
   }
 
   async function structure(etablissementId: string) {
-    await prisma.etablissement.create({ data: { id: etablissementId, nom: etablissementId, type: "COLLEGE", ville: "Test" } });
+    await prisma.etablissement.create({ data: { id: etablissementId, nom: etablissementId, type: "COLLEGE", ville: "Test", formule: "GESTION_AVANCEE" } });
     const annee = await prisma.anneeScolaire.create({
       data: { etablissementId, libelle: "test", dateDebut: dans(-60), dateFin: dans(200), courante: true },
     });
@@ -138,7 +138,23 @@ describe.skipIf(!baseDisponible)("tableau de bord enseignant et classe à distan
     expect(await d.classeADistanceDesEnfants(B, a.p1)).toEqual([]); // au nom d'une autre école
   });
 
+  it("sans la formule « gestion + outils avancés », aucun lien n'est lu ni enregistré", async () => {
+    expect(await d.reglerLienVisio(A, a.t1, a.ens.t1c1, LIEN)).toEqual({ ok: true });
+    await prisma.etablissement.update({ where: { id: A }, data: { formule: "GESTION" } });
+    expect(await d.classeADistanceOuverte(A)).toBe(false);
+    expect(await d.classeADistanceDeLEleve(A, a.e1)).toEqual([]);
+    expect((await d.classeADistanceDesEnfants(A, a.p1)).flatMap((g) => g.salles)).toEqual([]);
+    const t1 = await d.tableauDeBordEnseignant(A, a.t1);
+    expect(t1.classeADistance).toBe(false);
+    expect(t1.cours.map((c) => c.lienVisio)).toEqual([null]);
+    expect(await d.reglerLienVisio(A, a.t1, a.ens.t1c1, "https://meet.example.org/autre")).toEqual({ ok: false, erreur: "formule" });
+    // Le lien n'est pas effacé : il revient avec la formule.
+    await prisma.etablissement.update({ where: { id: A }, data: { formule: "GESTION_AVANCEE" } });
+    expect((await d.classeADistanceDeLEleve(A, a.e1)).map((s) => s.lienVisio)).toEqual([LIEN]);
+  });
+
   it("le lien d'un enseignant suspendu n'est plus proposé, et un lien retiré disparaît", async () => {
+    expect(await d.reglerLienVisio(A, a.t1, a.ens.t1c1, LIEN)).toEqual({ ok: true });
     await prisma.user.update({ where: { id: a.t1 }, data: { statut: "SUSPENDU" } });
     expect(await d.classeADistanceDeLEleve(A, a.e1)).toEqual([]);
     await prisma.user.update({ where: { id: a.t1 }, data: { statut: "ACTIF" } });

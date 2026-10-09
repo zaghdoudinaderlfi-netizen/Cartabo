@@ -1,7 +1,7 @@
 // Règles pures du tableau de bord (sans base de données), testées par
 // tests/tableau-de-bord-regles.test.ts.
 
-export type ErreurVisio = "acces" | "formulaire" | "introuvable" | "lienInvalide" | "lienTropLong";
+export type ErreurVisio = "acces" | "formulaire" | "formule" | "introuvable" | "lienInvalide" | "lienTropLong";
 
 export const LONGUEUR_MAX_LIEN = 300;
 

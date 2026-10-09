@@ -70,6 +70,8 @@ async function main() {
       nomAr: "إعدادية ومعهد الياسمين (عرض تجريبي)",
       type: "GROUPE_SCOLAIRE",
       ville: "Sousse",
+      // Formule complète, pour que la démonstration montre aussi la classe à distance.
+      formule: "GESTION_AVANCEE",
       estDemo: true,
       niveaux: { create: niveauxDesCycles(["COLLEGE", "LYCEE"]) },
       sections: { create: SECTIONS_TUNISIE },

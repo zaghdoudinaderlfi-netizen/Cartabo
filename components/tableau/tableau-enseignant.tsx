@@ -40,7 +40,7 @@ export async function TableauEnseignant({ acces }: { acces: Acces }) {
     tableauDeBordEnseignant(etablissementDe(acces), acces.id),
     listerRappels(acces.id),
   ]);
-  const { cours, cahiersACompleter, notesASaisir, travaux, jour } = donnees;
+  const { cours, cahiersACompleter, notesASaisir, travaux, jour, classeADistance } = donnees;
   const creneau = `date=${ISO(jour)}&heure=${heureDeCoursCourante()}`;
 
   return (
@@ -146,7 +146,7 @@ export async function TableauEnseignant({ acces }: { acces: Acces }) {
         )}
       </Bloc>
 
-      {cours.length > 0 && (
+      {classeADistance && cours.length > 0 && (
         <Bloc titre={t("visio.titre")} icone={Video} pastille="bg-mod-cours-fond text-mod-cours" className="lg:col-span-3">
           <p className="-mt-2 mb-4 max-w-3xl text-sm text-ink-secondary">{t("visio.intro")}</p>
           <fieldset disabled={acces.isDemo} className="contents">

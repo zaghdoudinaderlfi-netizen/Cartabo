@@ -1665,7 +1665,8 @@
         "formulaire": "Formulaire incomplet.",
         "introuvable": "Ce cours est introuvable.",
         "lienInvalide": "L'adresse doit être complète et commencer par https://",
-        "lienTropLong": "Cette adresse est trop longue."
+        "lienTropLong": "Cette adresse est trop longue.",
+        "formule": "La classe à distance fait partie de la formule « gestion + outils avancés »."
       }
     }
   }
