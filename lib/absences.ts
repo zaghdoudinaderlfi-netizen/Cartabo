@@ -1,0 +1,292 @@
+import "server-only";
+import { Prisma, type StatutJustification, type TypeAbsence } from "@prisma/client";
+import { prisma } from "./prisma";
+import {
+  comparerMarques,
+  validerDateAppel,
+  type ErreurAbsences,
+  type Marque,
+} from "./absences-regles";
+
+// Absences et retards : appel par l'enseignant, justification par la vie
+// scolaire ou la direction, consultation par l'élève et ses parents.
+//
+// Deux règles, vérifiées par tests/absences-acces.test.ts :
+//  - isolement : chaque fonction reçoit l'établissement de l'appelant
+//    (lib/acces.ts) et ne lit ni n'écrit rien hors de lui ;
+//  - périmètre : en plus de l'établissement, les fonctions de l'enseignant, de
+//    l'élève et du parent reçoivent l'identifiant du compte connecté. Un
+//    enseignant n'atteint que les classes où il enseigne, un élève que ses
+//    propres absences, un parent que celles des élèves qui lui sont liés.
+// Hors périmètre, la réponse est « introuvable », comme si rien n'existait.
+
+export type Resultat<T = undefined> = { ok: true; valeur: T } | { ok: false; erreur: ErreurAbsences };
+
+const reussi = <T>(valeur: T): Resultat<T> => ({ ok: true, valeur });
+const echec = (erreur: ErreurAbsences): { ok: false; erreur: ErreurAbsences } => ({ ok: false, erreur });
+
+function estDoublon(e: unknown): boolean {
+  return e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
+}
+
+const NOM_ELEVE = { id: true, nom: true, prenom: true, nomAr: true, prenomAr: true } as const;
+
+const DETAIL_ABSENCE = {
+  id: true,
+  type: true,
+  statut: true,
+  motif: true,
+  appel: {
+    select: {
+      date: true,
+      heure: true,
+      matiere: { select: { nom: true, nomAr: true } },
+    },
+  },
+} as const;
+
+const PLUS_RECENTES_D_ABORD = [{ appel: { date: "desc" } }, { appel: { heure: "desc" } }] as const;
+
+// ───────────────────────────────────────────────
+//  Enseignant : appel de ses classes
+// ───────────────────────────────────────────────
+
+/** Classes et matières de l'enseignant, pour l'année en cours. */
+export function listerEnseignementsDe(etablissementId: string, enseignantId: string) {
+  return prisma.enseignement.findMany({
+    where: { enseignantId, classe: { etablissementId, anneeScolaire: { courante: true } } },
+    orderBy: [{ classe: { niveau: { ordre: "asc" } } }, { classe: { nom: "asc" } }, { matiere: { nom: "asc" } }],
+    select: {
+      id: true,
+      classe: { select: { id: true, nom: true, _count: { select: { eleves: true } } } },
+      matiere: { select: { id: true, nom: true, nomAr: true } },
+    },
+  });
+}
+
+/** Derniers appels faits par l'enseignant. */
+export function listerAppelsDe(etablissementId: string, enseignantId: string) {
+  return prisma.appel.findMany({
+    where: { etablissementId, enseignantId },
+    orderBy: [{ date: "desc" }, { heure: "desc" }],
+    take: 15,
+    select: {
+      id: true,
+      date: true,
+      heure: true,
+      classe: { select: { id: true, nom: true } },
+      matiere: { select: { id: true, nom: true, nomAr: true } },
+      absences: { select: { type: true } },
+    },
+  });
+}
+
+/**
+ * Feuille d'appel d'une classe pour un jour et une heure : ses élèves et, si
+ * l'appel a déjà été fait, ce qui a été noté. Null si l'enseignant n'enseigne
+ * pas dans cette classe.
+ */
+export async function lireFeuilleAppel(
+  etablissementId: string,
+  enseignantId: string,
+  { classeId, date, heure }: { classeId: string; date: Date; heure: number }
+) {
+  const classe = await prisma.classe.findFirst({
+    where: { id: classeId, etablissementId, enseignements: { some: { enseignantId } } },
+    select: {
+      id: true,
+      nom: true,
+      anneeScolaire: { select: { dateDebut: true, dateFin: true } },
+      enseignements: {
+        where: { enseignantId },
+        orderBy: { matiere: { nom: "asc" } },
+        select: { matiere: { select: { id: true, nom: true, nomAr: true } } },
+      },
+      eleves: {
+        where: { role: "ELEVE", statut: "ACTIF" },
+        orderBy: [{ nom: "asc" }, { prenom: "asc" }],
+        select: NOM_ELEVE,
+      },
+    },
+  });
+  if (!classe) return null;
+
+  const appel = await prisma.appel.findUnique({
+    where: { classeId_date_heure: { classeId: classe.id, date, heure } },
+    select: {
+      id: true,
+      matiereId: true,
+      enseignantId: true,
+      matiere: { select: { nom: true, nomAr: true } },
+      absences: { select: { eleveId: true, type: true, statut: true } },
+    },
+  });
+
+  return { classe, matieres: classe.enseignements.map((e) => e.matiere), eleves: classe.eleves, appel };
+}
+
+export type AppelEnregistre = {
+  appelId: string;
+  /** Élèves nouvellement notés absents ou en retard : leurs parents sont à prévenir. */
+  nouvelles: Marque[];
+};
+
+/**
+ * Enregistre la feuille d'appel : les élèves cités sont absents ou en retard,
+ * les autres présents. Renvoyer une feuille corrige l'appel existant ; une
+ * absence qui ne change pas garde sa justification.
+ */
+export async function enregistrerAppel(
+  etablissementId: string,
+  enseignantId: string,
+  { classeId, matiereId, date, heure, marques }: { classeId: string; matiereId: string; date: Date; heure: number; marques: Marque[] }
+): Promise<Resultat<AppelEnregistre>> {
+  // L'enseignement prouve à la fois la classe, la matière et le droit d'appel.
+  const enseignement = await prisma.enseignement.findFirst({
+    where: { classeId, matiereId, enseignantId, classe: { etablissementId } },
+    select: { classe: { select: { id: true, anneeScolaire: { select: { dateDebut: true, dateFin: true } } } } },
+  });
+  if (!enseignement) return echec("introuvable");
+
+  const erreurDate = validerDateAppel(date, enseignement.classe.anneeScolaire);
+  if (erreurDate) return echec(erreurDate);
+
+  const elevesDeLaClasse = await prisma.user.findMany({
+    where: { classeId, etablissementId, role: "ELEVE", id: { in: marques.map((m) => m.eleveId) } },
+    select: { id: true },
+  });
+  if (elevesDeLaClasse.length !== marques.length) return echec("eleveHorsClasse");
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const existant = await tx.appel.findUnique({
+        where: { classeId_date_heure: { classeId, date, heure } },
+        select: { id: true, matiereId: true, absences: { select: { eleveId: true, type: true } } },
+      });
+      // Le créneau appartient au cours qui l'a pris : un autre cours ne l'écrase pas.
+      if (existant && existant.matiereId !== matiereId) return echec("creneauPris");
+
+      const appel = existant
+        ? await tx.appel.update({ where: { id: existant.id }, data: { enseignantId }, select: { id: true } })
+        : await tx.appel.create({ data: { etablissementId, classeId, matiereId, enseignantId, date, heure }, select: { id: true } });
+
+      const { aCreer, aChanger, aRetirer } = comparerMarques(existant?.absences ?? [], marques);
+      await tx.absence.deleteMany({ where: { appelId: appel.id, eleveId: { in: aRetirer } } });
+      for (const m of aChanger) {
+        await tx.absence.updateMany({ where: { appelId: appel.id, eleveId: m.eleveId }, data: { type: m.type } });
+      }
+      await tx.absence.createMany({
+        data: aCreer.map((m) => ({ etablissementId, appelId: appel.id, eleveId: m.eleveId, type: m.type })),
+      });
+      return reussi({ appelId: appel.id, nouvelles: aCreer });
+    });
+  } catch (e) {
+    // Deux enseignants ont pris le même créneau au même instant.
+    if (estDoublon(e)) return echec("creneauPris");
+    throw e;
+  }
+}
+
+/** Parents à prévenir pour ces élèves : parentId, langue et prénom de l'élève. */
+export async function parentsAPrevenir(etablissementId: string, eleveIds: string[]) {
+  if (eleveIds.length === 0) return [];
+  const liens = await prisma.lienParentEleve.findMany({
+    where: {
+      eleveId: { in: eleveIds },
+      eleve: { etablissementId },
+      parent: { etablissementId, role: "PARENT", statut: "ACTIF" },
+    },
+    select: {
+      eleveId: true,
+      parent: { select: { id: true, langue: true } },
+      eleve: { select: { nom: true, prenom: true, nomAr: true, prenomAr: true } },
+    },
+  });
+  return liens;
+}
+
+// ───────────────────────────────────────────────
+//  Vie scolaire et direction : suivi et justification
+// ───────────────────────────────────────────────
+
+export type FiltreAbsences = { statut?: StatutJustification; type?: TypeAbsence; classeId?: string };
+
+const LIMITE_SUIVI = 200;
+
+/** Absences et retards de l'établissement, les plus récents d'abord (200 au plus). */
+export function listerAbsences(etablissementId: string, { statut, type, classeId }: FiltreAbsences = {}) {
+  return prisma.absence.findMany({
+    where: { etablissementId, statut, type, appel: classeId ? { classeId } : undefined },
+    orderBy: [...PLUS_RECENTES_D_ABORD, { eleve: { nom: "asc" } }],
+    take: LIMITE_SUIVI,
+    select: {
+      ...DETAIL_ABSENCE,
+      eleve: { select: NOM_ELEVE },
+      appel: { select: { ...DETAIL_ABSENCE.appel.select, classe: { select: { id: true, nom: true } } } },
+    },
+  });
+}
+
+/** Nombre d'absences (hors retards) non justifiées dans l'établissement. */
+export function compterAbsencesAJustifier(etablissementId: string) {
+  return prisma.absence.count({ where: { etablissementId, type: "ABSENCE", statut: "NON_JUSTIFIEE" } });
+}
+
+/** Classes de l'année en cours, pour le filtre du suivi. */
+export function listerClassesDuSuivi(etablissementId: string) {
+  return prisma.classe.findMany({
+    where: { etablissementId, anneeScolaire: { courante: true } },
+    orderBy: [{ niveau: { ordre: "asc" } }, { nom: "asc" }],
+    select: { id: true, nom: true },
+  });
+}
+
+/** Justifie une absence (avec son motif) ou retire sa justification. */
+export async function definirJustification(
+  etablissementId: string,
+  acteurId: string,
+  absenceId: string,
+  { justifiee, motif }: { justifiee: boolean; motif: string | null }
+): Promise<Resultat> {
+  const { count } = await prisma.absence.updateMany({
+    where: { id: absenceId, etablissementId },
+    data: justifiee
+      ? { statut: "JUSTIFIEE", motif, justifieeParId: acteurId, justifieeLe: new Date() }
+      : { statut: "NON_JUSTIFIEE", motif: null, justifieeParId: null, justifieeLe: null },
+  });
+  return count ? reussi(undefined) : echec("introuvable");
+}
+
+// ───────────────────────────────────────────────
+//  Élève et parent : consultation
+// ───────────────────────────────────────────────
+
+/** Absences et retards de l'élève lui-même. */
+export function listerAbsencesDeLEleve(etablissementId: string, eleveId: string) {
+  return prisma.absence.findMany({
+    where: { etablissementId, eleveId },
+    orderBy: [...PLUS_RECENTES_D_ABORD],
+    take: LIMITE_SUIVI,
+    select: DETAIL_ABSENCE,
+  });
+}
+
+/** Élèves liés à ce parent. */
+export async function listerEnfants(etablissementId: string, parentId: string) {
+  const liens = await prisma.lienParentEleve.findMany({
+    where: { parentId, parent: { etablissementId }, eleve: { etablissementId, role: "ELEVE" } },
+    orderBy: { eleve: { prenom: "asc" } },
+    select: { eleve: { select: { ...NOM_ELEVE, classe: { select: { nom: true } } } } },
+  });
+  return liens.map((l) => l.eleve);
+}
+
+/** Absences d'un enfant ; null si cet élève n'est pas lié à ce parent. */
+export async function listerAbsencesDeLEnfant(etablissementId: string, parentId: string, eleveId: string) {
+  const lien = await prisma.lienParentEleve.findFirst({
+    where: { parentId, eleveId, parent: { etablissementId }, eleve: { etablissementId } },
+    select: { id: true },
+  });
+  if (!lien) return null;
+  return listerAbsencesDeLEleve(etablissementId, eleveId);
+}

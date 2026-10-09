@@ -1,0 +1,107 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
+import { autoriserEcriture, etablissementDe } from "@/lib/acces";
+import { formaterDate, nomLocalise } from "@/i18n/config";
+import type { EtatAction } from "@/components/structure/formulaire-action";
+import { definirJustification, enregistrerAppel, parentsAPrevenir } from "@/lib/absences";
+import {
+  JOURS_DE_CORRECTION,
+  formaterHeure,
+  lireMarques,
+  nettoyerMotif,
+  parserHeure,
+  type Marque,
+} from "@/lib/absences-regles";
+import { notifierUtilisateurs } from "@/lib/notifications";
+import { prisma } from "@/lib/prisma";
+import { parserDate } from "@/lib/structure-regles";
+import { nomCompletLocalise } from "@/lib/utilisateurs";
+
+// Actions des absences et des retards. Chacune repasse par la garde (rôle,
+// compte non démo) et ne transmet à lib/absences.ts que l'établissement et
+// l'identifiant du compte connecté, jamais ceux du formulaire.
+
+function texte(formData: FormData, champ: string): string | null {
+  const valeur = formData.get(champ);
+  return typeof valeur === "string" && valeur ? valeur : null;
+}
+
+/** Prévient chaque parent, dans sa langue. Un échec d'envoi n'annule pas l'appel. */
+async function prevenirLesParents(
+  etablissementId: string,
+  nouvelles: Marque[],
+  { matiereId, date, heure }: { matiereId: string; date: Date; heure: number }
+) {
+  try {
+    const [liens, matiere] = await Promise.all([
+      parentsAPrevenir(etablissementId, nouvelles.map((m) => m.eleveId)),
+      prisma.matiere.findFirst({ where: { id: matiereId, etablissementId }, select: { nom: true, nomAr: true } }),
+    ]);
+    if (!matiere) return;
+
+    for (const lien of liens) {
+      const langue = lien.parent.langue === "AR" ? "ar" : "fr";
+      const t = await getTranslations({ locale: langue, namespace: "absences.notification" });
+      const type = nouvelles.find((m) => m.eleveId === lien.eleveId)!.type;
+      const message = t(type, {
+        eleve: nomCompletLocalise(langue, lien.eleve),
+        date: formaterDate(langue, date),
+        heure: formaterHeure(heure),
+        matiere: nomLocalise(langue, matiere),
+      });
+      await notifierUtilisateurs([lien.parent.id], message, { lien: `/parent/absences?enfant=${lien.eleveId}`, type: "ABSENCE" });
+    }
+  } catch (e) {
+    console.error("Notification d'absence non envoyée :", e);
+  }
+}
+
+export async function enregistrerAppelAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("absences");
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, message: t("erreurs.acces") };
+  const etablissementId = etablissementDe(acces);
+
+  const classeId = texte(formData, "classeId");
+  const matiereId = texte(formData, "matiereId");
+  const date = parserDate(formData.get("date"));
+  const heure = parserHeure(formData.get("heure"));
+  if (!classeId || !matiereId) return { ok: false, message: t("erreurs.formulaire") };
+  if (!date) return { ok: false, message: t("erreurs.dateInvalide") };
+  if (heure === null) return { ok: false, message: t("erreurs.heureInvalide") };
+
+  const resultat = await enregistrerAppel(etablissementId, acces.id, {
+    classeId,
+    matiereId,
+    date,
+    heure,
+    marques: lireMarques(formData.entries()),
+  });
+  if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`, { jours: JOURS_DE_CORRECTION }) };
+
+  await prevenirLesParents(etablissementId, resultat.valeur.nouvelles, { matiereId, date, heure });
+  revalidatePath("/enseignant", "layout");
+  return { ok: true, message: t("succes.appel") };
+}
+
+/** Justifie une absence (champ « justifiee » à 1) ou retire sa justification. */
+export async function justifierAbsenceAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("absences");
+  const acces = await autoriserEcriture("VIE_SCOLAIRE", "DIRECTION");
+  if (!acces) return { ok: false, message: t("erreurs.acces") };
+
+  const id = texte(formData, "id");
+  if (!id) return { ok: false, message: t("erreurs.formulaire") };
+  const justifiee = formData.get("justifiee") === "1";
+  const motif = nettoyerMotif(formData.get("motif"));
+  if ("erreur" in motif) return { ok: false, message: t(`erreurs.${motif.erreur}`, { jours: JOURS_DE_CORRECTION }) };
+
+  const resultat = await definirJustification(etablissementDe(acces), acces.id, id, { justifiee, motif: motif.motif });
+  if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`, { jours: JOURS_DE_CORRECTION }) };
+
+  revalidatePath("/vie-scolaire", "layout");
+  revalidatePath("/direction", "layout");
+  return { ok: true, message: t(justifiee ? "succes.justifiee" : "succes.retiree") };
+}

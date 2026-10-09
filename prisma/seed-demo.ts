@@ -159,6 +159,52 @@ async function main() {
     ],
   });
 
+  // Quelques appels récents de la classe de Yassine, pour montrer les absences
+  // aux cinq rôles. Les jours sont pris avant aujourd'hui, dans l'année scolaire.
+  const jour = (reculDeJours: number) => {
+    const date = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate() - reculDeJours));
+    return date < dateDebut ? dateDebut : date;
+  };
+  const classeDeYassine = classes[0].id;
+  const camarades = eleves.filter((e) => e.classeId === classeDeYassine);
+  const appelsDemo = [
+    { recul: 1, heure: 8, matiereCode: "MATHS", enseignantId: ids.ENSEIGNANT, marques: [{ eleveId: ids.ELEVE, type: "RETARD" as const }] },
+    { recul: 2, heure: 10, matiereCode: "ARABE", enseignantId: autresEnseignants[0].id, marques: [{ eleveId: camarades[0].id, type: "ABSENCE" as const }] },
+    {
+      recul: 3,
+      heure: 9,
+      matiereCode: "MATHS",
+      enseignantId: ids.ENSEIGNANT,
+      marques: [
+        { eleveId: ids.ELEVE, type: "ABSENCE" as const, motif: "Certificat médical" },
+        { eleveId: camarades[1].id, type: "ABSENCE" as const },
+      ],
+    },
+    { recul: 6, heure: 14, matiereCode: "FRANCAIS", enseignantId: autresEnseignants[1].id, marques: [{ eleveId: ids.ELEVE, type: "ABSENCE" as const }] },
+  ];
+  for (const a of appelsDemo) {
+    await prisma.appel.create({
+      data: {
+        etablissementId,
+        classeId: classeDeYassine,
+        matiereId: matiere(a.matiereCode),
+        enseignantId: a.enseignantId,
+        date: jour(a.recul),
+        heure: a.heure,
+        absences: {
+          create: a.marques.map((m) => ({
+            etablissementId,
+            eleveId: m.eleveId,
+            type: m.type,
+            ...("motif" in m
+              ? { statut: "JUSTIFIEE" as const, motif: m.motif, justifieeParId: ids.VIE_SCOLAIRE, justifieeLe: maintenant }
+              : {}),
+          })),
+        },
+      },
+    });
+  }
+
   const comptes = await prisma.user.count({ where: { etablissementId } });
   console.log(`Établissement de démonstration recréé : ${classes.length} classes, ${matieres.length} matières, ${comptes} comptes.`);
   console.log("Entrée : /demo");

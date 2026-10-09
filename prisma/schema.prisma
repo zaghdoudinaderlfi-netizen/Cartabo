@@ -61,6 +61,16 @@ enum Langue {
   AR
 }
 
+enum TypeAbsence {
+  ABSENCE
+  RETARD
+}
+
+enum StatutJustification {
+  NON_JUSTIFIEE
+  JUSTIFIEE
+}
+
 enum TypeNotification {
   GENERALE
   NOTE
@@ -91,6 +101,8 @@ model Etablissement {
   classes         Classe[]
   matieres        Matiere[]
   programmes      Programme[]
+  appels          Appel[]
+  absences        Absence[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -193,6 +205,7 @@ model Classe {
 
   eleves        User[]
   enseignements Enseignement[]
+  appels        Appel[]
 
   createdAt DateTime @default(now())
 
@@ -212,6 +225,7 @@ model Matiere {
 
   programmes    Programme[]
   enseignements Enseignement[]
+  appels        Appel[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -251,6 +265,68 @@ model Enseignement {
   @@unique([classeId, matiereId, enseignantId])
   @@index([enseignantId])
   @@index([classeId])
+}
+
+// ───────────────────────────────────────────────
+//  ABSENCES ET RETARDS
+// ───────────────────────────────────────────────
+
+// Appel d'une classe pour une heure de cours. Sans emploi du temps (phase 2),
+// le créneau est l'heure de début : un seul appel par classe, jour et heure.
+model Appel {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  classe    Classe  @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId  String
+  // Supprimer une matière qui a des appels est refusé par lib/structure.ts.
+  matiere   Matiere @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId String
+
+  // Enseignant qui a fait l'appel ; l'appel reste si son compte est supprimé.
+  enseignant   User?   @relation(fields: [enseignantId], references: [id], onDelete: SetNull)
+  enseignantId String?
+
+  date  DateTime @db.Date
+  // Heure de début du cours (8 pour 8 h).
+  heure Int
+
+  absences Absence[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([classeId, date, heure])
+  @@index([etablissementId, date])
+  @@index([enseignantId])
+}
+
+// Un élève absent ou en retard à un appel. Un élève présent n'a pas de ligne.
+model Absence {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  appel   Appel  @relation(fields: [appelId], references: [id], onDelete: Cascade)
+  appelId String
+  eleve   User   @relation("AbsencesDeLEleve", fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String
+
+  type TypeAbsence
+
+  // Justification, saisie par la vie scolaire ou la direction.
+  statut         StatutJustification @default(NON_JUSTIFIEE)
+  motif          String?
+  justifieePar   User?               @relation("JustificationsSaisies", fields: [justifieeParId], references: [id], onDelete: SetNull)
+  justifieeParId String?
+  justifieeLe    DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@unique([appelId, eleveId])
+  @@index([eleveId])
+  @@index([etablissementId, statut])
 }
 
 // ───────────────────────────────────────────────
@@ -315,6 +391,9 @@ model User {
   tokensReinit      TokenReinitMdp[]
   pushSubscriptions PushSubscription[]
   penseBetes        PenseBete[]
+  appelsFaits       Appel[]
+  absences          Absence[]          @relation("AbsencesDeLEleve")
+  justifications    Absence[]          @relation("JustificationsSaisies")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

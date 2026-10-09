@@ -102,7 +102,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 - Supprimer une matière efface ses coefficients et ses affectations, après une confirmation. Il faudra l'interdire dès qu'une matière aura des notes (étape 8).
 - En arabe, les matières restent triées sur leur nom français.
 - Les 16 matières courantes et leurs noms arabes sont à valider par un établissement, comme les niveaux et les sections.
-- Politiques RLS par établissement : toujours reportées (étapes 6 à 8).
+- Politiques RLS par établissement : choix fait à l'étape 6 (voir section 4 quater).
 
 **À savoir :** `npm test` écrit dans la base de `DATABASE_URL` (deux établissements temporaires, supprimés à la fin). Sans `DATABASE_URL`, les tests d'isolement sont sautés. La page de connexion tire un décor au sort ; le décor « lampe » cache le formulaire tant que la lampe est éteinte, `/connexion?decor=foret` le force pour un test automatique.
 
@@ -140,15 +140,45 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 - « Mot de passe oublié » en libre-service : hérité de Nadtech, réservé aux élèves qui ont une adresse email et une date de naissance. Pour les autres, la direction réinitialise. À revoir.
 - L'identifiant attribué est unique sur toute la plateforme, pas par établissement.
 - Inscription libre par code de classe : toujours retirée (à confirmer par Nader).
-- Politiques RLS par établissement : toujours reportées (étapes 6 à 8).
+- Politiques RLS par établissement : choix fait à l'étape 6 (voir section 4 quater).
 
 **À savoir :** les mots de passe provisoires ne sont jamais relisibles. Si la liste n'a pas été téléchargée, il faut réinitialiser les comptes concernés. En production, lancer `npm run seed:demo` une fois pour que `/demo` fonctionne.
+
+## 4 quater. Étape 6 — Absences et retards
+
+**Statut : ✅ FAIT** (9 octobre 2026)
+
+- **Enseignant, menu « Appel »** (`/enseignant/appel`) : ses classes de l'année en cours et ses derniers appels. Feuille d'appel d'une classe (`/enseignant/appel/[classeId]`) pour un jour et une heure de début (8 h à 18 h) : chaque élève est présent, absent ou en retard. Renvoyer la feuille corrige l'appel.
+- **Vie scolaire et direction, menu « Absences »** (`/vie-scolaire/absences`, `/direction/absences`, même écran) : absences et retards de l'établissement, filtres par statut, type et classe ; justifier une absence avec un motif, ou retirer la justification. Le tableau de bord de la vie scolaire annonce le nombre d'absences à justifier.
+- **Élève** (`/eleve/absences`) et **parent** (`/parent/absences`, un onglet par enfant) : décompte et liste, en lecture seule.
+- **Parents prévenus** : chaque nouvelle absence ou retard crée une notification (et un push) pour les parents liés à l'élève, dans la langue du compte.
+- **Règles** : un seul appel par classe, jour et heure, qui appartient au cours qui l'a pris ; pas d'appel à une date à venir ni hors de l'année scolaire ; un enseignant corrige ses appels pendant 7 jours ; une absence qui ne change pas garde sa justification quand l'appel est corrigé ; une matière qui a des appels ne se supprime plus. Le jour et l'heure courants sont ceux de la Tunisie.
+- **Base** : migration `20261009100000_absences` (tables `Appel` et `Absence`, RLS activée), appliquée à la base de développement.
+- **Politiques RLS par établissement : on ne les écrit pas (choix fait à l'étape 6, à confirmer par Nader).** L'application se connecte par Prisma avec un rôle qui contourne la RLS ; des politiques par établissement demanderaient un second rôle de base et une variable de session posée à chaque requête. La RLS reste activée sans politique (l'API publique de Supabase ne lit rien), et l'isolement repose sur `lib/` et ses tests. À revoir si un accès direct à la base est ouvert un jour (application mobile, API publique).
+- **Démonstration** : `npm run seed:demo` crée quatre appels récents dans la classe 7 B 1 (5 absences ou retards, dont une justifiée).
+- **Code** : `lib/absences.ts`, `lib/absences-regles.ts`, `app/(espace)/absences-actions.ts`, `components/absences/`. Tous les écrans sont en français et en arabe (391 clés) ; les noms des élèves s'affichent en arabe quand ils sont renseignés (`nomCompletLocalise`).
+
+**Vérifié :**
+- `npm run typecheck`, `npm run lint`, `npm run i18n:verifier`, `npm run build`, `npm run base:verifier` (19 tables protégées).
+- `npm test` : 62 tests. 7 sur les règles pures ; 10 sur la base de développement avec deux établissements jetables (`tests/absences-acces.test.ts`) : un enseignant n'appelle que les classes et les matières qu'il enseigne ; un élève d'une autre classe ou d'une autre école glissé dans la feuille refuse tout l'appel ; la vie scolaire ne voit ni ne justifie les absences d'une autre école ; un élève ne lit que ses absences ; un parent ne lit que celles des élèves qui lui sont liés ; seuls les parents liés et actifs sont prévenus.
+- Dans un vrai navigateur, 62 vérifications : appel fait, relu, corrigé ; date à venir et appel trop ancien refusés ; classe inconnue en 404 ; notification reçue par le parent ; justification par la vie scolaire, filtres, retrait par la direction ; vue de l'élève ; matière avec appels non supprimable ; chaque rôle renvoyé des écrans des autres ; arabe et téléphone sans défilement horizontal ; démonstration (feuille gelée, écriture forcée refusée par le serveur avec un code 403). Seules erreurs de console : le 404 et le 403 provoqués par l'essai.
+- Après les essais, l'établissement de développement est revenu à son état de départ.
+
+**Non vérifié :** l'envoi du push (clés VAPID absentes en développement) ; les scénarios navigateur des étapes 4 et 5 n'ont pas été rejoués.
+
+**Non fait, reporté :**
+- La vie scolaire ne saisit pas elle-même une absence (journée entière, élève signalé par téléphone) : seul l'appel d'un enseignant en crée.
+- Le parent ne peut pas déclarer ou justifier une absence en ligne, ni joindre un justificatif (le stockage demande la clé secrète Supabase).
+- Pas de durée du retard, pas d'export ni de total par trimestre (à faire avec le bulletin, étape 8).
+- Le suivi affiche les 200 lignes les plus récentes, sans pagination ni filtre par date.
+- Le créneau est une heure de début ; il sera relié à l'emploi du temps en phase 2.
+- La notification est écrite dans la langue du compte, qui reste le français tant que `User.langue` n'est pas réglée par l'utilisateur.
 
 ## En cours
 
 **Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint.
 
-**Prochaine étape à démarrer : l'étape 6**, absences et retards. L'enseignant fait l'appel de ses classes (celles de ses enseignements), la vie scolaire justifie, l'élève et le parent consultent. Elle demande deux nouvelles tables (`Appel`, `Absence`), donc une migration avec RLS activée. C'est le premier module de données sensibles : c'est le moment d'écrire les tests « un parent ne voit que ses enfants, un enseignant que ses classes » et de trancher les politiques RLS par établissement. Rien n'est commencé.
+**Prochaine étape à démarrer : l'étape 7**, cahier de textes. L'enseignant note pour chaque séance ce qui a été fait et le travail à faire ; l'élève et le parent le consultent. Elle demande de nouvelles tables (`Seance`, `TravailAFaire`), donc une migration avec RLS activée. Les pièces jointes attendent la clé secrète Supabase. Rien n'est commencé.
 
 ## 5. Reste à faire (phase 1)
 
@@ -156,8 +186,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 |---|---|---|
 | 0 | Dépôt GitHub `cartabo`, projet Vercel | Action de Nader (section 7) |
 | 3 | Fin de la traduction (voir sections 4 et 4 ter) | Rien |
-| 6 | Absences et retards | Rien : peut démarrer |
-| 7 | Cahier de textes | Rien |
+| 7 | Cahier de textes | Rien : peut démarrer (pièces jointes : clé secrète Supabase) |
 | 8 | Notes et bulletins | Bulletins tunisiens réels |
 
 ## 6. Problèmes rencontrés et limites connues
@@ -174,7 +203,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 
 1. **GitHub** : `! env -u GITHUB_TOKEN gh auth login -h github.com -p https -w -s repo`, ou créer à la main un dépôt privé vide `cartabo`. Le code n'existe que dans ce Codespace.
 2. **Clé secrète Supabase** (`sb_secret_…`) dans `.env` : seulement pour les photos de profil et, plus tard, les pièces jointes.
-3. **Décisions** : inscription libre par code de classe (retirée, à confirmer) ; graphie arabe de « Cartabo » ; relecture de l'arabe.
+3. **Décisions** : pas de politiques RLS par établissement (section 4 quater, à confirmer) ; inscription libre par code de classe (retirée, à confirmer) ; graphie arabe de « Cartabo » ; relecture de l'arabe.
 4. Plus tard : bulletins tunisiens réels anonymisés (étape 8), école pilote et son cycle, logo définitif.
 
 ## Récapitulatif
@@ -188,6 +217,6 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 | 3 | Arabe et français | ⚠️ Partiel (socle fait, traduction à finir) |
 | 4 | Structure de l'établissement | ✅ Fait |
 | 5 | Comptes et rôles | ✅ Fait (import des parents en masse reporté) |
-| 6 | Absences et retards | ❌ À faire |
+| 6 | Absences et retards | ✅ Fait |
 | 7 | Cahier de textes | ❌ À faire |
 | 8 | Notes et bulletins | ❌ À faire |

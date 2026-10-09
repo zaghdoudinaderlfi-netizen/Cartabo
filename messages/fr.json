@@ -92,7 +92,9 @@
     "classes": "Classes",
     "matieres": "Matières",
     "etablissements": "Établissements",
-    "comptes": "Comptes"
+    "comptes": "Comptes",
+    "appel": "Appel",
+    "absences": "Absences"
   },
   "notifications": {
     "titre": "Notifications",
@@ -236,7 +238,8 @@
       "coefficientInvalide": "Coefficient invalide : un nombre entre 0,01 et 20.",
       "enseignantInvalide": "Ce compte n'est pas un enseignant actif de l'établissement.",
       "enseignementExistant": "Cet enseignant est déjà affecté à cette matière dans cette classe.",
-      "anneeTropCourte": "Une année scolaire dure au moins trois mois."
+      "anneeTropCourte": "Une année scolaire dure au moins trois mois.",
+      "matiereAvecAppels": "Cette matière a des appels enregistrés : elle ne peut pas être supprimée."
     }
   },
   "admin": {
@@ -417,6 +420,96 @@
       "tropCourt": "Le nouveau mot de passe doit faire au moins 8 caractères.",
       "different": "Les deux mots de passe ne correspondent pas.",
       "actuelIncorrect": "Le mot de passe actuel est incorrect."
+    }
+  },
+  "absences": {
+    "titre": "Absences et retards",
+    "types": {
+      "ABSENCE": "Absence",
+      "RETARD": "Retard"
+    },
+    "statuts": {
+      "NON_JUSTIFIEE": "Non justifiée",
+      "JUSTIFIEE": "Justifiée"
+    },
+    "present": "Présent",
+    "absent": "Absent",
+    "retard": "En retard",
+    "date": "Date",
+    "heure": "Heure",
+    "matiere": "Matière",
+    "classe": "Classe",
+    "motif": "Motif",
+    "aucune": "Aucune absence ni retard.",
+    "decompte": {
+      "absences": "Absences",
+      "retards": "Retards",
+      "nonJustifiees": "Absences non justifiées"
+    },
+    "appel": {
+      "titre": "Appel",
+      "intro": "Choisissez une classe pour faire l'appel. Les parents des élèves absents ou en retard sont prévenus.",
+      "mesClasses": "Mes classes",
+      "aucuneClasse": "Aucune classe ne vous est affectée pour l'année en cours. La direction affecte les enseignants depuis la page de chaque classe.",
+      "nbEleves": "{n, plural, =0 {aucun élève} one {# élève} other {# élèves}}",
+      "faire": "Faire l'appel",
+      "derniers": "Mes derniers appels",
+      "aucunAppel": "Aucun appel pour l'instant.",
+      "resume": "{absents, plural, =0 {aucun absent} one {# absent} other {# absents}} · {retards, plural, =0 {aucun retard} one {# retard} other {# retards}}",
+      "feuille": "Feuille d'appel",
+      "afficher": "Afficher",
+      "nouveau": "Appel non encore fait pour ce créneau.",
+      "dejaFait": "Appel déjà enregistré pour ce créneau : vous pouvez le corriger.",
+      "creneauPris": "L'appel de ce créneau a déjà été fait par un autre cours ({matiere}). Choisissez une autre heure.",
+      "aucunEleve": "Cette classe n'a aucun élève.",
+      "enregistrer": "Enregistrer l'appel",
+      "tousPresents": "Par défaut, chaque élève est noté présent.",
+      "eleve": "Élève",
+      "retourClasses": "Toutes mes classes"
+    },
+    "suivi": {
+      "intro": "Absences et retards notés par les enseignants. Justifiez une absence en indiquant son motif.",
+      "aJustifier": "{n, plural, =0 {Aucune absence à justifier} one {# absence à justifier} other {# absences à justifier}}",
+      "voir": "Voir les absences",
+      "filtres": "Filtres",
+      "tousStatuts": "Tous les statuts",
+      "tousTypes": "Absences et retards",
+      "toutesClasses": "Toutes les classes",
+      "filtrer": "Filtrer",
+      "limite": "Seules les {n} lignes les plus récentes sont affichées : affinez avec les filtres.",
+      "motifExemple": "Ex. certificat médical",
+      "justifier": "Justifier",
+      "retirer": "Retirer la justification"
+    },
+    "eleve": {
+      "intro": "Vos absences et retards notés à l'appel. Pour justifier une absence, adressez-vous à la vie scolaire."
+    },
+    "parent": {
+      "intro": "Absences et retards de vos enfants, notés à l'appel. Pour justifier une absence, adressez-vous à la vie scolaire.",
+      "aucunEnfant": "Aucun élève n'est lié à votre compte. Adressez-vous à la direction de l'établissement.",
+      "enfants": "Enfants"
+    },
+    "notification": {
+      "ABSENCE": "Absence de {eleve} le {date} à {heure} ({matiere}).",
+      "RETARD": "Retard de {eleve} le {date} à {heure} ({matiere})."
+    },
+    "succes": {
+      "appel": "Appel enregistré.",
+      "justifiee": "Absence justifiée.",
+      "retiree": "Justification retirée."
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "introuvable": "Élément introuvable.",
+      "dateInvalide": "Date invalide.",
+      "dateFuture": "L'appel ne peut pas être fait pour une date à venir.",
+      "dateHorsAnnee": "Cette date est en dehors de l'année scolaire de la classe.",
+      "appelTropAncien": "Cet appel a plus de {jours} jours : il ne se modifie plus. Adressez-vous à la vie scolaire.",
+      "heureInvalide": "Heure invalide.",
+      "creneauPris": "L'appel de ce créneau a déjà été fait par un autre cours.",
+      "eleveHorsClasse": "Un élève de la feuille n'appartient pas à cette classe.",
+      "motifTropLong": "Le motif est trop long (200 caractères au plus)."
     }
   }
 }

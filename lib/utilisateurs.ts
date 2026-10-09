@@ -7,6 +7,16 @@ export function formaterNomComplet({ nom, prenom }: { nom: string; prenom?: stri
   return prenomNettoye ? `${prenomNettoye} ${nom}` : nom;
 }
 
+type NomsDUnCompte = { nom: string; prenom?: string | null; nomAr?: string | null; prenomAr?: string | null };
+
+/** Nom complet dans la langue de l'interface ; l'écriture latine sert de repli. */
+export function nomCompletLocalise(langue: string, compte: NomsDUnCompte): string {
+  if (langue === "ar" && compte.nomAr?.trim()) {
+    return formaterNomComplet({ nom: compte.nomAr, prenom: compte.prenomAr });
+  }
+  return formaterNomComplet(compte);
+}
+
 /**
  * Parse une date "AAAA-MM-JJ" (input HTML `type="date"`) et vérifie sa
  * plausibilité (pas dans le futur, pas absurde). Utilisé à l'inscription et

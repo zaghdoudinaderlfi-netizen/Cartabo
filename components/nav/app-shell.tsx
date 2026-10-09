@@ -9,6 +9,8 @@ import {
   Bell,
   Building2,
   BookOpen,
+  CalendarX2,
+  ClipboardCheck,
   School,
   Users,
   User,
@@ -42,7 +44,7 @@ type ShellUser = {
   avatarOptions?: unknown;
 };
 
-type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements";
+type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences";
 type EntreeNav = Omit<NavItem, "label"> & { cle: CleNav };
 
 // Entrées propres à un espace, placées entre le tableau de bord et les entrées communes.
@@ -53,7 +55,12 @@ const ENTREES_DE_L_ESPACE: Partial<Record<RoleCartabo, EntreeNav[]>> = {
     { href: "/direction/classes", cle: "classes", icon: School, iconSprite: "classes" },
     { href: "/direction/matieres", cle: "matieres", icon: BookOpen, iconSprite: "cours" },
     { href: "/direction/comptes", cle: "comptes", icon: Users, iconSprite: "eleves" },
+    { href: "/direction/absences", cle: "absences", icon: CalendarX2 },
   ],
+  VIE_SCOLAIRE: [{ href: "/vie-scolaire/absences", cle: "absences", icon: CalendarX2 }],
+  ENSEIGNANT: [{ href: "/enseignant/appel", cle: "appel", icon: ClipboardCheck }],
+  ELEVE: [{ href: "/eleve/absences", cle: "absences", icon: CalendarX2 }],
+  PARENT: [{ href: "/parent/absences", cle: "absences", icon: CalendarX2 }],
 };
 
 function entreesDuRole(role: RoleCartabo): EntreeNav[] {
