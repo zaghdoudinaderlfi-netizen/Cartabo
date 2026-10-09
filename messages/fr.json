@@ -172,7 +172,8 @@
       "etablissement": "Établissement",
       "plateforme": "Plateforme",
       "moi": "Moi"
-    }
+    },
+    "mesMatieres": "Mes matières"
   },
   "notifications": {
     "titre": "Notifications",
@@ -1744,6 +1745,27 @@
         "cloture": "Clôturé, bulletins publiés",
         "gerer": "Gérer les bulletins",
         "aucun": "Aucune année scolaire en cours."
+      }
+    },
+    "matieres": {
+      "titre": "Mes matières",
+      "intro": "Une page par matière : ses classes, ce qui reste à faire et ses outils.",
+      "ouvrir": "Ouvrir",
+      "espace": "Espace de la matière",
+      "classes": "{n, plural, one {# classe} other {# classes}}",
+      "aFaire": "À faire",
+      "cahiers": "{n, plural, =0 {Cahier de textes à jour} one {# cahier de textes à compléter} other {# cahiers de textes à compléter}}",
+      "notes": "{n, plural, =0 {Aucune note à saisir} one {# évaluation à noter} other {# évaluations à noter}}",
+      "travaux": "{n, plural, =0 {Aucun travail donné à venir} one {# travail donné à venir} other {# travaux donnés à venir}}",
+      "outils": "Outils de la matière",
+      "aucune": "Aucune matière ne vous est encore affectée. La direction le fait depuis la page de chaque classe.",
+      "retour": "Toutes mes matières",
+      "onglets": "Mes matières",
+      "outil": {
+        "visio": {
+          "titre": "Classe à distance",
+          "texte": "La salle de visioconférence de chaque classe."
+        }
       }
     }
   }

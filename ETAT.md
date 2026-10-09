@@ -453,7 +453,21 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - **Non vérifié** : le menu de la plateforme (super-admin) n'a pas été regardé dans un navigateur ; l'en-tête avec un vrai logo d'établissement non plus (la démonstration n'a qu'un monogramme) ; l'impression du bulletin n'a pas été revue avec la nouvelle coquille.
 - **Non fait** : recherche `Ctrl + K`, menu réductible, squelettes de chargement (étape 5) ; le pense-bête est toujours en « papier jaune » ; le tableau de bord de la plateforme n'a pas changé.
 
-Restent les étapes 4 à 6 : pages rôle par rôle (listes, formulaires, bulletin, fiches, emails), fluidité, mesures de vitesse.
+*Outils d'enseignement par matière — plan validé par Nader le 9 octobre 2026 (nuit) : le tableau de bord du professeur par matière d'abord, puis le retour de TOUS les outils de Nadtech, réécrits pour Cartabo et réservés à la formule « gestion + outils avancés ».*
+
+Ordre convenu : 1. tableau de bord par matière (**fait**, ci-dessous) ; 2. logiciels et liens par matière ; 3. outils de classe (roue de tirage au sort, groupes, mains levées, présence en ligne) ; 4. quiz et flashcards ; 5. cours par matière et par chapitre (cours simples, puis pages interactives ; c'est aussi ce qui apportera les pièces jointes du cahier de textes) ; 6. casier, comptes rendus, suivi de l'oral. Laissés de côté sauf demande : tuteur IA (il faut une clé d'IA et des quotas), statistiques d'investissement, vitrine « Découvrir », espace « prof particulier ». **Les étapes 2 à 6 ne sont pas commencées** ; le code d'origine est toujours dans `_reserve/espace-cours/`, il ne se recolle pas tel quel (une seule école, matières et niveaux figés).
+
+*Étape 1, tableau de bord du professeur par matière (9 octobre 2026, nuit).*
+- `/enseignant` : avec une seule matière, l'écran reste celui d'avant. Avec plusieurs, une section par matière (nom, lien « Espace de la matière ») : ses classes du jour et leurs boutons, un bloc « À faire » (cahiers à compléter, notes à saisir, travail donné), ses outils ; puis le travail donné et le pense-bête, une seule fois. Au-delà de trois matières, des onglets en montrent une à la fois (`?matiere=…`).
+- `/enseignant/matieres` (entrée « Mes matières » du menu) et `/enseignant/matieres/[matiereId]`, l'espace d'une matière : tout son détail, ses outils, ses salles de visio. Une matière que l'enseignant n'enseigne pas répond 404.
+- **Outils de la matière** : une tuile par outil livré (aujourd'hui la classe à distance seulement ; liste `OUTILS` de `components/tableau/tableau-enseignant.tsx`). Hors formule avancée, ni tuiles ni classe à distance.
+- `classeADistanceOuverte` s'appelle maintenant `outilsAvancesOuverts` : la même règle de formule servira à tous les outils.
+- Le volet « Plus » du téléphone se referme dès le clic (en ligne il restait ouvert le temps que la page suivante arrive).
+- Démonstration : l'enseignante a une seconde matière (Informatique, deux classes), dans `seed-demo.ts` et dans la base.
+- **Vérifié** : `npm run typecheck`, `npm run lint`, `npm run i18n:verifier` (1334 clés), `npm run build`, `npm test` (193 tests ; le test sur la base vérifie aussi le rangement par matière et qu'aucun cours d'un collègue n'y entre). Dans un navigateur, en local, 19 vérifications : sections par matière, classes de chacune, salle de visio sur le bon cours, espace d'une matière sans rien d'une autre, 404, quatre autres rôles renvoyés chez eux, arabe sur téléphone.
+- **Non vérifié** : les onglets (plus de trois matières) n'ont été vus dans aucun navigateur : aucun compte d'essai n'a quatre matières.
+
+Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (listes, formulaires, bulletin, fiches, emails), fluidité, mesures de vitesse.
 
 ## Mise en ligne
 

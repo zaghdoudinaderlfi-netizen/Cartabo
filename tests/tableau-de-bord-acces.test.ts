@@ -102,11 +102,15 @@ describe.skipIf(!baseDisponible)("tableau de bord enseignant et classe à distan
     expect(t1.cahiersACompleter.map((x) => [x.classeId, x.matiereId, x.date.getTime()])).toEqual([[a.classe1, a.m1, jour.getTime()]]);
     expect(t1.notesASaisir).toMatchObject([{ id: a.evaluation, saisies: 1, attendues: 2 }]);
     expect(t1.travaux.map((x) => x.description)).toEqual(["Exercice 4"]);
+    expect(t1.matieres).toHaveLength(1);
+    expect(t1.matieres[0]).toMatchObject({ matiere: { id: a.m1 }, cahiersACompleter: [{ classeId: a.classe1 }], notesASaisir: [{ id: a.evaluation }], travaux: [{ description: "Exercice 4" }] });
   });
 
   it("un enseignant ne voit rien des cours d'un collègue, ni d'un autre établissement", async () => {
     const t2 = await d.tableauDeBordEnseignant(A, a.t2);
     expect(t2.cours.map((c) => c.id).sort()).toEqual([a.ens.t2c1, a.ens.t2c2].sort());
+    // Rangé par matière : M1 (classe 2) et M2 (classe 1), jamais les cours de T1.
+    expect(t2.matieres.map((g) => [g.matiere.id, g.cours.map((c) => c.id)])).toEqual([[a.m1, [a.ens.t2c2]], [a.m2, [a.ens.t2c1]]]);
     expect(t2.cahiersACompleter).toEqual([]);
     expect(t2.notesASaisir).toEqual([]);
     expect(t2.travaux).toEqual([]);
@@ -141,11 +145,11 @@ describe.skipIf(!baseDisponible)("tableau de bord enseignant et classe à distan
   it("sans la formule « gestion + outils avancés », aucun lien n'est lu ni enregistré", async () => {
     expect(await d.reglerLienVisio(A, a.t1, a.ens.t1c1, LIEN)).toEqual({ ok: true });
     await prisma.etablissement.update({ where: { id: A }, data: { formule: "GESTION" } });
-    expect(await d.classeADistanceOuverte(A)).toBe(false);
+    expect(await d.outilsAvancesOuverts(A)).toBe(false);
     expect(await d.classeADistanceDeLEleve(A, a.e1)).toEqual([]);
     expect((await d.classeADistanceDesEnfants(A, a.p1)).flatMap((g) => g.salles)).toEqual([]);
     const t1 = await d.tableauDeBordEnseignant(A, a.t1);
-    expect(t1.classeADistance).toBe(false);
+    expect(t1.outilsAvances).toBe(false);
     expect(t1.cours.map((c) => c.lienVisio)).toEqual([null]);
     expect(await d.reglerLienVisio(A, a.t1, a.ens.t1c1, "https://meet.example.org/autre")).toEqual({ ok: false, erreur: "formule" });
     // Le lien n'est pas effacé : il revient avec la formule.

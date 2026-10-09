@@ -18,11 +18,13 @@ type Resultat = { ok: true } | { ok: false; erreur: ErreurVisio };
 const JOUR_MS = 24 * 3600 * 1000;
 /** Nombre de jours pendant lesquels un cahier resté vide est rappelé. */
 export const JOURS_DE_RAPPEL = 7;
+const NOTES_AFFICHEES = 6;
+const TRAVAUX_AFFICHES = 6;
 
 const MATIERE = { select: { id: true, nom: true, nomAr: true } } as const;
 
-/** La classe à distance fait partie des outils avancés : vrai seulement pour cette formule. */
-export async function classeADistanceOuverte(etablissementId: string): Promise<boolean> {
+/** Les outils d'enseignement (classe à distance, outils par matière) sont réservés à la formule « gestion + outils avancés ». */
+export async function outilsAvancesOuverts(etablissementId: string): Promise<boolean> {
   const etablissement = await prisma.etablissement.findUnique({ where: { id: etablissementId }, select: { formule: true } });
   return etablissement?.formule === "GESTION_AVANCEE";
 }
@@ -32,8 +34,8 @@ export async function tableauDeBordEnseignant(etablissementId: string, enseignan
   const jour = aujourdHui();
   const depuis = new Date(jour.getTime() - JOURS_DE_RAPPEL * JOUR_MS);
 
-  const [classeADistance, enseignements, appels, seances, evaluations, travaux] = await Promise.all([
-    classeADistanceOuverte(etablissementId),
+  const [outilsAvances, enseignements, appels, seances, evaluations, travaux] = await Promise.all([
+    outilsAvancesOuverts(etablissementId),
     prisma.enseignement.findMany({
       where: { enseignantId, classe: { etablissementId, anneeScolaire: { courante: true } } },
       orderBy: [{ classe: { niveau: { ordre: "asc" } } }, { classe: { nom: "asc" } }, { matiere: { nom: "asc" } }],
@@ -69,7 +71,7 @@ export async function tableauDeBordEnseignant(etablissementId: string, enseignan
     prisma.travailAFaire.findMany({
       where: { etablissementId, pourLe: { gte: jour }, seance: { enseignantId } },
       orderBy: { pourLe: "asc" },
-      take: 6,
+      take: 30,
       select: { id: true, pourLe: true, description: true, seance: { select: { classe: { select: { id: true, nom: true } }, matiere: MATIERE } } },
     }),
   ]);
@@ -77,25 +79,35 @@ export async function tableauDeBordEnseignant(etablissementId: string, enseignan
   const appelsDuJour = new Set(appels.filter((a) => a.matiereId && a.date.getTime() === jour.getTime()).map((a) => cleDuCours(a.classeId, a.matiereId!, a.date)));
   const seancesDuJour = new Set(seances.filter((s) => s.date.getTime() === jour.getTime()).map((s) => cleDuCours(s.classeId, s.matiereId, s.date)));
 
-  return {
-    jour,
-    classeADistance,
-    cours: enseignements.map((e) => {
-      const cle = cleDuCours(e.classe.id, e.matiere.id, jour);
-      return { ...e, lienVisio: classeADistance ? e.lienVisio : null, appelFait: appelsDuJour.has(cle), cahierFait: seancesDuJour.has(cle) };
-    }),
-    cahiersACompleter: coursSansCahier(appels, seances),
-    notesASaisir: evaluations
-      .filter((e) => e.classe._count.eleves > 0 && e._count.notes < e.classe._count.eleves)
-      .slice(0, 6)
-      .map((e) => ({ id: e.id, titre: e.titre, date: e.date, classe: e.classe, matiere: e.matiere, saisies: e._count.notes, attendues: e.classe._count.eleves })),
-    travaux,
-  };
+  const cours = enseignements.map((e) => {
+    const cle = cleDuCours(e.classe.id, e.matiere.id, jour);
+    return { ...e, lienVisio: outilsAvances ? e.lienVisio : null, appelFait: appelsDuJour.has(cle), cahierFait: seancesDuJour.has(cle) };
+  });
+  const cahiersACompleter = coursSansCahier(appels, seances);
+  const notesASaisir = evaluations
+    .filter((e) => e.classe._count.eleves > 0 && e._count.notes < e.classe._count.eleves)
+    .map((e) => ({ id: e.id, titre: e.titre, date: e.date, classe: e.classe, matiere: e.matiere, saisies: e._count.notes, attendues: e.classe._count.eleves }));
+
+  // Le même contenu, rangé par matière enseignée (dans l'ordre alphabétique des matières).
+  const matieres = [...new Map(cours.map((c) => [c.matiere.id, c.matiere])).values()]
+    .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
+    .map((matiere) => ({
+      matiere,
+      cours: cours.filter((c) => c.matiere.id === matiere.id),
+      cahiersACompleter: cahiersACompleter.filter((a) => a.matiereId === matiere.id),
+      notesASaisir: notesASaisir.filter((e) => e.matiere.id === matiere.id).slice(0, NOTES_AFFICHEES),
+      travaux: travaux.filter((x) => x.seance.matiere.id === matiere.id),
+    }));
+
+  return { jour, outilsAvances, cours, cahiersACompleter, notesASaisir: notesASaisir.slice(0, NOTES_AFFICHEES), travaux: travaux.slice(0, TRAVAUX_AFFICHES), matieres };
 }
+
+export type TableauEnseignant = Awaited<ReturnType<typeof tableauDeBordEnseignant>>;
+export type GroupeMatiere = TableauEnseignant["matieres"][number];
 
 /** Règle (ou retire, avec null) le lien de visioconférence d'un cours de l'enseignant. */
 export async function reglerLienVisio(etablissementId: string, enseignantId: string, enseignementId: string, lien: string | null): Promise<Resultat> {
-  if (!(await classeADistanceOuverte(etablissementId))) return { ok: false, erreur: "formule" };
+  if (!(await outilsAvancesOuverts(etablissementId))) return { ok: false, erreur: "formule" };
   const { count } = await prisma.enseignement.updateMany({
     where: { id: enseignementId, enseignantId, classe: { etablissementId } },
     data: { lienVisio: lien },
@@ -104,7 +116,7 @@ export async function reglerLienVisio(etablissementId: string, enseignantId: str
 }
 
 async function liensDeLaClasse(etablissementId: string, classeId: string) {
-  if (!(await classeADistanceOuverte(etablissementId))) return [];
+  if (!(await outilsAvancesOuverts(etablissementId))) return [];
   return prisma.enseignement.findMany({
     where: { classeId, lienVisio: { not: null }, classe: { etablissementId }, enseignant: { etablissementId, statut: "ACTIF" } },
     orderBy: { matiere: { nom: "asc" } },

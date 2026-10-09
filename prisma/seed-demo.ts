@@ -156,6 +156,9 @@ async function main() {
       { classeId: classes[0].id, matiereId: matiere("MATHS"), enseignantId: ids.ENSEIGNANT, lienVisio: "https://meet.jit.si/cartabo-demonstration" },
       { classeId: classes[1].id, matiereId: matiere("MATHS"), enseignantId: ids.ENSEIGNANT },
       { classeId: classes[2].id, matiereId: matiere("MATHS"), enseignantId: ids.ENSEIGNANT },
+      // Une seconde matière pour la même enseignante : son tableau de bord est rangé par matière.
+      { classeId: classes[0].id, matiereId: matiere("INFORMATIQUE"), enseignantId: ids.ENSEIGNANT },
+      { classeId: classes[2].id, matiereId: matiere("INFORMATIQUE"), enseignantId: ids.ENSEIGNANT },
       { classeId: classes[0].id, matiereId: matiere("ARABE"), enseignantId: autresEnseignants[0].id },
       { classeId: classes[1].id, matiereId: matiere("ARABE"), enseignantId: autresEnseignants[0].id },
       { classeId: classes[0].id, matiereId: matiere("FRANCAIS"), enseignantId: autresEnseignants[1].id },

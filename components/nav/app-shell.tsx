@@ -62,7 +62,7 @@ const PASTILLES = {
   reglages: "bg-mod-reglages-fond text-mod-reglages",
 } as const;
 
-type CleNav = "accueil" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
+type CleNav = "accueil" | "mesMatieres" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -139,7 +139,13 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         { href: "/enseignant/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
       ],
     },
-    { cle: "classes", entrees: [{ href: "/enseignant/notes", cle: "notes", icone: GraduationCap, module: "notes", barre: true }] },
+    {
+      cle: "classes",
+      entrees: [
+        { href: "/enseignant/notes", cle: "notes", icone: GraduationCap, module: "notes", barre: true },
+        { href: "/enseignant/matieres", cle: "mesMatieres", icone: BookOpen, module: "cours" },
+      ],
+    },
   ],
   ELEVE: [
     {
@@ -261,6 +267,8 @@ export function AppShell({
                   <Link
                     href={entree.href}
                     aria-current={active ? "page" : undefined}
+                    // Le volet se referme dès le clic, sans attendre que la page suivante soit rendue.
+                    onClick={() => setMenuOuvert(false)}
                     className={`nav-arcade-link ${active ? "nav-arcade-link-active" : "nav-arcade-link-inactive"}`}
                   >
                     <Pastille entree={entree} nombre={nombre(entree)} />
