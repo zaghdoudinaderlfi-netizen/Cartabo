@@ -10,7 +10,10 @@ import { InstallAppButton } from "@/components/install-app-button";
 
 const NAV_LINKS = [
   { href: "#fonctionnalites", cle: "fonctionnalites" },
+  { href: "#apercu", cle: "captures" },
   { href: "#pour-qui", cle: "pourQui" },
+  { href: "#tarifs", cle: "tarifs" },
+  { href: "#demande", cle: "demande" },
 ] as const;
 
 export function LandingHeader() {

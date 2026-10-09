@@ -18,7 +18,8 @@
     "bonjour": "Bonjour",
     "bandeauDemo": "Compte de démonstration : tout est visible, rien n'est modifiable.",
     "quitterDemo": "Quitter la démonstration",
-    "voirDemo": "Voir la démonstration"
+    "voirDemo": "Voir la démonstration",
+    "demanderDemo": "Demander une démo / un devis"
   },
   "accueil": {
     "surtitre": "Gestion scolaire · primaire, collège, lycée",
@@ -57,7 +58,45 @@
         "titre": "Parents et élèves",
         "texte": "Suivez les notes, les absences et les devoirs."
       }
-    }
+    },
+    "identifiants": "Vos identifiants vous sont fournis par votre établissement.",
+    "captures": "Aperçu",
+    "capturesIntro": "Quelques écrans de la démonstration, tels que les voient les enseignants et les familles.",
+    "ecrans": {
+      "appel": {
+        "titre": "L'appel en classe",
+        "alt": "Feuille d'appel d'une classe, vue par l'enseignant"
+      },
+      "cahier": {
+        "titre": "Le cahier de textes",
+        "alt": "Cahier de textes d'une classe : séances et travail à faire"
+      },
+      "notes": {
+        "titre": "Les notes",
+        "alt": "Notes d'un élève par matière, vues par son parent"
+      },
+      "bulletin": {
+        "titre": "Le bulletin",
+        "alt": "Bulletin trimestriel d'un élève"
+      }
+    },
+    "tarifs": "Tarifs",
+    "tarifsIntro": "Cartabo est vendu aux établissements par abonnement annuel. Le prix dépend du nombre d'élèves.",
+    "surDevis": "Sur devis",
+    "bientot": "Bientôt",
+    "formules": {
+      "gestion": {
+        "titre": "École — gestion",
+        "texte": "Structure, comptes, absences, cahier de textes, notes, bulletins et espace parent.",
+        "points": "Mise en route accompagnée · Import de vos listes · Arabe et français"
+      },
+      "avancee": {
+        "titre": "École — gestion + outils avancés",
+        "texte": "La gestion, plus des outils d'enseignement pour vos professeurs : cours interactifs et classe en direct.",
+        "points": "Tout le contenu de la formule gestion · Outils pour les professeurs"
+      }
+    },
+    "demande": "Demander une démo"
   },
   "connexion": {
     "titre": "Connexion",
@@ -1015,6 +1054,37 @@
       "seuilInvalide": "Seuil invalide : une moyenne de 0 à 20.",
       "typeExistant": "Un type porte déjà ce nom.",
       "mentionExistante": "Une mention a déjà ce seuil."
+    }
+  },
+  "demande": {
+    "titre": "Demander une démonstration ou un devis",
+    "intro": "Décrivez votre établissement : nous vous rappelons pour une démonstration et un devis. Il n'y a pas d'inscription en ligne : chaque établissement est ouvert par nos soins.",
+    "nomEtablissement": "Nom de l'établissement",
+    "type": "Type d'établissement",
+    "ville": "Ville",
+    "nbEleves": "Nombre approximatif d'élèves",
+    "contactNom": "Votre nom",
+    "contactFonction": "Votre fonction",
+    "fonctionExemple": "Directeur, fondatrice, responsable administratif…",
+    "telephone": "Téléphone",
+    "email": "Adresse email",
+    "message": "Message",
+    "facultatif": "(facultatif)",
+    "piege": "Ne remplissez pas ce champ",
+    "envoyer": "Envoyer la demande",
+    "confidentialite": "Ces informations servent uniquement à vous recontacter.",
+    "envoyee": "Merci, votre demande est enregistrée. Nous vous recontactons rapidement.",
+    "erreurs": {
+      "formulaire": "Formulaire invalide.",
+      "etablissementObligatoire": "Le nom de l'établissement est obligatoire.",
+      "typeInvalide": "Choisissez le type d'établissement.",
+      "villeObligatoire": "La ville est obligatoire.",
+      "nbElevesInvalide": "Nombre d'élèves invalide.",
+      "contactObligatoire": "Votre nom est obligatoire.",
+      "telephoneInvalide": "Numéro de téléphone invalide.",
+      "emailInvalide": "Adresse email invalide.",
+      "tropLong": "Un des champs est trop long.",
+      "tropDeDemandes": "Trop de demandes envoyées depuis cette connexion. Réessayez dans une heure."
     }
   }
 }

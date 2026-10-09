@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   BookOpenCheck,
   ClipboardCheck,
@@ -12,12 +12,22 @@ import {
 } from "lucide-react";
 import { LandingHeader } from "./landing-header";
 import { LegalLinks } from "@/components/legal-links";
+import { FormulaireDemande } from "./formulaire-demande";
 
 const MODULES: { cle: "structure" | "absences" | "cahier" | "notes"; icon: LucideIcon; carte: string }[] = [
   { cle: "structure", icon: School, carte: "card-hard-techno" },
   { cle: "absences", icon: ClipboardCheck, carte: "card-hard-snt" },
   { cle: "cahier", icon: NotebookPen, carte: "card-hard-nsi" },
   { cle: "notes", icon: BookOpenCheck, carte: "card-hard-violet" },
+];
+
+// Captures de la démonstration (public/captures/, une par langue), refaites
+// par scripts/captures-demo.mjs.
+const ECRANS = ["appel", "cahier", "notes", "bulletin"] as const;
+
+const FORMULES: { cle: "gestion" | "avancee"; bientot: boolean }[] = [
+  { cle: "gestion", bientot: false },
+  { cle: "avancee", bientot: true },
 ];
 
 const PUBLICS: { cle: "direction" | "enseignants" | "familles"; icon: LucideIcon }[] = [
@@ -29,6 +39,8 @@ const PUBLICS: { cle: "direction" | "enseignants" | "familles"; icon: LucideIcon
 export function LandingPage() {
   const t = useTranslations("accueil");
   const tc = useTranslations("commun");
+  const td = useTranslations("demande");
+  const langue = useLocale() === "ar" ? "ar" : "fr";
 
   return (
     <div className="flex min-h-screen flex-col bg-space-bg">
@@ -48,7 +60,11 @@ export function LandingPage() {
             <Link href="/demo" className="btn-secondary">
               {tc("voirDemo")}
             </Link>
+            <a href="#demande" className="btn-secondary">
+              {tc("demanderDemo")}
+            </a>
           </div>
+          <p className="text-sm text-ink-muted">{t("identifiants")}</p>
         </section>
 
         <section id="fonctionnalites" className="flex flex-col gap-6">
@@ -64,6 +80,33 @@ export function LandingPage() {
           </div>
         </section>
 
+        <section id="apercu" className="flex flex-col gap-6">
+          <div>
+            <h2 className="section-title">{t("captures")}</h2>
+            <p className="mt-1 text-sm text-ink-secondary">{t("capturesIntro")}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {ECRANS.map((ecran) => (
+              <figure key={ecran} className="card flex flex-col gap-3 p-3">
+                <img
+                  src={`/captures/${ecran}-${langue}.webp`}
+                  alt={t(`ecrans.${ecran}.alt`)}
+                  width={1280}
+                  height={800}
+                  loading="lazy"
+                  className="h-auto w-full rounded-lg border border-space-border"
+                />
+                <figcaption className="px-1 pb-1 text-sm font-semibold text-ink-primary">{t(`ecrans.${ecran}.titre`)}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div>
+            <Link href="/demo" className="btn-secondary">
+              {tc("voirDemo")}
+            </Link>
+          </div>
+        </section>
+
         <section id="pour-qui" className="flex flex-col gap-6">
           <h2 className="section-title">{t("pourQui")}</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -74,6 +117,36 @@ export function LandingPage() {
                 <p className="text-sm text-ink-secondary">{t(`publics.${cle}.texte`)}</p>
               </article>
             ))}
+          </div>
+        </section>
+
+        <section id="tarifs" className="flex flex-col gap-6">
+          <div>
+            <h2 className="section-title">{t("tarifs")}</h2>
+            <p className="mt-1 text-sm text-ink-secondary">{t("tarifsIntro")}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {FORMULES.map(({ cle, bientot }) => (
+              <article key={cle} className="card flex flex-col gap-2 p-6">
+                <h3 className="font-heading text-lg font-bold text-ink-primary">
+                  {t(`formules.${cle}.titre`)}
+                  {bientot && <span className="ms-2 text-xs font-bold text-neon-cyan">{t("bientot")}</span>}
+                </h3>
+                <p className="text-sm text-ink-secondary">{t(`formules.${cle}.texte`)}</p>
+                <p className="text-xs text-ink-muted">{t(`formules.${cle}.points`)}</p>
+                <p className="mt-2 font-heading text-2xl font-bold text-ink-primary">{t("surDevis")}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="demande" className="flex scroll-mt-24 flex-col gap-6">
+          <div>
+            <h2 className="section-title">{td("titre")}</h2>
+            <p className="mt-1 max-w-2xl text-sm text-ink-secondary">{td("intro")}</p>
+          </div>
+          <div className="card relative max-w-3xl p-6">
+            <FormulaireDemande />
           </div>
         </section>
       </main>
