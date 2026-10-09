@@ -3,6 +3,7 @@ import { Prisma, type StatutCompte } from "@prisma/client";
 import { prisma } from "./prisma";
 import { genererCodeProvisoire, genererMotDePasseProvisoire, hacher } from "./mot-de-passe";
 import { formaterNomComplet } from "./utilisateurs";
+import type { EnseignantImporte, ParentImporte } from "./import-regles";
 import {
   genererIdentifiants,
   baseIdentifiant,
@@ -22,7 +23,7 @@ import {
 export type Resultat<T = undefined> = { ok: true; valeur: T } | { ok: false; erreur: ErreurComptes };
 
 /** Ce qu'il faut remettre à la personne : affiché une seule fois, jamais relu en base. */
-export type Acces = { nomComplet: string; connexion: string; motDePasse: string };
+export type Acces = { nomComplet: string; connexion: string; motDePasse: string; /** Adresse du compte, s'il en a une (envoi par email). */ email?: string | null };
 
 const reussi = <T>(valeur: T): Resultat<T> => ({ ok: true, valeur });
 const OK = reussi(undefined);
@@ -50,6 +51,12 @@ async function identifiantsLibres(personnes: { nom: string; prenom?: string | nu
     select: { identifiant: true },
   });
   return genererIdentifiants(personnes, pris.map((u) => u.identifiant!), repli);
+}
+
+/** Langue donnée aux comptes créés : celle de l'établissement (chacun la change ensuite). */
+async function langueDe(etablissementId: string) {
+  const etablissement = await prisma.etablissement.findUnique({ where: { id: etablissementId }, select: { langueDefaut: true } });
+  return etablissement?.langueDefaut ?? "FR";
 }
 
 const motDePassePour = (role: RoleEtablissement) => (role === "ELEVE" ? genererCodeProvisoire() : genererMotDePasseProvisoire());
@@ -154,7 +161,7 @@ async function creerCompteAvecId(
   }
 
   const motDePasse = motDePassePour(compte.role);
-  const hash = await hacher(motDePasse);
+  const [hash, langue] = await Promise.all([hacher(motDePasse), langueDe(etablissementId)]);
 
   // Deux créations simultanées peuvent viser le même identifiant : on retente.
   for (let essai = 0; ; essai++) {
@@ -172,13 +179,14 @@ async function creerCompteAvecId(
           email: compte.email,
           identifiant,
           classeId,
+          langue,
           motDePasse: hash,
           doitChangerMdp: true,
         },
       });
       return reussi({
         id: cree.id,
-        acces: { nomComplet: formaterNomComplet(compte), connexion: compte.email ?? identifiant!, motDePasse },
+        acces: { nomComplet: formaterNomComplet(compte), connexion: compte.email ?? identifiant!, motDePasse, email: compte.email },
       });
     } catch (e) {
       if (!estDoublon(e)) throw e;
@@ -197,6 +205,7 @@ export async function importerEleves(
   const classe = await classeDeLEtablissement(etablissementId, classeId);
   if (!classe) return echec("classeInvalide");
 
+  const langue = await langueDe(etablissementId);
   const identifiants = await identifiantsLibres(lignes, REPLI_IDENTIFIANT.ELEVE);
   const comptes = await Promise.all(
     lignes.map(async (ligne, i) => {
@@ -213,6 +222,7 @@ export async function importerEleves(
         classeId: classe.id,
         ...ligne,
         identifiant,
+        langue,
         motDePasse: hash,
         doitChangerMdp: true,
       })),
@@ -223,6 +233,146 @@ export async function importerEleves(
     throw e;
   }
   return reussi(comptes.map((c) => ({ nomComplet: formaterNomComplet(c.ligne), connexion: c.identifiant, motDePasse: c.motDePasse })));
+}
+
+// ───────────────────────────────────────────────
+//  Imports de la mise en route
+// ───────────────────────────────────────────────
+// Les fichiers sont lus et contrôlés par lib/import-regles.ts, à partir des
+// classes, matières et élèves de CET établissement (fonctions `connus…`
+// ci-dessous) : un fichier ne peut désigner que ce qui lui appartient.
+
+/** Classes de l'année en cours et matières : ce qu'un fichier de professeurs peut citer. */
+export async function connusPourEnseignants(etablissementId: string) {
+  const [annee, matieres] = await Promise.all([
+    prisma.anneeScolaire.findFirst({ where: { etablissementId, courante: true }, select: { id: true } }),
+    prisma.matiere.findMany({ where: { etablissementId }, orderBy: { nom: "asc" }, select: { id: true, code: true, nom: true, nomAr: true } }),
+  ]);
+  const classes = annee
+    ? await prisma.classe.findMany({ where: { etablissementId, anneeScolaireId: annee.id }, orderBy: { nom: "asc" }, select: { id: true, nom: true } })
+    : [];
+  return { anneeCourante: !!annee, classes, matieres };
+}
+
+/** Élèves de l'établissement : ce qu'un fichier de parents peut citer. */
+export async function connusPourParents(etablissementId: string) {
+  const eleves = await prisma.user.findMany({
+    where: { etablissementId, role: "ELEVE" },
+    orderBy: [{ classe: { nom: "asc" } }, { nom: "asc" }, { prenom: "asc" }],
+    select: { id: true, identifiant: true, email: true, nom: true, prenom: true, classe: { select: { nom: true } } },
+  });
+  return { eleves: eleves.map(({ classe, ...e }) => ({ ...e, classe: classe?.nom ?? null })) };
+}
+
+/** Adresses déjà prises parmi celles d'un fichier (sur toute la plateforme : l'adresse sert à la connexion). */
+export async function emailsDejaPris(emails: string[]): Promise<string[]> {
+  if (emails.length === 0) return [];
+  const pris = await prisma.user.findMany({ where: { email: { in: emails } }, select: { email: true } });
+  return pris.map((u) => u.email!);
+}
+
+/**
+ * Crée un compte par professeur et l'affecte à ses classes et matières. Tout
+ * ou rien. Chaque classe et chaque matière est revérifiée contre l'établissement.
+ */
+export async function importerEnseignants(etablissementId: string, lignes: EnseignantImporte[]): Promise<Resultat<Acces[]>> {
+  if (lignes.length === 0) return echec("importVide");
+
+  const classeIds = [...new Set(lignes.flatMap((l) => l.affectations.map((a) => a.classeId)))];
+  const matiereIds = [...new Set(lignes.flatMap((l) => l.affectations.map((a) => a.matiereId)))];
+  const [classes, matieres, langue] = await Promise.all([
+    prisma.classe.count({ where: { etablissementId, id: { in: classeIds } } }),
+    prisma.matiere.count({ where: { etablissementId, id: { in: matiereIds } } }),
+    langueDe(etablissementId),
+  ]);
+  if (classes !== classeIds.length) return echec("classeInvalide");
+  if (matieres !== matiereIds.length) return echec("introuvable");
+
+  const sansEmail = lignes.filter((l) => !l.email);
+  const identifiants = await identifiantsLibres(sansEmail, REPLI_IDENTIFIANT.ENSEIGNANT);
+  const comptes = await Promise.all(
+    lignes.map(async (ligne) => {
+      const motDePasse = genererMotDePasseProvisoire();
+      const identifiant = ligne.email ? null : identifiants[sansEmail.indexOf(ligne)];
+      return { ligne, identifiant, motDePasse, hash: await hacher(motDePasse) };
+    })
+  );
+
+  try {
+    await prisma.$transaction(
+      comptes.map(({ ligne: { affectations, ...identite }, identifiant, hash }) =>
+        prisma.user.create({
+          data: {
+            etablissementId,
+            role: "ENSEIGNANT",
+            ...identite,
+            identifiant,
+            langue,
+            motDePasse: hash,
+            doitChangerMdp: true,
+            enseignements: { create: affectations },
+          },
+        })
+      )
+    );
+  } catch (e) {
+    // Adresse ou identifiant pris entre-temps : rien n'a été créé.
+    if (estDoublon(e)) return echec("emailUtilise");
+    throw e;
+  }
+  return reussi(
+    comptes.map((c) => ({ nomComplet: formaterNomComplet(c.ligne), connexion: c.ligne.email ?? c.identifiant!, motDePasse: c.motDePasse, email: c.ligne.email }))
+  );
+}
+
+/**
+ * Crée un compte par parent et le relie à ses enfants. Tout ou rien. Chaque
+ * enfant est revérifié : un élève de cet établissement, et de lui seul.
+ */
+export async function importerParents(etablissementId: string, lignes: ParentImporte[]): Promise<Resultat<Acces[]>> {
+  if (lignes.length === 0) return echec("importVide");
+
+  const eleveIds = [...new Set(lignes.flatMap((l) => l.eleveIds))];
+  const [eleves, langue] = await Promise.all([
+    prisma.user.count({ where: { etablissementId, role: "ELEVE", id: { in: eleveIds } } }),
+    langueDe(etablissementId),
+  ]);
+  if (eleves !== eleveIds.length || lignes.some((l) => l.eleveIds.length === 0)) return echec("pasUnEleve");
+
+  const sansEmail = lignes.filter((l) => !l.email);
+  const identifiants = await identifiantsLibres(sansEmail, REPLI_IDENTIFIANT.PARENT);
+  const comptes = await Promise.all(
+    lignes.map(async (ligne) => {
+      const motDePasse = genererMotDePasseProvisoire();
+      const identifiant = ligne.email ? null : identifiants[sansEmail.indexOf(ligne)];
+      return { ligne, identifiant, motDePasse, hash: await hacher(motDePasse) };
+    })
+  );
+
+  try {
+    await prisma.$transaction(
+      comptes.map(({ ligne: { eleveIds: enfants, lien, ...identite }, identifiant, hash }) =>
+        prisma.user.create({
+          data: {
+            etablissementId,
+            role: "PARENT",
+            ...identite,
+            identifiant,
+            langue,
+            motDePasse: hash,
+            doitChangerMdp: true,
+            enfants: { create: enfants.map((eleveId) => ({ eleveId, lien })) },
+          },
+        })
+      )
+    );
+  } catch (e) {
+    if (estDoublon(e)) return echec("emailUtilise");
+    throw e;
+  }
+  return reussi(
+    comptes.map((c) => ({ nomComplet: formaterNomComplet(c.ligne), connexion: c.ligne.email ?? c.identifiant!, motDePasse: c.motDePasse, email: c.ligne.email }))
+  );
 }
 
 // ───────────────────────────────────────────────
@@ -310,6 +460,7 @@ export async function reinitialiserMotDePasse(
     nomComplet: formaterNomComplet(compte),
     connexion: compte.email ?? compte.identifiant ?? "",
     motDePasse,
+    email: compte.email,
   });
 }
 
@@ -390,6 +541,7 @@ export async function creerParentsManquants(etablissementId: string, classeId: s
   });
   if (eleves.length === 0) return echec("aucunParentManquant");
 
+  const langue = await langueDe(etablissementId);
   const identifiants = await identifiantsLibres(eleves.map((e) => ({ nom: e.nom })), REPLI_IDENTIFIANT.PARENT);
   const comptes = await Promise.all(
     eleves.map(async (eleve, i) => {
@@ -408,6 +560,7 @@ export async function creerParentsManquants(etablissementId: string, classeId: s
             nom: eleve.nom,
             nomAr: eleve.nomAr,
             identifiant,
+            langue,
             motDePasse: hash,
             doitChangerMdp: true,
             enfants: { create: { eleveId: eleve.id } },

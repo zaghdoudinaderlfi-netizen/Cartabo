@@ -23,6 +23,7 @@ import {
   ChevronDown,
   ArrowLeft,
   Inbox,
+  ListChecks,
   ScrollText,
 } from "lucide-react";
 import { logout } from "@/app/actions";
@@ -49,7 +50,7 @@ type ShellUser = {
   avatarOptions?: unknown;
 };
 
-type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal";
+type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
 type EntreeNav = Omit<NavItem, "label"> & { cle: CleNav };
 
 // Entrées propres à un espace, placées entre le tableau de bord et les entrées communes.
@@ -60,6 +61,7 @@ const ENTREES_DE_L_ESPACE: Partial<Record<RoleCartabo, EntreeNav[]>> = {
     { href: "/plateforme/journal", cle: "journal", icon: ScrollText },
   ],
   DIRECTION: [
+    { href: "/direction/demarrage", cle: "demarrage", icon: ListChecks },
     { href: "/direction/etablissement", cle: "etablissement", icon: Building2 },
     { href: "/direction/classes", cle: "classes", icon: School, iconSprite: "classes" },
     { href: "/direction/matieres", cle: "matieres", icon: BookOpen, iconSprite: "cours" },

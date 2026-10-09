@@ -138,7 +138,8 @@
     "notes": "Notes",
     "bulletins": "Bulletins",
     "demandes": "Demandes",
-    "journal": "Journal"
+    "journal": "Journal",
+    "demarrage": "Mise en route"
   },
   "notifications": {
     "titre": "Notifications",
@@ -176,7 +177,10 @@
       "identite": "Identité",
       "nom": "Nom",
       "nomAr": "Nom en arabe",
-      "ville": "Ville"
+      "ville": "Ville",
+      "logo": "Logo",
+      "logoIntro": "Il figure sur les fiches d'identifiants remises aux familles.",
+      "logoFichier": "Image (PNG, JPG ou WebP, 2 Mo au plus)"
     },
     "annees": {
       "titre": "Années scolaires et trimestres",
@@ -371,7 +375,8 @@
       "fichier": "Fichier",
       "texte": "Ou liste collée",
       "exemple": "Nom;Prénom\nMansouri;Yassine\nBen Ali;Sarra",
-      "bouton": "Importer les élèves"
+      "bouton": "Importer les élèves",
+      "modele": "Télécharger le modèle Excel"
     },
     "fiche": {
       "identite": "Identité",
@@ -441,7 +446,8 @@
       "intro": "Crée un compte parent pour chaque élève de la classe qui n'en a pas encore, et le lie à cet élève. Le parent porte le nom de famille de l'élève ; vous le corrigez ensuite sur sa fiche.",
       "bouton": "Créer les comptes parents manquants",
       "confirmation": "Créer un compte parent pour chaque élève de la classe qui n'en a pas ?"
-    }
+    },
+    "versImports": "Importer des professeurs, des élèves ou des parents"
   },
   "demo": {
     "titre": "Démonstration",
@@ -1229,6 +1235,111 @@
         "DIRECTION_REACTIVEE": "Compte de direction réactivé",
         "DEMANDE_MISE_A_JOUR": "Statut d'une demande changé"
       }
+    }
+  },
+  "demarrage": {
+    "titre": "Mise en route",
+    "intro": "Sept étapes pour mettre votre établissement en service. Elles se cochent toutes seules à mesure que vous avancez.",
+    "termine": "Votre établissement est en service : les sept étapes sont faites.",
+    "carte": "Suivez ces étapes pour mettre votre établissement en service.",
+    "progression": "{faites} étapes sur {total}",
+    "prochaine": "Prochaine étape",
+    "faite": "Fait",
+    "aFaire": "À faire",
+    "commencer": "Commencer",
+    "ouvrir": "Ouvrir",
+    "revoir": "Revoir",
+    "voirTout": "Voir les sept étapes",
+    "masquer": "Masquer la liste sur le tableau de bord",
+    "remontrer": "Remontrer la liste sur le tableau de bord",
+    "masquerAide": "Cette page reste accessible par le menu « Mise en route ».",
+    "etapes": {
+      "fiche": {
+        "titre": "Compléter la fiche de l'établissement et le logo",
+        "texte": "Le nom en arabe et le logo, qui figurent sur les documents remis aux familles."
+      },
+      "annee": {
+        "titre": "Créer l'année scolaire et les trimestres",
+        "texte": "L'année en cours et les dates de ses trimestres."
+      },
+      "structure": {
+        "titre": "Créer les niveaux, les classes et les matières",
+        "texte": "Les niveaux ouverts, les classes de l'année et les matières enseignées."
+      },
+      "enseignants": {
+        "titre": "Importer les professeurs",
+        "texte": "Un fichier Excel ou CSV, avec leurs classes et leurs matières."
+      },
+      "eleves": {
+        "titre": "Importer les élèves",
+        "texte": "Un fichier Excel ou CSV par classe."
+      },
+      "parents": {
+        "titre": "Importer les parents",
+        "texte": "Un fichier Excel ou CSV qui relie chaque parent à ses enfants."
+      },
+      "identifiants": {
+        "titre": "Imprimer et distribuer les identifiants",
+        "texte": "Une fiche par personne, avec son identifiant et son mot de passe provisoire."
+      }
+    }
+  },
+  "imports": {
+    "titre": "Imports",
+    "retour": "Mise en route",
+    "intro": "Importez vos listes depuis Excel. Pour chaque import : téléchargez le modèle, remplissez sa première feuille, puis envoyez le fichier.",
+    "modele": "Télécharger le modèle Excel",
+    "fichier": "Fichier (.xlsx ou .csv)",
+    "toutOuRien": "Si une ligne est en erreur, rien n'est créé : le rapport indique chaque ligne à corriger.",
+    "dejaCrees": "{n, plural, =0 {Aucun compte pour le moment.} one {# compte déjà créé.} other {# comptes déjà créés.}}",
+    "importe": "{n, plural, one {# compte créé.} other {# comptes créés.}}",
+    "enseignants": {
+      "titre": "Professeurs",
+      "intro": "Une ligne par professeur : nom, prénom, adresse email (facultative), et ses classes et matières sous la forme « 7 B 1 : Mathématiques ; 7 B 2 : Mathématiques, Physique ». {max} professeurs au plus par fichier.",
+      "bouton": "Importer les professeurs"
+    },
+    "eleves": {
+      "titre": "Élèves, classe par classe",
+      "intro": "Un fichier par classe, une ligne par élève : nom et prénom (noms arabes en option). {max} élèves au plus par fichier.",
+      "classe": "Classe",
+      "bouton": "Importer les élèves"
+    },
+    "parents": {
+      "titre": "Parents",
+      "intro": "Une ligne par parent et par enfant. L'enfant se désigne par son identifiant (le modèle contient la liste de vos élèves), ou par sa classe, son nom et son prénom. {max} lignes au plus par fichier.",
+      "bouton": "Importer les parents"
+    },
+    "prerequis": {
+      "structure": "Créez d'abord l'année scolaire, vos classes et vos matières (étapes 2 et 3).",
+      "classes": "Créez d'abord l'année scolaire et vos classes (étapes 2 et 3).",
+      "eleves": "Importez d'abord les élèves (étape 5)."
+    },
+    "erreurs": {
+      "importVide": "Le fichier ne contient aucune ligne à importer.",
+      "importColonnes": "Colonnes introuvables sur la première ligne : repartez du modèle Excel.",
+      "importTropLong": "Trop de lignes dans ce fichier : découpez-le.",
+      "importFichier": "Fichier illisible : envoyez un fichier .xlsx ou .csv de moins de 1 Mo.",
+      "anneeManquante": "Créez d'abord l'année scolaire en cours."
+    },
+    "lignes": {
+      "nomObligatoire": "Nom ou prénom manquant.",
+      "nomTropLong": "Nom trop long (80 caractères au plus).",
+      "emailInvalide": "Adresse email invalide : {valeur}",
+      "emailEnDouble": "Adresse email présente deux fois dans le fichier : {valeur}",
+      "emailUtilise": "Adresse email déjà utilisée par un autre compte : {valeur}",
+      "affectationIllisible": "Classes et matières illisibles : « {valeur} ». Attendu : « classe : matière ».",
+      "classeInconnue": "Classe inconnue cette année : {valeur}",
+      "matiereInconnue": "Matière inconnue : {valeur}",
+      "eleveManquant": "Aucun élève désigné : donnez son identifiant, ou sa classe, son nom et son prénom.",
+      "eleveInconnu": "Élève introuvable : {valeur}",
+      "eleveAmbigu": "Plusieurs élèves correspondent à {valeur} : utilisez son identifiant.",
+      "lienTropLong": "Lien de parenté trop long (40 caractères au plus)."
+    },
+    "rapport": {
+      "refuse": "{n, plural, one {Import refusé : # ligne en erreur. Rien n'a été créé.} other {Import refusé : # lignes en erreur. Rien n'a été créé.}}",
+      "titre": "{n, plural, one {# ligne à corriger} other {# lignes à corriger}}",
+      "ligne": "Ligne {n} :",
+      "aide": "Corrigez ces lignes dans votre fichier, puis renvoyez-le en entier."
     }
   }
 }

@@ -33,6 +33,7 @@ export default async function ComptesPage({ searchParams }: { searchParams: Prom
       <div className="animate-fade-in-up">
         <h1 className="page-title">{t("titre")}</h1>
         <p className="mt-1 text-sm text-ink-secondary">{t("intro")}</p>
+        <Link href="/direction/import" className="mt-2 inline-block text-sm font-semibold text-neon-cyan hover:underline">{t("versImports")} →</Link>
       </div>
 
       <nav className="flex flex-wrap gap-2 animate-fade-in-up" aria-label={t("titre")}>

@@ -36,7 +36,7 @@ function estDoublon(e: unknown): boolean {
 export function lireEtablissement(etablissementId: string) {
   return prisma.etablissement.findUnique({
     where: { id: etablissementId },
-    select: { id: true, nom: true, nomAr: true, type: true, ville: true },
+    select: { id: true, nom: true, nomAr: true, type: true, ville: true, logoUrl: true },
   });
 }
 

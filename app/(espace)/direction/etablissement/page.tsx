@@ -14,6 +14,7 @@ import {
   modifierPeriodeAction,
   supprimerAnneeAction,
 } from "../structure-actions";
+import { enregistrerLogoAction } from "../import-actions";
 
 const CYCLES: CycleScolaire[] = ["PREPARATOIRE", "PRIMAIRE", "COLLEGE", "LYCEE"];
 
@@ -67,8 +68,22 @@ export default async function EtablissementPage() {
           </FormulaireAction>
         </section>
 
+        {/* Logo */}
+        <section className="card animate-fade-in-up p-6">
+          <h2 className="section-title mb-1">{t("etablissement.logo")}</h2>
+          <p className="mb-4 text-sm text-ink-secondary">{t("etablissement.logoIntro")}</p>
+          <FormulaireAction action={enregistrerLogoAction} className="flex flex-wrap items-end gap-3">
+            {etablissement.logoUrl && <img src={etablissement.logoUrl} alt="" className="h-16 w-16 rounded-lg border border-space-border object-contain" />}
+            <label className="flex flex-1 flex-col gap-1">
+              <span className="field-label">{t("etablissement.logoFichier")}</span>
+              <input type="file" name="logo" required accept=".png,.jpg,.jpeg,.webp" className="input" />
+            </label>
+            <button type="submit" className="btn-secondary">{t("enregistrer")}</button>
+          </FormulaireAction>
+        </section>
+
         {/* Années scolaires et périodes */}
-        <section className="card animate-fade-in-up p-6 [animation-delay:60ms]">
+        <section id="annees" className="card animate-fade-in-up scroll-mt-24 p-6 [animation-delay:60ms]">
           <h2 className="section-title mb-1">{t("annees.titre")}</h2>
           <p className="mb-4 text-sm text-ink-secondary">{t("annees.intro")}</p>
 

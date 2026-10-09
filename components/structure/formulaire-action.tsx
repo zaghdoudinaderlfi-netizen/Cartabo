@@ -11,7 +11,9 @@ export type EtatAction =
       /** Information à recopier (mot de passe provisoire) : reste affichée sous le formulaire. */
       secret?: string;
       /** Comptes créés ou réinitialisés : identifiants à remettre, affichés une seule fois. */
-      acces?: { nomComplet: string; connexion: string; motDePasse: string }[];
+      acces?: { nomComplet: string; connexion: string; motDePasse: string; email?: string | null }[];
+      /** Import refusé : chaque ligne du fichier en erreur, avec son numéro et sa raison. */
+      lignesEnErreur?: { ligne: number; message: string }[];
     }
   | undefined;
 
@@ -79,6 +81,7 @@ export function FormulaireAction({
       <fieldset disabled={enCours} className="contents">
         {children}
       </fieldset>
+      {etat?.lignesEnErreur && etat.lignesEnErreur.length > 0 && <RapportImport lignes={etat.lignesEnErreur} />}
       {etat?.acces && etat.acces.length > 0 && <AccesARemettre acces={etat.acces} />}
       {etat?.secret && (
         <p
@@ -92,6 +95,24 @@ export function FormulaireAction({
         </p>
       )}
     </form>
+  );
+}
+
+/** Rapport d'un import refusé : rien n'a été créé, voici les lignes à corriger. */
+function RapportImport({ lignes }: { lignes: { ligne: number; message: string }[] }) {
+  const t = useTranslations("imports.rapport");
+  return (
+    <div role="alert" className="basis-full rounded-lg border border-red-500/40 bg-red-500/10 p-3 sm:col-span-full">
+      <p className="mb-2 text-sm font-semibold text-ink-primary">{t("titre", { n: lignes.length })}</p>
+      <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto text-sm text-ink-primary">
+        {lignes.map((l) => (
+          <li key={`${l.ligne}-${l.message}`}>
+            <span className="font-mono font-bold">{t("ligne", { n: l.ligne })}</span> <span dir="auto">{l.message}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-ink-secondary">{t("aide")}</p>
+    </div>
   );
 }
 

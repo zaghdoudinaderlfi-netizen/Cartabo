@@ -6,11 +6,12 @@ import { isoler, nomLocalise } from "@/i18n/config";
 import { formaterNomComplet } from "@/lib/utilisateurs";
 import { lireClasse, listerEnseignants, listerMatieres } from "@/lib/structure";
 import { listerElevesDeLaClasse } from "@/lib/comptes";
-import { IMPORT_MAX_LIGNES } from "@/lib/comptes-regles";
+import { MAX_LIGNES } from "@/lib/import-regles";
 import { EtatCompte } from "@/components/comptes/champs-identite";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { ajouterEnseignementAction, renommerClasseAction, retirerEnseignementAction } from "../../structure-actions";
-import { creerParentsManquantsAction, importerElevesAction } from "../../comptes-actions";
+import { creerParentsManquantsAction } from "../../comptes-actions";
+import { importerElevesAction } from "../../import-actions";
 
 export default async function ClassePage({ params }: { params: Promise<{ id: string }> }) {
   const acces = await exigerRole("DIRECTION");
@@ -119,7 +120,8 @@ export default async function ClassePage({ params }: { params: Promise<{ id: str
           )}
 
           <h3 className="eyebrow mb-1 mt-6">{tc("import.titre")}</h3>
-          <p className="mb-3 text-sm text-ink-secondary">{tc("import.intro", { max: IMPORT_MAX_LIGNES })}</p>
+          <p className="mb-3 text-sm text-ink-secondary">{tc("import.intro", { max: MAX_LIGNES.eleves })}</p>
+          <a href="/api/modeles/eleves" download className="btn-secondary mb-3 inline-flex">{tc("import.modele")}</a>
           <FormulaireAction action={importerElevesAction} className="flex flex-col gap-3">
             <input type="hidden" name="classeId" value={classe.id} />
             <label className="flex flex-col gap-1">

@@ -3,8 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import ExcelJS from "exceljs";
-import Papa from "papaparse";
 import { autoriserEcriture, etablissementDe, type Acces as AccesCourant } from "@/lib/acces";
 import type { EtatAction } from "@/components/structure/formulaire-action";
 import {
@@ -12,7 +10,6 @@ import {
   creerCompte,
   creerParentDe,
   delierParent,
-  importerEleves,
   creerParentsManquants,
   lierParent,
   modifierCompte,
@@ -22,8 +19,6 @@ import {
   type Resultat,
 } from "@/lib/comptes";
 import {
-  analyserImport,
-  decouperTexte,
   estRoleEtablissement,
   nettoyerEmail,
   type ErreurComptes,
@@ -78,7 +73,7 @@ function lireIdentite(formData: FormData): Identite | Refus {
   return { nom: nom.nom, ...facultatifs, email };
 }
 
-// ─── Création et import ───
+// ─── Création (les imports : import-actions.ts) ───
 
 export async function creerCompteAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
   return executer("cree", async (etablissementId) => {
@@ -87,57 +82,6 @@ export async function creerCompteAction(_p: EtatAction, formData: FormData): Pro
     const identite = lireIdentite(formData);
     if ("erreur" in identite) return identite;
     return creerCompte(etablissementId, { role, ...identite, classeId: texte(formData, "classeId") });
-  });
-}
-
-const TAILLE_MAX_FICHIER = 1024 * 1024;
-
-/** Tableau de cellules lu depuis un fichier .csv ou .xlsx (première feuille). */
-async function lireFichier(fichier: File): Promise<string[][] | null> {
-  if (fichier.size > TAILLE_MAX_FICHIER) return null;
-  try {
-    if (/\.xlsx$/i.test(fichier.name)) {
-      const classeur = new ExcelJS.Workbook();
-      await classeur.xlsx.load(await fichier.arrayBuffer());
-      const feuille = classeur.worksheets[0];
-      if (!feuille) return null;
-      const lignes: string[][] = [];
-      feuille.eachRow({ includeEmpty: true }, (ligne) => {
-        const cellules: string[] = [];
-        // `text` : la valeur affichée, sans formule ni mise en forme.
-        ligne.eachCell({ includeEmpty: true }, (cellule, colonne) => {
-          cellules[colonne - 1] = cellule.text ?? "";
-        });
-        lignes.push(Array.from(cellules, (c) => c ?? ""));
-      });
-      return lignes;
-    }
-    if (/\.(csv|txt)$/i.test(fichier.name)) {
-      const { data } = Papa.parse<string[]>(await fichier.text(), { skipEmptyLines: false });
-      return data;
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-export async function importerElevesAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
-  return executer("cree", async (etablissementId) => {
-    const classeId = texte(formData, "classeId");
-    if (!classeId) return { erreur: "formulaire" };
-
-    const fichier = formData.get("fichier");
-    const colle = texte(formData, "texte");
-    let tableau: string[][] | null;
-    if (fichier instanceof File && fichier.size > 0) tableau = await lireFichier(fichier);
-    else if (colle) tableau = decouperTexte(colle);
-    else return { erreur: "importVide" };
-    if (!tableau) return { erreur: "importFichier" };
-
-    const analyse = analyserImport(tableau);
-    if (!analyse.ok) return analyse;
-    return importerEleves(etablissementId, classeId, analyse.lignes);
   });
 }
 

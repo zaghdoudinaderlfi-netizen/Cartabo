@@ -126,6 +126,11 @@ model Etablissement {
   abonnementFinLe  DateTime?        @db.Date
   nbElevesPrevu    Int?
 
+  // Mise en route (lib/demarrage.ts) : première remise d'identifiants, et
+  // liste de démarrage masquée par la direction.
+  identifiantsDistribuesLe DateTime?
+  demarrageMasque          Boolean   @default(false)
+
   // Établissement de démonstration : comptes en lecture seule.
   estDemo Boolean @default(false)
 
