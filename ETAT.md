@@ -292,7 +292,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 
 ## 4 nonies. Vente, création d'établissement et accès des utilisateurs (9 octobre 2026)
 
-**Statut : ✅ FAIT dans le code, en cinq commits (`82b543d`, `bc9b241`, `43c9aea`, `ad76a02`, puis celui de la sécurité). ⚠️ Ni poussé sur GitHub, ni déployé : le site en ligne est encore l'ancienne version, mais sa base a déjà les nouvelles tables (migrations additives, sans effet sur l'ancienne version).**
+**Statut : ✅ FAIT dans le code, en cinq commits (`82b543d`, `bc9b241`, `43c9aea`, `ad76a02`, puis celui de la sécurité). ⚠️ Poussé sur GitHub le 9 octobre 2026, mais pas déployé : le site en ligne est encore l'ancienne version, mais sa base a déjà les nouvelles tables (migrations additives, sans effet sur l'ancienne version).**
 
 Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, les comptes par la direction.
 
@@ -380,7 +380,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 
 ## En cours
 
-**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint. **Les cinq commits de la section 4 nonies ne sont pas poussés sur GitHub ni déployés.**
+**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint. **Tout est poussé sur GitHub ; les commits de la section 4 nonies ne sont pas déployés** (un `git push` ne redéploie rien).
 
 **Suite demandée par Nader le 9 octobre 2026 :** l'identité visuelle et les interfaces (prompt « Identité visuelle et interfaces de Cartabo », dossier `public/brand/`), à commencer par l'audit et `docs/design-cartabo.md`.
 
@@ -419,7 +419,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 0. **Pour mettre en service la vente (section 4 nonies)** :
    - sur Vercel, poser `RESEND_API_KEY`, `EMAIL_DEMANDES` (l'adresse qui reçoit les demandes) et `NEXT_PUBLIC_SITE_URL` ; puis `EMAIL_EXPEDITEUR` quand un domaine sera vérifié chez Resend (sans domaine, Resend ne livre qu'à l'adresse du compte) ;
    - **régénérer la clé Resend** : elle a été collée dans la conversation ;
-   - pousser sur GitHub et déployer (`vercel deploy --prod`), puis essayer en ligne : une demande, la création d'un établissement, l'envoi d'un logo ;
+   - déployer (`vercel deploy --prod`), puis essayer en ligne : une demande, la création d'un établissement, l'envoi d'un logo ;
    - fixer les tarifs, ou les laisser « sur devis ».
 
 1. **GitHub** : fait. Pour pousser depuis ce Codespace (dont le jeton est limité au dépôt LFI) : `env -u GITHUB_TOKEN git -c credential.helper= -c credential.helper='!env -u GITHUB_TOKEN gh auth git-credential' push`.
@@ -442,6 +442,6 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 | 6 | Absences et retards | ✅ Fait |
 | 7 | Cahier de textes | ✅ Fait (pièces jointes reportées) |
 | 8 | Notes et bulletins | ✅ Fait, règles réglables par l'établissement (moyenne annuelle et appréciations à faire) |
-| 9 | Vente, création d'établissement, accès | ✅ Fait dans le code, ⚠️ ni poussé ni déployé (section 4 nonies) |
+| 9 | Vente, création d'établissement, accès | ✅ Fait et poussé, ⚠️ pas déployé (section 4 nonies) |
 
 **À savoir pour les déploiements :** le build échoue parfois sur `An error occurred in next/font` (téléchargement des polices Google) ; c'est passager, il suffit de relancer. Un déploiement raté laisse en ligne la version précédente.
