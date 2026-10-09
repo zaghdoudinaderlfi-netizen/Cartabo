@@ -237,10 +237,26 @@ async function main() {
   const periodes = await prisma.periode.findMany({ where: { anneeScolaireId: annee.id } });
   const classeEntiere = [ids.ELEVE, ...camarades.map((e) => e.id)];
   const evaluationsDemo = [
-    { recul: 8, matiereCode: "MATHS", enseignantId: ids.ENSEIGNANT, titre: "Devoir de contrôle n° 1", notes: [14.5, 11, 16, 9.5, 13] },
-    { recul: 2, matiereCode: "MATHS", enseignantId: ids.ENSEIGNANT, titre: "Interrogation : nombres relatifs", bareme: 10, notes: [8, 6.5, null, 7, 9] },
-    { recul: 5, matiereCode: "ARABE", enseignantId: autresEnseignants[0].id, titre: "فرض مراقبة عدد 1", notes: [15, 12.5, 13, 10, 17] },
-  ];
+    { recul: 8, type: "controle", matiereCode: "MATHS", enseignantId: ids.ENSEIGNANT, titre: "Devoir de contrôle n° 1", notes: [14.5, 11, 16, 9.5, 13] },
+    { recul: 2, type: "oral", matiereCode: "MATHS", enseignantId: ids.ENSEIGNANT, titre: "Interrogation : nombres relatifs", bareme: 10, notes: [8, 6.5, null, 7, 9] },
+    { recul: 5, type: "controle", matiereCode: "ARABE", enseignantId: autresEnseignants[0].id, titre: "فرض مراقبة عدد 1", notes: [15, 12.5, 13, 10, 17] },
+  ] as const;
+
+  // Réglages du bulletin, FICTIFS eux aussi : types de devoirs, mentions, rang affiché.
+  const types = {
+    oral: await prisma.typeEvaluation.create({ data: { etablissementId, nom: "Oral", nomAr: "شفاهي", poids: 1 } }),
+    controle: await prisma.typeEvaluation.create({ data: { etablissementId, nom: "Devoir de contrôle", nomAr: "فرض مراقبة", poids: 1 } }),
+    synthese: await prisma.typeEvaluation.create({ data: { etablissementId, nom: "Devoir de synthèse", nomAr: "فرض تأليفي", poids: 2 } }),
+  };
+  await prisma.mention.createMany({
+    data: [
+      { etablissementId, seuil: 10, nom: "Passable", nomAr: "متوسط" },
+      { etablissementId, seuil: 12, nom: "Assez bien", nomAr: "قريب من الحسن" },
+      { etablissementId, seuil: 14, nom: "Bien", nomAr: "حسن" },
+      { etablissementId, seuil: 16, nom: "Très bien", nomAr: "حسن جدًا" },
+    ],
+  });
+  await prisma.etablissement.update({ where: { id: etablissementId }, data: { bulletinAvecRang: true } });
   for (const ev of evaluationsDemo) {
     const date = jour(ev.recul);
     const periode = periodeDeLaDate(date, periodes);
@@ -251,10 +267,11 @@ async function main() {
         classeId: classeDeYassine,
         matiereId: matiere(ev.matiereCode),
         periodeId: periode.id,
+        typeId: types[ev.type].id,
         enseignantId: ev.enseignantId,
         titre: ev.titre,
         date,
-        bareme: ev.bareme ?? 20,
+        bareme: "bareme" in ev ? ev.bareme : 20,
         notes: {
           // Une note absente du tableau (null) : élève absent à l'évaluation.
           create: classeEntiere.slice(0, ev.notes.length).map((eleveId, i) => ({ etablissementId, eleveId, valeur: ev.notes[i], absent: ev.notes[i] === null })),
@@ -262,6 +279,11 @@ async function main() {
       },
     });
   }
+
+  // Le trimestre en cours est clôturé dans la démonstration, pour que l'élève
+  // et le parent y voient un bulletin publié.
+  const trimestreEnCours = periodeDeLaDate(jour(0), periodes);
+  if (trimestreEnCours) await prisma.periode.update({ where: { id: trimestreEnCours.id }, data: { cloturee: true } });
 
   const comptes = await prisma.user.count({ where: { etablissementId } });
   console.log(`Établissement de démonstration recréé : ${classes.length} classes, ${matieres.length} matières, ${comptes} comptes.`);

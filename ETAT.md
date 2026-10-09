@@ -230,6 +230,36 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Vue des notes pour la direction.
 - Saisie rapide (import d'un tableau, passage au champ suivant avec Entrée).
 
+## 4 octies. Étape 8, seconde partie — Moyennes et bulletin (9 octobre 2026)
+
+**Statut : ✅ FAIT, avec des règles réglées par chaque établissement** (décision de Nader : ne plus attendre les barèmes officiels ; l'établissement choisit ses types de devoirs et décide si le rang figure sur le bulletin)
+
+- **Direction, menu « Bulletins »** (`/direction/bulletins`) :
+  - *Réglages* : types de devoirs (nom, nom arabe, poids), mentions (nom, seuil sur 20), rang affiché ou non. Les coefficients des matières restent dans le menu « Matières ».
+  - *Trimestres* : clôturer fige les notes et publie les bulletins ; rouvrir fait l'inverse.
+  - *Par classe et par trimestre* : moyenne générale, rang (si activé) et mention de chaque élève, avec un lien vers son bulletin.
+- **Bulletin** (`/direction/bulletins/[eleveId]`, `/eleve/bulletins`, `/parent/bulletins`) : matières, coefficients, moyennes, moyenne générale, rang sur l'effectif, mention, absences et retards du trimestre. Imprimable (bouton « Imprimer »), dans la langue de l'interface. L'élève et le parent ne le voient qu'une fois le trimestre clôturé ; la direction le voit avant, marqué « provisoire ».
+- **Enseignant** : choisit le type de devoir en créant ou en modifiant une évaluation (si l'établissement en a réglé).
+- **Calcul**, toujours le même (`lib/bulletins-regles.ts`, expliqué à la direction sur l'écran des réglages) : moyenne d'une matière = notes ramenées sur 20, pondérées par le poids du type (1 sans type) ; moyenne générale = moyennes pondérées par le coefficient de la matière (1 si le programme du niveau n'en donne pas) ; une évaluation où l'élève est absent ou non noté ne compte pas pour lui ; arrondi au centième ; ex æquo au même rang.
+- **Base** : migration `20261009140000_bulletins` (tables `TypeEvaluation` et `Mention`, colonnes `Etablissement.bulletinAvecRang` et `Evaluation.typeId`, RLS activée). 25 tables protégées.
+- **Démonstration** : trois types, quatre mentions, rang activé, premier trimestre clôturé (réglages FICTIFS, comme les coefficients).
+- **Code** : `lib/bulletins.ts`, `lib/bulletins-regles.ts`, `app/(espace)/direction/bulletins-actions.ts`, `components/bulletins/`. 754 clés de traduction.
+
+**Vérifié :**
+- `npm run typecheck`, `npm run lint`, `npm run i18n:verifier`, `npm run base:verifier`.
+- `npm test` : 108 tests. 5 sur les règles de calcul ; 7 sur la base avec deux établissements jetables (`tests/bulletins-acces.test.ts`) : moyennes calculées à la main et comparées, effet d'un changement de poids, rang seulement si activé, aucune lecture ni réglage d'une autre école, bulletin lisible par l'élève et son parent seulement après la clôture, notes figées par la clôture.
+- **Sur le site en ligne**, dans un vrai navigateur, 31 vérifications (30 réussies ; la 31ᵉ cherchait un nom de type dans le texte de la page alors qu'il est dans un champ de saisie : erreur de l'essai, pas du site) : moyenne 15,13, rang et mention « Bien » de l'élève de démonstration, recalculés à la main ; bulletin en arabe sur téléphone ; bouton masqué à l'impression ; réglages créés, modifiés, relus par la direction de l'école de développement ; clôture puis réouverture ; chaque rôle renvoyé des écrans des autres.
+- Après les essais, l'école de développement est revenue à ses réglages vides.
+
+**Non vérifié :** l'impression sur papier ou en PDF n'a pas été regardée (seule la feuille de style d'impression a été activée dans le navigateur).
+
+**Non fait :**
+- **Les moyennes ne sont pas figées à la clôture** : elles sont recalculées à chaque affichage. Changer un poids ou un coefficient après coup change les bulletins déjà publiés.
+- Moyenne annuelle (pondération des trimestres), appréciations des enseignants et du conseil, moyenne de la classe par matière, décision de passage.
+- Bulletin bilingue sur une même page : il sort dans la langue de l'interface.
+- Notation du primaire (par domaines) : le même calcul sur 20 s'applique à tous les cycles.
+- Export PDF en un clic pour toute une classe.
+
 ## 4 septies. Corrections avant un premier client (9 octobre 2026)
 
 **Statut : ✅ FAIT pour les points ci-dessous ; le reste de la liste de corrections est en fin de section**
@@ -256,7 +286,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Clés VAPID pour les notifications push.
 - Pièces jointes du cahier de textes : la clé secrète du `.env` local n'est pas valide (celle de Vercel l'est).
 - Fin de la traduction : **faite le 9 octobre 2026 pour le profil, le pense-bête, « mot de passe oublié », les fenêtres d'installation et de notifications et la bascule de thème** (677 clés ; français passé au vouvoiement ; graphie « كرتابو » dans tous les textes arabes, le logo reste en lettres latines). Vérifié sur le site en ligne dans un navigateur : 12 puis 8 vérifications, dont les refus traduits et l'absence de fenêtre en français dans un espace en arabe. **Restent en français seulement :** les outils d'accessibilité (bouton flottant), le constructeur d'avatar de l'élève, l'agenda Google, l'avertissement de session partagée. L'arabe n'a été relu par personne dont c'est la langue.
-- Moyennes et bulletin réglables par la direction.
+- Moyennes et bulletin réglables par la direction : **faits** (section 4 octies).
 
 ## Mise en ligne
 
@@ -289,7 +319,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Une tentative de changer le mot de passe de la base par SQL a été refusée par Supabase (`permission denied to alter role`) : il ne se change que depuis le tableau de bord.
 
 **Ce qui reste de la phase 1 :**
-- **Fin de l'étape 8 (moyennes et bulletin) : bloquée.** Nader cherche des bulletins tunisiens réels ou les barèmes officiels (liste de ce qu'il faut en section 7).
+- **Étape 8 : faite avec des règles réglables** (section 4 octies). Quand Nader aura de vrais bulletins tunisiens, il s'agira de comparer leurs règles et leur mise en page à ce qui existe.
 - **Fin de la traduction (étape 3)** : presque finie (détail en section 4 septies) ; restent les outils d'accessibilité, le constructeur d'avatar, l'agenda Google.
 - **Pièces jointes du cahier de textes** : clé secrète Supabase.
 
@@ -299,7 +329,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 |---|---|---|
 | 3 | Fin de la traduction (accessibilité, avatar, agenda) et relecture de l'arabe | Rien ; un locuteur natif pour la relecture |
 | 7 | Pièces jointes du cahier de textes | Clé secrète Supabase |
-| 8 | Moyennes et bulletins (la saisie des notes est faite) | Bulletins tunisiens réels |
+| 8 | Moyenne annuelle, appréciations, mise en page conforme | De vrais bulletins tunisiens, pour comparer |
 
 ## 6. Problèmes rencontrés et limites connues
 
@@ -332,6 +362,6 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 | 5 | Comptes et rôles | ✅ Fait (import des parents en masse reporté) |
 | 6 | Absences et retards | ✅ Fait |
 | 7 | Cahier de textes | ✅ Fait (pièces jointes reportées) |
-| 8 | Notes et bulletins | ⚠️ Partiel (saisie faite ; moyennes et bulletin à faire) |
+| 8 | Notes et bulletins | ✅ Fait, règles réglables par l'établissement (moyenne annuelle et appréciations à faire) |
 
 **À savoir pour les déploiements :** le build échoue parfois sur `An error occurred in next/font` (téléchargement des polices Google) ; c'est passager, il suffit de relancer. Un déploiement raté laisse en ligne la version précédente.

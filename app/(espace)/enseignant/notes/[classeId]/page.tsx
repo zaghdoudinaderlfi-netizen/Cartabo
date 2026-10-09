@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { formaterDate, isoler, nomLocalise } from "@/i18n/config";
 import { aujourdHui } from "@/lib/absences-regles";
+import { listerTypes } from "@/lib/bulletins";
 import { listerEvaluationsDeLEnseignant } from "@/lib/notes";
 import { BAREME_MAX, BAREME_PAR_DEFAUT, LONGUEUR_MAX_TITRE, formaterNote, periodeDeLaDate } from "@/lib/notes-regles";
 import { dateIso } from "@/lib/structure-regles";
@@ -15,7 +16,10 @@ export default async function NotesDUneClassePage({ params }: { params: Promise<
   const [{ classeId }, t, langue] = await Promise.all([params, getTranslations("notes"), getLocale()]);
 
   // La classe vient de l'adresse : elle n'est lue que si l'enseignant y enseigne.
-  const donnees = await listerEvaluationsDeLEnseignant(etablissementDe(acces), acces.id, classeId);
+  const [donnees, types] = await Promise.all([
+    listerEvaluationsDeLEnseignant(etablissementDe(acces), acces.id, classeId),
+    listerTypes(etablissementDe(acces)),
+  ]);
   if (!donnees) notFound();
   const { classe, matieres, periodes, evaluations, nbEleves } = donnees;
 
@@ -56,6 +60,19 @@ export default async function NotesDUneClassePage({ params }: { params: Promise<
             title={`1 – ${BAREME_MAX}`}
           />
         </label>
+        {types.length > 0 && (
+          <label className="flex flex-col gap-1 sm:col-span-2">
+            <span className="field-label">{t("type")}</span>
+            <select name="typeId" defaultValue={evaluation?.type?.id ?? ""} className="input">
+              <option value="">{t("sansType")}</option>
+              {types.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {nomLocalise(langue, x)} (× {formaterNote(x.poids)})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </>
     );
   }
@@ -106,7 +123,8 @@ export default async function NotesDUneClassePage({ params }: { params: Promise<
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-ink-primary" dir="auto">{e.titre}</p>
                       <p className="text-sm text-ink-secondary">
-                        {nomLocalise(langue, e.matiere)} · {formaterDate(langue, e.date)} · {nomLocalise(langue, e.periode)} ·{" "}
+                        {nomLocalise(langue, e.matiere)}
+                        {e.type && ` · ${nomLocalise(langue, e.type)}`} · {formaterDate(langue, e.date)} · {nomLocalise(langue, e.periode)} ·{" "}
                         {t("surBareme", { bareme: formaterNote(e.bareme) })}
                       </p>
                       <p className="text-xs text-ink-muted">

@@ -94,6 +94,9 @@ model Etablissement {
   // Établissement de démonstration : comptes en lecture seule.
   estDemo Boolean @default(false)
 
+  // Réglage du bulletin : le rang de l'élève dans sa classe y figure ou non.
+  bulletinAvecRang Boolean @default(false)
+
   utilisateurs    User[]
   anneesScolaires AnneeScolaire[]
   niveaux         Niveau[]
@@ -107,6 +110,8 @@ model Etablissement {
   travauxAFaire   TravailAFaire[]
   evaluations     Evaluation[]
   notes           Note[]
+  typesEvaluation TypeEvaluation[]
+  mentions        Mention[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -413,6 +418,11 @@ model Evaluation {
   enseignant   User?   @relation(fields: [enseignantId], references: [id], onDelete: SetNull)
   enseignantId String?
 
+  // Type de devoir, réglé par l'établissement : il donne le poids de
+  // l'évaluation dans la moyenne. Sans type : poids 1.
+  type   TypeEvaluation? @relation(fields: [typeId], references: [id], onDelete: SetNull)
+  typeId String?
+
   titre  String
   date   DateTime @db.Date
   // Note maximale (20 par défaut).
@@ -426,6 +436,37 @@ model Evaluation {
   @@index([classeId, matiereId])
   @@index([etablissementId])
   @@index([periodeId])
+}
+
+// Type de devoir d'un établissement (oral, contrôle, synthèse…) et son poids
+// dans la moyenne d'une matière. Chaque établissement règle les siens.
+model TypeEvaluation {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  nom   String
+  nomAr String?
+  poids Float   @default(1)
+
+  evaluations Evaluation[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([etablissementId, nom])
+}
+
+// Mention du bulletin : attribuée à partir d'une moyenne générale (sur 20).
+model Mention {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  seuil Float
+  nom   String
+  nomAr String?
+
+  @@unique([etablissementId, seuil])
 }
 
 // Note d'un élève à une évaluation. Un élève non noté n'a pas de ligne.

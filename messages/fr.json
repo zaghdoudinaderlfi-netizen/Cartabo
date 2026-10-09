@@ -96,7 +96,8 @@
     "appel": "Appel",
     "absences": "Absences",
     "cahier": "Cahier de textes",
-    "notes": "Notes"
+    "notes": "Notes",
+    "bulletins": "Bulletins"
   },
   "notifications": {
     "titre": "Notifications",
@@ -606,7 +607,7 @@
     "absent": "Absent",
     "surBareme": "sur {bareme}",
     "cloture": "Trimestre clôturé",
-    "sansMoyenne": "Les moyennes seront calculées avec le bulletin.",
+    "sansMoyenne": "Les moyennes figurent sur le bulletin, publié à la clôture du trimestre.",
     "enseignant": {
       "intro": "Choisissez une classe pour créer une évaluation et saisir les notes. Les élèves et leurs parents sont prévenus de chaque nouvelle note.",
       "ouvrir": "Ouvrir les notes",
@@ -663,7 +664,9 @@
     "direction": {
       "intro": "Notes de chaque classe, saisies par les enseignants, en lecture seule.",
       "nbNotes": "{n, plural, =0 {aucune note saisie} one {# note saisie} other {# notes saisies}}"
-    }
+    },
+    "type": "Type de devoir",
+    "sansType": "Sans type (poids 1)"
   },
   "legal": {
     "maj": "Dernière mise à jour : 9 octobre 2026.",
@@ -919,5 +922,99 @@
     "versSombre": "Passer au thème sombre",
     "clair": "Thème clair",
     "sombre": "Thème sombre"
+  },
+  "bulletins": {
+    "titre": "Bulletins",
+    "direction": {
+      "intro": "Réglez le calcul des moyennes, clôturez un trimestre pour publier ses bulletins, puis consultez-les par classe."
+    },
+    "reglages": {
+      "titre": "Réglages du calcul",
+      "explication": "La moyenne d'une matière est la moyenne des notes de l'élève ramenées sur 20, chaque note comptant selon le poids de son type de devoir. La moyenne générale pondère les matières par leur coefficient (menu « Matières »). Une évaluation où l'élève est absent ne compte pas pour lui.",
+      "types": "Types de devoirs",
+      "aucunType": "Aucun type : toutes les évaluations comptent avec le même poids.",
+      "nom": "Nom",
+      "nomAr": "Nom en arabe",
+      "poids": "Poids",
+      "nomExemple": "Ex. Devoir de synthèse",
+      "ajouterType": "Ajouter le type",
+      "utilise": "{n, plural, =0 {pas encore utilisé} one {# évaluation} other {# évaluations}}",
+      "confirmerType": "Supprimer le type « {nom} » ? Ses évaluations resteront, avec un poids de 1.",
+      "mentions": "Mentions",
+      "aucuneMention": "Aucune mention : le bulletin n'en affiche pas.",
+      "seuil": "À partir de (sur 20)",
+      "mentionExemple": "Ex. Bien",
+      "ajouterMention": "Ajouter la mention",
+      "aPartirDe": "à partir de {seuil}",
+      "rang": "Rang",
+      "rangAide": "Afficher sur le bulletin le rang de l'élève dans sa classe.",
+      "enregistrer": "Enregistrer",
+      "supprimer": "Supprimer"
+    },
+    "trimestres": {
+      "titre": "Trimestres",
+      "aide": "Clôturer un trimestre fige ses notes et publie ses bulletins pour les élèves et leurs parents. Rouvrir les retire et rend les notes modifiables.",
+      "ouvert": "Ouvert",
+      "cloture": "Clôturé",
+      "cloturer": "Clôturer",
+      "rouvrir": "Rouvrir",
+      "confirmerCloture": "Clôturer « {nom} » ? Les enseignants ne pourront plus modifier ses notes, et les bulletins seront visibles par les élèves et leurs parents.",
+      "aucun": "Aucune année scolaire en cours."
+    },
+    "classe": {
+      "titre": "Bulletins d'une classe",
+      "classes": "Classes",
+      "aucuneClasse": "Aucune classe pour l'année en cours.",
+      "eleve": "Élève",
+      "moyenne": "Moyenne",
+      "rang": "Rang",
+      "mention": "Mention",
+      "voir": "Voir le bulletin",
+      "aucunEleve": "Cette classe n'a aucun élève.",
+      "sansNote": "—"
+    },
+    "bulletin": {
+      "titre": "Bulletin",
+      "annee": "Année scolaire {annee}",
+      "classe": "Classe",
+      "matiere": "Matière",
+      "coefficient": "Coef.",
+      "moyenne": "Moyenne / 20",
+      "moyenneGenerale": "Moyenne générale",
+      "rang": "Rang",
+      "rangSur": "{rang} sur {effectif}",
+      "mention": "Mention",
+      "absences": "Absences",
+      "retards": "Retards",
+      "aucuneNote": "Aucune note pour ce trimestre.",
+      "provisoire": "Bulletin provisoire : le trimestre n'est pas clôturé.",
+      "imprimer": "Imprimer",
+      "retour": "Tous les bulletins de la classe"
+    },
+    "eleve": {
+      "intro": "Vos bulletins, publiés à la clôture de chaque trimestre.",
+      "aucun": "Aucun bulletin n'est encore publié."
+    },
+    "parent": {
+      "intro": "Les bulletins de vos enfants, publiés à la clôture de chaque trimestre."
+    },
+    "succes": {
+      "enregistre": "Enregistré.",
+      "cree": "Créé.",
+      "supprime": "Supprimé.",
+      "cloture": "Trimestre clôturé : ses bulletins sont publiés.",
+      "rouvert": "Trimestre rouvert."
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "introuvable": "Élément introuvable.",
+      "nomObligatoire": "Le nom est obligatoire.",
+      "nomTropLong": "Le nom est trop long (60 caractères au plus).",
+      "poidsInvalide": "Poids invalide : un nombre de 0,25 à 20.",
+      "seuilInvalide": "Seuil invalide : une moyenne de 0 à 20.",
+      "typeExistant": "Un type porte déjà ce nom.",
+      "mentionExistante": "Une mention a déjà ce seuil."
+    }
   }
 }

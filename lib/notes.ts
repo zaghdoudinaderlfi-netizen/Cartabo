@@ -59,6 +59,7 @@ export async function listerEvaluationsDeLEnseignant(etablissementId: string, en
       bareme: true,
       matiere: { select: { id: true, ...NOMS } },
       periode: { select: PERIODE },
+      type: { select: { id: true, ...NOMS } },
       _count: { select: { notes: true } },
     },
   });
@@ -92,13 +93,19 @@ async function evaluationDeLEnseignant(etablissementId: string, enseignantId: st
   return enseignement ? evaluation : null;
 }
 
-export type EvaluationSaisie = { titre: string; date: Date; bareme: number };
+export type EvaluationSaisie = { titre: string; date: Date; bareme: number; typeId?: string | null };
+
+/** Le type de devoir doit être l'un de ceux de l'établissement. */
+async function typeValide(etablissementId: string, typeId: string | null): Promise<boolean> {
+  if (!typeId) return true;
+  return !!(await prisma.typeEvaluation.findFirst({ where: { id: typeId, etablissementId }, select: { id: true } }));
+}
 
 /** Crée une évaluation ; son trimestre est celui de sa date. */
 export async function creerEvaluation(
   etablissementId: string,
   enseignantId: string,
-  { classeId, matiereId, titre, date, bareme }: EvaluationSaisie & { classeId: string; matiereId: string }
+  { classeId, matiereId, titre, date, bareme, typeId = null }: EvaluationSaisie & { classeId: string; matiereId: string }
 ): Promise<Resultat<{ id: string }>> {
   // L'enseignement prouve à la fois la classe, la matière et le droit d'écrire.
   const enseignement = await prisma.enseignement.findFirst({
@@ -106,13 +113,14 @@ export async function creerEvaluation(
     select: { classe: { select: { anneeScolaire: { select: { periodes: { select: PERIODE } } } } } },
   });
   if (!enseignement) return echec("introuvable");
+  if (!(await typeValide(etablissementId, typeId))) return echec("introuvable");
 
   const periode = periodeDeLaDate(date, enseignement.classe.anneeScolaire.periodes);
   if (!periode) return echec("dateHorsPeriode");
   if (periode.cloturee) return echec("periodeCloturee");
 
   const evaluation = await prisma.evaluation.create({
-    data: { etablissementId, classeId, matiereId, periodeId: periode.id, enseignantId, titre, date, bareme },
+    data: { etablissementId, classeId, matiereId, periodeId: periode.id, enseignantId, titre, date, bareme, typeId },
     select: { id: true },
   });
   return reussi(evaluation);
@@ -123,10 +131,11 @@ export async function modifierEvaluation(
   etablissementId: string,
   enseignantId: string,
   evaluationId: string,
-  { titre, date, bareme }: EvaluationSaisie
+  { titre, date, bareme, typeId = null }: EvaluationSaisie
 ): Promise<Resultat> {
   const evaluation = await evaluationDeLEnseignant(etablissementId, enseignantId, evaluationId);
   if (!evaluation) return echec("introuvable");
+  if (!(await typeValide(etablissementId, typeId))) return echec("introuvable");
   if (evaluation.periode.cloturee) return echec("periodeCloturee");
 
   const periode = periodeDeLaDate(date, evaluation.classe.anneeScolaire.periodes);
@@ -136,7 +145,7 @@ export async function modifierEvaluation(
   const plusHaute = await prisma.note.aggregate({ where: { evaluationId: evaluation.id }, _max: { valeur: true } });
   if ((plusHaute._max.valeur ?? 0) > bareme) return echec("noteAuDessusDuBareme");
 
-  await prisma.evaluation.update({ where: { id: evaluation.id }, data: { titre, date, bareme, periodeId: periode.id } });
+  await prisma.evaluation.update({ where: { id: evaluation.id }, data: { titre, date, bareme, typeId, periodeId: periode.id } });
   return OK;
 }
 

@@ -13,6 +13,7 @@ import {
   ClipboardCheck,
   NotebookPen,
   GraduationCap,
+  FileText,
   School,
   Users,
   User,
@@ -46,7 +47,7 @@ type ShellUser = {
   avatarOptions?: unknown;
 };
 
-type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes";
+type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins";
 type EntreeNav = Omit<NavItem, "label"> & { cle: CleNav };
 
 // Entrées propres à un espace, placées entre le tableau de bord et les entrées communes.
@@ -60,6 +61,7 @@ const ENTREES_DE_L_ESPACE: Partial<Record<RoleCartabo, EntreeNav[]>> = {
     { href: "/direction/absences", cle: "absences", icon: CalendarX2 },
     { href: "/direction/cahier", cle: "cahier", icon: NotebookPen },
     { href: "/direction/notes", cle: "notes", icon: GraduationCap },
+    { href: "/direction/bulletins", cle: "bulletins", icon: FileText },
   ],
   VIE_SCOLAIRE: [{ href: "/vie-scolaire/absences", cle: "absences", icon: CalendarX2 }],
   ENSEIGNANT: [
@@ -70,11 +72,13 @@ const ENTREES_DE_L_ESPACE: Partial<Record<RoleCartabo, EntreeNav[]>> = {
   ELEVE: [
     { href: "/eleve/cahier", cle: "cahier", icon: NotebookPen },
     { href: "/eleve/notes", cle: "notes", icon: GraduationCap },
+    { href: "/eleve/bulletins", cle: "bulletins", icon: FileText },
     { href: "/eleve/absences", cle: "absences", icon: CalendarX2 },
   ],
   PARENT: [
     { href: "/parent/cahier", cle: "cahier", icon: NotebookPen },
     { href: "/parent/notes", cle: "notes", icon: GraduationCap },
+    { href: "/parent/bulletins", cle: "bulletins", icon: FileText },
     { href: "/parent/absences", cle: "absences", icon: CalendarX2 },
   ],
 };

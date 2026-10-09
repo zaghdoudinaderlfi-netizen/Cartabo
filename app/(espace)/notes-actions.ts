@@ -45,7 +45,7 @@ function lireEvaluation(formData: FormData) {
   if (!date) return { erreur: "dateInvalide" as const };
   const bareme = parserBareme(formData.get("bareme"));
   if (bareme === null) return { erreur: "baremeInvalide" as const };
-  return { titre: titre.titre, date, bareme };
+  return { titre: titre.titre, date, bareme, typeId: texte(formData, "typeId") };
 }
 
 export async function creerEvaluationAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {

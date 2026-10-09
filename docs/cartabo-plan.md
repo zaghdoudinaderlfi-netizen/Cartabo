@@ -2,7 +2,7 @@
 
 Rédigé le 8 octobre 2026. Remplace `cartabo-plan-v0-obsolete.md`, qui supposait une branche du dépôt LFI.
 
-**Statut : validé. Étapes 1, 2, 4, 5, 6 et 7 terminées, étapes 3 et 8 en partie.** L'avancement détaillé est dans `ETAT.md`.
+**Statut : validé. Étapes 1, 2, 4, 5, 6 et 7 terminées, étape 8 faite avec des règles réglables, étape 3 presque finie.** L'avancement détaillé est dans `ETAT.md`.
 
 ---
 
@@ -55,7 +55,7 @@ Le rôle `PROF` administrateur global de Nadtech disparaît. Espaces : `app/admi
 - **Périodes** : trois trimestres par défaut, dates réglables.
 - **Primaire** : un enseignant peut porter plusieurs matières d'une même classe ; le modèle `Enseignement` (enseignant ↔ classe ↔ matière) le permet sans cas particulier.
 
-Les règles de calcul (moyenne par matière, moyenne générale, moyenne annuelle, rang, mentions) ne seront codées qu'à partir de bulletins réels ou des textes officiels, pas de mémoire.
+Décision du 9 octobre 2026 : aucune règle officielle n'est codée. Chaque établissement règle lui-même ses types de devoirs, leurs poids, ses coefficients, ses mentions et l'affichage du rang ; le calcul applique ces réglages (`lib/bulletins-regles.ts`).
 
 ### 3.4 Arabe et français
 
@@ -106,7 +106,7 @@ Un commit par étape ; `npm run lint` et `npm run build` passent après chacune.
 | 5 | ☑ | Comptes | Création, import, liaison parent ↔ élève, seed de démonstration. Fait le 9 octobre 2026 (import des parents en masse reporté). |
 | 6 | ☑ | Absences | Appel par l'enseignant, justification par la vie scolaire, vues élève et parent. Fait le 9 octobre 2026. |
 | 7 | ☑ | Cahier de textes | Séances, travail à faire, vues élève, parent et direction. Fait le 9 octobre 2026 ; pièces jointes reportées (clé secrète Supabase). |
-| 8 | ◐ | Notes et bulletins | Évaluations et saisie des notes faites le 9 octobre 2026. Moyennes, clôture et bulletin imprimable bilingue : en attente des bulletins réels. |
+| 8 | ☑ | Notes et bulletins | Évaluations, saisie, moyennes, clôture et bulletin imprimable faits le 9 octobre 2026, avec des règles réglées par chaque établissement (types de devoirs et poids, mentions, rang). Moyenne annuelle et appréciations à faire. |
 
 L'étape 8 est volontairement la dernière : elle dépend des bulletins réels à fournir.
 
