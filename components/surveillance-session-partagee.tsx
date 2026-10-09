@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { AVERTISSEMENT_MS, CLE_ACTIVITE_PARTAGE, INACTIVITE_PARTAGE_MS } from "@/lib/appareil";
 
 const EVENEMENTS = ["pointerdown", "pointermove", "keydown", "scroll", "touchstart", "input"];
@@ -24,6 +25,7 @@ function lireActivitePartagee(): number {
 // Ne fait rien sur un appareil personnel. Sur un PC partagé : déconnecte après
 // 20 min sans action, avec un compte à rebours sous 2 min.
 export function SurveillanceSessionPartagee() {
+  const t = useTranslations("sessionPartagee");
   const { data: session, update } = useSession();
   const partage = session?.user?.appareil === "PARTAGE";
   const derniereAction = useRef(Date.now());
@@ -89,10 +91,10 @@ export function SurveillanceSessionPartagee() {
       className="fixed bottom-4 end-4 z-50 flex items-center gap-3 rounded-xl border border-white/15 bg-black/85 px-4 py-3 text-sm text-white shadow-lg"
     >
       <span>
-        Déconnexion dans {Math.floor(secondes / 60)}:{String(secondes % 60).padStart(2, "0")}
+        {t("deconnexion", { temps: `${Math.floor(secondes / 60)}:${String(secondes % 60).padStart(2, "0")}` })}
       </span>
       <button type="button" onClick={toujoursLa} className="btn-secondary">
-        Je suis toujours là
+        {t("toujoursLa")}
       </button>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { CalendarDays } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { enregistrerAgendaGoogleAction } from "@/app/pense-bete-actions";
 
 // Google Agenda du prof affiché sur son tableau de bord, par le lien
@@ -9,6 +10,7 @@ import { enregistrerAgendaGoogleAction } from "@/app/pense-bete-actions";
 // s'affiche que dans un navigateur connecté au compte Google qui y a accès.
 
 export function AgendaGoogle({ lien }: { lien: string | null }) {
+  const t = useTranslations("penseBete.agendaGoogle");
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string>();
   const [saisie, setSaisie] = useState("");
@@ -30,7 +32,7 @@ export function AgendaGoogle({ lien }: { lien: string | null }) {
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="section-title flex items-center gap-2">
           <CalendarDays className="h-5 w-5" style={{ color: "rgb(var(--arcade-snt))" }} />
-          Mon Google Agenda
+          {t("titre")}
         </h2>
         <div className="flex items-center gap-3 text-sm">
           <a
@@ -39,11 +41,11 @@ export function AgendaGoogle({ lien }: { lien: string | null }) {
             rel="noopener noreferrer"
             className="link-muted font-medium"
           >
-            Ouvrir ↗
+            {t("ouvrir")} ↗
           </a>
           {lien && (
             <button type="button" className="link-muted font-medium" onClick={() => setReglage((v) => !v)}>
-              {reglage ? "Fermer" : "Régler"}
+              {reglage ? t("fermer") : t("regler")}
             </button>
           )}
         </div>
@@ -52,7 +54,7 @@ export function AgendaGoogle({ lien }: { lien: string | null }) {
       {lien && (
         <iframe
           src={lien}
-          title="Google Agenda"
+          title={t("cadre")}
           className="h-[420px] w-full rounded-lg border border-space-border bg-white"
           loading="lazy"
         />
@@ -61,10 +63,7 @@ export function AgendaGoogle({ lien }: { lien: string | null }) {
       {reglage && (
         <div className={lien ? "mt-4" : ""}>
           <p className="text-sm text-ink-secondary">
-            Dans Google Agenda : <strong>⚙ Paramètres</strong> → ton agenda (à gauche) →{" "}
-            <strong>Intégrer l&apos;agenda</strong> → copie le <strong>code d&apos;intégration</strong> et colle-le
-            ici. Pour tes réunions, utilise le bouton <strong>📅 Agenda</strong> à côté de chaque date du
-            pense-bête : il ouvre l&apos;événement pré-rempli dans Google Agenda.
+            {t.rich("aide", { b: (texte) => <strong>{texte}</strong> })}
           </p>
           <form
             className="mt-3 flex flex-wrap gap-2"
@@ -78,14 +77,15 @@ export function AgendaGoogle({ lien }: { lien: string | null }) {
               onChange={(e) => setSaisie(e.target.value)}
               className="input min-w-0 flex-1 basis-64"
               placeholder='<iframe src="https://calendar.google.com/calendar/embed?…'
-              aria-label="Code d'intégration Google Agenda"
+              aria-label={t("champ")}
+              dir="ltr"
             />
             <button type="submit" disabled={pending || !saisie.trim()} className="btn-secondary">
-              Enregistrer
+              {t("enregistrer")}
             </button>
             {lien && (
               <button type="button" disabled={pending} className="btn-secondary" onClick={() => enregistrer("")}>
-                Retirer l&apos;agenda
+                {t("retirer")}
               </button>
             )}
           </form>

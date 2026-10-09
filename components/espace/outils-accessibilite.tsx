@@ -2,6 +2,7 @@
 
 import { useEffect, useReducer, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Sparkles,
   Calculator as CalculatorIcon,
@@ -33,6 +34,7 @@ const PALIERS_ZOOM = [100, 115, 130, 145, 160];
  * rendu cohérent qu'on soit sur le tableau de bord ou dans un cours.
  */
 export function OutilsAccessibilite() {
+  const t = useTranslations("accessibilite");
   const [ouvert, setOuvert] = useState(false);
   const [section, setSection] = useState<null | "affichage" | "lecture" | "calculatrice">(null);
 
@@ -117,11 +119,11 @@ export function OutilsAccessibilite() {
       {ouvert && (
         <div className="card absolute bottom-full end-0 mb-2 w-72 max-w-[calc(100vw-2rem)] animate-fade-in-up p-3 text-ink-primary">
           <div className="mb-1 flex items-center justify-between">
-            <p className="text-sm font-bold">Outils d&apos;aide</p>
+            <p className="text-sm font-bold">{t("titre")}</p>
             <button
               type="button"
               onClick={() => setOuvert(false)}
-              aria-label="Fermer"
+              aria-label={t("fermer")}
               className="rounded-lg p-1 text-ink-secondary hover:bg-space-surface2 hover:text-ink-primary"
             >
               <X className="h-4 w-4" />
@@ -155,7 +157,7 @@ export function OutilsAccessibilite() {
       <button
         type="button"
         onClick={() => setOuvert((v) => !v)}
-        aria-label="Outils d'aide"
+        aria-label={t("titre")}
         aria-expanded={ouvert}
         className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-neon-cyan/50 bg-space-surface text-ink-primary shadow-glow-soft transition-transform hover:scale-105"
       >
@@ -192,6 +194,7 @@ function SectionAffichage({
   regle: boolean;
   setRegle: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
+  const t = useTranslations("accessibilite");
   return (
     <div className="border-b border-space-border py-2">
       <button
@@ -200,7 +203,7 @@ function SectionAffichage({
         className="flex w-full items-center justify-between text-sm font-medium"
       >
         <span className="flex items-center gap-2">
-          <Contrast className="h-4 w-4" /> Affichage
+          <Contrast className="h-4 w-4" /> {t("affichage")}
         </span>
         <span className="text-xs text-ink-muted">{actif ? "−" : "+"}</span>
       </button>
@@ -209,7 +212,7 @@ function SectionAffichage({
           <div className="flex items-center justify-between gap-2 rounded-lg border border-space-border bg-space-surface2/60 px-2 py-1.5">
             <button
               type="button"
-              aria-label="Réduire le texte"
+              aria-label={t("reduire")}
               onClick={() => setZoomIndex((i) => Math.max(0, i - 1))}
               className="rounded-md p-1 hover:bg-space-surface2"
             >
@@ -218,7 +221,7 @@ function SectionAffichage({
             <span className="text-xs font-semibold text-ink-secondary">{PALIERS_ZOOM[zoomIndex]}%</span>
             <button
               type="button"
-              aria-label="Agrandir le texte"
+              aria-label={t("agrandir")}
               onClick={() => setZoomIndex((i) => Math.min(PALIERS_ZOOM.length - 1, i + 1))}
               className="rounded-md p-1 hover:bg-space-surface2"
             >
@@ -231,12 +234,12 @@ function SectionAffichage({
             aria-pressed={contraste}
             className={`btn-secondary justify-start text-xs ${contraste ? "border-neon-cyan text-neon-cyan" : ""}`}
           >
-            <Contrast className="h-4 w-4" /> Contraste élevé
+            <Contrast className="h-4 w-4" /> {t("contraste")}
           </button>
           {[
-            { actif: espacement, set: setEspacement, label: "Espacer les lettres" },
-            { actif: largeurReduite, set: setLargeurReduite, label: "Lignes plus courtes" },
-            { actif: regle, set: setRegle, label: "Règle de lecture" },
+            { actif: espacement, set: setEspacement, label: t("espacement") },
+            { actif: largeurReduite, set: setLargeurReduite, label: t("largeur") },
+            { actif: regle, set: setRegle, label: t("regle") },
           ].map(({ actif: on, set, label }) => (
             <button
               key={label}
@@ -290,13 +293,7 @@ function RegleDeLecture({ zoomPourcent }: { zoomPourcent: number }) {
   );
 }
 
-const VITESSES = [
-  { valeur: 0.75, label: "0.75x" },
-  { valeur: 1, label: "1x (normal)" },
-  { valeur: 1.25, label: "1.25x" },
-  { valeur: 1.5, label: "1.5x" },
-  { valeur: 2, label: "2x" },
-];
+const VITESSES = [0.75, 1, 1.25, 1.5, 2];
 
 /** Découpe en phrases — identique à decouperEnPhrases côté cours. */
 function decouperEnPhrases(texte: string): string[] {
@@ -311,8 +308,8 @@ function texteDeLaPage(): string {
   return (clone.textContent || "").replace(/\s+/g, " ").trim();
 }
 
-function voixFrancaise(): SpeechSynthesisVoice | undefined {
-  return window.speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith("fr"));
+function voixPourLangue(langue: string): SpeechSynthesisVoice | undefined {
+  return window.speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith(langue));
 }
 
 function SectionLecture({ actif, onToggle }: { actif: boolean; onToggle: () => void }) {
@@ -320,7 +317,9 @@ function SectionLecture({ actif, onToggle }: { actif: boolean; onToggle: () => v
   const [enLecture, setEnLecture] = useState(false);
   const [enPause, setEnPause] = useState(false);
   const [vitesse, setVitesse] = useState(1);
-  const [etat, setEtat] = useState("");
+  const [etat, setEtat] = useState<"" | "rienALire" | "enCours" | "enPause">("");
+  const t = useTranslations("accessibilite");
+  const langue = useLocale();
 
   const segments = useRef<string[]>([]);
   const segmentIndex = useRef(0);
@@ -363,9 +362,9 @@ function SectionLecture({ actif, onToggle }: { actif: boolean; onToggle: () => v
       return;
     }
     const utterance = new SpeechSynthesisUtterance(segments.current[i]);
-    utterance.lang = "fr-FR";
+    utterance.lang = langue === "ar" ? "ar" : "fr-FR";
     utterance.rate = vitesseRef.current;
-    const voix = voixFrancaise();
+    const voix = voixPourLangue(langue);
     if (voix) utterance.voice = voix;
 
     utterance.onend = () => {
@@ -390,14 +389,14 @@ function SectionLecture({ actif, onToggle }: { actif: boolean; onToggle: () => v
   function lancerLecture() {
     const texte = texteDeLaPage();
     if (!texte) {
-      setEtat("Rien à lire sur cette page.");
+      setEtat("rienALire");
       return;
     }
     segments.current = decouperEnPhrases(texte);
     segmentIndex.current = 0;
     setEnLecture(true);
     setEnPause(false);
-    setEtat("Lecture en cours…");
+    setEtat("enCours");
     window.speechSynthesis.cancel();
     parlerPhrase(0);
   }
@@ -406,12 +405,12 @@ function SectionLecture({ actif, onToggle }: { actif: boolean; onToggle: () => v
     annulationVolontaire.current = true;
     window.speechSynthesis.cancel();
     setEnPause(true);
-    setEtat("En pause.");
+    setEtat("enPause");
   }
 
   function reprendreLecture() {
     setEnPause(false);
-    setEtat("Lecture en cours…");
+    setEtat("enCours");
     parlerPhrase(segmentIndex.current);
   }
 
@@ -444,7 +443,7 @@ function SectionLecture({ actif, onToggle }: { actif: boolean; onToggle: () => v
         className="flex w-full items-center justify-between text-sm font-medium"
       >
         <span className="flex items-center gap-2">
-          <Volume2 className="h-4 w-4" /> Lecture à voix haute
+          <Volume2 className="h-4 w-4" /> {t("lecture")}
         </span>
         <span className="text-xs text-ink-muted">{actif ? "−" : "+"}</span>
       </button>
@@ -454,15 +453,15 @@ function SectionLecture({ actif, onToggle }: { actif: boolean; onToggle: () => v
             <button type="button" onClick={basculerLecture} className="btn-secondary flex-1 text-xs">
               {!enLecture ? (
                 <>
-                  <Play className="h-4 w-4" /> Lire la page
+                  <Play className="h-4 w-4" /> {t("lire")}
                 </>
               ) : enPause ? (
                 <>
-                  <Play className="h-4 w-4" /> Reprendre
+                  <Play className="h-4 w-4" /> {t("reprendre")}
                 </>
               ) : (
                 <>
-                  <Pause className="h-4 w-4" /> Pause
+                  <Pause className="h-4 w-4" /> {t("pause")}
                 </>
               )}
             </button>
@@ -470,16 +469,16 @@ function SectionLecture({ actif, onToggle }: { actif: boolean; onToggle: () => v
               value={vitesse}
               onChange={(e) => changerVitesse(parseFloat(e.target.value))}
               className="input w-auto text-xs"
-              aria-label="Vitesse de lecture"
+              aria-label={t("vitesse")}
             >
               {VITESSES.map((v) => (
-                <option key={v.valeur} value={v.valeur}>
-                  {v.label}
+                <option key={v} value={v}>
+                  {v === 1 ? t("vitesseNormale") : `${v}x`}
                 </option>
               ))}
             </select>
           </div>
-          {etat && <p className="text-xs text-ink-muted">{etat}</p>}
+          {etat && <p className="text-xs text-ink-muted">{t(etat)}</p>}
         </div>
       )}
     </div>
@@ -569,6 +568,7 @@ function reducerCalc(etat: EtatCalc, touche: Touche): EtatCalc {
 
 function SectionCalculatrice({ actif, onToggle }: { actif: boolean; onToggle: () => void }) {
   const [etat, envoyer] = useReducer(reducerCalc, ETAT_CALC_INITIAL);
+  const t = useTranslations("accessibilite");
 
   return (
     <div className="py-2">
@@ -578,16 +578,16 @@ function SectionCalculatrice({ actif, onToggle }: { actif: boolean; onToggle: ()
         className="flex w-full items-center justify-between text-sm font-medium"
       >
         <span className="flex items-center gap-2">
-          <CalculatorIcon className="h-4 w-4" /> Calculatrice
+          <CalculatorIcon className="h-4 w-4" /> {t("calculatrice")}
         </span>
         <span className="text-xs text-ink-muted">{actif ? "−" : "+"}</span>
       </button>
       {actif && (
         <div className="mt-2">
           <div className="mb-2 overflow-x-auto rounded-lg border border-space-border bg-space-surface2/60 px-3 py-2 text-end font-mono text-lg font-semibold">
-            {etat.valeur.replace(".", ",")}
+            {etat.valeur === "Erreur" ? t("erreur") : etat.valeur.replace(".", ",")}
           </div>
-          <div className="grid grid-cols-4 gap-1.5">
+          <div dir="ltr" className="grid grid-cols-4 gap-1.5">
             {TOUCHES.map((t, i) =>
               t === null ? (
                 <span key={i} />

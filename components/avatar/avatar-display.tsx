@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { configAvatarUtilisateur, configAvatarSeed, genererAvatarSvg } from "@/lib/avatar";
 
 const TAILLES = {
@@ -37,6 +38,7 @@ export function AvatarDisplay({
 }) {
   const config = neutre ? configAvatarSeed(user.id) : configAvatarUtilisateur(user);
   const svg = genererAvatarSvg(config, user.id);
+  const t = useTranslations("commun");
 
   return (
     <span className={`relative inline-flex shrink-0 ${TAILLES[taille]} ${className}`}>
@@ -44,13 +46,13 @@ export function AvatarDisplay({
          
         <img
           src={user.avatarPhotoUrl}
-          alt="Avatar"
+          alt={t("avatar")}
           className="h-full w-full rounded-full object-cover"
         />
       ) : (
         <span
           role="img"
-          aria-label="Avatar"
+          aria-label={t("avatar")}
           className="h-full w-full overflow-hidden rounded-full"
           dangerouslySetInnerHTML={{ __html: svg }}
         />

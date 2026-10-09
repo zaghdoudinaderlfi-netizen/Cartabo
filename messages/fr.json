@@ -19,7 +19,9 @@
     "bandeauDemo": "Compte de démonstration : tout est visible, rien n'est modifiable.",
     "quitterDemo": "Quitter la démonstration",
     "voirDemo": "Voir la démonstration",
-    "demanderDemo": "Demander une démo / un devis"
+    "demanderDemo": "Demander une démo / un devis",
+    "fermerMessage": "Fermer le message",
+    "avatar": "Avatar"
   },
   "accueil": {
     "surtitre": "Gestion scolaire · primaire, collège, lycée",
@@ -833,7 +835,199 @@
     "envoi": "Enregistrement…",
     "avatar": {
       "titre": "Avatar",
-      "intro": "Personnalisez votre avatar : il s'affiche dans le menu et partout sur la plateforme."
+      "intro": "Personnalisez votre avatar : il s'affiche dans le menu et partout sur la plateforme.",
+      "aleatoire": "Aléatoire",
+      "enregistrer": "Enregistrer mon avatar",
+      "envoi": "Enregistrement…",
+      "enregistre": "Votre avatar a été enregistré.",
+      "categoriesAria": "Catégories de l'avatar",
+      "aucune": "Aucune",
+      "categories": {
+        "peau": "Peau",
+        "coiffure": "Coiffure",
+        "visage": "Visage",
+        "vetements": "Vêtements",
+        "accessoires": "Accessoires"
+      },
+      "controles": {
+        "skinColor": "Couleur de peau",
+        "top": "Style de coiffure",
+        "hairColor": "Couleur des cheveux",
+        "hatColor": "Couleur du chapeau",
+        "eyes": "Yeux",
+        "eyebrows": "Sourcils",
+        "mouth": "Bouche",
+        "clothing": "Style de vêtement",
+        "clothesColor": "Couleur du vêtement",
+        "clothingGraphic": "Motif (T-shirt graphique)",
+        "accessories": "Lunettes"
+      },
+      "choix": {
+        "skinColor": {
+          "614335": "Très foncée",
+          "ffdbb4": "Très claire",
+          "edb98a": "Claire",
+          "fd9841": "Dorée",
+          "f8d25c": "Cartoon",
+          "d08b5b": "Brune",
+          "ae5d29": "Foncée"
+        },
+        "top": {
+          "shortCurly": "Court bouclé",
+          "shortFlat": "Court plat",
+          "shortRound": "Court rond",
+          "shortWaved": "Court ondulé",
+          "theCaesar": "César",
+          "theCaesarAndSidePart": "César côté",
+          "sides": "Dégradé",
+          "frizzle": "Frisé court",
+          "shaggy": "Shaggy",
+          "shaggyMullet": "Shaggy mullet",
+          "dreads01": "Dreads courts",
+          "dreads02": "Dreads tressés",
+          "straight01": "Long lisse",
+          "straight02": "Long lisse 2",
+          "straightAndStrand": "Long + mèche",
+          "bigHair": "Long volumineux",
+          "bob": "Bob",
+          "bun": "Chignon",
+          "curly": "Long bouclé",
+          "curvy": "Long ondulé",
+          "miaWallace": "Mi-long lisse",
+          "longButNotTooLong": "Pas trop long",
+          "shavedSides": "Rasé sur côtés",
+          "frida": "Frida",
+          "fro": "Afro",
+          "froBand": "Afro + bandeau",
+          "dreads": "Dreads longs",
+          "hat": "Casquette",
+          "winterHat1": "Bonnet 1",
+          "winterHat02": "Bonnet 2",
+          "winterHat03": "Bonnet 3",
+          "winterHat04": "Bonnet 4"
+        },
+        "hairColor": {
+          "724133": "Brun",
+          "a55728": "Auburn",
+          "2c1b18": "Noir",
+          "b58143": "Blond clair",
+          "d6b370": "Blond doré",
+          "4a312c": "Brun foncé",
+          "f59797": "Rose pastel",
+          "ecdcbf": "Platine",
+          "c93305": "Roux",
+          "e8e1e1": "Gris argenté"
+        },
+        "hatColor": {
+          "929598": "Gris",
+          "262e33": "Noir",
+          "65c9ff": "Bleu clair",
+          "5199e4": "Bleu",
+          "25557c": "Bleu foncé",
+          "e6e6e6": "Gris clair",
+          "3c4f5c": "Chiné",
+          "b1e2ff": "Bleu pastel",
+          "a7ffc4": "Vert pastel",
+          "ffdeb5": "Orange pastel",
+          "ffafb9": "Rose pastel",
+          "ffffb1": "Jaune pastel",
+          "ff488e": "Rose",
+          "ff5c5c": "Rouge",
+          "ffffff": "Blanc"
+        },
+        "eyes": {
+          "default": "Normal",
+          "happy": "Heureux",
+          "wink": "Clin d'œil",
+          "surprised": "Surpris",
+          "squint": "Plissés",
+          "side": "Côté",
+          "hearts": "Cœurs",
+          "xDizzy": "Étourdi",
+          "eyeRoll": "Roulés",
+          "closed": "Fermés",
+          "cry": "Pleurant",
+          "winkWacky": "Clin loufoque"
+        },
+        "eyebrows": {
+          "default": "Normal",
+          "defaultNatural": "Naturel",
+          "raisedExcited": "Relevés",
+          "raisedExcitedNatural": "Relevés nat.",
+          "flatNatural": "Plats",
+          "frownNatural": "Froncés",
+          "angryNatural": "En colère nat.",
+          "angry": "En colère",
+          "sadConcerned": "Inquiets",
+          "sadConcernedNatural": "Inquiets nat.",
+          "unibrowNatural": "Monobrow",
+          "upDown": "Haut-bas",
+          "upDownNatural": "Haut-bas nat."
+        },
+        "mouth": {
+          "smile": "Sourire",
+          "default": "Normal",
+          "twinkle": "Pétillant",
+          "tongue": "Langue",
+          "eating": "Qui mange",
+          "grimace": "Grimace",
+          "serious": "Sérieux",
+          "sad": "Triste",
+          "concerned": "Inquiet",
+          "disbelief": "Incrédule",
+          "screamOpen": "Cri",
+          "vomit": "Malade"
+        },
+        "clothing": {
+          "blazerAndShirt": "Blazer + chemise",
+          "blazerAndSweater": "Blazer + pull",
+          "collarAndSweater": "Pull col",
+          "graphicShirt": "T-shirt graphique",
+          "hoodie": "Sweat à capuche",
+          "overall": "Salopette",
+          "shirtCrewNeck": "T-shirt col rond",
+          "shirtScoopNeck": "T-shirt col plongé",
+          "shirtVNeck": "T-shirt col V"
+        },
+        "clothesColor": {
+          "929598": "Gris",
+          "262e33": "Noir",
+          "65c9ff": "Bleu clair",
+          "5199e4": "Bleu",
+          "25557c": "Bleu foncé",
+          "e6e6e6": "Gris clair",
+          "3c4f5c": "Chiné",
+          "b1e2ff": "Bleu pastel",
+          "a7ffc4": "Vert pastel",
+          "ffdeb5": "Orange pastel",
+          "ffafb9": "Rose pastel",
+          "ffffb1": "Jaune pastel",
+          "ff488e": "Rose",
+          "ff5c5c": "Rouge",
+          "ffffff": "Blanc"
+        },
+        "clothingGraphic": {
+          "bat": "Chauve-souris",
+          "cumbia": "Musique",
+          "deer": "Cerf",
+          "diamond": "Diamant",
+          "hola": "Hola",
+          "pizza": "Pizza",
+          "resist": "Resist",
+          "bear": "Ours",
+          "skullOutline": "Tête de mort",
+          "skull": "Crâne"
+        },
+        "accessories": {
+          "aucun": "Aucune",
+          "kurt": "Rondes",
+          "prescription01": "Classiques",
+          "prescription02": "Fines",
+          "round": "Cercles",
+          "sunglasses": "Soleil",
+          "wayfarers": "Carrées"
+        }
+      }
     },
     "photo": {
       "titre": "Photo de profil",
@@ -942,6 +1136,17 @@
       "introuvable": "Rappel introuvable.",
       "acces": "Accès refusé.",
       "agenda": "Ce n'est pas un lien d'intégration Google Agenda (il commence par https://calendar.google.com/calendar/embed)."
+    },
+    "agendaGoogle": {
+      "titre": "Mon Google Agenda",
+      "ouvrir": "Ouvrir",
+      "fermer": "Fermer",
+      "regler": "Régler",
+      "cadre": "Google Agenda",
+      "aide": "Dans Google Agenda : <b>Paramètres</b> → votre agenda (à gauche) → <b>Intégrer l'agenda</b> → copiez le <b>code d'intégration</b> et collez-le ici. Pour vos réunions, utilisez le bouton <b>Agenda</b> à côté de chaque date du pense-bête : il ouvre l'événement prérempli dans Google Agenda.",
+      "champ": "Code d'intégration Google Agenda",
+      "enregistrer": "Enregistrer",
+      "retirer": "Retirer l'agenda"
     }
   },
   "oubli": {
@@ -1372,5 +1577,31 @@
       "ligne": "Ligne {n} :",
       "aide": "Corrigez ces lignes dans votre fichier, puis renvoyez-le en entier."
     }
+  },
+  "accessibilite": {
+    "titre": "Outils d'aide",
+    "fermer": "Fermer",
+    "affichage": "Affichage",
+    "reduire": "Réduire le texte",
+    "agrandir": "Agrandir le texte",
+    "contraste": "Contraste élevé",
+    "espacement": "Espacer les lettres",
+    "largeur": "Lignes plus courtes",
+    "regle": "Règle de lecture",
+    "lecture": "Lecture à voix haute",
+    "lire": "Lire la page",
+    "reprendre": "Reprendre",
+    "pause": "Pause",
+    "vitesse": "Vitesse de lecture",
+    "vitesseNormale": "1x (normale)",
+    "rienALire": "Rien à lire sur cette page.",
+    "enCours": "Lecture en cours…",
+    "enPause": "En pause.",
+    "calculatrice": "Calculatrice",
+    "erreur": "Erreur"
+  },
+  "sessionPartagee": {
+    "deconnexion": "Déconnexion dans {temps}",
+    "toujoursLa": "Je suis toujours là"
   }
 }

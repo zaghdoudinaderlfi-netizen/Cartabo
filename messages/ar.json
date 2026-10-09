@@ -19,7 +19,9 @@
     "bandeauDemo": "حساب تجريبي: يمكن الاطلاع على كل شيء، ولا يمكن تعديل أي شيء.",
     "quitterDemo": "مغادرة العرض التجريبي",
     "voirDemo": "مشاهدة العرض التجريبي",
-    "demanderDemo": "اطلب عرضًا تجريبيًا / عرض أسعار"
+    "demanderDemo": "اطلب عرضًا تجريبيًا / عرض أسعار",
+    "fermerMessage": "إغلاق الرسالة",
+    "avatar": "الصورة الرمزية"
   },
   "accueil": {
     "surtitre": "تسيير مدرسي · ابتدائي، إعدادي، ثانوي",
@@ -833,7 +835,199 @@
     "envoi": "جارٍ الحفظ…",
     "avatar": {
       "titre": "الصورة الرمزية",
-      "intro": "خصِّص صورتك الرمزية: تظهر في القائمة وفي كامل المنصّة."
+      "intro": "خصِّص صورتك الرمزية: تظهر في القائمة وفي كامل المنصّة.",
+      "aleatoire": "عشوائي",
+      "enregistrer": "حفظ الصورة الرمزية",
+      "envoi": "جارٍ الحفظ…",
+      "enregistre": "تم حفظ صورتكم الرمزية.",
+      "categoriesAria": "أقسام الصورة الرمزية",
+      "aucune": "بدون",
+      "categories": {
+        "peau": "البشرة",
+        "coiffure": "تسريحة الشعر",
+        "visage": "الوجه",
+        "vetements": "الملابس",
+        "accessoires": "الإكسسوارات"
+      },
+      "controles": {
+        "skinColor": "لون البشرة",
+        "top": "شكل التسريحة",
+        "hairColor": "لون الشعر",
+        "hatColor": "لون القبعة",
+        "eyes": "العينان",
+        "eyebrows": "الحاجبان",
+        "mouth": "الفم",
+        "clothing": "نوع اللباس",
+        "clothesColor": "لون اللباس",
+        "clothingGraphic": "الرسم (قميص برسم)",
+        "accessories": "النظارات"
+      },
+      "choix": {
+        "skinColor": {
+          "614335": "داكنة جدًا",
+          "ffdbb4": "فاتحة جدًا",
+          "edb98a": "فاتحة",
+          "fd9841": "ذهبية",
+          "f8d25c": "كرتونية",
+          "d08b5b": "سمراء",
+          "ae5d29": "داكنة"
+        },
+        "top": {
+          "shortCurly": "قصير مجعّد",
+          "shortFlat": "قصير مسطّح",
+          "shortRound": "قصير مستدير",
+          "shortWaved": "قصير مموّج",
+          "theCaesar": "قصّة قيصر",
+          "theCaesarAndSidePart": "قصّة قيصر بفرق جانبي",
+          "sides": "متدرّج",
+          "frizzle": "قصير أجعد",
+          "shaggy": "منفوش",
+          "shaggyMullet": "منفوش طويل من الخلف",
+          "dreads01": "جدائل قصيرة",
+          "dreads02": "جدائل مضفورة",
+          "straight01": "طويل أملس",
+          "straight02": "طويل أملس 2",
+          "straightAndStrand": "طويل مع خصلة",
+          "bigHair": "طويل كثيف",
+          "bob": "قصّة بوب",
+          "bun": "كعكة",
+          "curly": "طويل مجعّد",
+          "curvy": "طويل مموّج",
+          "miaWallace": "متوسط أملس",
+          "longButNotTooLong": "متوسط الطول",
+          "shavedSides": "محلوق الجانبين",
+          "frida": "تسريحة فريدا",
+          "fro": "أفرو",
+          "froBand": "أفرو مع عصابة",
+          "dreads": "جدائل طويلة",
+          "hat": "قبعة",
+          "winterHat1": "قبعة صوفية 1",
+          "winterHat02": "قبعة صوفية 2",
+          "winterHat03": "قبعة صوفية 3",
+          "winterHat04": "قبعة صوفية 4"
+        },
+        "hairColor": {
+          "724133": "بنّي",
+          "a55728": "كستنائي محمرّ",
+          "2c1b18": "أسود",
+          "b58143": "أشقر فاتح",
+          "d6b370": "أشقر ذهبي",
+          "4a312c": "بنّي داكن",
+          "f59797": "وردي فاتح",
+          "ecdcbf": "بلاتيني",
+          "c93305": "أحمر",
+          "e8e1e1": "رمادي فضّي"
+        },
+        "hatColor": {
+          "929598": "رمادي",
+          "262e33": "أسود",
+          "65c9ff": "أزرق فاتح",
+          "5199e4": "أزرق",
+          "25557c": "أزرق داكن",
+          "e6e6e6": "رمادي فاتح",
+          "3c4f5c": "رمادي مزرقّ",
+          "b1e2ff": "أزرق باهت",
+          "a7ffc4": "أخضر باهت",
+          "ffdeb5": "برتقالي باهت",
+          "ffafb9": "وردي فاتح",
+          "ffffb1": "أصفر باهت",
+          "ff488e": "وردي",
+          "ff5c5c": "أحمر",
+          "ffffff": "أبيض"
+        },
+        "eyes": {
+          "default": "عادي",
+          "happy": "سعيد",
+          "wink": "غمزة",
+          "surprised": "مندهش",
+          "squint": "نصف مغمضتين",
+          "side": "نظرة جانبية",
+          "hearts": "قلوب",
+          "xDizzy": "دائخ",
+          "eyeRoll": "نظرة إلى الأعلى",
+          "closed": "مغمضتان",
+          "cry": "باكٍ",
+          "winkWacky": "غمزة مرحة"
+        },
+        "eyebrows": {
+          "default": "عادي",
+          "defaultNatural": "طبيعي",
+          "raisedExcited": "مرفوعان",
+          "raisedExcitedNatural": "مرفوعان (طبيعي)",
+          "flatNatural": "مستقيمان",
+          "frownNatural": "مقطّبان",
+          "angryNatural": "غاضب (طبيعي)",
+          "angry": "غاضب",
+          "sadConcerned": "قلق",
+          "sadConcernedNatural": "قلق (طبيعي)",
+          "unibrowNatural": "حاجب متّصل",
+          "upDown": "واحد مرفوع",
+          "upDownNatural": "واحد مرفوع (طبيعي)"
+        },
+        "mouth": {
+          "smile": "ابتسامة",
+          "default": "عادي",
+          "twinkle": "ابتسامة خفيفة",
+          "tongue": "لسان",
+          "eating": "يأكل",
+          "grimace": "تكشيرة",
+          "serious": "جادّ",
+          "sad": "حزين",
+          "concerned": "قلق",
+          "disbelief": "غير مصدّق",
+          "screamOpen": "صرخة",
+          "vomit": "مريض"
+        },
+        "clothing": {
+          "blazerAndShirt": "سترة وقميص",
+          "blazerAndSweater": "سترة وكنزة",
+          "collarAndSweater": "كنزة بياقة",
+          "graphicShirt": "قميص برسم",
+          "hoodie": "سترة بقلنسوة",
+          "overall": "سالوبيت",
+          "shirtCrewNeck": "قميص بياقة مستديرة",
+          "shirtScoopNeck": "قميص بياقة واسعة",
+          "shirtVNeck": "قميص بياقة V"
+        },
+        "clothesColor": {
+          "929598": "رمادي",
+          "262e33": "أسود",
+          "65c9ff": "أزرق فاتح",
+          "5199e4": "أزرق",
+          "25557c": "أزرق داكن",
+          "e6e6e6": "رمادي فاتح",
+          "3c4f5c": "رمادي مزرقّ",
+          "b1e2ff": "أزرق باهت",
+          "a7ffc4": "أخضر باهت",
+          "ffdeb5": "برتقالي باهت",
+          "ffafb9": "وردي فاتح",
+          "ffffb1": "أصفر باهت",
+          "ff488e": "وردي",
+          "ff5c5c": "أحمر",
+          "ffffff": "أبيض"
+        },
+        "clothingGraphic": {
+          "bat": "خفّاش",
+          "cumbia": "موسيقى",
+          "deer": "غزال",
+          "diamond": "ماسة",
+          "hola": "Hola",
+          "pizza": "بيتزا",
+          "resist": "Resist",
+          "bear": "دبّ",
+          "skullOutline": "جمجمة (خطوط)",
+          "skull": "جمجمة"
+        },
+        "accessories": {
+          "aucun": "بدون",
+          "kurt": "مستديرة",
+          "prescription01": "كلاسيكية",
+          "prescription02": "رفيعة",
+          "round": "دائرية",
+          "sunglasses": "شمسية",
+          "wayfarers": "مربّعة"
+        }
+      }
     },
     "photo": {
       "titre": "صورة الملف الشخصي",
@@ -942,6 +1136,17 @@
       "introuvable": "التذكير غير موجود.",
       "acces": "الدخول مرفوض.",
       "agenda": "هذا ليس رابط إدماج Google Agenda (يبدأ بـ https://calendar.google.com/calendar/embed)."
+    },
+    "agendaGoogle": {
+      "titre": "تقويم Google الخاص بي",
+      "ouvrir": "فتح",
+      "fermer": "إغلاق",
+      "regler": "إعداد",
+      "cadre": "تقويم Google",
+      "aide": "في تقويم Google: <b>الإعدادات</b> ← تقويمكم (على الجانب) ← <b>تضمين التقويم</b> ← انسخوا <b>رمز التضمين</b> والصقوه هنا. لاجتماعاتكم، استعملوا زر <b>التقويم</b> بجانب كل تاريخ في المفكرة: يفتح الحدث معبّأً مسبقًا في تقويم Google.",
+      "champ": "رمز تضمين تقويم Google",
+      "enregistrer": "حفظ",
+      "retirer": "إزالة التقويم"
     }
   },
   "oubli": {
@@ -1372,5 +1577,31 @@
       "ligne": "السطر {n}:",
       "aide": "صحّحوا هذه الأسطر في ملفكم، ثم أعيدوا إرساله كاملًا."
     }
+  },
+  "accessibilite": {
+    "titre": "أدوات المساعدة",
+    "fermer": "إغلاق",
+    "affichage": "العرض",
+    "reduire": "تصغير النص",
+    "agrandir": "تكبير النص",
+    "contraste": "تباين عالٍ",
+    "espacement": "تباعد الحروف",
+    "largeur": "أسطر أقصر",
+    "regle": "مسطرة القراءة",
+    "lecture": "القراءة بصوت مسموع",
+    "lire": "قراءة الصفحة",
+    "reprendre": "متابعة",
+    "pause": "إيقاف مؤقت",
+    "vitesse": "سرعة القراءة",
+    "vitesseNormale": "1x (عادية)",
+    "rienALire": "لا يوجد نص للقراءة في هذه الصفحة.",
+    "enCours": "القراءة جارية…",
+    "enPause": "متوقفة مؤقتًا.",
+    "calculatrice": "الآلة الحاسبة",
+    "erreur": "خطأ"
+  },
+  "sessionPartagee": {
+    "deconnexion": "تسجيل الخروج بعد {temps}",
+    "toujoursLa": "ما زلت هنا"
   }
 }

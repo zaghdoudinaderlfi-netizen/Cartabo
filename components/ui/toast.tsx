@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, Info, X, XCircle } from "lucide-react";
 
 type ToastType = "success" | "error" | "info";
@@ -30,6 +31,7 @@ const STYLES: Record<ToastType, string> = {
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const tc = useTranslations("commun");
 
   const removeToast = useCallback((id: number) => {
     setToasts((t) => t.filter((toast) => toast.id !== id));
@@ -69,7 +71,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => removeToast(toast.id)}
-                  aria-label="Fermer le message"
+                  aria-label={tc("fermerMessage")}
                   className="text-ink-muted transition-colors hover:text-ink-primary"
                 >
                   <X className="h-4 w-4" />

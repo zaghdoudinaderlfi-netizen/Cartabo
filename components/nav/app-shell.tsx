@@ -268,7 +268,7 @@ export function AppShell({
             <Link
               href={notificationsHref}
               className="relative rounded-lg p-2 text-ink-secondary transition-colors hover:bg-space-surface2 hover:text-ink-primary"
-              aria-label="Notifications"
+              aria-label={tn("notifications")}
             >
               <Bell className="h-5 w-5" />
               {notificationsNonLues > 0 && (

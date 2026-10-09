@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import {
   AUCUN,
   AVATAR_CATEGORIES,
@@ -28,6 +29,7 @@ export function AvatarBuilder({
   const [categorieActive, setCategorieActive] = useState(categories[0].key);
   const [isPending, startTransition] = useTransition();
   const { addToast } = useToast();
+  const t = useTranslations("profil.avatar");
 
   const categorie = categories.find((c) => c.key === categorieActive) ?? categories[0];
   const previewSvg = useMemo(() => genererAvatarSvg(config, seed, 160), [config, seed]);
@@ -57,7 +59,7 @@ export function AvatarBuilder({
     startTransition(async () => {
       const resultat = await enregistrerAvatarAction(config.style, config.options);
       if (resultat === "ok") {
-        addToast({ type: "success", message: "Ton avatar a été enregistré !" });
+        addToast({ type: "success", message: t("enregistre") });
       } else {
         addToast({ type: "error", message: resultat });
       }
@@ -97,7 +99,7 @@ export function AvatarBuilder({
 
         <div className="flex w-full gap-2">
           <button type="button" onClick={aleatoire} className="btn-secondary flex-1">
-            🎲 Aléatoire
+            🎲 {t("aleatoire")}
           </button>
         </div>
 
@@ -107,13 +109,13 @@ export function AvatarBuilder({
           disabled={isPending}
           className="btn-primary w-full"
         >
-          {isPending ? "Enregistrement..." : "Enregistrer mon avatar"}
+          {isPending ? t("envoi") : t("enregistrer")}
         </button>
       </div>
 
       {/* Catégories */}
       <div className="min-w-0 flex-1">
-        <div role="tablist" aria-label="Catégories d'avatar" className="mb-4 flex flex-wrap gap-2">
+        <div role="tablist" aria-label={t("categoriesAria")} className="mb-4 flex flex-wrap gap-2">
           {categories.map((cat) => (
             <button
               key={cat.key}
@@ -127,7 +129,7 @@ export function AvatarBuilder({
                   : "border border-space-border text-ink-secondary hover:border-neon-cyan/40 hover:text-ink-primary"
               }`}
             >
-              {cat.label}
+              {t(`categories.${cat.key}`)}
             </button>
           ))}
         </div>
@@ -160,21 +162,23 @@ function ControleAvatar({
   onChoisir: (valeur: string) => void;
 }) {
   const valeurActuelle = config.options[control.optionKey] ?? "";
+  const t = useTranslations("profil.avatar");
 
   return (
     <fieldset>
-      <legend className="field-label mb-2">{control.label}</legend>
+      <legend className="field-label mb-2">{t(`controles.${control.optionKey}`)}</legend>
       <div className="flex flex-wrap gap-2">
         {control.choices.map((choix) => {
           const selectionne = valeurActuelle === choix.value;
+          const libelle = t(`choix.${control.optionKey}.${choix.value || "aucun"}`);
 
           if (control.type === "couleur") {
             return (
               <button
                 key={choix.value}
                 type="button"
-                title={choix.label}
-                aria-label={choix.label}
+                title={libelle}
+                aria-label={libelle}
                 aria-pressed={selectionne}
                 onClick={() => onChoisir(choix.value)}
                 className={`h-9 w-9 rounded-full border-2 transition-transform hover:scale-110 ${
@@ -194,8 +198,8 @@ function ControleAvatar({
             <button
               key={choix.value}
               type="button"
-              title={choix.label}
-              aria-label={choix.label}
+              title={libelle}
+              aria-label={libelle}
               aria-pressed={selectionne}
               onClick={() => onChoisir(choix.value)}
               className={`flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 transition-transform hover:scale-110 ${
@@ -208,7 +212,7 @@ function ControleAvatar({
                   dangerouslySetInnerHTML={{ __html: apercuSvg }}
                 />
               ) : (
-                <span className="text-[10px] font-medium text-ink-muted">Aucune</span>
+                <span className="text-[10px] font-medium text-ink-muted">{t("aucune")}</span>
               )}
             </button>
           );

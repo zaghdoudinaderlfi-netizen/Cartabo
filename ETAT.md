@@ -287,7 +287,7 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **poussé sur 
 - Adresse de contact des pages légales : encore `nader.zaghdoudi@lfisousse.com` (adresse du lycée). À remplacer par une adresse propre à Cartabo, dans `lib/editeur.ts`.
 - Clés VAPID pour les notifications push.
 - Pièces jointes du cahier de textes : la clé secrète du `.env` local n'est pas valide (celle de Vercel l'est).
-- Fin de la traduction : **faite le 9 octobre 2026 pour le profil, le pense-bête, « mot de passe oublié », les fenêtres d'installation et de notifications et la bascule de thème** (677 clés ; français passé au vouvoiement ; graphie « كرتابو » dans tous les textes arabes, le logo reste en lettres latines). Vérifié sur le site en ligne dans un navigateur : 12 puis 8 vérifications, dont les refus traduits et l'absence de fenêtre en français dans un espace en arabe. **Restent en français seulement :** les outils d'accessibilité (bouton flottant), le constructeur d'avatar de l'élève, l'agenda Google, l'avertissement de session partagée. L'arabe n'a été relu par personne dont c'est la langue.
+- Fin de la traduction : **faite le 9 octobre 2026 pour le profil, le pense-bête, « mot de passe oublié », les fenêtres d'installation et de notifications et la bascule de thème** (677 clés ; français passé au vouvoiement ; graphie « كرتابو » dans tous les textes arabes, le logo reste en lettres latines). Vérifié sur le site en ligne dans un navigateur : 12 puis 8 vérifications, dont les refus traduits et l'absence de fenêtre en français dans un espace en arabe. **Fini le 9 octobre 2026 (soir) :** les outils d'aide (bouton flottant : affichage, lecture à voix haute, calculatrice), le constructeur d'avatar de l'élève (5 catégories, 11 réglages, 142 choix), l'agenda Google, l'avertissement de session partagée, et trois libellés pour lecteurs d'écran (avatar, cloche des notifications, fermeture d'un message). 1219 clés. La lecture à voix haute lit en arabe quand l'interface est en arabe, si l'appareil a une voix arabe. Vérifié en local sur un build de production, dans un navigateur, en arabe puis en français sur téléphone : 25 vérifications (libellés de l'avatar, panneau des outils sans français en arabe, calcul 7 × 6, pas de défilement horizontal, console sans erreur) ; `npm run typecheck`, `npm run lint`, `npm run i18n:verifier`, `npm run build`, `npm test` (181 tests). **Non vérifié :** la lecture à voix haute elle-même (le navigateur de test n'a pas de voix) ; l'agenda Google, qu'aucune page n'affiche aujourd'hui ; l'avertissement de session partagée, qui n'apparaît qu'après 18 minutes d'inactivité sur un poste partagé. **Pas déployé.** L'arabe n'a été relu par personne dont c'est la langue.
 - Moyennes et bulletin réglables par la direction : **faits** (section 4 octies).
 
 ## 4 nonies. Vente, création d'établissement et accès des utilisateurs (9 octobre 2026)
@@ -413,7 +413,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 
 ## En cours
 
-**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint. **Tout est poussé sur GitHub ; les commits de la section 4 nonies ne sont pas déployés** (un `git push` ne redéploie rien).
+**Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint. **Les commits de la section 4 nonies sont poussés sur GitHub mais pas déployés** (un `git push` ne redéploie rien). **La fin de la traduction (9 octobre au soir) est dans le dossier de travail, ni enregistrée dans git ni déployée.**
 
 **Suite demandée par Nader le 9 octobre 2026 :** l'identité visuelle et les interfaces (prompt « Identité visuelle et interfaces de Cartabo », dossier `public/brand/`), à commencer par l'audit et `docs/design-cartabo.md`.
 
@@ -426,14 +426,14 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 
 **Ce qui reste de la phase 1 :**
 - **Étape 8 : faite avec des règles réglables** (section 4 octies). Quand Nader aura de vrais bulletins tunisiens, il s'agira de comparer leurs règles et leur mise en page à ce qui existe.
-- **Fin de la traduction (étape 3)** : presque finie (détail en section 4 septies) ; restent les outils d'accessibilité, le constructeur d'avatar, l'agenda Google.
+- **Fin de la traduction (étape 3)** : faite (détail en section 4 septies), pas encore déployée ; reste la relecture de l'arabe par un locuteur natif.
 - **Pièces jointes du cahier de textes** : clé secrète Supabase.
 
 ## 5. Reste à faire (phase 1)
 
 | # | Étape | Bloquée par |
 |---|---|---|
-| 3 | Fin de la traduction (accessibilité, avatar, agenda) et relecture de l'arabe | Rien ; un locuteur natif pour la relecture |
+| 3 | Relecture de l'arabe (la traduction est finie) | Un locuteur natif |
 | 7 | Pièces jointes du cahier de textes | Clé secrète Supabase |
 | 8 | Moyenne annuelle, appréciations, mise en page conforme | De vrais bulletins tunisiens, pour comparer |
 
@@ -469,7 +469,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 | 0 | Dépôt, base, hébergement | ⚠️ Fait, mais le site en ligne utilise la base de développement (voir « Mise en ligne ») |
 | 1 | Nettoyage et identité Cartabo | ✅ Fait |
 | 2 | Socle (schéma, rôles, accès) | ✅ Fait |
-| 3 | Arabe et français | ⚠️ Presque fait (restent accessibilité, avatar, agenda ; relecture de l'arabe) |
+| 3 | Arabe et français | ✅ Fait, ⚠️ pas déployé ; arabe à faire relire |
 | 4 | Structure de l'établissement | ✅ Fait |
 | 5 | Comptes et rôles | ✅ Fait (import des parents en masse reporté) |
 | 6 | Absences et retards | ✅ Fait |
