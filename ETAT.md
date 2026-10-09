@@ -417,7 +417,25 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - `/connexion` présente cinq espaces (Direction, Enseignants, Vie scolaire, Parents, Élèves), chacun avec son icône, à côté d'une carte d'accueil et d'un lien vers la démonstration. Un clic ouvre `/connexion?espace=…` : le même formulaire qu'avant, sous le nom de l'espace, avec « Changer d'espace ».
 - Le choix ne décide de rien : c'est toujours le compte qui fixe l'espace d'arrivée. L'administration de la plateforme n'a pas d'entrée et se connecte par n'importe laquelle. Le QR code des fiches d'identifiants mène à ce choix, pas directement au formulaire.
 - Vérifié en local dans un navigateur, en français sur ordinateur et en arabe sur téléphone (11 vérifications) : cinq espaces, formulaire de l'espace choisi, connexion d'un élève, direction passée par « Parents » arrivée dans son espace, retour au choix, pas de défilement horizontal ni d'erreur de page. Captures : `docs/design/apres/connexion-choix*.webp`.
-- Non vérifié : `npm test` n'a pas été relancé après ce changement (typage, lint, clés et build passent).
+- `npm test` relancé depuis (190 tests).
+
+*Tableau de bord de l'enseignant et « classe à distance » (9 octobre 2026 au soir, demandé par Nader à partir de l'accueil professeur de Pronote, `docs/design/references/pronote-accueil-professeur.png`) — dans git, PAS déployé.*
+- **Tableau de bord** (`/enseignant`, `components/tableau/tableau-enseignant.tsx`, `lib/tableau-de-bord.ts`), en blocs, sur trois colonnes à l'ordinateur :
+  - *Mes classes aujourd'hui* : chaque cours (classe et matière) avec « Faire l'appel » (créneau de l'heure en cours), « Cahier de textes », « Notes » ; le bouton devient « Appel fait » ou « Cahier rempli » quand c'est fait ce jour-là ;
+  - *Cahiers de textes à compléter* : les cours des sept derniers jours dont l'appel est fait et le cahier vide ;
+  - *Notes à saisir* : ses évaluations (trimestre non clôturé) où des élèves n'ont ni note ni « absent » ;
+  - *Travail donné, à venir* ; *Pense-bête*.
+  - Cartabo n'a pas d'emploi du temps : il n'y a donc ni grille de la semaine, ni « appels non faits » au sens de Pronote. Tout vient des appels, du cahier et des notes.
+- **Classe à distance** : l'enseignant colle, pour chaque cours, l'adresse https de sa salle de visioconférence (Google Meet, Zoom, Teams, Jitsi… : service extérieur, rien n'est hébergé par Cartabo). Il a un bouton « Ouvrir la salle » ; l'élève de la classe et ses parents ont un bloc « Classe à distance » avec « Rejoindre » sur leur tableau de bord (absent tant qu'aucun lien n'existe). Le lien d'un enseignant suspendu n'est plus proposé.
+- **Base** : migration `20261010030000_lien_visio` (colonne `Enseignement.lienVisio`), **appliquée à la base CARTABO** (additive, sans effet sur la version en ligne). La démonstration a une salle fictive pour la classe 7 B 1 (`seed-demo.ts`, et mise directement dans la base).
+- **Vérifié** : `npm run typecheck`, `npm run lint`, `npm run i18n:verifier` (1266 clés), `npm run base:verifier`, `npm run build`, `npm test` (190 tests, dont 4 sur les règles et 5 sur la base avec deux établissements jetables : un enseignant ne voit et ne règle que ses cours, jamais ceux d'un collègue ni d'une autre école ; l'élève ne lit que les salles de sa classe, le parent que celles de ses enfants). Dans un navigateur, en local : 23 vérifications (les six blocs, l'arabe sur téléphone sans défilement horizontal, démonstration gelée, lien en http refusé avec saisie conservée, lien enregistré, relu, vu par l'élève, retiré). Le cours d'essai créé pour cela dans l'école de développement a été supprimé.
+- **Non vérifié** : les blocs « cahiers à compléter » et « notes à saisir » n'ont été vus remplis que dans les tests sur la base, pas à l'écran ; aucune salle n'a été réellement ouverte.
+- **Non fait, à décider par Nader** :
+  - la classe à distance est ouverte à toutes les formules, alors que le plan (section 9) range la « classe en direct » dans « gestion + outils avancés » ;
+  - pas de visioconférence ni de tableau blanc intégrés, pas d'horaire de cours à distance, pas de notification aux élèves quand une salle est ouverte ;
+  - **les outils par matière de Nadtech (cours interactifs, quiz, logiciels) ne sont pas revenus** : leur code est toujours dans `_reserve/espace-cours/` (147 fichiers), prévu pour la phase 2 ;
+  - pas d'emploi du temps (phase 2), donc pas de vue « semaine » ;
+  - les tableaux de bord de la direction, de la vie scolaire, de l'élève et du parent n'ont pas été refaits en blocs.
 
 Restent les étapes 3 à 6 : coquille (menu groupé, barre mobile, en-tête), pages rôle par rôle, fluidité, mesures de vitesse et déploiement.
 

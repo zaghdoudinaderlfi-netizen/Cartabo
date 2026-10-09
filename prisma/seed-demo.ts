@@ -150,7 +150,8 @@ async function main() {
 
   await prisma.enseignement.createMany({
     data: [
-      { classeId: classes[0].id, matiereId: matiere("MATHS"), enseignantId: ids.ENSEIGNANT },
+      // Classe à distance : une salle fictive, pour montrer le bloc aux visiteurs.
+      { classeId: classes[0].id, matiereId: matiere("MATHS"), enseignantId: ids.ENSEIGNANT, lienVisio: "https://meet.jit.si/cartabo-demonstration" },
       { classeId: classes[1].id, matiereId: matiere("MATHS"), enseignantId: ids.ENSEIGNANT },
       { classeId: classes[2].id, matiereId: matiere("MATHS"), enseignantId: ids.ENSEIGNANT },
       { classeId: classes[0].id, matiereId: matiere("ARABE"), enseignantId: autresEnseignants[0].id },

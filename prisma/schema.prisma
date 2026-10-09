@@ -318,6 +318,10 @@ model Enseignement {
   enseignant   User    @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
   enseignantId String
 
+  // Classe à distance : adresse https de la salle de visioconférence (service
+  // externe), réglée par l'enseignant. Vue par les élèves de la classe et leurs parents.
+  lienVisio String?
+
   @@unique([classeId, matiereId, enseignantId])
   @@index([enseignantId])
   @@index([classeId])

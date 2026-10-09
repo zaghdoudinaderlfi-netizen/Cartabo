@@ -11,7 +11,16 @@ import { listerRappels } from "@/lib/pense-bete";
  * pense-bête. Chaque page d'espace appelle sa garde de rôle AVANT de rendre ce
  * composant, et lui passe l'accès obtenu.
  */
-export async function AccueilEspace({ acces, children }: { acces: Acces; children?: React.ReactNode }) {
+export async function AccueilEspace({
+  acces,
+  large = false,
+  children,
+}: {
+  acces: Acces;
+  /** Tableau de bord en plusieurs colonnes, qui place lui-même son pense-bête. */
+  large?: boolean;
+  children?: React.ReactNode;
+}) {
   const [langue, t, tr, user, rappels] = await Promise.all([
     getLocale(),
     getTranslations("commun"),
@@ -29,11 +38,11 @@ export async function AccueilEspace({ acces, children }: { acces: Acces; childre
         classe: { select: { nom: true } },
       },
     }),
-    listerRappels(acces.id),
+    large ? [] : listerRappels(acces.id),
   ]);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className={`mx-auto flex flex-col gap-6 ${large ? "max-w-6xl" : "max-w-3xl"}`}>
       <div className="flex items-center gap-4 animate-fade-in-up">
         {user && <AvatarDisplay user={user} neutre={acces.role !== "ELEVE"} taille="lg" />}
         <div>
@@ -49,7 +58,7 @@ export async function AccueilEspace({ acces, children }: { acces: Acces; childre
 
       {children}
 
-      <PenseBete rappels={rappels} />
+      {!large && <PenseBete rappels={rappels} />}
     </div>
   );
 }

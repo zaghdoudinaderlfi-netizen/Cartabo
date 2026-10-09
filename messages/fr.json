@@ -1618,5 +1618,55 @@
   "sessionPartagee": {
     "deconnexion": "Déconnexion dans {temps}",
     "toujoursLa": "Je suis toujours là"
+  },
+  "tableau": {
+    "cours": {
+      "titre": "Mes classes aujourd'hui",
+      "aucune": "Aucune classe ne vous est encore affectée. La direction le fait depuis la page de chaque classe.",
+      "eleves": "{n, plural, =0 {aucun élève} one {# élève} other {# élèves}}",
+      "appel": "Faire l'appel",
+      "appelFait": "Appel fait",
+      "cahier": "Cahier de textes",
+      "cahierFait": "Cahier rempli",
+      "notes": "Notes",
+      "salle": "Ouvrir la salle"
+    },
+    "cahiers": {
+      "titre": "Cahiers de textes à compléter",
+      "vide": "Tous vos cours des sept derniers jours ont leur séance au cahier de textes.",
+      "aide": "Cours dont l'appel est fait mais dont le cahier est resté vide.",
+      "completer": "Compléter"
+    },
+    "notes": {
+      "titre": "Notes à saisir",
+      "vide": "Aucune évaluation n'attend de notes.",
+      "avancement": "{saisies} sur {attendues}",
+      "saisir": "Saisir"
+    },
+    "travaux": {
+      "titre": "Travail donné, à venir",
+      "vide": "Aucun travail à venir.",
+      "pourLe": "Pour le {date}"
+    },
+    "visio": {
+      "titre": "Classe à distance",
+      "intro": "Collez l'adresse de votre salle de visioconférence (Google Meet, Zoom, Teams, Jitsi…) pour chaque cours. Les élèves de la classe et leurs parents la trouvent sur leur tableau de bord.",
+      "champ": "Adresse de la salle",
+      "enregistrer": "Enregistrer",
+      "rejoindre": "Rejoindre",
+      "enregistre": "Lien enregistré.",
+      "retire": "Lien retiré.",
+      "introEleve": "Les salles ouvertes par vos enseignants.",
+      "introParent": "Les salles ouvertes par les enseignants de vos enfants.",
+      "avec": "avec {nom}",
+      "externe": "La salle s'ouvre sur un service extérieur à Cartabo.",
+      "erreurs": {
+        "acces": "Vous n'avez pas le droit de faire cela.",
+        "formulaire": "Formulaire incomplet.",
+        "introuvable": "Ce cours est introuvable.",
+        "lienInvalide": "L'adresse doit être complète et commencer par https://",
+        "lienTropLong": "Cette adresse est trop longue."
+      }
+    }
   }
 }
