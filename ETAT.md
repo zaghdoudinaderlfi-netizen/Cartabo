@@ -365,6 +365,33 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 - Le type d'un établissement ne se change plus après sa création.
 - La direction n'est pas journalisée (seule la console l'est).
 
+## Ce qui reste (point du 9 octobre 2026, après les corrections)
+
+**À faire par Nader avant de déployer**
+1. Régénérer la clé Resend (elle a été collée dans la conversation), puis la poser sur Vercel : `RESEND_API_KEY`.
+2. Poser sur Vercel `EMAIL_DEMANDES` (adresse qui reçoit les demandes) et `NEXT_PUBLIC_SITE_URL` (adresse imprimée sur les fiches et dans le QR code).
+3. Dire quels « détails » restent à corriger sur le site : aucun n'a encore été signalé.
+
+**Déploiement** : `vercel deploy --prod` depuis `/workspaces/cartabo`. Le dernier commit (`0bd9f4b`, imports en masse) est à pousser sur GitHub.
+
+**À essayer en ligne juste après le déploiement** (impossible en local)
+- une demande de démonstration, et l'email reçu ;
+- la création d'un établissement depuis la console, avec l'envoi d'un logo ;
+- la connexion d'une direction avec son mot de passe provisoire, puis la liste de démarrage ;
+- un import de professeurs, d'élèves et de parents, et sa durée (Vercel coupe à 300 s) ;
+- une fiche d'identifiants : adresse du site, QR code scanné avec un téléphone, impression ou PDF ;
+- la suspension puis la réactivation d'un établissement d'essai ;
+- `/admin`, qui doit renvoyer vers `/plateforme`.
+
+**Plus tard**
+- Vérifier un domaine chez Resend, puis poser `EMAIL_EXPEDITEUR` : sans cela, aucun email ne part vers les familles ni vers les directions.
+- Faire relire l'arabe (écrans, fiches, emails, modèles Excel) et les textes commerciaux de la vitrine.
+- Ouvrir les trois modèles Excel dans Excel ; importer un vrai fichier d'école.
+- Fixer les tarifs, ou les laisser « sur devis ».
+- Ce qui n'est pas fait dans ce chantier : voir « Non fait » de la section 4 nonies.
+
+**Identité visuelle** (`docs/design-cartabo.md`) : seule l'étape 1 est faite (audit, jetons, captures « avant »). Restent les étapes 2 à 6 : fondations (couleurs, polices, logo), menu et en-tête, pages rôle par rôle, fluidité, captures « après » et mesures de vitesse. Trois choix attendent l'avis de Nader : thème sombre reporté, menu limité aux pages qui existent, bloc « Aujourd'hui » sans emploi du temps.
+
 ## Mise en ligne
 
 **Statut : ⚠️ EN LIGNE POUR DÉMONSTRATION** (9 octobre 2026) — https://cartabo.vercel.app
