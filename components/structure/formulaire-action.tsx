@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/toast";
 
 export type EtatAction =
@@ -9,6 +10,8 @@ export type EtatAction =
       message: string;
       /** Information à recopier (mot de passe provisoire) : reste affichée sous le formulaire. */
       secret?: string;
+      /** Comptes créés ou réinitialisés : identifiants à remettre, affichés une seule fois. */
+      acces?: { nomComplet: string; connexion: string; motDePasse: string }[];
     }
   | undefined;
 
@@ -51,6 +54,7 @@ export function FormulaireAction({
       <fieldset disabled={enCours} className="contents">
         {children}
       </fieldset>
+      {etat?.acces && etat.acces.length > 0 && <AccesARemettre acces={etat.acces} />}
       {etat?.secret && (
         <p
           role="status"
@@ -63,5 +67,66 @@ export function FormulaireAction({
         </p>
       )}
     </form>
+  );
+}
+
+type AccesCree = NonNullable<NonNullable<EtatAction>["acces"]>;
+
+function champCsv(valeur: string): string {
+  return `"${valeur.replace(/"/g, '""')}"`;
+}
+
+/**
+ * Identifiants et mots de passe provisoires, tels que l'action vient de les
+ * renvoyer. Ils ne sont pas relisibles ensuite : la liste se télécharge ou
+ * s'imprime avant de quitter la page.
+ */
+function AccesARemettre({ acces }: { acces: AccesCree }) {
+  const t = useTranslations("comptes.acces");
+
+  function telecharger() {
+    const lignes = [[t("nom"), t("connexion"), t("motDePasse")], ...acces.map((a) => [a.nomComplet, a.connexion, a.motDePasse])];
+    // BOM : sans lui, Excel lit mal les accents et l'arabe.
+    const contenu = "\ufeff" + lignes.map((l) => l.map(champCsv).join(";")).join("\r\n");
+    const lien = document.createElement("a");
+    lien.href = URL.createObjectURL(new Blob([contenu], { type: "text/csv;charset=utf-8" }));
+    lien.download = "cartabo-acces.csv";
+    lien.click();
+    URL.revokeObjectURL(lien.href);
+  }
+
+  return (
+    <div role="status" className="basis-full rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 sm:col-span-full">
+      <p className="mb-2 text-sm font-semibold text-ink-primary">{t("titre", { n: acces.length })}</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-start text-sm text-ink-primary">
+          <thead>
+            <tr className="text-xs text-ink-secondary">
+              <th className="py-1 pe-3 text-start font-medium">{t("nom")}</th>
+              <th className="py-1 pe-3 text-start font-medium">{t("connexion")}</th>
+              <th className="py-1 text-start font-medium">{t("motDePasse")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {acces.map((a) => (
+              <tr key={a.connexion} className="border-t border-emerald-500/20">
+                <td className="py-1 pe-3">{a.nomComplet}</td>
+                <td className="py-1 pe-3">
+                  <code dir="ltr" className="select-all font-mono">{a.connexion}</code>
+                </td>
+                <td className="py-1">
+                  <code dir="ltr" className="select-all font-mono font-bold">{a.motDePasse}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 print:hidden">
+        <button type="button" onClick={telecharger} className="btn-secondary">{t("telecharger")}</button>
+        <button type="button" onClick={() => window.print()} className="btn-secondary">{t("imprimer")}</button>
+        <span className="text-xs text-ink-secondary">{t("aide")}</span>
+      </div>
+    </div>
   );
 }

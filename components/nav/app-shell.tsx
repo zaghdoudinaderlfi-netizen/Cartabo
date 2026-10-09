@@ -10,6 +10,7 @@ import {
   Building2,
   BookOpen,
   School,
+  Users,
   User,
   Menu,
   X,
@@ -41,7 +42,7 @@ type ShellUser = {
   avatarOptions?: unknown;
 };
 
-type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "etablissements";
+type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements";
 type EntreeNav = Omit<NavItem, "label"> & { cle: CleNav };
 
 // Entrées propres à un espace, placées entre le tableau de bord et les entrées communes.
@@ -51,6 +52,7 @@ const ENTREES_DE_L_ESPACE: Partial<Record<RoleCartabo, EntreeNav[]>> = {
     { href: "/direction/etablissement", cle: "etablissement", icon: Building2 },
     { href: "/direction/classes", cle: "classes", icon: School, iconSprite: "classes" },
     { href: "/direction/matieres", cle: "matieres", icon: BookOpen, iconSprite: "cours" },
+    { href: "/direction/comptes", cle: "comptes", icon: Users, iconSprite: "eleves" },
   ],
 };
 
@@ -66,12 +68,15 @@ function entreesDuRole(role: RoleCartabo): EntreeNav[] {
 export function AppShell({
   role,
   user,
+  isDemo = false,
   notificationsNonLues,
   notificationsParType,
   children,
 }: {
   role: RoleCartabo;
   user: ShellUser;
+  /** Compte de démonstration : il sort par une route API, les Server Actions lui sont refusées. */
+  isDemo?: boolean;
   notificationsNonLues: number;
   /** Comptes non lues par type au chargement — amorce le son de notification. */
   notificationsParType?: { GENERALE: number; NOTE: number; ABSENCE: number };
@@ -81,6 +86,7 @@ export function AppShell({
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [userMenuOuvert, setUserMenuOuvert] = useState(false);
 
+  const deconnexion = isDemo ? { action: "/api/demo/quitter", method: "post" as const } : { action: logout };
   const tn = useTranslations("nav");
   const tc = useTranslations("commun");
   const items: NavItem[] = entreesDuRole(role).map(({ cle, ...item }) => ({ ...item, label: tn(cle) }));
@@ -157,7 +163,7 @@ export function AppShell({
                   {tc("monProfil")}
                 </Link>
                 <div className="my-1 border-t border-space-border" />
-                <form action={logout}>
+                <form {...deconnexion}>
                   <button
                     type="submit"
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300"
@@ -290,7 +296,7 @@ export function AppShell({
                   <User className="h-4 w-4 shrink-0" />
                   {tc("monProfil")}
                 </Link>
-                <form action={logout}>
+                <form {...deconnexion}>
                   <button
                     type="submit"
                     className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-red-500/40 bg-red-500/10 px-3 py-2.5 text-sm font-bold text-red-400 transition-colors hover:bg-red-500/20 hover:text-red-300"

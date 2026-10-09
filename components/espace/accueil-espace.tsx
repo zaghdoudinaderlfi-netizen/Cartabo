@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { isoler, nomLocalise } from "@/i18n/config";
 import { prisma } from "@/lib/prisma";
 import type { Acces } from "@/lib/acces";
 import { AvatarDisplay } from "@/components/avatar/avatar-display";
@@ -11,7 +12,8 @@ import { listerRappels } from "@/lib/pense-bete";
  * composant, et lui passe l'accès obtenu.
  */
 export async function AccueilEspace({ acces, children }: { acces: Acces; children?: React.ReactNode }) {
-  const [t, tr, user, rappels] = await Promise.all([
+  const [langue, t, tr, user, rappels] = await Promise.all([
+    getLocale(),
     getTranslations("commun"),
     getTranslations("roles"),
     prisma.user.findUnique({
@@ -40,7 +42,7 @@ export async function AccueilEspace({ acces, children }: { acces: Acces; childre
           </p>
           <h1 className="page-title">{user?.prenom?.trim() || user?.nom || ""}</h1>
           <p className="text-sm text-ink-secondary">
-            {[tr(acces.role), user?.etablissement?.nom, user?.classe?.nom].filter(Boolean).join(" · ")}
+            {[tr(acces.role), user?.etablissement && nomLocalise(langue, user.etablissement), user?.classe && isoler(user.classe.nom)].filter(Boolean).join(" · ")}
           </p>
         </div>
       </div>

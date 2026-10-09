@@ -16,6 +16,8 @@ import {
   enregistrerProgramme,
   modifierEtablissement,
   modifierPeriode,
+  renommerClasse,
+  renommerMatiere,
   retirerEnseignement,
   supprimerAnneeScolaire,
   supprimerClasse,
@@ -140,6 +142,16 @@ export async function creerClasseAction(_p: EtatAction, formData: FormData): Pro
   });
 }
 
+export async function renommerClasseAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  return executer("enregistre", async (etablissementId) => {
+    const id = texte(formData, "id");
+    const nom = nettoyerNom(formData.get("nom"));
+    if (!id) return "formulaire";
+    if ("erreur" in nom) return nom.erreur;
+    return renommerClasse(etablissementId, id, nom.nom);
+  });
+}
+
 export async function supprimerClasseAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
   return executer("supprime", async (etablissementId) => {
     const id = texte(formData, "id");
@@ -175,6 +187,18 @@ export async function creerMatiereAction(_p: EtatAction, formData: FormData): Pr
     if ("erreur" in nom) return nom.erreur;
     if ("erreur" in nomAr) return nomAr.erreur;
     return creerMatiere(etablissementId, { code, nom: nom.nom, nomAr: nomAr.nom });
+  });
+}
+
+export async function renommerMatiereAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  return executer("enregistre", async (etablissementId) => {
+    const id = texte(formData, "id");
+    const nom = nettoyerNom(formData.get("nom"));
+    const nomAr = nettoyerNom(formData.get("nomAr"));
+    if (!id) return "formulaire";
+    if ("erreur" in nom) return nom.erreur;
+    if ("erreur" in nomAr) return nomAr.erreur;
+    return renommerMatiere(etablissementId, id, { nom: nom.nom, nomAr: nomAr.nom });
   });
 }
 

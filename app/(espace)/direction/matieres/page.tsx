@@ -8,6 +8,7 @@ import {
   ajouterMatieresCourantesAction,
   creerMatiereAction,
   enregistrerProgrammeAction,
+  renommerMatiereAction,
   supprimerMatiereAction,
 } from "../structure-actions";
 
@@ -54,20 +55,39 @@ export default async function MatieresPage({
           ) : (
             <ul className="mb-4 flex flex-col divide-y divide-space-border">
               {matieres.map((m) => (
-                <li key={m.id} className="flex flex-wrap items-center gap-3 py-2">
-                  <span className="flex-1 text-sm text-ink-primary">
-                    <span className="font-semibold">{m.nom}</span>
-                    {" · "}
-                    <span dir="rtl" lang="ar">{m.nomAr}</span>
-                  </span>
-                  <code dir="ltr" className="text-xs text-ink-muted">{m.code}</code>
-                  <FormulaireAction
-                    action={supprimerMatiereAction}
-                    confirmation={t("matieres.confirmerSuppression", { matiere: nomLocalise(langue, m) })}
-                  >
-                    <input type="hidden" name="id" value={m.id} />
-                    <button type="submit" className="btn-danger">{t("supprimer")}</button>
-                  </FormulaireAction>
+                <li key={m.id} className="py-2">
+                  <details>
+                    <summary className="flex cursor-pointer flex-wrap items-center gap-3 text-sm text-ink-primary">
+                      <span className="flex-1">
+                        <span className="font-semibold">{m.nom}</span>
+                        {" · "}
+                        <span dir="rtl" lang="ar">{m.nomAr}</span>
+                      </span>
+                      <code dir="ltr" className="text-xs text-ink-muted">{m.code}</code>
+                      <span className="text-xs font-semibold text-neon-cyan">{t("matieres.modifier")}</span>
+                    </summary>
+                    <div className="mt-3 flex flex-wrap items-end gap-3">
+                      <FormulaireAction action={renommerMatiereAction} className="flex flex-1 flex-wrap items-end gap-3">
+                        <input type="hidden" name="id" value={m.id} />
+                        <label className="flex flex-1 flex-col gap-1">
+                          <span className="field-label">{t("matieres.nom")}</span>
+                          <input name="nom" required maxLength={80} defaultValue={m.nom} className="input" dir="ltr" />
+                        </label>
+                        <label className="flex flex-1 flex-col gap-1">
+                          <span className="field-label">{t("matieres.nomAr")}</span>
+                          <input name="nomAr" required maxLength={80} defaultValue={m.nomAr} className="input" dir="rtl" lang="ar" />
+                        </label>
+                        <button type="submit" className="btn-secondary">{t("enregistrer")}</button>
+                      </FormulaireAction>
+                      <FormulaireAction
+                        action={supprimerMatiereAction}
+                        confirmation={t("matieres.confirmerSuppression", { matiere: nomLocalise(langue, m) })}
+                      >
+                        <input type="hidden" name="id" value={m.id} />
+                        <button type="submit" className="btn-danger">{t("supprimer")}</button>
+                      </FormulaireAction>
+                    </div>
+                  </details>
                 </li>
               ))}
             </ul>

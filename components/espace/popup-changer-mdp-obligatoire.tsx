@@ -1,18 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { KeyRound } from "lucide-react";
 import { changerMdpAction } from "@/app/(espace)/profil/actions";
 import { ChangerMdpForm } from "@/components/profil/changer-mdp-form";
 
 /**
- * Fenêtre bloquante affichée à la place du tableau de bord tant que l'élève
- * n'a pas changé le mot de passe temporaire donné par son professeur —
- * avant, il atterrissait directement sur la page profil (redirigée par
- * auth.config.ts) au milieu d'autres réglages, sans qu'il soit évident
- * qu'un changement était obligatoire pour que le reste du site fonctionne.
+ * Fenêtre bloquante affichée tant que le compte garde le mot de passe
+ * provisoire remis par son établissement : sans elle, la personne arrive sur
+ * la page profil (redirigée par auth.config.ts) au milieu d'autres réglages,
+ * sans voir que ce changement est obligatoire pour accéder au reste.
  */
 export function PopupChangerMdpObligatoire() {
+  const t = useTranslations("motDePasse");
   const [ferme, setFerme] = useState(false);
 
   if (ferme) return null;
@@ -24,7 +25,7 @@ export function PopupChangerMdpObligatoire() {
         <div className="mb-3 flex items-center gap-2 text-neon-cyan">
           <KeyRound className="h-5 w-5" />
           <h2 className="font-heading text-lg font-bold text-ink-primary">
-            Nouveau mot de passe requis
+            {t("requis")}
           </h2>
         </div>
 

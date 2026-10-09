@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { ChampMotDePasse } from "@/components/ui/champ-mot-de-passe";
 import { useToast } from "@/components/ui/toast";
 
@@ -19,6 +20,7 @@ export function ChangerMdpForm({
   forcé?: boolean;
   onSuccess?: () => void;
 }) {
+  const t = useTranslations("motDePasse");
   const [message, formAction, isPending] = useActionState(action, undefined);
   const { update } = useSession();
   const { addToast } = useToast();
@@ -38,20 +40,19 @@ export function ChangerMdpForm({
     if (reussi) {
       // Rafraîchit le JWT sans déconnecter l'utilisateur
       update({ doitChangerMdp: false });
-      addToast({ type: "success", message: "Mot de passe modifié avec succès." });
+      addToast({ type: "success", message: t("modifie") });
       onSuccess?.();
     } else {
       addToast({ type: "error", message });
     }
-  }, [message, reussi, addToast, update, onSuccess]);
+  }, [message, reussi, addToast, update, onSuccess, t]);
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
       {forcé && !reussi && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
           <p className="text-sm font-medium text-amber-400">
-            Ton professeur a réinitialisé ton mot de passe. Tu dois en choisir un nouveau
-            pour accéder à la plateforme.
+            {t("provisoire")}
           </p>
         </div>
       )}
@@ -59,7 +60,7 @@ export function ChangerMdpForm({
         <ChampMotDePasse
           id="ancien"
           name="ancien"
-          label="Mot de passe actuel"
+          label={t("actuel")}
           autoComplete="current-password"
         />
       )}
@@ -67,16 +68,16 @@ export function ChangerMdpForm({
       <ChampMotDePasse
         id="nouveau"
         name="nouveau"
-        label="Nouveau mot de passe"
+        label={t("nouveau")}
         minLength={8}
         autoComplete="new-password"
-        aide="8 caractères minimum."
+        aide={t("aide")}
       />
 
       <ChampMotDePasse
         id="confirmation"
         name="confirmation"
-        label="Confirmer le nouveau mot de passe"
+        label={t("confirmation")}
         minLength={8}
         autoComplete="new-password"
       />
@@ -88,7 +89,7 @@ export function ChangerMdpForm({
       )}
 
       <button type="submit" disabled={isPending} className="btn-primary self-start">
-        {isPending ? "Enregistrement…" : "Changer le mot de passe"}
+        {isPending ? t("envoi") : t("changer")}
       </button>
     </form>
   );

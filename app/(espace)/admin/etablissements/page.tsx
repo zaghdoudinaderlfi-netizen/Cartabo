@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { exigerRole } from "@/lib/acces";
 import { formaterDate, nomLocalise } from "@/i18n/config";
@@ -32,7 +33,7 @@ export default async function EtablissementsPage() {
             {etablissements.map((e) => (
               <li key={e.id} className="py-3">
                 <p className="font-semibold text-ink-primary">
-                  {nomLocalise(langue, e)}
+                  <Link href={`/admin/etablissements/${e.id}`} className="hover:text-neon-cyan">{nomLocalise(langue, e)}</Link>
                   {e.estDemo && <span className="ms-2 text-xs font-bold text-neon-cyan">{t("demo")}</span>}
                 </p>
                 <p className="text-sm text-ink-secondary">

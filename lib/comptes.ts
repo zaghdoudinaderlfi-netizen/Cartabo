@@ -1,0 +1,375 @@
+import "server-only";
+import { Prisma, type StatutCompte } from "@prisma/client";
+import { prisma } from "./prisma";
+import { genererCodeProvisoire, genererMotDePasseProvisoire, hacher } from "./mot-de-passe";
+import { formaterNomComplet } from "./utilisateurs";
+import {
+  genererIdentifiants,
+  baseIdentifiant,
+  type ErreurComptes,
+  type LigneImport,
+  type RoleEtablissement,
+} from "./comptes-regles";
+
+// Comptes d'un établissement, gérés par sa direction.
+//
+// Même règle d'isolement que lib/structure.ts : chaque fonction reçoit
+// l'établissement de l'appelant (lib/acces.ts) et ne lit ni ne modifie aucun
+// compte hors de lui. Un compte d'une autre école, comme un compte
+// super-admin, répond « introuvable ».
+// Vérifié par tests/comptes-isolement.test.ts.
+
+export type Resultat<T = undefined> = { ok: true; valeur: T } | { ok: false; erreur: ErreurComptes };
+
+/** Ce qu'il faut remettre à la personne : affiché une seule fois, jamais relu en base. */
+export type Acces = { nomComplet: string; connexion: string; motDePasse: string };
+
+const reussi = <T>(valeur: T): Resultat<T> => ({ ok: true, valeur });
+const OK = reussi(undefined);
+const echec = (erreur: ErreurComptes): { ok: false; erreur: ErreurComptes } => ({ ok: false, erreur });
+
+function estDoublon(e: unknown): boolean {
+  return e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
+}
+
+const REPLI_IDENTIFIANT: Record<RoleEtablissement, string> = {
+  DIRECTION: "direction",
+  VIE_SCOLAIRE: "viescolaire",
+  ENSEIGNANT: "enseignant",
+  ELEVE: "eleve",
+  PARENT: "parent",
+};
+
+// Les identifiants sont uniques sur toute la plateforme (ils servent à la
+// connexion) : la recherche des identifiants déjà pris ne peut donc pas se
+// limiter à l'établissement. Elle ne renvoie que des identifiants, rien d'autre.
+async function identifiantsLibres(personnes: { nom: string; prenom?: string | null }[], repli: string) {
+  const bases = [...new Set(personnes.map((p) => baseIdentifiant(p, repli)))];
+  const pris = await prisma.user.findMany({
+    where: { OR: bases.map((base) => ({ identifiant: { startsWith: base } })) },
+    select: { identifiant: true },
+  });
+  return genererIdentifiants(personnes, pris.map((u) => u.identifiant!), repli);
+}
+
+const motDePassePour = (role: RoleEtablissement) => (role === "ELEVE" ? genererCodeProvisoire() : genererMotDePasseProvisoire());
+
+// ───────────────────────────────────────────────
+//  Lecture
+// ───────────────────────────────────────────────
+
+export function listerComptes(etablissementId: string, role: RoleEtablissement) {
+  return prisma.user.findMany({
+    where: { etablissementId, role },
+    orderBy: [{ nom: "asc" }, { prenom: "asc" }],
+    select: {
+      id: true,
+      nom: true,
+      prenom: true,
+      email: true,
+      identifiant: true,
+      statut: true,
+      derniereConnexionLe: true,
+      classe: { select: { id: true, nom: true } },
+      _count: { select: { enfants: true, parents: true } },
+    },
+  });
+}
+
+export function listerElevesDeLaClasse(etablissementId: string, classeId: string) {
+  return prisma.user.findMany({
+    where: { etablissementId, role: "ELEVE", classeId },
+    orderBy: [{ nom: "asc" }, { prenom: "asc" }],
+    select: { id: true, nom: true, prenom: true, identifiant: true, email: true, statut: true, derniereConnexionLe: true },
+  });
+}
+
+export function compterComptes(etablissementId: string) {
+  return prisma.user.groupBy({ by: ["role"], where: { etablissementId }, _count: true });
+}
+
+export function lireCompte(etablissementId: string, id: string) {
+  return prisma.user.findFirst({
+    where: { id, etablissementId },
+    select: {
+      id: true,
+      nom: true,
+      prenom: true,
+      nomAr: true,
+      prenomAr: true,
+      email: true,
+      identifiant: true,
+      role: true,
+      statut: true,
+      derniereConnexionLe: true,
+      isDemo: true,
+      classeId: true,
+      classe: { select: { nom: true } },
+      // Liens d'un parent vers ses enfants, et d'un élève vers ses parents.
+      enfants: { select: { id: true, lien: true, eleve: { select: { id: true, nom: true, prenom: true, classe: { select: { nom: true } } } } } },
+      parents: { select: { id: true, lien: true, parent: { select: { id: true, nom: true, prenom: true, email: true, identifiant: true } } } },
+    },
+  });
+}
+
+// ───────────────────────────────────────────────
+//  Création
+// ───────────────────────────────────────────────
+
+export type NouveauCompte = {
+  role: RoleEtablissement;
+  nom: string;
+  prenom: string | null;
+  nomAr: string | null;
+  prenomAr: string | null;
+  /** Sans adresse, un identifiant de connexion est attribué. */
+  email: string | null;
+  /** Obligatoire pour un élève, ignorée pour les autres rôles. */
+  classeId: string | null;
+};
+
+async function classeDeLEtablissement(etablissementId: string, classeId: string | null) {
+  if (!classeId) return null;
+  return prisma.classe.findFirst({ where: { id: classeId, etablissementId }, select: { id: true } });
+}
+
+export async function creerCompte(etablissementId: string, compte: NouveauCompte): Promise<Resultat<Acces>> {
+  const creation = await creerCompteAvecId(etablissementId, compte);
+  return creation.ok ? reussi(creation.valeur.acces) : creation;
+}
+
+async function creerCompteAvecId(
+  etablissementId: string,
+  compte: NouveauCompte
+): Promise<Resultat<{ id: string; acces: Acces }>> {
+  let classeId: string | null = null;
+  if (compte.role === "ELEVE") {
+    if (!compte.classeId) return echec("classeObligatoire");
+    const classe = await classeDeLEtablissement(etablissementId, compte.classeId);
+    if (!classe) return echec("classeInvalide");
+    classeId = classe.id;
+  }
+  if (compte.email && (await prisma.user.findUnique({ where: { email: compte.email }, select: { id: true } }))) {
+    return echec("emailUtilise");
+  }
+
+  const motDePasse = motDePassePour(compte.role);
+  const hash = await hacher(motDePasse);
+
+  // Deux créations simultanées peuvent viser le même identifiant : on retente.
+  for (let essai = 0; ; essai++) {
+    const identifiant = compte.email ? null : (await identifiantsLibres([compte], REPLI_IDENTIFIANT[compte.role]))[0];
+    try {
+      const cree = await prisma.user.create({
+        select: { id: true },
+        data: {
+          etablissementId,
+          role: compte.role,
+          nom: compte.nom,
+          prenom: compte.prenom,
+          nomAr: compte.nomAr,
+          prenomAr: compte.prenomAr,
+          email: compte.email,
+          identifiant,
+          classeId,
+          motDePasse: hash,
+          doitChangerMdp: true,
+        },
+      });
+      return reussi({
+        id: cree.id,
+        acces: { nomComplet: formaterNomComplet(compte), connexion: compte.email ?? identifiant!, motDePasse },
+      });
+    } catch (e) {
+      if (!estDoublon(e)) throw e;
+      if (compte.email || essai >= 2) return echec("emailUtilise");
+    }
+  }
+}
+
+/** Crée un compte élève par ligne, dans une classe. Tout ou rien. */
+export async function importerEleves(
+  etablissementId: string,
+  classeId: string,
+  lignes: LigneImport[]
+): Promise<Resultat<Acces[]>> {
+  if (lignes.length === 0) return echec("importVide");
+  const classe = await classeDeLEtablissement(etablissementId, classeId);
+  if (!classe) return echec("classeInvalide");
+
+  const identifiants = await identifiantsLibres(lignes, REPLI_IDENTIFIANT.ELEVE);
+  const comptes = await Promise.all(
+    lignes.map(async (ligne, i) => {
+      const motDePasse = genererCodeProvisoire();
+      return { ligne, identifiant: identifiants[i], motDePasse, hash: await hacher(motDePasse) };
+    })
+  );
+
+  try {
+    await prisma.user.createMany({
+      data: comptes.map(({ ligne, identifiant, hash }) => ({
+        etablissementId,
+        role: "ELEVE" as const,
+        classeId: classe.id,
+        ...ligne,
+        identifiant,
+        motDePasse: hash,
+        doitChangerMdp: true,
+      })),
+    });
+  } catch (e) {
+    // Identifiant pris entre-temps : rien n'a été créé, l'import peut être relancé.
+    if (estDoublon(e)) return echec("importFichier");
+    throw e;
+  }
+  return reussi(comptes.map((c) => ({ nomComplet: formaterNomComplet(c.ligne), connexion: c.identifiant, motDePasse: c.motDePasse })));
+}
+
+// ───────────────────────────────────────────────
+//  Modification
+// ───────────────────────────────────────────────
+
+async function compteCible(etablissementId: string, id: string) {
+  return prisma.user.findFirst({
+    where: { id, etablissementId },
+    select: { id: true, role: true, nom: true, prenom: true, email: true, identifiant: true, derniereConnexionLe: true },
+  });
+}
+
+export async function modifierCompte(
+  etablissementId: string,
+  id: string,
+  donnees: Omit<NouveauCompte, "role">
+): Promise<Resultat> {
+  const compte = await compteCible(etablissementId, id);
+  if (!compte) return echec("introuvable");
+
+  let classeId: string | null = null;
+  if (compte.role === "ELEVE") {
+    if (!donnees.classeId) return echec("classeObligatoire");
+    const classe = await classeDeLEtablissement(etablissementId, donnees.classeId);
+    if (!classe) return echec("classeInvalide");
+    classeId = classe.id;
+  }
+  // Retirer l'adresse d'un compte qui n'a pas d'identifiant le rendrait inutilisable.
+  if (!donnees.email && !compte.identifiant) return echec("emailInvalide");
+
+  try {
+    await prisma.user.update({
+      where: { id: compte.id },
+      data: {
+        nom: donnees.nom,
+        prenom: donnees.prenom,
+        nomAr: donnees.nomAr,
+        prenomAr: donnees.prenomAr,
+        email: donnees.email,
+        classeId,
+      },
+    });
+  } catch (e) {
+    if (estDoublon(e)) return echec("emailUtilise");
+    throw e;
+  }
+  return OK;
+}
+
+/** Suspendre ferme aussi les sessions ouvertes. On ne se suspend pas soi-même. */
+export async function changerStatut(
+  etablissementId: string,
+  acteurId: string,
+  id: string,
+  statut: StatutCompte
+): Promise<Resultat> {
+  if (id === acteurId) return echec("soiMeme");
+  const compte = await compteCible(etablissementId, id);
+  if (!compte) return echec("introuvable");
+
+  await prisma.user.update({
+    where: { id: compte.id },
+    data: { statut, ...(statut === "SUSPENDU" ? { sessionsRevoqueesLe: new Date() } : {}) },
+  });
+  return OK;
+}
+
+/** Nouveau mot de passe provisoire ; les sessions ouvertes sont fermées. */
+export async function reinitialiserMotDePasse(
+  etablissementId: string,
+  acteurId: string,
+  id: string
+): Promise<Resultat<Acces>> {
+  if (id === acteurId) return echec("soiMeme");
+  const compte = await compteCible(etablissementId, id);
+  if (!compte) return echec("introuvable");
+
+  const motDePasse = motDePassePour(compte.role as RoleEtablissement);
+  await prisma.user.update({
+    where: { id: compte.id },
+    data: { motDePasse: await hacher(motDePasse), doitChangerMdp: true, sessionsRevoqueesLe: new Date() },
+  });
+  return reussi({
+    nomComplet: formaterNomComplet(compte),
+    connexion: compte.email ?? compte.identifiant ?? "",
+    motDePasse,
+  });
+}
+
+/**
+ * Seul un compte qui ne s'est jamais connecté se supprime : une erreur de
+ * saisie ou d'import. Un compte utilisé se suspend, ses données restent.
+ */
+export async function supprimerCompte(etablissementId: string, acteurId: string, id: string): Promise<Resultat> {
+  if (id === acteurId) return echec("soiMeme");
+  const compte = await compteCible(etablissementId, id);
+  if (!compte) return echec("introuvable");
+  if (compte.derniereConnexionLe) return echec("compteDejaUtilise");
+
+  await prisma.user.delete({ where: { id: compte.id } });
+  return OK;
+}
+
+// ───────────────────────────────────────────────
+//  Liens parent ↔ élève
+// ───────────────────────────────────────────────
+
+/** Le parent et l'élève doivent tous deux appartenir à l'établissement. */
+export async function lierParent(
+  etablissementId: string,
+  { parentId, eleveId, lien }: { parentId: string; eleveId: string; lien: string | null }
+): Promise<Resultat> {
+  const [parent, eleve] = await Promise.all([compteCible(etablissementId, parentId), compteCible(etablissementId, eleveId)]);
+  if (!parent || !eleve) return echec("introuvable");
+  if (parent.role !== "PARENT") return echec("pasUnParent");
+  if (eleve.role !== "ELEVE") return echec("pasUnEleve");
+
+  try {
+    await prisma.lienParentEleve.create({ data: { parentId: parent.id, eleveId: eleve.id, lien } });
+  } catch (e) {
+    if (estDoublon(e)) return echec("lienExistant");
+    throw e;
+  }
+  return OK;
+}
+
+export async function delierParent(etablissementId: string, lienId: string): Promise<Resultat> {
+  const { count } = await prisma.lienParentEleve.deleteMany({
+    where: { id: lienId, parent: { etablissementId }, eleve: { etablissementId } },
+  });
+  return count ? OK : echec("introuvable");
+}
+
+/** Crée le compte d'un parent et le lie à l'élève, en une fois. */
+export async function creerParentDe(
+  etablissementId: string,
+  eleveId: string,
+  parent: Omit<NouveauCompte, "role" | "classeId">,
+  lien: string | null
+): Promise<Resultat<Acces>> {
+  const eleve = await compteCible(etablissementId, eleveId);
+  if (!eleve) return echec("introuvable");
+  if (eleve.role !== "ELEVE") return echec("pasUnEleve");
+
+  const creation = await creerCompteAvecId(etablissementId, { ...parent, role: "PARENT", classeId: null });
+  if (!creation.ok) return creation;
+  await prisma.lienParentEleve.create({ data: { parentId: creation.valeur.id, eleveId: eleve.id, lien } });
+  return reussi(creation.valeur.acces);
+}

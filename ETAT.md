@@ -106,24 +106,59 @@ Projet séparé de Nadtech : dépôt local `/workspaces/cartabo`, **rien n'est e
 
 **À savoir :** `npm test` écrit dans la base de `DATABASE_URL` (deux établissements temporaires, supprimés à la fin). Sans `DATABASE_URL`, les tests d'isolement sont sautés. La page de connexion tire un décor au sort ; le décor « lampe » cache le formulaire tant que la lampe est éteinte, `/connexion?decor=foret` le force pour un test automatique.
 
+## 4 ter. Étape 5 — Comptes et rôles
+
+**Statut : ✅ FAIT** (9 octobre 2026), sauf l'import des parents en masse et la fin de la traduction (voir « Non fait »)
+
+- **Direction, menu « Comptes »** (`/direction/comptes`) : un onglet par rôle (direction, vie scolaire, enseignants, élèves, parents) avec le nombre de comptes ; création d'un compte. Avec une adresse email, la personne se connecte avec elle ; sans adresse, un identifiant lui est attribué (première lettre du prénom + nom, numéroté en cas d'homonyme).
+- **Fiche d'un compte** (`/direction/comptes/[id]`) : identité en français et en arabe, classe de l'élève ; nouveau mot de passe provisoire ; suspension et réactivation ; suppression d'un compte qui ne s'est jamais connecté. La direction ne peut faire aucune de ces actions sur son propre compte.
+- **Parents ↔ élèves** : depuis la fiche d'un élève, lier un parent déjà inscrit ou créer son compte et le lier en une fois ; depuis la fiche d'un parent, lier un élève. Le parent et l'élève doivent être du même établissement.
+- **Import d'une classe** (page de la classe) : fichier Excel ou CSV, ou liste collée, avec les colonnes « Nom » et « Prénom » (en-têtes arabes acceptés, colonnes arabes en option), 60 élèves au plus. Tout ou rien : une ligne incomplète refuse l'import et indique son numéro.
+- **Accès à remettre** : identifiants et mots de passe provisoires s'affichent une seule fois, dans un tableau à télécharger (CSV) ou imprimer. Seul le hachage est enregistré. Élèves : code à 8 chiffres ; adultes : 12 lettres et chiffres. Tirage par le générateur du système (`lib/mot-de-passe.ts`).
+- **Première connexion** : fenêtre de changement de mot de passe obligatoire, traduite en arabe. Réinitialiser ou suspendre un compte ferme ses sessions ouvertes.
+- **Super-admin** (`/admin/etablissements/[id]`) : comptes de direction d'un établissement uniquement — en ajouter, réinitialiser le mot de passe, suspendre. Aucun autre compte n'y est visible.
+- **Démonstration publique** (`/demo`, lien sur l'accueil) : établissement fictif « Les Jasmins », un compte par rôle (sauf super-admin), sans mot de passe, en lecture seule. `npm run seed:demo` le recrée (3 classes, 16 matières, 19 comptes, coefficients fictifs). Sortie par le bandeau ou par le menu.
+- **Reports de l'étape 4 soldés** : renommer une classe, corriger les noms d'une matière.
+- **Base** : migration `20261009000000_derniere_connexion` (colonne `User.derniereConnexionLe`), appliquée à la base de développement. « Jamais connecté » et le droit de supprimer un compte reposent sur elle.
+- **Affichage en arabe** : les noms de classe (« 7 B 1 ») sont isolés du sens d'écriture de la page (`isoler`, `i18n/config.ts`) ; sans cela ils s'affichaient « B 1 7 ».
+- **Code** : `lib/comptes.ts`, `lib/comptes-regles.ts`, `lib/mot-de-passe.ts`, `lib/demo.ts`, `app/(espace)/direction/comptes-actions.ts`, `app/demo/`, `app/api/demo/quitter/`, `prisma/seed-demo.ts`.
+
+**Vérifié :**
+- `npm run typecheck`, `npm run lint`, `npm run i18n:verifier` (320 clés), `npm run build`.
+- `npm test` : 45 tests. 9 sur les règles pures des comptes (identifiants, lecture d'une liste) ; 10 sur la base de développement avec deux établissements jetables : aucun compte, aucune classe, aucun lien parent ↔ élève ne traverse deux établissements ; mot de passe haché ; suspension, réinitialisation, suppression.
+- Dans un vrai navigateur, 60 vérifications : création, email en double refusé ; import collé, CSV et Excel, import incomplet refusé sans rien créer, fichier d'un autre type refusé ; téléchargement du CSV des accès ; première connexion d'un élève importé et changement de mot de passe ; parent lié, délié, créé ; réinitialisation (session ouverte fermée, ancien mot de passe refusé) ; suspension (connexion refusée) ; suppression d'un compte jamais utilisé ; les cinq autres rôles renvoyés vers leur espace ; super-admin ; démonstration (cinq rôles, écriture forcée refusée par le serveur avec un code 403, sortie). Captures en arabe et sur téléphone, sans défilement horizontal ni erreur de console.
+- Après les essais, l'établissement de développement est revenu à son état de départ. L'établissement de démonstration est en place dans la base de développement.
+
+**Non vérifié :** le scénario navigateur de l'étape 4 (44 vérifications) n'a pas été rejoué après ces changements ; ses fonctions restent couvertes par les tests sur la base.
+
+**Non fait, reporté :**
+- **Import des parents en masse** : les parents se créent un par un depuis la fiche de l'élève. À prévoir avant une vraie école (plusieurs centaines de comptes).
+- **Fin de la traduction (étape 3)** : la page Profil et ses formulaires, « mot de passe oublié », les pages légales, le pense-bête et les fenêtres d'installation et de notifications sont encore en français seulement.
+- Langue enregistrée sur le compte (`User.langue`) : le choix reste dans le cookie du navigateur.
+- Changement de classe en fin d'année (passage en masse à l'année suivante).
+- Super-admin : modifier ou supprimer un établissement.
+- « Mot de passe oublié » en libre-service : hérité de Nadtech, réservé aux élèves qui ont une adresse email et une date de naissance. Pour les autres, la direction réinitialise. À revoir.
+- L'identifiant attribué est unique sur toute la plateforme, pas par établissement.
+- Inscription libre par code de classe : toujours retirée (à confirmer par Nader).
+- Politiques RLS par établissement : toujours reportées (étapes 6 à 8).
+
+**À savoir :** les mots de passe provisoires ne sont jamais relisibles. Si la liste n'a pas été téléchargée, il faut réinitialiser les comptes concernés. En production, lancer `npm run seed:demo` une fois pour que `/demo` fonctionne.
+
 ## En cours
 
 **Aucune étape n'est à moitié faite dans le code.** Le dernier commit compile, passe les tests et le lint.
 
-La seule étape ouverte est l'étape 3 (traduction), volontairement partielle : les pages restantes sont listées en section 4 et seront traduites au fil de l'étape 5.
-
-**Prochaine étape à démarrer : l'étape 5**, comptes et rôles. La direction crée et importe les comptes (enseignants, vie scolaire, élèves, parents), lie les parents aux élèves, suspend un compte et réinitialise un mot de passe ; le super-admin gère les comptes de direction ; un établissement de démonstration en lecture seule est recréé. Référence : `_reserve/gestion-nadtech/` (import CSV/Excel, gestion des élèves). Premier fichier à créer : `lib/comptes.ts`, sur le modèle de `lib/structure.ts`. Rien n'est commencé.
+**Prochaine étape à démarrer : l'étape 6**, absences et retards. L'enseignant fait l'appel de ses classes (celles de ses enseignements), la vie scolaire justifie, l'élève et le parent consultent. Elle demande deux nouvelles tables (`Appel`, `Absence`), donc une migration avec RLS activée. C'est le premier module de données sensibles : c'est le moment d'écrire les tests « un parent ne voit que ses enfants, un enseignant que ses classes » et de trancher les politiques RLS par établissement. Rien n'est commencé.
 
 ## 5. Reste à faire (phase 1)
 
 | # | Étape | Bloquée par |
 |---|---|---|
 | 0 | Dépôt GitHub `cartabo`, projet Vercel | Action de Nader (section 7) |
-| 3 | Fin de la traduction (voir section 4) | Rien ; au fil de l'étape 5 |
-| 5 | Comptes, import, lien parent ↔ élève, démonstration | Rien : peut démarrer |
-| 6 | Absences et retards | Étape 5 |
-| 7 | Cahier de textes | Étape 5 |
-| 8 | Notes et bulletins | Étape 5 + bulletins tunisiens réels |
+| 3 | Fin de la traduction (voir sections 4 et 4 ter) | Rien |
+| 6 | Absences et retards | Rien : peut démarrer |
+| 7 | Cahier de textes | Rien |
+| 8 | Notes et bulletins | Bulletins tunisiens réels |
 
 ## 6. Problèmes rencontrés et limites connues
 
@@ -152,7 +187,7 @@ La seule étape ouverte est l'étape 3 (traduction), volontairement partielle : 
 | 2 | Socle (schéma, rôles, accès) | ✅ Fait |
 | 3 | Arabe et français | ⚠️ Partiel (socle fait, traduction à finir) |
 | 4 | Structure de l'établissement | ✅ Fait |
-| 5 | Comptes et rôles | ❌ À faire |
+| 5 | Comptes et rôles | ✅ Fait (import des parents en masse reporté) |
 | 6 | Absences et retards | ❌ À faire |
 | 7 | Cahier de textes | ❌ À faire |
 | 8 | Notes et bulletins | ❌ À faire |

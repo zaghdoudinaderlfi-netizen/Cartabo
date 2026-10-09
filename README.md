@@ -28,6 +28,7 @@ Ne jamais pointer `.env` vers une base de production.
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 | `npm run base:verifier` | Affiche la base visée et vérifie que toutes les tables sont protégées (RLS) |
 | `npm run seed:dev` | Crée l'établissement et les comptes de développement |
+| `npm run seed:demo` | Recrée l'établissement de démonstration publique (`/demo`) |
 | `npm run i18n:verifier` | Vérifie que le français et l'arabe ont les mêmes clés |
 
 ## Règles de sécurité

@@ -49,6 +49,7 @@ export default async function EspaceLayout({ children }: { children: React.React
       <div className={`min-h-screen ${classesConfort}`}>
         <AppShell
           role={acces.role}
+          isDemo={acces.isDemo}
           user={user ?? { id: acces.id, nom: "" }}
           notificationsNonLues={notificationsNonLues}
           notificationsParType={notificationsParType}

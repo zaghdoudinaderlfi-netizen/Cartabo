@@ -1,0 +1,172 @@
+// Établissement de DÉMONSTRATION publique : fictif, en lecture seule, ouvert
+// sans mot de passe depuis /demo (un compte par rôle).
+//
+// Rejouable : l'établissement de démonstration est effacé puis recréé. Le
+// script ne touche à rien d'autre ; il peut tourner en production.
+//
+// Usage : npm run seed:demo
+import "dotenv/config";
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcryptjs";
+import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { ID_ETABLISSEMENT_DEMO, ROLES_DEMO, emailDemo } from "../lib/demo";
+import { MATIERES_COURANTES, SECTIONS_TUNISIE, niveauxDesCycles } from "../lib/referentiel-tunisie";
+import { libelleAnnee, trimestresParDefaut } from "../lib/structure-regles";
+
+// Client dédié : lib/prisma.ts charge "server-only" et ne s'importe pas hors de Next.js.
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL }) });
+const etablissementId = ID_ETABLISSEMENT_DEMO;
+
+const PERSONNEL = {
+  DIRECTION: { nom: "Ben Salah", prenom: "Leïla", nomAr: "بن صالح", prenomAr: "ليلى" },
+  VIE_SCOLAIRE: { nom: "Trabelsi", prenom: "Karim", nomAr: "الطرابلسي", prenomAr: "كريم" },
+  ENSEIGNANT: { nom: "Gharbi", prenom: "Sonia", nomAr: "الغربي", prenomAr: "سنية" },
+  ELEVE: { nom: "Mansouri", prenom: "Yassine", nomAr: "المنصوري", prenomAr: "ياسين" },
+  PARENT: { nom: "Mansouri", prenom: "Hedi", nomAr: "المنصوري", prenomAr: "الهادي" },
+} as const;
+
+const AUTRES_ENSEIGNANTS = [
+  { nom: "Jebali", prenom: "Mourad", nomAr: "الجبالي", prenomAr: "مراد" },
+  { nom: "Chaabane", prenom: "Amel", nomAr: "شعبان", prenomAr: "أمل" },
+];
+
+// Camarades fictifs, répartis entre les classes.
+const ELEVES = [
+  ["Ben Ali", "Sarra", "بن علي", "سارة"],
+  ["Hammami", "Aziz", "الهمامي", "عزيز"],
+  ["Chebbi", "Nour", "الشابي", "نور"],
+  ["Saidi", "Rayen", "السعيدي", "ريان"],
+  ["Bouazizi", "Mariem", "البوعزيزي", "مريم"],
+  ["Khelifi", "Adam", "الخليفي", "آدم"],
+  ["Mejri", "Lina", "الماجري", "لينا"],
+  ["Mansouri", "Ines", "المنصوري", "إيناس"],
+  ["Dridi", "Skander", "الدريدي", "إسكندر"],
+  ["Ayari", "Farah", "العياري", "فرح"],
+  ["Zouari", "Malek", "الزواري", "مالك"],
+  ["Ferchichi", "Yasmine", "الفرشيشي", "ياسمين"],
+] as const;
+
+async function main() {
+  const existant = await prisma.etablissement.findUnique({ where: { id: etablissementId }, select: { estDemo: true } });
+  if (existant && !existant.estDemo) throw new Error("L'identifiant de démonstration désigne un vrai établissement : arrêt.");
+
+  // Les classes retiennent l'année et le niveau (onDelete: Restrict) : elles partent d'abord.
+  await prisma.user.deleteMany({ where: { etablissementId } });
+  await prisma.classe.deleteMany({ where: { etablissementId } });
+  await prisma.etablissement.deleteMany({ where: { id: etablissementId } });
+
+  // Année scolaire en cours au moment du lancement (rentrée en septembre).
+  const maintenant = new Date();
+  const debut = maintenant.getUTCMonth() >= 7 ? maintenant.getUTCFullYear() : maintenant.getUTCFullYear() - 1;
+  const dateDebut = new Date(Date.UTC(debut, 8, 15));
+  const dateFin = new Date(Date.UTC(debut + 1, 5, 30));
+
+  await prisma.etablissement.create({
+    data: {
+      id: etablissementId,
+      nom: "Collège et lycée Les Jasmins (démonstration)",
+      nomAr: "إعدادية ومعهد الياسمين (عرض تجريبي)",
+      type: "GROUPE_SCOLAIRE",
+      ville: "Sousse",
+      estDemo: true,
+      niveaux: { create: niveauxDesCycles(["COLLEGE", "LYCEE"]) },
+      sections: { create: SECTIONS_TUNISIE },
+      matieres: { create: MATIERES_COURANTES },
+      anneesScolaires: {
+        create: {
+          libelle: libelleAnnee(dateDebut, dateFin),
+          dateDebut,
+          dateFin,
+          courante: true,
+          periodes: { create: trimestresParDefaut(dateDebut, dateFin) },
+        },
+      },
+    },
+  });
+
+  const [annee, niveaux, sections, matieres] = await Promise.all([
+    prisma.anneeScolaire.findFirstOrThrow({ where: { etablissementId } }),
+    prisma.niveau.findMany({ where: { etablissementId } }),
+    prisma.section.findMany({ where: { etablissementId } }),
+    prisma.matiere.findMany({ where: { etablissementId } }),
+  ]);
+  const niveau = (code: string) => niveaux.find((n) => n.code === code)!.id;
+  const matiere = (code: string) => matieres.find((m) => m.code === code)!.id;
+
+  const classes = [];
+  for (const c of [
+    { nom: "7 B 1", niveauId: niveau("C7"), sectionId: null },
+    { nom: "7 B 2", niveauId: niveau("C7"), sectionId: null },
+    { nom: "2 Sc 1", niveauId: niveau("L2"), sectionId: sections.find((s) => s.code === "SCIENCES")!.id },
+  ]) {
+    classes.push(await prisma.classe.create({ data: { etablissementId, anneeScolaireId: annee.id, ...c } }));
+  }
+
+  // Coefficients FICTIFS, pour montrer l'écran : ce n'est pas un barème officiel.
+  const coefficientsDemo: Record<string, number> = { ARABE: 4, FRANCAIS: 4, MATHS: 4, ANGLAIS: 2, SVT: 2, HIST_GEO: 2, EPS: 1 };
+  await prisma.programme.createMany({
+    data: Object.entries(coefficientsDemo).map(([code, coefficient]) => ({
+      etablissementId,
+      niveauId: niveau("C7"),
+      matiereId: matiere(code),
+      coefficient,
+    })),
+  });
+
+  // Mot de passe inutilisable : ces comptes ne s'ouvrent que par la page /demo.
+  const motDePasse = await bcrypt.hash(randomBytes(32).toString("hex"), 12);
+  const commun = { etablissementId, motDePasse, isDemo: true };
+
+  const ids: Record<string, string> = {};
+  for (const role of ROLES_DEMO) {
+    const compte = await prisma.user.create({
+      data: { ...commun, ...PERSONNEL[role], role, email: emailDemo(role), classeId: role === "ELEVE" ? classes[0].id : null },
+    });
+    ids[role] = compte.id;
+  }
+  const autresEnseignants = [];
+  for (const [i, e] of AUTRES_ENSEIGNANTS.entries()) {
+    autresEnseignants.push(await prisma.user.create({ data: { ...commun, ...e, role: "ENSEIGNANT", identifiant: `demo-enseignant-${i + 2}` } }));
+  }
+  const eleves = [];
+  for (const [i, [nom, prenom, nomAr, prenomAr]] of ELEVES.entries()) {
+    eleves.push(
+      await prisma.user.create({
+        data: { ...commun, nom, prenom, nomAr, prenomAr, role: "ELEVE", identifiant: `demo-eleve-${i + 2}`, classeId: classes[i % classes.length].id },
+      })
+    );
+  }
+
+  // Le parent de démonstration suit deux enfants : Yassine et sa sœur Ines.
+  const soeur = eleves.find((e) => e.prenom === "Ines")!;
+  await prisma.lienParentEleve.createMany({
+    data: [
+      { parentId: ids.PARENT, eleveId: ids.ELEVE, lien: "père" },
+      { parentId: ids.PARENT, eleveId: soeur.id, lien: "père" },
+    ],
+  });
+
+  await prisma.enseignement.createMany({
+    data: [
+      { classeId: classes[0].id, matiereId: matiere("MATHS"), enseignantId: ids.ENSEIGNANT },
+      { classeId: classes[1].id, matiereId: matiere("MATHS"), enseignantId: ids.ENSEIGNANT },
+      { classeId: classes[2].id, matiereId: matiere("MATHS"), enseignantId: ids.ENSEIGNANT },
+      { classeId: classes[0].id, matiereId: matiere("ARABE"), enseignantId: autresEnseignants[0].id },
+      { classeId: classes[1].id, matiereId: matiere("ARABE"), enseignantId: autresEnseignants[0].id },
+      { classeId: classes[0].id, matiereId: matiere("FRANCAIS"), enseignantId: autresEnseignants[1].id },
+      { classeId: classes[2].id, matiereId: matiere("FRANCAIS"), enseignantId: autresEnseignants[1].id },
+    ],
+  });
+
+  const comptes = await prisma.user.count({ where: { etablissementId } });
+  console.log(`Établissement de démonstration recréé : ${classes.length} classes, ${matieres.length} matières, ${comptes} comptes.`);
+  console.log("Entrée : /demo");
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());

@@ -30,3 +30,12 @@ export function nomLocalise(langue: string, { nom, nomAr }: { nom: string; nomAr
 export function formaterDate(langue: string, date: Date): string {
   return new Intl.DateTimeFormat(langue === "ar" ? "ar-TN" : "fr-FR", { dateStyle: "medium", timeZone: "UTC" }).format(date);
 }
+
+/**
+ * Isole un texte du sens d'écriture qui l'entoure (caractères Unicode FSI…PDI).
+ * Sans cela, un nom de classe comme « 7 B 1 » s'affiche « B 1 7 » dans une
+ * page en arabe. Fonctionne aussi dans une <option>, où <bdi> est impossible.
+ */
+export function isoler(texte: string): string {
+  return `⁨${texte}⁩`;
+}

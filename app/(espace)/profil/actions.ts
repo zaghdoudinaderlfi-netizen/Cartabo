@@ -2,6 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { autoriserEcriture } from "@/lib/acces";
 import { AvatarPhotoError, televerserPhotoAvatar, supprimerPhotoAvatar } from "@/lib/avatar-photo";
 import { prisma } from "@/lib/prisma";
@@ -64,8 +65,9 @@ export async function changerMdpAction(
   _prev: string | undefined,
   formData: FormData,
 ): Promise<string | undefined> {
+  const t = await getTranslations("motDePasse.erreurs");
   const acces = await autoriserEcriture();
-  if (!acces) return "Accès refusé.";
+  if (!acces) return t("acces");
 
   const ancien = formData.get("ancien");
   const nouveau = formData.get("nouveau");
@@ -75,16 +77,16 @@ export async function changerMdpAction(
     (ancien !== null && typeof ancien !== "string") ||
     typeof nouveau !== "string" ||
     typeof confirmation !== "string"
-  ) return "Formulaire invalide.";
+  ) return t("formulaire");
 
-  if (nouveau.length < 8) return "Le nouveau mot de passe doit faire au moins 8 caractères.";
-  if (nouveau !== confirmation) return "Les deux mots de passe ne correspondent pas.";
+  if (nouveau.length < 8) return t("tropCourt");
+  if (nouveau !== confirmation) return t("different");
 
   const user = await prisma.user.findUnique({
     where: { id: acces.id },
     select: { motDePasse: true, doitChangerMdp: true },
   });
-  if (!user) return "Utilisateur introuvable.";
+  if (!user) return t("acces");
 
   // Juste après une réinitialisation par le prof, l'élève vient de
   // s'authentifier avec ce mot de passe temporaire à l'instant — le
@@ -96,9 +98,9 @@ export async function changerMdpAction(
     // temporaire donné par le prof, retapé ici sur un clavier qui peut
     // ajouter un espace de fin — sans trim, une saisie valide échouait par
     // intermittence.
-    if (typeof ancien !== "string") return "Formulaire invalide.";
+    if (typeof ancien !== "string") return t("formulaire");
     const valide = await bcrypt.compare(ancien.trim(), user.motDePasse);
-    if (!valide) return "Le mot de passe actuel est incorrect.";
+    if (!valide) return t("actuelIncorrect");
   }
 
   const hash = await bcrypt.hash(nouveau, 12);

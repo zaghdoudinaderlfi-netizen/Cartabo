@@ -252,6 +252,16 @@ export async function creerClasse(
   return OK;
 }
 
+export async function renommerClasse(etablissementId: string, classeId: string, nom: string): Promise<Resultat> {
+  try {
+    const { count } = await prisma.classe.updateMany({ where: { id: classeId, etablissementId }, data: { nom } });
+    return count ? OK : echec("introuvable");
+  } catch (e) {
+    if (estDoublon(e)) return echec("classeExistante");
+    throw e;
+  }
+}
+
 /** Une classe qui a des élèves ne se supprime pas. Ses enseignements partent avec elle. */
 export async function supprimerClasse(etablissementId: string, classeId: string): Promise<Resultat> {
   const classe = await prisma.classe.findFirst({
@@ -288,6 +298,16 @@ export async function creerMatiere(
     throw e;
   }
   return OK;
+}
+
+/** Le code d'une matière ne change pas : seuls ses deux noms se corrigent. */
+export async function renommerMatiere(
+  etablissementId: string,
+  matiereId: string,
+  noms: { nom: string; nomAr: string }
+): Promise<Resultat> {
+  const { count } = await prisma.matiere.updateMany({ where: { id: matiereId, etablissementId }, data: noms });
+  return count ? OK : echec("introuvable");
 }
 
 /** Ajoute les matières courantes du référentiel qui manquent ; renvoie leur nombre. */

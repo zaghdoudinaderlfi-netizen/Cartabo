@@ -16,7 +16,9 @@
     "retour": "Retour",
     "retourAccueil": "Retour à l'accueil",
     "bonjour": "Bonjour",
-    "bandeauDemo": "Compte de démonstration : tout est visible, rien n'est modifiable."
+    "bandeauDemo": "Compte de démonstration : tout est visible, rien n'est modifiable.",
+    "quitterDemo": "Quitter la démonstration",
+    "voirDemo": "Voir la démonstration"
   },
   "accueil": {
     "surtitre": "Gestion scolaire · primaire, collège, lycée",
@@ -89,7 +91,8 @@
     "etablissement": "Établissement",
     "classes": "Classes",
     "matieres": "Matières",
-    "etablissements": "Établissements"
+    "etablissements": "Établissements",
+    "comptes": "Comptes"
   },
   "notifications": {
     "titre": "Notifications",
@@ -170,7 +173,8 @@
       "enseignants": "Enseignants",
       "nbEleves": "{n, plural, =0 {aucun élève} one {# élève} other {# élèves}}",
       "nbEnseignements": "{n, plural, =0 {aucun enseignement} one {# enseignement} other {# enseignements}}",
-      "confirmerSuppression": "Supprimer la classe {classe} ?"
+      "confirmerSuppression": "Supprimer la classe {classe} ?",
+      "renommer": "Nom de la classe"
     },
     "enseignements": {
       "titre": "Enseignants de la classe",
@@ -194,7 +198,8 @@
       "nomAr": "Nom en arabe",
       "code": "Code",
       "creer": "Créer la matière",
-      "confirmerSuppression": "Supprimer la matière {matiere}, ses coefficients et ses affectations d'enseignants ?"
+      "confirmerSuppression": "Supprimer la matière {matiere}, ses coefficients et ses affectations d'enseignants ?",
+      "modifier": "Modifier"
     },
     "programme": {
       "titre": "Coefficients par niveau",
@@ -262,6 +267,156 @@
     "erreurs": {
       "email": "Adresse email invalide.",
       "emailUtilise": "Cette adresse email est déjà utilisée par un autre compte."
+    },
+    "comptesDirection": "Comptes de direction",
+    "comptesDirectionIntro": "Seuls les comptes de direction sont gérés ici. Les autres comptes de l'établissement relèvent de sa direction.",
+    "ajouterDirection": "Ajouter un compte de direction"
+  },
+  "comptes": {
+    "titre": "Comptes",
+    "intro": "Les comptes de l'établissement. Chaque compte est créé avec un mot de passe provisoire, à changer à la première connexion.",
+    "enregistrer": "Enregistrer",
+    "creer": "Créer le compte",
+    "aucun": "Aucun compte pour le moment.",
+    "suspendu": "Suspendu",
+    "jamaisConnecte": "Jamais connecté",
+    "sansClasse": "Sans classe",
+    "nbEnfants": "{n, plural, =0 {aucun enfant lié} one {# enfant} other {# enfants}}",
+    "nouveau": "Nouveau compte · {role}",
+    "nouveauAide": "Avec une adresse email, la personne se connecte avec elle. Sans adresse, un identifiant lui est attribué.",
+    "nouveauAideEleve": "Pour une classe entière, utilisez plutôt l'import depuis la page de la classe.",
+    "aucuneClasse": "Créez d'abord une classe pour l'année en cours :",
+    "versClasses": "Classes",
+    "rolesPluriel": {
+      "DIRECTION": "Direction",
+      "VIE_SCOLAIRE": "Vie scolaire",
+      "ENSEIGNANT": "Enseignants",
+      "ELEVE": "Élèves",
+      "PARENT": "Parents"
+    },
+    "champs": {
+      "prenom": "Prénom",
+      "nom": "Nom",
+      "prenomAr": "Prénom en arabe",
+      "nomAr": "Nom en arabe",
+      "email": "Adresse email (facultative)",
+      "emailAide": "Sert à se connecter à la place d'un identifiant.",
+      "classe": "Classe"
+    },
+    "acces": {
+      "titre": "{n, plural, one {Accès à remettre} other {# accès à remettre}}",
+      "nom": "Nom",
+      "connexion": "Identifiant de connexion",
+      "motDePasse": "Mot de passe provisoire",
+      "telecharger": "Télécharger (CSV)",
+      "imprimer": "Imprimer",
+      "aide": "Ces mots de passe ne seront plus affichés : enregistrez-les avant de quitter la page."
+    },
+    "classe": {
+      "eleves": "{n, plural, =0 {Élèves} one {# élève} other {# élèves}}",
+      "aucunEleve": "Aucun élève dans cette classe."
+    },
+    "import": {
+      "titre": "Importer une liste d'élèves",
+      "intro": "Un fichier Excel (.xlsx) ou CSV, ou une liste collée, avec une première ligne « Nom » et « Prénom » (et, si vous le souhaitez, « Nom arabe » et « Prénom arabe »). {max} élèves au plus par import. Si une ligne est incomplète, rien n'est créé.",
+      "fichier": "Fichier",
+      "texte": "Ou liste collée",
+      "exemple": "Nom;Prénom\nMansouri;Yassine\nBen Ali;Sarra",
+      "bouton": "Importer les élèves"
+    },
+    "fiche": {
+      "identite": "Identité",
+      "acces": "Accès au compte",
+      "soiMeme": "C'est votre propre compte : changez votre mot de passe depuis votre profil.",
+      "versProfil": "Profil",
+      "reinit": "Donner un nouveau mot de passe provisoire",
+      "reinitAide": "À utiliser si la personne a oublié son mot de passe. Ses sessions ouvertes sont fermées.",
+      "reinitConfirmer": "Remplacer le mot de passe de {nom} ?",
+      "suspendre": "Suspendre le compte",
+      "suspendreAide": "Un compte suspendu ne peut plus se connecter ; ses données sont conservées.",
+      "reactiver": "Réactiver le compte",
+      "reactiverAide": "Ce compte est suspendu : il ne peut pas se connecter.",
+      "supprimer": "Supprimer le compte",
+      "supprimerAide": "Ce compte ne s'est jamais connecté : il peut être supprimé (erreur de saisie ou d'import).",
+      "supprimerConfirmer": "Supprimer définitivement le compte de {nom} ?"
+    },
+    "parents": {
+      "titre": "Parents",
+      "intro": "Un parent ne voit que les élèves auxquels il est lié ici.",
+      "aucun": "Aucun parent lié.",
+      "delier": "Retirer le lien",
+      "lierExistant": "Lier un parent déjà inscrit",
+      "lier": "Lier",
+      "lien": "Lien avec l'élève",
+      "lienExemple": "père, mère, tuteur…",
+      "nouveau": "Créer le compte d'un parent",
+      "creer": "Créer et lier le parent"
+    },
+    "enfants": {
+      "titre": "Enfants",
+      "intro": "Les élèves que ce parent peut suivre.",
+      "aucun": "Aucun enfant lié.",
+      "lier": "Lier l'élève"
+    },
+    "succes": {
+      "enregistre": "Enregistré.",
+      "cree": "Créé.",
+      "supprime": "Supprimé.",
+      "reinitialise": "Nouveau mot de passe provisoire créé."
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "introuvable": "Compte introuvable.",
+      "roleInvalide": "Rôle invalide.",
+      "nomObligatoire": "Le nom et le prénom sont obligatoires.",
+      "nomTropLong": "Nom trop long (80 caractères au plus).",
+      "emailInvalide": "Adresse email invalide.",
+      "emailUtilise": "Cette adresse email est déjà utilisée par un autre compte.",
+      "classeObligatoire": "Un élève doit avoir une classe.",
+      "classeInvalide": "Classe introuvable.",
+      "soiMeme": "Cette action ne s'applique pas à votre propre compte.",
+      "compteDejaUtilise": "Ce compte a déjà servi : suspendez-le plutôt que de le supprimer.",
+      "pasUnEleve": "Ce compte n'est pas un élève.",
+      "pasUnParent": "Ce compte n'est pas un parent.",
+      "lienExistant": "Ce parent est déjà lié à cet élève.",
+      "importVide": "Aucun élève à importer.",
+      "importColonnes": "Colonnes « Nom » et « Prénom » introuvables sur la première ligne.",
+      "importTropLong": "Trop de lignes : 60 élèves au plus par import.",
+      "importFichier": "Fichier illisible, ou import à relancer.",
+      "ligne": "(ligne {n})"
+    }
+  },
+  "demo": {
+    "titre": "Démonstration",
+    "intro": "Entrez dans un établissement fictif, sans compte ni mot de passe. Tout est visible, rien n'est modifiable. Choisissez le rôle à découvrir.",
+    "retour": "Retour à l'accueil",
+    "versConnexion": "J'ai déjà un compte : me connecter",
+    "indisponible": "La démonstration n'est pas disponible pour le moment.",
+    "roles": {
+      "DIRECTION": "Structure de l'établissement, classes, matières et comptes.",
+      "VIE_SCOLAIRE": "Le suivi des absences et des retards.",
+      "ENSEIGNANT": "Ses classes et ses matières.",
+      "ELEVE": "Son espace personnel.",
+      "PARENT": "Le suivi de ses enfants."
+    }
+  },
+  "motDePasse": {
+    "requis": "Nouveau mot de passe requis",
+    "provisoire": "Votre mot de passe est provisoire. Choisissez-en un nouveau pour accéder à la plateforme.",
+    "actuel": "Mot de passe actuel",
+    "nouveau": "Nouveau mot de passe",
+    "aide": "8 caractères minimum.",
+    "confirmation": "Confirmer le nouveau mot de passe",
+    "changer": "Changer le mot de passe",
+    "envoi": "Enregistrement…",
+    "modifie": "Mot de passe modifié.",
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "tropCourt": "Le nouveau mot de passe doit faire au moins 8 caractères.",
+      "different": "Les deux mots de passe ne correspondent pas.",
+      "actuelIncorrect": "Le mot de passe actuel est incorrect."
     }
   }
 }

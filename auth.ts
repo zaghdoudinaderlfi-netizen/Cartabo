@@ -5,6 +5,7 @@ import { authConfig } from "./auth.config";
 import { prisma } from "./lib/prisma";
 import { adresseIpAppelant, compteurActuel, enregistrerEchec, reinitialiserCompteur } from "./lib/limite-acces";
 import { lireAppareil } from "./lib/appareil";
+import { ID_ETABLISSEMENT_DEMO, emailDemo, estRoleDemo } from "./lib/demo";
 
 // Deux seuils distincts, parce que les deux clés n'ont pas le même sens.
 //
@@ -113,7 +114,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // laissait le compteur IP grimper pendant toute la fenêtre, même quand
         // les connexions réussissaient — les échecs d'une salle finissaient par
         // s'additionner jusqu'au blocage sans qu'aucune attaque n'ait eu lieu.
-        await Promise.all([reinitialiserCompteur(cleEmail), reinitialiserCompteur(cleIp)]);
+        await Promise.all([
+          reinitialiserCompteur(cleEmail),
+          reinitialiserCompteur(cleIp),
+          prisma.user.update({ where: { id: user.id }, data: { derniereConnexionLe: new Date() } }),
+        ]);
 
         return {
           id: user.id,
@@ -124,6 +129,29 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           isDemo: user.isDemo,
           appareil,
         };
+      },
+    }),
+    // Démonstration publique, sans mot de passe : n'ouvre QUE le compte de
+    // démonstration du rôle demandé, dans l'établissement de démonstration.
+    // Ces comptes sont en lecture seule (auth.config.ts, lib/acces.ts).
+    Credentials({
+      id: "demo",
+      credentials: { role: { type: "text" } },
+      async authorize(credentials) {
+        const role = credentials?.role;
+        if (!estRoleDemo(role)) return null;
+        const user = await prisma.user.findFirst({
+          where: {
+            email: emailDemo(role),
+            role,
+            isDemo: true,
+            statut: "ACTIF",
+            etablissementId: ID_ETABLISSEMENT_DEMO,
+            etablissement: { estDemo: true },
+          },
+        });
+        if (!user) return null;
+        return { id: user.id, email: user.email, name: user.nom, role: user.role, doitChangerMdp: false, isDemo: true, appareil: "PERSONNEL" };
       },
     }),
   ],

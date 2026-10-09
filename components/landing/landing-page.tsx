@@ -41,9 +41,14 @@ export function LandingPage() {
             {t("slogan")}
           </h1>
           <p className="max-w-2xl text-lg text-ink-secondary">{t("intro")}</p>
-          <Link href="/connexion" className="btn-primary">
-            {tc("seConnecter")}
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/connexion" className="btn-primary">
+              {tc("seConnecter")}
+            </Link>
+            <Link href="/demo" className="btn-secondary">
+              {tc("voirDemo")}
+            </Link>
+          </div>
         </section>
 
         <section id="fonctionnalites" className="flex flex-col gap-6">

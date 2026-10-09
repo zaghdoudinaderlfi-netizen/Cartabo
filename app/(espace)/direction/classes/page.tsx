@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { exigerRole, etablissementDe } from "@/lib/acces";
-import { nomLocalise } from "@/i18n/config";
+import { isoler, nomLocalise } from "@/i18n/config";
 import { listerAnnees, listerClasses, listerNiveaux, listerSections } from "@/lib/structure";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { creerClasseAction, supprimerClasseAction } from "../structure-actions";
@@ -103,7 +103,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
                   <li key={c.id} className="flex flex-wrap items-center gap-3 py-3">
                     <div className="min-w-0 flex-1">
                       <Link href={`/direction/classes/${c.id}`} className="font-semibold text-ink-primary hover:text-neon-cyan">
-                        {c.nom}
+                        {isoler(c.nom)}
                       </Link>
                       <p className="text-sm text-ink-secondary">
                         {[nomLocalise(langue, c.niveau), c.section && nomLocalise(langue, c.section)].filter(Boolean).join(" · ")}
