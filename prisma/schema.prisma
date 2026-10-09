@@ -71,6 +71,22 @@ enum StatutJustification {
   JUSTIFIEE
 }
 
+// Abonnement d'un établissement. ESSAI et ACTIF ouvrent l'accès ; EXPIRE et
+// SUSPENDU le ferment à tous ses comptes, sans rien effacer. Un abonnement
+// dont la date de fin est passée est traité comme EXPIRE (lib/abonnement-regles.ts).
+enum StatutAbonnement {
+  ESSAI
+  ACTIF
+  EXPIRE
+  SUSPENDU
+}
+
+// Formules commerciales (docs/cartabo-plan.md, section 9).
+enum Formule {
+  GESTION
+  GESTION_AVANCEE
+}
+
 // Suivi commercial d'une demande de démonstration ou de devis.
 enum StatutDemande {
   NOUVELLE
@@ -100,6 +116,16 @@ model Etablissement {
 
   logoUrl String?
 
+  // Langue des comptes créés dans l'établissement (chacun la change ensuite).
+  langueDefaut Langue @default(FR)
+
+  // Abonnement, réglé par l'administrateur de la plateforme (lib/plateforme.ts).
+  formule          Formule          @default(GESTION)
+  abonnementStatut StatutAbonnement @default(ACTIF)
+  // Dernier jour d'accès. Nulle : pas d'échéance.
+  abonnementFinLe  DateTime?        @db.Date
+  nbElevesPrevu    Int?
+
   // Établissement de démonstration : comptes en lecture seule.
   estDemo Boolean @default(false)
 
@@ -121,6 +147,7 @@ model Etablissement {
   notes           Note[]
   typesEvaluation TypeEvaluation[]
   mentions        Mention[]
+  journal         JournalPlateforme[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -568,6 +595,7 @@ model User {
   notes             Note[]
   absences          Absence[]          @relation("AbsencesDeLEleve")
   justifications    Absence[]          @relation("JustificationsSaisies")
+  actionsPlateforme JournalPlateforme[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -676,6 +704,34 @@ model Demande {
   updatedAt DateTime @updatedAt
 
   @@index([statut, createdAt])
+}
+
+// Journal des actions sensibles de la console de la plateforme : création,
+// modification, suspension d'un établissement, comptes de direction. Les noms
+// sont recopiés : une ligne reste lisible après la suppression d'un compte ou
+// d'un établissement.
+model JournalPlateforme {
+  id String @id @default(cuid())
+
+  acteur    User?   @relation(fields: [acteurId], references: [id], onDelete: SetNull)
+  acteurId  String?
+  acteurNom String
+
+  // Code de l'action (lib/plateforme-regles.ts).
+  action String
+
+  etablissement    Etablissement? @relation(fields: [etablissementId], references: [id], onDelete: SetNull)
+  etablissementId  String?
+  etablissementNom String?
+
+  // Compte ou objet visé, en clair (jamais de mot de passe).
+  cible   String?
+  details Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([etablissementId])
 }
 
 // Compteurs de limitation des tentatives (connexion, réinitialisation).

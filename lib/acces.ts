@@ -2,61 +2,61 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { prisma } from "./prisma";
-import { accueilDuRole, type RoleCartabo } from "./roles";
+import { AccesRefuse, chargerCompte, type Acces, type EtatCompte } from "./acces-compte";
+import { PAGE_ACCES_SUSPENDU, accueilDuRole, type RoleCartabo } from "./roles";
 
 // Contrôle d'accès côté serveur. Règles :
 //  - chaque page et chaque Server Action appelle une garde de ce module, même
 //    si le layout ou le middleware a déjà filtré ;
 //  - le rôle, le statut et l'établissement sont relus en base à chaque requête,
 //    jamais pris dans le jeton de session ;
+//  - un établissement dont l'abonnement est suspendu ou expiré ne lit ni
+//    n'écrit plus rien : ses pages renvoient vers « accès suspendu », ses
+//    actions sont refusées ;
 //  - toute donnée métier est filtrée par `etablissementId`, et tout identifiant
 //    reçu du navigateur est revérifié contre cet établissement.
 
-export type Acces = {
-  id: string;
-  role: RoleCartabo;
-  // Nul uniquement pour SUPER_ADMIN.
-  etablissementId: string | null;
-  isDemo: boolean;
-};
+export { AccesRefuse, type Acces } from "./acces-compte";
 
-export class AccesRefuse extends Error {
-  constructor(message = "Accès refusé.") {
-    super(message);
-  }
-}
-
-/** Compte connecté, relu en base (une seule requête par rendu). Null si absent ou suspendu. */
-export const utilisateurCourant = cache(async (): Promise<Acces | null> => {
+/**
+ * État du compte connecté, relu en base (une seule requête par rendu) : accès
+ * ouvert, refusé, ou établissement dont l'abonnement est suspendu ou expiré.
+ */
+export const etatDuCompteCourant = cache(async (): Promise<EtatCompte> => {
   const session = await auth();
   const id = session?.user?.id;
-  if (!id) return null;
-
-  const user = await prisma.user.findUnique({
-    where: { id },
-    select: { id: true, role: true, statut: true, etablissementId: true, isDemo: true },
-  });
-  if (!user || user.statut !== "ACTIF") return null;
-  // Un compte d'établissement sans établissement n'a accès à rien.
-  if (user.role !== "SUPER_ADMIN" && !user.etablissementId) return null;
-
-  return { id: user.id, role: user.role, etablissementId: user.etablissementId, isDemo: user.isDemo };
+  if (!id) return { type: "refuse" };
+  return chargerCompte(id);
 });
+
+/**
+ * Compte connecté. Null s'il est absent ou suspendu, et aussi quand son
+ * établissement est suspendu ou expiré : tout ce qui lit ou écrit passe par
+ * ici, et s'arrête donc en même temps.
+ */
+export const utilisateurCourant = cache(async (): Promise<Acces | null> => {
+  const etat = await etatDuCompteCourant();
+  return etat.type === "ok" ? etat.acces : null;
+});
+
+/** Compte autorisé, ou redirection : page « accès suspendu » ou connexion. */
+async function accesOuRedirection(): Promise<Acces> {
+  const etat = await etatDuCompteCourant();
+  if (etat.type === "etablissementFerme") redirect(PAGE_ACCES_SUSPENDU);
+  if (etat.type !== "ok") redirect("/connexion");
+  return etat.acces;
+}
 
 /** Garde de PAGE : redirige vers la connexion, ou vers l'espace du compte s'il n'a pas le bon rôle. */
 export async function exigerRole(...roles: RoleCartabo[]): Promise<Acces> {
-  const acces = await utilisateurCourant();
-  if (!acces) redirect("/connexion");
+  const acces = await accesOuRedirection();
   if (!roles.includes(acces.role)) redirect(accueilDuRole(acces.role));
   return acces;
 }
 
 /** Garde de PAGE commune à tous les rôles. */
 export async function exigerConnexion(): Promise<Acces> {
-  const acces = await utilisateurCourant();
-  if (!acces) redirect("/connexion");
-  return acces;
+  return accesOuRedirection();
 }
 
 /**

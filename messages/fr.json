@@ -136,7 +136,9 @@
     "absences": "Absences",
     "cahier": "Cahier de textes",
     "notes": "Notes",
-    "bulletins": "Bulletins"
+    "bulletins": "Bulletins",
+    "demandes": "Demandes",
+    "journal": "Journal"
   },
   "notifications": {
     "titre": "Notifications",
@@ -1085,6 +1087,148 @@
       "emailInvalide": "Adresse email invalide.",
       "tropLong": "Un des champs est trop long.",
       "tropDeDemandes": "Trop de demandes envoyées depuis cette connexion. Réessayez dans une heure."
+    }
+  },
+  "accesSuspendu": {
+    "titre": "Accès suspendu",
+    "suspendu": "L'accès de votre établissement à Cartabo est suspendu.",
+    "expire": "L'abonnement de votre établissement à Cartabo est arrivé à son terme.",
+    "contact": "Contactez votre établissement.",
+    "donnees": "Aucune donnée n'est effacée : tout sera de nouveau disponible dès la réouverture de l'accès.",
+    "direction": "Vous êtes la direction de l'établissement : pour rouvrir l'accès, écrivez à",
+    "deconnexion": "Se déconnecter"
+  },
+  "plateforme": {
+    "enregistrer": "Enregistrer",
+    "logoNonEnregistre": "Le logo n'a pas été enregistré : {raison}",
+    "succes": {
+      "enregistre": "Enregistré.",
+      "cree": "Établissement créé.",
+      "suspendu": "Établissement suspendu : ses comptes n'ont plus accès à rien.",
+      "reactive": "Établissement réactivé.",
+      "reinitialise": "Mot de passe réinitialisé."
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "introuvable": "Élément introuvable.",
+      "nomObligatoire": "Le nom et la ville sont obligatoires.",
+      "nomTropLong": "Un des noms est trop long (80 caractères au plus).",
+      "typeInvalide": "Type d'établissement invalide.",
+      "langueInvalide": "Langue invalide.",
+      "formuleInvalide": "Formule invalide.",
+      "statutInvalide": "Statut d'abonnement invalide.",
+      "dateInvalide": "Date de fin invalide.",
+      "anneeInvalide": "Année scolaire invalide : donnez ses deux dates, entre trois mois et un an d'écart, ou laissez-les vides.",
+      "nbElevesInvalide": "Nombre d'élèves invalide.",
+      "emailInvalide": "Adresse email invalide.",
+      "emailUtilise": "Cette adresse email est déjà utilisée par un autre compte.",
+      "demo": "L'établissement de démonstration n'a pas d'abonnement.",
+      "finPassee": "La date de fin est passée : repoussez-la pour ouvrir l'accès.",
+      "notesTropLongues": "Notes trop longues (2000 caractères au plus).",
+      "logoTaille": "Logo trop lourd (2 Mo au plus).",
+      "logoFormat": "Format de logo refusé : PNG, JPG ou WebP.",
+      "logoIndisponible": "Le stockage de fichiers n'est pas configuré.",
+      "logoEchec": "L'envoi du logo a échoué."
+    },
+    "bord": {
+      "titre": "Plateforme",
+      "intro": "Vue d'ensemble de Cartabo. L'établissement de démonstration n'est pas compté.",
+      "etablissements": "établissements",
+      "elevesActifs": "élèves actifs",
+      "expirent": "abonnements qui expirent sous 30 jours",
+      "demandesNouvelles": "nouvelles demandes",
+      "fermes": "{n, plural, one {# établissement suspendu ou expiré} other {# établissements suspendus ou expirés}}",
+      "expirentTitre": "Échéances des 30 prochains jours",
+      "aucuneExpiration": "Aucun abonnement n'arrive à échéance dans les 30 jours.",
+      "jours": "{n, plural, =0 {dernier jour aujourd'hui} one {encore # jour} other {encore # jours}}"
+    },
+    "demandes": {
+      "titre": "Demandes reçues",
+      "intro": "Demandes de démonstration ou de devis déposées sur la page d'accueil.",
+      "toutes": "Toutes · {n}",
+      "aucune": "Aucune demande.",
+      "nbEleves": "environ {n} élèves",
+      "statut": "Statut",
+      "notes": "Notes internes",
+      "enregistrer": "Enregistrer",
+      "creerEtablissement": "Créer l'établissement",
+      "emailNonEnvoye": "L'email d'avertissement n'est pas parti pour cette demande.",
+      "statuts": {
+        "NOUVELLE": "Nouvelle",
+        "CONTACTEE": "Contactée",
+        "DEMO_FAITE": "Démo faite",
+        "SIGNEE": "Signée",
+        "REFUSEE": "Refusée"
+      }
+    },
+    "creation": {
+      "titre": "Créer un établissement",
+      "intro": "Un seul écran : la fiche, l'année scolaire, l'abonnement et le premier compte de direction.",
+      "depuisDemande": "Prérempli avec la demande de « {nom} », qui passera à « signée ».",
+      "etape1": "1. L'établissement",
+      "etape2": "2. L'année scolaire",
+      "etape3": "3. L'abonnement",
+      "etape4": "4. Le premier compte de direction",
+      "typeAide": "Le type ouvre les niveaux correspondants, que la direction pourra ajuster. Il ne se change plus ensuite.",
+      "anneeDebut": "Début de l'année scolaire",
+      "anneeFin": "Fin de l'année scolaire",
+      "anneeAide": "Facultatif : l'année est créée avec trois trimestres, que la direction réglera. Sans dates, la direction créera l'année elle-même."
+    },
+    "fiche": {
+      "titre": "Fiche de l'établissement",
+      "nom": "Nom",
+      "nomAr": "Nom en arabe",
+      "ville": "Ville",
+      "pays": "Pays",
+      "langueDefaut": "Langue par défaut",
+      "logo": "Logo",
+      "logoAide": "PNG, JPG ou WebP, 2 Mo au plus."
+    },
+    "abonnement": {
+      "titre": "Abonnement",
+      "formule": "Formule",
+      "statut": "Statut",
+      "finLe": "Dernier jour d'accès",
+      "finLeAide": "Vide : pas d'échéance. Passé ce jour, l'accès se ferme tout seul.",
+      "nbElevesPrevu": "Nombre d'élèves prévu",
+      "jusquAu": "jusqu'au {date}",
+      "elevesActifs": "{n, plural, =0 {aucun élève actif} one {# élève actif} other {# élèves actifs}}",
+      "sansEcheance": "Accès ouvert, sans échéance.",
+      "joursRestants": "{n, plural, =0 {Accès ouvert : c'est le dernier jour.} one {Accès ouvert : encore # jour.} other {Accès ouvert : encore # jours.}}",
+      "ferme": "Accès fermé : les comptes de l'établissement voient la page « Accès suspendu ». Aucune donnée n'est effacée.",
+      "suspendre": "Suspendre l'établissement",
+      "suspendreAide": "Tous ses comptes perdent l'accès aussitôt. Rien n'est effacé.",
+      "suspendreConfirmer": "Suspendre « {nom} » ? Tous ses comptes perdront l'accès.",
+      "reactiver": "Réactiver l'établissement",
+      "reactiverAide": "L'abonnement repasse à « actif ». Si la date de fin est passée, repoussez-la d'abord.",
+      "formules": {
+        "GESTION": "École — gestion",
+        "GESTION_AVANCEE": "École — gestion + outils avancés"
+      },
+      "statuts": {
+        "ESSAI": "Essai",
+        "ACTIF": "Actif",
+        "EXPIRE": "Expiré",
+        "SUSPENDU": "Suspendu"
+      }
+    },
+    "journal": {
+      "titre": "Journal",
+      "intro": "Les actions sensibles de la console : qui, quoi, quand. Aucun mot de passe n'y figure.",
+      "vide": "Aucune action enregistrée.",
+      "actions": {
+        "ETABLISSEMENT_CREE": "Établissement créé",
+        "ETABLISSEMENT_MODIFIE": "Fiche modifiée",
+        "ABONNEMENT_MODIFIE": "Abonnement modifié",
+        "ETABLISSEMENT_SUSPENDU": "Accès fermé (suspension ou expiration)",
+        "ETABLISSEMENT_REACTIVE": "Accès rouvert",
+        "DIRECTION_AJOUTEE": "Compte de direction ajouté",
+        "DIRECTION_MDP_REINITIALISE": "Mot de passe de direction réinitialisé",
+        "DIRECTION_SUSPENDUE": "Compte de direction suspendu",
+        "DIRECTION_REACTIVEE": "Compte de direction réactivé",
+        "DEMANDE_MISE_A_JOUR": "Statut d'une demande changé"
+      }
     }
   }
 }

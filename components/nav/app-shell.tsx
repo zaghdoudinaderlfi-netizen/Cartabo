@@ -22,6 +22,8 @@ import {
   LogOut,
   ChevronDown,
   ArrowLeft,
+  Inbox,
+  ScrollText,
 } from "lucide-react";
 import { logout } from "@/app/actions";
 import { AvatarDisplay } from "@/components/avatar/avatar-display";
@@ -47,12 +49,16 @@ type ShellUser = {
   avatarOptions?: unknown;
 };
 
-type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins";
+type CleNav = "tableauDeBord" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal";
 type EntreeNav = Omit<NavItem, "label"> & { cle: CleNav };
 
 // Entrées propres à un espace, placées entre le tableau de bord et les entrées communes.
 const ENTREES_DE_L_ESPACE: Partial<Record<RoleCartabo, EntreeNav[]>> = {
-  SUPER_ADMIN: [{ href: "/admin/etablissements", cle: "etablissements", icon: Building2 }],
+  SUPER_ADMIN: [
+    { href: "/plateforme/demandes", cle: "demandes", icon: Inbox },
+    { href: "/plateforme/etablissements", cle: "etablissements", icon: Building2 },
+    { href: "/plateforme/journal", cle: "journal", icon: ScrollText },
+  ],
   DIRECTION: [
     { href: "/direction/etablissement", cle: "etablissement", icon: Building2 },
     { href: "/direction/classes", cle: "classes", icon: School, iconSprite: "classes" },

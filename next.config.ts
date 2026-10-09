@@ -72,6 +72,11 @@ async function headersSecurite() {
 
 const nextConfig: NextConfig = {
   headers: headersSecurite,
+  // L'espace de l'administrateur de la plateforme s'appelait /admin.
+  redirects: async () => [
+    { source: "/admin", destination: "/plateforme", permanent: true },
+    { source: "/admin/:chemin*", destination: "/plateforme/:chemin*", permanent: true },
+  ],
   outputFileTracingIncludes: {
     // Le sprite d'icônes (voir app/layout.tsx) est lu sur le disque depuis
     // le layout racine, donc par TOUTES les routes — sans ça, une

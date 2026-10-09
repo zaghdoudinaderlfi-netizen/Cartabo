@@ -13,11 +13,13 @@ describe("espaces", () => {
     expect(roleDeLEspace("/vie-scolaire/absences")).toBe("VIE_SCOLAIRE");
     expect(roleDeLEspace("/eleves")).toBeNull();
     expect(roleDeLEspace("/administration")).toBeNull();
+    expect(roleDeLEspace("/plateforme/etablissements")).toBe("SUPER_ADMIN");
+    expect(roleDeLEspace("/plateformes")).toBeNull();
     expect(roleDeLEspace("/")).toBeNull();
   });
 
   it("les pages publiques ne sont pas protégées", () => {
-    for (const chemin of ["/", "/connexion", "/mentions-legales", "/mot-de-passe-oublie"]) {
+    for (const chemin of ["/", "/connexion", "/mentions-legales", "/mot-de-passe-oublie", "/acces-suspendu"]) {
       expect(estCheminProtege(chemin)).toBe(false);
       expect(deciderAcces(chemin, null)).toEqual({ type: "autoriser" });
     }
@@ -48,8 +50,8 @@ describe("deciderAcces", () => {
   });
 
   it("le super-admin n'a pas de passe-droit sur les espaces d'établissement", () => {
-    expect(deciderAcces("/direction", { role: "SUPER_ADMIN" })).toEqual({ type: "rediriger", vers: "/admin" });
-    expect(deciderAcces("/eleve", { role: "SUPER_ADMIN" })).toEqual({ type: "rediriger", vers: "/admin" });
+    expect(deciderAcces("/direction", { role: "SUPER_ADMIN" })).toEqual({ type: "rediriger", vers: "/plateforme" });
+    expect(deciderAcces("/eleve", { role: "SUPER_ADMIN" })).toEqual({ type: "rediriger", vers: "/plateforme" });
   });
 
   it("tout compte connecté accède à son profil et à ses notifications", () => {

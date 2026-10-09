@@ -6,7 +6,8 @@ export type RoleCartabo = (typeof ROLES)[number];
 
 // Un espace par rôle : aucun rôle n'accède à l'espace d'un autre.
 export const ESPACE_DU_ROLE: Record<RoleCartabo, string> = {
-  SUPER_ADMIN: "/admin",
+  // Console de la plateforme, réservée à son administrateur.
+  SUPER_ADMIN: "/plateforme",
   DIRECTION: "/direction",
   VIE_SCOLAIRE: "/vie-scolaire",
   ENSEIGNANT: "/enseignant",
@@ -17,6 +18,9 @@ export const ESPACE_DU_ROLE: Record<RoleCartabo, string> = {
 // Pages communes à tous les comptes connectés.
 export const PAGE_PROFIL = "/profil";
 export const PAGE_NOTIFICATIONS = "/notifications";
+// Affichée aux comptes d'un établissement suspendu ou expiré (publique : la
+// page vérifie elle-même le compte).
+export const PAGE_ACCES_SUSPENDU = "/acces-suspendu";
 const PAGES_COMMUNES = [PAGE_PROFIL, PAGE_NOTIFICATIONS];
 
 function sousChemin(pathname: string, prefixe: string) {
