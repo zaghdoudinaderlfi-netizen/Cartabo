@@ -5,7 +5,7 @@ import { assurerBucketPrive, supabaseAdmin } from "./supabase";
 import { outilsAvancesOuverts } from "./tableau-de-bord";
 import { leconPourLEleve, leconPourLeParent } from "./cours";
 import { BUCKET_COURS, retirerDuStockage } from "./cours-stockage";
-import { FICHIERS_MAX, TAILLE_MAX_FICHIER, TYPES_DE_FICHIER, cheminDeLaLecon, dossierDeLaLecon, type ErreurCours, type FichierSaisi } from "./cours-regles";
+import { FICHIERS_MAX, TAILLE_MAX_FICHIER, TYPES_DE_FICHIER, avecNomDeTelechargement, cheminDeLaLecon, dossierDeLaLecon, type ErreurCours, type FichierSaisi } from "./cours-regles";
 import { extensionDe } from "./fichiers";
 import type { RoleCartabo } from "./roles";
 
@@ -114,9 +114,9 @@ export async function adresseDeTelechargement(etablissementId: string, compte: {
   const fichier = await fichierPour(etablissementId, compte, fichierId);
   if (!fichier) return null;
   try {
-    const { data, error } = await supabaseAdmin().storage.from(BUCKET_COURS).createSignedUrl(fichier.chemin, VALIDITE_TELECHARGEMENT_S, { download: fichier.nom });
+    const { data, error } = await supabaseAdmin().storage.from(BUCKET_COURS).createSignedUrl(fichier.chemin, VALIDITE_TELECHARGEMENT_S);
     if (error || !data) throw error ?? new Error("adresse absente");
-    return data.signedUrl;
+    return avecNomDeTelechargement(data.signedUrl, fichier.nom);
   } catch (e) {
     console.error("[cours] téléchargement :", e instanceof Error ? e.message : e);
     return "stockage";

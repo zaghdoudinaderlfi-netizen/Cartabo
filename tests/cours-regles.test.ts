@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lecteurVideo, lireChapitre, lireLecon, voisinAEchanger } from "../lib/cours-regles";
+import { avecNomDeTelechargement, lecteurVideo, lireChapitre, lireLecon, voisinAEchanger } from "../lib/cours-regles";
 
 describe("cours par matière : saisie", () => {
   const base = { titre: "Les nombres relatifs", contenu: "", lien: "", video: "", publiee: null };
@@ -81,5 +81,14 @@ describe("cours par matière : fichiers joints", () => {
     for (const chemin of [`autre/lecon/${uuid}.pdf`, `etab/autre/${uuid}.pdf`, `etab/lecon/../autre/${uuid}.pdf`, `etab/lecon/${uuid}.html`, `etab/lecon/${uuid}.pdf.exe`, `etab/lecon/sous/${uuid}.pdf`, "etab/lecon/nom.pdf", null, 12]) {
       expect(cheminDeLaLecon(chemin, "etab", "lecon"), String(chemin)).toBe(false);
     }
+  });
+
+  it("le nom de téléchargement est ajouté à l'adresse signée, encodé une seule fois", () => {
+    const adresse = avecNomDeTelechargement("https://x.supabase.co/storage/v1/object/sign/cours-fichiers/e/l/f.pdf?token=abc.def", "Cours d'essai — chapitre 1 & é.pdf");
+    const lue = new URL(adresse);
+    expect(lue.searchParams.get("download")).toBe("Cours d'essai — chapitre 1 & é.pdf");
+    expect(lue.searchParams.get("token")).toBe("abc.def");
+    expect(adresse).not.toContain("%25");
+    expect(lue.pathname).toBe("/storage/v1/object/sign/cours-fichiers/e/l/f.pdf");
   });
 });

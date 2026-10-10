@@ -138,3 +138,15 @@ export function cheminDeLaLecon(chemin: unknown, etablissementId: string, leconI
   const [identifiant, extension, ...reste] = chemin.slice(dossier.length).split(".");
   return reste.length === 0 && /^[0-9a-f-]{36}$/.test(identifiant) && extension in TYPES_DE_FICHIER;
 }
+
+/**
+ * Ajoute à une adresse signée du stockage le nom sous lequel le fichier doit
+ * s'enregistrer. Fait ici plutôt que par l'option « download » de la
+ * bibliothèque du stockage, qui encode le nom deux fois : une apostrophe ou une
+ * lettre accentuée arrivait en « %27 », « %C3%A9 » dans le nom du fichier.
+ */
+export function avecNomDeTelechargement(adresseSignee: string, nom: string): string {
+  const adresse = new URL(adresseSignee);
+  adresse.searchParams.set("download", nom);
+  return adresse.toString();
+}
