@@ -14,8 +14,8 @@
       "titre": "كل حياة المدرسة في مكان واحد",
       "texte": "الغيابات والأعداد وبطاقات الأعداد وكرّاس النصوص والدروس والاختبارات: يجد كل واحد ما يهمّه في فضائه."
     },
-    "media": null,
-    "credit": null,
+    "media": "/connexion/affiches/livres.webp",
+    "credit": "Photo : Alexander Grey, CC0 (Wikimedia Commons)",
     "du": null,
     "au": null
   },
@@ -54,8 +54,8 @@
       "titre": "a² + b² = c²",
       "texte": "نظرية فيثاغورس: في المثلث القائم، مربّع الوتر يساوي مجموع مربّعي الضلعين الآخرين."
     },
-    "media": null,
-    "credit": null,
+    "media": "/connexion/affiches/tableau-formules.webp",
+    "credit": "Photo : Wallpoper, domaine public (Wikimedia Commons)",
     "du": null,
     "au": null
   },
@@ -74,8 +74,8 @@
       "titre": "العيد الوطني للمرأة",
       "texte": "في 13 أوت 1956 صدرت في تونس مجلة الأحوال الشخصية. ويُحتفل بهذا التاريخ كل سنة."
     },
-    "media": null,
-    "credit": null,
+    "media": "/connexion/affiches/jasmin.webp",
+    "credit": "Photo : Sami Mlouhi, CC BY-SA 4.0 (Wikimedia Commons)",
     "du": null,
     "au": null
   },
@@ -114,8 +114,8 @@
       "titre": "الحديث عنه بداية الحلّ",
       "texte": "هل شاهدتَ أو تعرّضتَ للسخرية أو التهديد أو الإقصاء؟ تحدّث إلى أحد الكهول في المؤسسة: أنت لا تشي بأحد، أنت تحمي."
     },
-    "media": null,
-    "credit": null,
+    "media": "/connexion/affiches/ensemble.webp",
+    "credit": "Photo : Ivanna Paola Mendoza Nieto, CC0 (Wikimedia Commons)",
     "du": null,
     "au": null
   },
@@ -134,8 +134,8 @@
       "titre": "قليل كل يوم",
       "texte": "عشرون دقيقة من المراجعة يوميًا أفضل من ثلاث ساعات ليلة الفرض. الاختبارات وبطاقات المراجعة وُضعت لهذا."
     },
-    "media": null,
-    "credit": null,
+    "media": "/connexion/affiches/revision.webp",
+    "credit": "Photo : Pixel.la, CC0 (Wikimedia Commons)",
     "du": null,
     "au": null
   },
@@ -334,8 +334,8 @@
       "titre": "كلمة «algèbre» أصلها «الجبر»",
       "texte": "أُخذت من عنوان كتاب للخوارزمي ألّفه ببغداد في القرن التاسع الميلادي. ومن اسمه جاءت كلمة «algorithme» أيضًا."
     },
-    "media": null,
-    "credit": null,
+    "media": "/connexion/affiches/al-khwarizmi.webp",
+    "credit": "Photo : A. Adachev (timbre de 1983), domaine public (Wikimedia Commons)",
     "du": null,
     "au": null
   },
@@ -354,8 +354,8 @@
       "titre": "A = π × r²",
       "texte": "مساحة القرص: الشعاع مضروب في نفسه ثم في π، وقيمته تقريبًا 3,14."
     },
-    "media": null,
-    "credit": null,
+    "media": "/connexion/affiches/tableau-craie.webp",
+    "credit": "Photo : Thaatsanya Kesavan, CC0 (Wikimedia Commons)",
     "du": null,
     "au": null
   },
@@ -374,8 +374,8 @@
       "titre": "النوم الجيّد جزء من المراجعة",
       "texte": "أثناء النوم يرتّب الدماغ ما تعلّمه في النهار. قبل الفرض، ليلة نوم جيّدة أفضل من مراجعة متأخّرة."
     },
-    "media": null,
-    "credit": null,
+    "media": "/connexion/affiches/nuit-etoilee.webp",
+    "credit": "Photo : Smailtn, CC0 (Wikimedia Commons)",
     "du": null,
     "au": null
   },
@@ -394,8 +394,8 @@
       "titre": "عشر دقائق من المطالعة كل يوم",
       "texte": "عشر دقائق كل مساء تساوي أكثر من ستين ساعة مطالعة في السنة. كتاب أو جريدة أو قصّة مصوّرة: كلّها تنفع."
     },
-    "media": null,
-    "credit": null,
+    "media": "/connexion/affiches/lecture.webp",
+    "credit": "Photo : chuttersnap, CC0 (Wikimedia Commons)",
     "du": null,
     "au": null
   }

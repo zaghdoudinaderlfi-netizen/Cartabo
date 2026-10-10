@@ -668,6 +668,11 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
 @keyframes affiche-monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .affiche-active .affiche-icone { animation: affiche-flotte 6s ease-in-out infinite; }
 @keyframes affiche-flotte { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+/* Photo : elle avance lentement tant que l'affiche est à l'écran ; un voile sombre en bas porte le texte. */
+.affiche-photo { transform: scale(1.02); }
+.affiche-active .affiche-photo { animation: affiche-zoom 9s ease-out both; }
+@keyframes affiche-zoom { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+.affiche-voile { background: linear-gradient(to top, rgb(8 14 11 / 0.92) 0%, rgb(8 14 11 / 0.7) 32%, rgb(8 14 11 / 0.22) 62%, rgb(8 14 11 / 0.05) 100%); }
 .affiche-barre { transform-origin: left; animation: affiche-barre linear forwards; }
 [dir="rtl"] .affiche-barre { transform-origin: right; }
 @keyframes affiche-barre { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -693,7 +698,7 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
   .connexion-scene-cycliste, .connexion-feuilles { display: none; }
   .affiche, .revele { transition: none; }
   .revele { opacity: 1; transform: none; }
-  .affiche-active .affiche-contenu > *, .affiche-active .affiche-icone, .flotte, .flotte-lent { animation: none; }
+  .affiche-active .affiche-contenu > *, .affiche-active .affiche-icone, .affiche-active .affiche-photo, .flotte, .flotte-lent { animation: none; }
   .affiche-barre { animation: none; transform: none; }
 }
 .lfi-confort-anim-reduites .connexion-scene-cycliste, .lfi-confort-anim-reduites .connexion-feuilles { display: none; }

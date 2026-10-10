@@ -2,6 +2,8 @@
   {
     "couleur": "vert",
     "icone": "cartable",
+    "image": "livres.webp",
+    "credit": "Photo : Alexander Grey, CC0 (Wikimedia Commons)",
     "fr": {
       "surtitre": "Bienvenue",
       "titre": "Toute la vie de l'école, au même endroit",
@@ -32,6 +34,8 @@
   {
     "couleur": "bleu",
     "icone": "formule",
+    "image": "tableau-formules.webp",
+    "credit": "Photo : Wallpoper, domaine public (Wikimedia Commons)",
     "fr": {
       "surtitre": "La formule du jour",
       "titre": "a² + b² = c²",
@@ -46,6 +50,8 @@
   {
     "couleur": "rose",
     "icone": "coeur",
+    "image": "jasmin.webp",
+    "credit": "Photo : Sami Mlouhi, CC BY-SA 4.0 (Wikimedia Commons)",
     "fr": {
       "surtitre": "13 août",
       "titre": "Journée nationale de la femme",
@@ -76,6 +82,8 @@
   {
     "couleur": "rouge",
     "icone": "bouclier",
+    "image": "ensemble.webp",
+    "credit": "Photo : Ivanna Paola Mendoza Nieto, CC0 (Wikimedia Commons)",
     "fr": {
       "surtitre": "Non au harcèlement",
       "titre": "En parler, c'est déjà agir",
@@ -90,6 +98,8 @@
   {
     "couleur": "turquoise",
     "icone": "astuce",
+    "image": "revision.webp",
+    "credit": "Photo : Pixel.la, CC0 (Wikimedia Commons)",
     "fr": {
       "surtitre": "Astuce",
       "titre": "Un peu chaque jour",
@@ -248,6 +258,8 @@
   {
     "couleur": "violet",
     "icone": "calcul",
+    "image": "al-khwarizmi.webp",
+    "credit": "Photo : A. Adachev (timbre de 1983), domaine public (Wikimedia Commons)",
     "fr": {
       "surtitre": "Le saviez-vous ?",
       "titre": "« Algèbre » vient de l'arabe al-jabr",
@@ -262,6 +274,8 @@
   {
     "couleur": "bleu",
     "icone": "formule",
+    "image": "tableau-craie.webp",
+    "credit": "Photo : Thaatsanya Kesavan, CC0 (Wikimedia Commons)",
     "fr": {
       "surtitre": "La formule du jour",
       "titre": "A = π × r²",
@@ -276,6 +290,8 @@
   {
     "couleur": "turquoise",
     "icone": "astuce",
+    "image": "nuit-etoilee.webp",
+    "credit": "Photo : Smailtn, CC0 (Wikimedia Commons)",
     "fr": {
       "surtitre": "Astuce",
       "titre": "Bien dormir, c'est déjà réviser",
@@ -290,6 +306,8 @@
   {
     "couleur": "rose",
     "icone": "livre",
+    "image": "lecture.webp",
+    "credit": "Photo : chuttersnap, CC0 (Wikimedia Commons)",
     "fr": {
       "surtitre": "Lecture",
       "titre": "Dix minutes de lecture par jour",

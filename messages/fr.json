@@ -141,11 +141,7 @@
     },
     "affiches": {
       "titre": "À découvrir",
-      "position": "Affiche {n} sur {total}",
-      "pause": "Arrêter le défilement",
-      "reprendre": "Reprendre le défilement",
-      "precedente": "Affiche précédente",
-      "suivante": "Affiche suivante"
+      "position": "Affiche {n} sur {total}"
     }
   },
   "nav": {
@@ -831,6 +827,10 @@
           "titre": "Contact",
           "texte": "Pour toute question sur la plateforme : {email}"
         }
+      },
+      "credits": {
+        "titre": "Crédits photographiques",
+        "intro": "Les photos des affiches de la page de connexion viennent de Wikimedia Commons. Elles ont été recadrées."
       }
     },
     "confidentialite": {

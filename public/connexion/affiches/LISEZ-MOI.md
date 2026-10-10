@@ -26,7 +26,7 @@ Ajoutez un bloc dans `affiches.json` :
 - `couleur` : vert, bleu, violet, rose, orange, or, turquoise, rouge
 - `icone` : cartable, monument, formule, coeur, medecine, bouclier, astuce, plume, bateau, science, livre, etoile, globe, calcul, nature, trophee, musique, sport
 - `image` (facultatif) : le nom d'un fichier de ce dossier, placé en fond de l'affiche
-- `credit` (facultatif, avec `image`) : l'auteur et la licence de la photo, affichés en petit sur l'affiche ; le détail est dans `CREDITS.md`
+- `credit` (facultatif, avec `image`) : l'auteur et la licence de la photo, publiés sur la page « Mentions légales » du site (ils ne sont pas écrits sur l'affiche) ; le détail est dans `CREDITS.md`
 - `du` et `au` (facultatifs) : `"MM-JJ"`, pour ne montrer l'affiche qu'une partie de l'année,
   par exemple `"du": "03-01", "au": "03-08"` pour la Journée internationale des femmes
 - `ar` est facultatif : sans lui, l'affiche ne passe que sur la page en français

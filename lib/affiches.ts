@@ -31,3 +31,8 @@ export const AFFICHES_PAR_VISITE = 3;
 export function tirerAffiches(affiches: Affiche[], nombre = AFFICHES_PAR_VISITE, alea: () => number = Math.random): Affiche[] {
   return melanger(affiches, alea).slice(0, nombre);
 }
+
+/** Les crédits des photos des affiches, publiés sur la page des mentions légales (ils ne sont pas écrits sur les affiches). */
+export function creditsDesAffiches(affiches: AfficheBrute[] = liste): string[] {
+  return [...new Set(affiches.map((a) => a.credit).filter((c): c is string => !!c))].sort((a, b) => a.localeCompare(b, "fr"));
+}

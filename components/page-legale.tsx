@@ -7,7 +7,7 @@ import { LegalLinks } from "@/components/legal-links";
  * Page légale (mentions ou confidentialité) : ses sections viennent des
  * messages « legal.<page>.sections », dans l'ordre donné ici.
  */
-export async function PageLegale({ page, sections }: { page: "mentions" | "confidentialite"; sections: readonly string[] }) {
+export async function PageLegale({ page, sections, children }: { page: "mentions" | "confidentialite"; sections: readonly string[]; /** Section propre à la page, placée après les autres. */ children?: React.ReactNode }) {
   const [t, tc] = await Promise.all([getTranslations("legal"), getTranslations("commun")]);
 
   return (
@@ -30,6 +30,7 @@ export async function PageLegale({ page, sections }: { page: "mentions" | "confi
             </p>
           </section>
         ))}
+        {children}
       </article>
 
       <LegalLinks className="justify-center text-xs text-ink-muted" />
