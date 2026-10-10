@@ -73,7 +73,8 @@ export function Affiches({ affiches }: { affiches: Affiche[] }) {
             {a.media && a.type !== "video" && <img src={a.media} alt="" loading={i === 0 ? "eager" : "lazy"} className="absolute inset-0 h-full w-full object-cover" />}
             {a.type === "texte" && a.texte && (
               <>
-                {a.media && <div className="absolute inset-0 bg-black/55" />}
+                {a.media && <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/10" />}
+                {a.media && a.credit && <p className="absolute end-3 top-3 rounded bg-black/45 px-2 py-0.5 text-[10px] text-white/90" dir="ltr">{a.credit}</p>}
                 {!a.media && (
                   <>
                     <Icone className="affiche-icone absolute -end-6 -top-6 h-56 w-56 text-white/10" strokeWidth={1} aria-hidden />

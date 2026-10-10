@@ -2,55 +2,303 @@
   {
     "couleur": "vert",
     "icone": "cartable",
-    "fr": { "surtitre": "Bienvenue", "titre": "Toute la vie de l'école, au même endroit", "texte": "Absences, notes, bulletins, cahier de textes, cours et quiz : chacun retrouve ce qui le concerne dans son espace." },
-    "ar": { "surtitre": "مرحبًا", "titre": "كل حياة المدرسة في مكان واحد", "texte": "الغيابات والأعداد وبطاقات الأعداد وكرّاس النصوص والدروس والاختبارات: يجد كل واحد ما يهمّه في فضائه." }
+    "fr": {
+      "surtitre": "Bienvenue",
+      "titre": "Toute la vie de l'école, au même endroit",
+      "texte": "Absences, notes, bulletins, cahier de textes, cours et quiz : chacun retrouve ce qui le concerne dans son espace."
+    },
+    "ar": {
+      "surtitre": "مرحبًا",
+      "titre": "كل حياة المدرسة في مكان واحد",
+      "texte": "الغيابات والأعداد وبطاقات الأعداد وكرّاس النصوص والدروس والاختبارات: يجد كل واحد ما يهمّه في فضائه."
+    }
   },
   {
     "couleur": "orange",
     "icone": "monument",
-    "fr": { "surtitre": "Histoire", "titre": "Ibn Khaldoun, né à Tunis en 1332", "texte": "Historien et penseur, il écrit la Muqaddima, souvent citée comme l'un des premiers ouvrages de sociologie et de science de l'histoire." },
-    "ar": { "surtitre": "تاريخ", "titre": "ابن خلدون، وُلد بتونس سنة 1332", "texte": "مؤرّخ ومفكّر، ألّف «المقدّمة» التي تُعدّ من أوائل الكتب في علم الاجتماع وعلم التاريخ." }
+    "fr": {
+      "surtitre": "Histoire",
+      "titre": "Ibn Khaldoun, né à Tunis en 1332",
+      "texte": "Historien et penseur, il écrit la Muqaddima, souvent citée comme l'un des premiers ouvrages de sociologie et de science de l'histoire. Sa statue se dresse au cœur de Tunis."
+    },
+    "ar": {
+      "surtitre": "تاريخ",
+      "titre": "ابن خلدون، وُلد بتونس سنة 1332",
+      "texte": "مؤرّخ ومفكّر، ألّف «المقدّمة» التي تُعدّ من أوائل الكتب في علم الاجتماع وعلم التاريخ. ينتصب تمثاله في قلب مدينة تونس."
+    },
+    "image": "ibn-khaldoun.webp",
+    "credit": "Photo : Sami Mlouhi, CC BY-SA 4.0 (Wikimedia Commons)"
   },
   {
     "couleur": "bleu",
     "icone": "formule",
-    "fr": { "surtitre": "La formule du jour", "titre": "a² + b² = c²", "texte": "Théorème de Pythagore : dans un triangle rectangle, le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés." },
-    "ar": { "surtitre": "قاعدة اليوم", "titre": "a² + b² = c²", "texte": "نظرية فيثاغورس: في المثلث القائم، مربّع الوتر يساوي مجموع مربّعي الضلعين الآخرين." }
+    "fr": {
+      "surtitre": "La formule du jour",
+      "titre": "a² + b² = c²",
+      "texte": "Théorème de Pythagore : dans un triangle rectangle, le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés."
+    },
+    "ar": {
+      "surtitre": "قاعدة اليوم",
+      "titre": "a² + b² = c²",
+      "texte": "نظرية فيثاغورس: في المثلث القائم، مربّع الوتر يساوي مجموع مربّعي الضلعين الآخرين."
+    }
   },
   {
     "couleur": "rose",
     "icone": "coeur",
-    "fr": { "surtitre": "13 août", "titre": "Journée nationale de la femme", "texte": "Le 13 août 1956, la Tunisie promulgue le Code du statut personnel. Cette date est fêtée chaque année." },
-    "ar": { "surtitre": "13 أوت", "titre": "العيد الوطني للمرأة", "texte": "في 13 أوت 1956 صدرت في تونس مجلة الأحوال الشخصية. ويُحتفل بهذا التاريخ كل سنة." }
+    "fr": {
+      "surtitre": "13 août",
+      "titre": "Journée nationale de la femme",
+      "texte": "Le 13 août 1956, la Tunisie promulgue le Code du statut personnel. Cette date est fêtée chaque année."
+    },
+    "ar": {
+      "surtitre": "13 أوت",
+      "titre": "العيد الوطني للمرأة",
+      "texte": "في 13 أوت 1956 صدرت في تونس مجلة الأحوال الشخصية. ويُحتفل بهذا التاريخ كل سنة."
+    }
   },
   {
     "couleur": "violet",
     "icone": "medecine",
-    "fr": { "surtitre": "Une pionnière", "titre": "Tawhida Ben Cheikh (1909-2010)", "texte": "Première femme médecin de Tunisie, diplômée de la faculté de médecine de Paris en 1936." },
-    "ar": { "surtitre": "رائدة", "titre": "توحيدة بن الشيخ (1909-2010)", "texte": "أول طبيبة تونسية، تخرّجت من كلية الطب بباريس سنة 1936." }
+    "fr": {
+      "surtitre": "Une pionnière",
+      "titre": "Tawhida Ben Cheikh (1909-2010)",
+      "texte": "Première femme médecin de Tunisie, diplômée de la faculté de médecine de Paris en 1936. Son portrait figure sur le billet de 10 dinars depuis 2020."
+    },
+    "ar": {
+      "surtitre": "رائدة",
+      "titre": "توحيدة بن الشيخ (1909-2010)",
+      "texte": "أول طبيبة تونسية، تخرّجت من كلية الطب بباريس سنة 1936. وصورتها على الورقة النقدية من فئة 10 دنانير منذ سنة 2020."
+    },
+    "image": "tawhida-ben-cheikh.webp",
+    "credit": "Photo : domaine public (Wikimedia Commons)"
   },
   {
     "couleur": "rouge",
     "icone": "bouclier",
-    "fr": { "surtitre": "Non au harcèlement", "titre": "En parler, c'est déjà agir", "texte": "Témoin ou victime de moqueries, de menaces ou de mise à l'écart ? Parles-en à un adulte de l'établissement : tu ne dénonces pas, tu protèges." },
-    "ar": { "surtitre": "لا للتنمّر", "titre": "الحديث عنه بداية الحلّ", "texte": "هل شاهدتَ أو تعرّضتَ للسخرية أو التهديد أو الإقصاء؟ تحدّث إلى أحد الكهول في المؤسسة: أنت لا تشي بأحد، أنت تحمي." }
+    "fr": {
+      "surtitre": "Non au harcèlement",
+      "titre": "En parler, c'est déjà agir",
+      "texte": "Témoin ou victime de moqueries, de menaces ou de mise à l'écart ? Parles-en à un adulte de l'établissement : tu ne dénonces pas, tu protèges."
+    },
+    "ar": {
+      "surtitre": "لا للتنمّر",
+      "titre": "الحديث عنه بداية الحلّ",
+      "texte": "هل شاهدتَ أو تعرّضتَ للسخرية أو التهديد أو الإقصاء؟ تحدّث إلى أحد الكهول في المؤسسة: أنت لا تشي بأحد، أنت تحمي."
+    }
   },
   {
     "couleur": "turquoise",
     "icone": "astuce",
-    "fr": { "surtitre": "Astuce", "titre": "Un peu chaque jour", "texte": "Vingt minutes de révision par jour valent mieux que trois heures la veille du devoir. Les quiz et leurs cartes de révision sont faits pour ça." },
-    "ar": { "surtitre": "نصيحة", "titre": "قليل كل يوم", "texte": "عشرون دقيقة من المراجعة يوميًا أفضل من ثلاث ساعات ليلة الفرض. الاختبارات وبطاقات المراجعة وُضعت لهذا." }
+    "fr": {
+      "surtitre": "Astuce",
+      "titre": "Un peu chaque jour",
+      "texte": "Vingt minutes de révision par jour valent mieux que trois heures la veille du devoir. Les quiz et leurs cartes de révision sont faits pour ça."
+    },
+    "ar": {
+      "surtitre": "نصيحة",
+      "titre": "قليل كل يوم",
+      "texte": "عشرون دقيقة من المراجعة يوميًا أفضل من ثلاث ساعات ليلة الفرض. الاختبارات وبطاقات المراجعة وُضعت لهذا."
+    }
   },
   {
     "couleur": "or",
     "icone": "plume",
-    "fr": { "surtitre": "Poésie", "titre": "« Lorsqu'un jour le peuple veut vivre, force est pour le destin de répondre. »", "texte": "Abou el Kacem Chebbi, « La volonté de vivre », 1933." },
-    "ar": { "surtitre": "شعر", "titre": "إذا الشعبُ يومًا أراد الحياة فلا بدّ أن يستجيب القدر", "texte": "أبو القاسم الشابي، «إرادة الحياة»، 1933." }
+    "fr": {
+      "surtitre": "Poésie",
+      "titre": "« Lorsqu'un jour le peuple veut vivre, force est pour le destin de répondre. »",
+      "texte": "Abou el Kacem Chebbi, « La volonté de vivre », 1933."
+    },
+    "ar": {
+      "surtitre": "شعر",
+      "titre": "إذا الشعبُ يومًا أراد الحياة فلا بدّ أن يستجيب القدر",
+      "texte": "أبو القاسم الشابي، «إرادة الحياة»، 1933."
+    },
+    "image": "chebbi.webp",
+    "credit": "Dessin : domaine public (Wikimedia Commons)"
   },
   {
     "couleur": "bleu",
     "icone": "bateau",
-    "fr": { "surtitre": "Patrimoine", "titre": "Carthage, fondée selon la tradition en 814 av. J.-C.", "texte": "Son site archéologique est inscrit au patrimoine mondial de l'UNESCO depuis 1979." },
-    "ar": { "surtitre": "تراث", "titre": "قرطاج، تأسّست حسب الرواية سنة 814 ق.م", "texte": "موقعها الأثري مسجّل في قائمة التراث العالمي لليونسكو منذ 1979." }
+    "fr": {
+      "surtitre": "Patrimoine",
+      "titre": "Carthage, fondée selon la tradition en 814 av. J.-C.",
+      "texte": "Son site archéologique est inscrit au patrimoine mondial de l'UNESCO depuis 1979."
+    },
+    "ar": {
+      "surtitre": "تراث",
+      "titre": "قرطاج، تأسّست حسب الرواية سنة 814 ق.م",
+      "texte": "موقعها الأثري مسجّل في قائمة التراث العالمي لليونسكو منذ 1979."
+    },
+    "image": "carthage.webp",
+    "credit": "Photo : Silar, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+    "couleur": "or",
+    "icone": "monument",
+    "image": "kairouan.webp",
+    "credit": "Photo : Keith Roper, CC BY 2.0 (Wikimedia Commons)",
+    "fr": {
+      "surtitre": "Patrimoine",
+      "titre": "La Grande Mosquée de Kairouan",
+      "texte": "Fondée en 670 par Oqba Ibn Nafi, elle est l'une des plus anciennes mosquées du Maghreb. Kairouan est inscrite au patrimoine mondial de l'UNESCO depuis 1988."
+    },
+    "ar": {
+      "surtitre": "تراث",
+      "titre": "جامع عقبة بن نافع بالقيروان",
+      "texte": "أسّسه عقبة بن نافع سنة 670، وهو من أقدم الجوامع في بلاد المغرب. والقيروان مسجّلة في قائمة التراث العالمي لليونسكو منذ سنة 1988."
+    }
+  },
+  {
+    "couleur": "orange",
+    "icone": "monument",
+    "image": "el-jem.webp",
+    "credit": "Photo : Agnieszka Wolska, CC BY-SA 3.0 (Wikimedia Commons)",
+    "fr": {
+      "surtitre": "Patrimoine",
+      "titre": "L'amphithéâtre d'El Jem",
+      "texte": "Construit au IIIe siècle, il pouvait accueillir jusqu'à 35 000 spectateurs. C'est l'un des plus grands amphithéâtres du monde romain, inscrit à l'UNESCO depuis 1979."
+    },
+    "ar": {
+      "surtitre": "تراث",
+      "titre": "قصر الجم",
+      "texte": "بُني في القرن الثالث الميلادي وكان يتّسع لنحو 35 ألف متفرّج. وهو من أكبر المسارح الدائرية في العالم الروماني، ومسجّل لدى اليونسكو منذ سنة 1979."
+    }
+  },
+  {
+    "couleur": "vert",
+    "icone": "monument",
+    "image": "dougga.webp",
+    "credit": "Photo : Mohamed Amine ABASSI, CC BY 2.0 (Wikimedia Commons)",
+    "fr": {
+      "surtitre": "Patrimoine",
+      "titre": "Dougga, une ville antique presque intacte",
+      "texte": "Son capitole date du IIe siècle. L'UNESCO, qui l'a inscrite en 1997, la décrit comme la petite ville romaine la mieux conservée d'Afrique du Nord."
+    },
+    "ar": {
+      "surtitre": "تراث",
+      "titre": "دقّة، مدينة أثرية شبه كاملة",
+      "texte": "يعود معبد الكابيتول فيها إلى القرن الثاني الميلادي. سجّلتها اليونسكو سنة 1997 ووصفتها بأنها أحسن مدينة رومانية صغيرة محفوظة في شمال إفريقيا."
+    }
+  },
+  {
+    "couleur": "turquoise",
+    "icone": "livre",
+    "image": "zitouna.webp",
+    "credit": "Photo : grolli77, CC BY-SA 2.0 (Wikimedia Commons)",
+    "fr": {
+      "surtitre": "Savoir",
+      "titre": "La Zitouna, treize siècles d'enseignement",
+      "texte": "Au cœur de la médina de Tunis, la mosquée Zitouna a abrité l'une des plus anciennes universités du monde musulman. Ibn Khaldoun y a étudié."
+    },
+    "ar": {
+      "surtitre": "معرفة",
+      "titre": "الزيتونة، ثلاثة عشر قرنًا من التعليم",
+      "texte": "في قلب مدينة تونس العتيقة، احتضن جامع الزيتونة واحدة من أقدم الجامعات في العالم الإسلامي. وفيه درس ابن خلدون."
+    }
+  },
+  {
+    "couleur": "bleu",
+    "icone": "globe",
+    "image": "chott-el-jerid.webp",
+    "credit": "Photo : Jerzystrzelecki, CC BY 3.0 (Wikimedia Commons)",
+    "fr": {
+      "surtitre": "Géographie",
+      "titre": "Le chott el-Jérid",
+      "texte": "Le plus vaste lac salé de Tunisie s'étend sur près de 5 000 km², entre Tozeur et Kébili. L'été, il n'en reste qu'une croûte de sel où naissent les mirages."
+    },
+    "ar": {
+      "surtitre": "جغرافيا",
+      "titre": "شطّ الجريد",
+      "texte": "أكبر بحيرة مالحة في تونس، تمتدّ على نحو 5000 كم² بين توزر وقبلي. في الصيف لا يبقى منها سوى قشرة من الملح يتراءى فوقها السراب."
+    }
+  },
+  {
+    "couleur": "bleu",
+    "icone": "etoile",
+    "image": "sidi-bou-said.webp",
+    "credit": "Photo : Habib M'henni, CC BY 4.0 (Wikimedia Commons)",
+    "fr": {
+      "surtitre": "Patrimoine",
+      "titre": "Sidi Bou Saïd, le village bleu et blanc",
+      "texte": "Perché au-dessus du golfe de Tunis, il est protégé par décret depuis 1915 : ses murs blancs et ses portes bleues ne peuvent pas être modifiés."
+    },
+    "ar": {
+      "surtitre": "تراث",
+      "titre": "سيدي بوسعيد، القرية الزرقاء والبيضاء",
+      "texte": "تطلّ على خليج تونس، وهي محميّة بأمر منذ سنة 1915: لا يجوز تغيير جدرانها البيضاء ولا أبوابها الزرقاء."
+    }
+  },
+  {
+    "couleur": "vert",
+    "icone": "nature",
+    "image": "olivier.webp",
+    "credit": "Photo : Smailtn, CC0 (Wikimedia Commons)",
+    "fr": {
+      "surtitre": "Nature",
+      "titre": "L'olivier, arbre de Tunisie",
+      "texte": "Les oliviers couvrent près d'un tiers des terres cultivées du pays, qui compte parmi les premiers producteurs mondiaux d'huile d'olive."
+    },
+    "ar": {
+      "surtitre": "طبيعة",
+      "titre": "الزيتونة، شجرة تونس",
+      "texte": "تغطّي أشجار الزيتون نحو ثلث الأراضي المزروعة في البلاد، وتونس من أوائل منتجي زيت الزيتون في العالم."
+    }
+  },
+  {
+    "couleur": "violet",
+    "icone": "calcul",
+    "fr": {
+      "surtitre": "Le saviez-vous ?",
+      "titre": "« Algèbre » vient de l'arabe al-jabr",
+      "texte": "Le mot vient du titre d'un traité d'al-Khwarizmi, écrit à Bagdad au IXe siècle. Son nom a aussi donné le mot « algorithme »."
+    },
+    "ar": {
+      "surtitre": "هل تعلم؟",
+      "titre": "كلمة «algèbre» أصلها «الجبر»",
+      "texte": "أُخذت من عنوان كتاب للخوارزمي ألّفه ببغداد في القرن التاسع الميلادي. ومن اسمه جاءت كلمة «algorithme» أيضًا."
+    }
+  },
+  {
+    "couleur": "bleu",
+    "icone": "formule",
+    "fr": {
+      "surtitre": "La formule du jour",
+      "titre": "A = π × r²",
+      "texte": "L'aire d'un disque : le rayon multiplié par lui-même, puis par π, qui vaut environ 3,14."
+    },
+    "ar": {
+      "surtitre": "قاعدة اليوم",
+      "titre": "A = π × r²",
+      "texte": "مساحة القرص: الشعاع مضروب في نفسه ثم في π، وقيمته تقريبًا 3,14."
+    }
+  },
+  {
+    "couleur": "turquoise",
+    "icone": "astuce",
+    "fr": {
+      "surtitre": "Astuce",
+      "titre": "Bien dormir, c'est déjà réviser",
+      "texte": "Pendant le sommeil, le cerveau range ce qu'il a appris dans la journée. Avant un devoir, une bonne nuit vaut mieux qu'une révision tardive."
+    },
+    "ar": {
+      "surtitre": "نصيحة",
+      "titre": "النوم الجيّد جزء من المراجعة",
+      "texte": "أثناء النوم يرتّب الدماغ ما تعلّمه في النهار. قبل الفرض، ليلة نوم جيّدة أفضل من مراجعة متأخّرة."
+    }
+  },
+  {
+    "couleur": "rose",
+    "icone": "livre",
+    "fr": {
+      "surtitre": "Lecture",
+      "titre": "Dix minutes de lecture par jour",
+      "texte": "Dix minutes chaque soir, c'est plus de soixante heures de lecture dans l'année. Un livre, un journal, une bande dessinée : tout compte."
+    },
+    "ar": {
+      "surtitre": "مطالعة",
+      "titre": "عشر دقائق من المطالعة كل يوم",
+      "texte": "عشر دقائق كل مساء تساوي أكثر من ستين ساعة مطالعة في السنة. كتاب أو جريدة أو قصّة مصوّرة: كلّها تنفع."
+    }
   }
 ]

@@ -12,7 +12,7 @@ import { LegalLinks } from "@/components/legal-links";
 import { LoginForm } from "./login-form";
 import { SceneConnexion } from "./scene-connexion";
 import { Affiches } from "@/components/connexion/affiches";
-import { affichesDuJour } from "@/lib/affiches";
+import { affichesDuJour, tirerAffiches } from "@/lib/affiches";
 
 // Les espaces proposés à l'arrivée. Le choix sert à guider la personne : c'est
 // son compte, et lui seul, qui décide de l'espace où elle arrive une fois
@@ -41,7 +41,8 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
 
   const { espace: espaceDemande } = await searchParams;
   const espace = ESPACES.find((e) => e.adresse === espaceDemande);
-  const affiches = espace ? [] : affichesDuJour(await getLocale());
+  // Trois affiches au plus, tirées au sort à chaque ouverture de la page.
+  const affiches = espace ? [] : tirerAffiches(affichesDuJour(await getLocale()));
 
   return (
     <div className="relative flex min-h-screen flex-col">

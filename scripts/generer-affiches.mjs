@@ -49,13 +49,14 @@ for (const [rang, a] of decrites.entries()) {
     fr,
     ar: texte(a.ar),
     media: image,
+    credit: image && typeof a.credit === "string" && a.credit.trim() ? a.credit.trim() : null,
     du: JOUR.test(a.du ?? "") ? a.du : null,
     au: JOUR.test(a.au ?? "") ? a.au : null,
   });
 }
 for (const f of fichiers) {
   if (utilises.has(f)) continue;
-  affiches.push({ id: `fichier-${f}`, type: VIDEOS.test(f) ? "video" : "image", couleur: "vert", icone: "etoile", fr: null, ar: null, media: adresse(f), du: null, au: null });
+  affiches.push({ id: `fichier-${f}`, type: VIDEOS.test(f) ? "video" : "image", couleur: "vert", icone: "etoile", fr: null, ar: null, media: adresse(f), credit: null, du: null, au: null });
 }
 
 writeFileSync(new URL("../lib/affiches.generated.json", import.meta.url), JSON.stringify(affiches, null, 2) + "\n");

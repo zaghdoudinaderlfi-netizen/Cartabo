@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { affichesDuJour, dansLaPeriode } from "../lib/affiches";
+import { AFFICHES_PAR_VISITE, affichesDuJour, dansLaPeriode, tirerAffiches } from "../lib/affiches";
 
 describe("affiches de la page de connexion", () => {
   it("une période borne l'affichage, même à cheval sur le Nouvel An", () => {
@@ -37,5 +37,26 @@ describe("affiches de la page de connexion", () => {
     const fr = affichesDuJour("fr");
     expect(fr.length).toBeGreaterThanOrEqual(5);
     expect(affichesDuJour("ar").length).toBe(fr.length);
+  });
+
+  it("chaque visite tire au sort trois affiches au plus, toutes différentes", () => {
+    const toutes = affichesDuJour("fr");
+    expect(AFFICHES_PAR_VISITE).toBe(3);
+    const tirage = tirerAffiches(toutes);
+    expect(tirage).toHaveLength(3);
+    expect(new Set(tirage.map((a) => a.id)).size).toBe(3);
+    for (const a of tirage) expect(toutes).toContain(a);
+    // Le hasard décide : deux tirages forcés différemment ne donnent pas la même suite.
+    const debut = tirerAffiches(toutes, 3, () => 0).map((a) => a.id);
+    const fin = tirerAffiches(toutes, 3, () => 0.999).map((a) => a.id);
+    expect(debut).not.toEqual(fin);
+    // Moins d'affiches que demandé : toutes passent, sans doublon.
+    expect(tirerAffiches(toutes.slice(0, 2))).toHaveLength(2);
+  });
+
+  it("une affiche avec photo porte son crédit", () => {
+    const avecPhoto = affichesDuJour("fr").filter((a) => a.media);
+    expect(avecPhoto.length).toBeGreaterThanOrEqual(10);
+    for (const a of avecPhoto) expect(a.credit).toBeTruthy();
   });
 });
