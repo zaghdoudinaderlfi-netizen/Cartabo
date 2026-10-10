@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CapturesAnimees, Revele } from "./animations";
+import { Galaxie } from "./galaxie";
 import { LandingHeader } from "./landing-header";
 import { LegalLinks } from "@/components/legal-links";
 import { FormulaireDemande } from "./formulaire-demande";
@@ -59,28 +60,31 @@ export function LandingPage() {
       <LandingHeader />
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 overflow-x-clip px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <section className="grid items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
+        {/* Haut de page : la galaxie de Nadtech tourne derrière le texte, sur un panneau nuit (elle ne se voit pas sur fond clair). */}
+        <section className="hero-galaxie relative isolate grid items-center gap-12 overflow-hidden rounded-3xl px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1fr_1.05fr]">
+          <Galaxie className="-z-10" />
+          {/* Voile côté texte : le paragraphe reste lisible devant les étoiles. */}
+          <span aria-hidden className="hero-galaxie-voile pointer-events-none absolute inset-0 -z-10" />
           <div className="flex flex-col items-start gap-6 animate-fade-in-up">
             <span className="rounded-full bg-sauge px-3 py-1 text-xs font-bold uppercase tracking-wider text-vert">{t("surtitre")}</span>
-            <h1 className="max-w-3xl font-heading text-4xl font-extrabold leading-tight text-ink-primary sm:text-6xl" style={{ letterSpacing: "-0.03em" }}>
+            <h1 className="max-w-3xl font-heading text-4xl font-extrabold leading-tight text-white sm:text-6xl" style={{ letterSpacing: "-0.03em" }}>
               {t("slogan")}
             </h1>
-            <p className="max-w-2xl text-lg text-ink-secondary">{t("intro")}</p>
+            <p className="max-w-2xl text-lg text-white/85">{t("intro")}</p>
             <div className="flex flex-wrap items-center gap-3">
-              <Link href="/connexion" className="btn-primary">
+              <Link href="/connexion" className="btn bg-white text-vert hover:bg-sauge">
                 {tc("seConnecter")}
               </Link>
-              <Link href="/demo" className="btn-secondary">
+              <Link href="/demo" className="btn border border-white/50 text-white hover:bg-white/10">
                 {tc("voirDemo")}
               </Link>
-              <a href="#demande" className="btn-secondary">
+              <a href="#demande" className="btn border border-white/50 text-white hover:bg-white/10">
                 {tc("demanderDemo")}
               </a>
             </div>
-            <p className="text-sm text-ink-muted">{t("identifiants")}</p>
+            <p className="text-sm text-white/70">{t("identifiants")}</p>
           </div>
           <div className="relative animate-fade-in-up">
-            <span className="absolute -inset-6 -z-10 rounded-[2rem] bg-sauge" aria-hidden />
             <CapturesAnimees captures={ECRANS.map((ecran) => ({ src: `/captures/${ecran}-${langue}.webp`, alt: t(`ecrans.${ecran}.alt`), titre: t(`ecrans.${ecran}.titre`) }))} />
             {FLOTTANTS.map(({ icon: Icone, pastille, place, rythme }, n) => (
               <span key={n} aria-hidden className={`absolute hidden h-14 w-14 items-center justify-center rounded-2xl border border-space-border shadow-flottante sm:flex ${pastille} ${place} ${rythme}`}>

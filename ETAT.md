@@ -681,6 +681,14 @@ Toujours en attente de Nader : domaine vérifié chez Resend (`EMAIL_EXPEDITEUR`
 - **Fin de la traduction (étape 3)** : faite et déployée (détail en section 4 septies) ; reste la relecture de l'arabe par un locuteur natif.
 - **Pièces jointes du cahier de textes** : faites le 10 octobre 2026.
 
+*Demande de Nader du 10 octobre 2026 au soir (« l'animation galaxie de Nadtech sur l'accueil, la photo pour le prof et l'avatar seul pour l'élève, la connexion Google pour le prof, la direction et la vie scolaire ») — **fait et poussé le 10 octobre 2026 au soir**.*
+
+- **Galaxie de Nadtech sur l'accueil** (`components/landing/galaxie.tsx`, three.js chargé à la demande, `three` est donc revenu dans les dépendances) : elle tourne derrière le haut de page, posé sur un panneau nuit (`.hero-galaxie` dans `globals.css`) parce qu'elle ne se voit pas sur fond clair. Couleurs de la charte (cœur doré, bras vert menthe) au lieu du magenta et du cyan de Nadtech : deux constantes en tête du fichier. Figée si la personne demande moins d'animations, en pause hors écran.
+- **Photo et avatar** : rien à écrire, c'était déjà en place dans `/profil` (photo importée pour tous les adultes, avatar dessiné seul pour l'élève, refus côté serveur). Seul changement : une clé de stockage refusée donne le message « pas encore disponible » au lieu d'une page d'erreur. **L'import n'a pas pu être essayé** : la `SUPABASE_SERVICE_ROLE_KEY` du `.env` local est refusée par Supabase (`Invalid Compact JWS`), et l'essai sur le site en ligne n'a pas été autorisé dans cette séance.
+- **Mots de passe oubliés — règle fixée par Nader** : un élève s'adresse à son enseignant, à la vie scolaire ou à la direction ; un enseignant ou la vie scolaire à la direction ; la direction à Nader (`/plateforme`). Chacun reçoit un mot de passe provisoire, à changer à la première connexion. **Ajouté** : l'enseignant en redonne un aux élèves de ses classes (`/enseignant/comptes`, menu « Mots de passe », `reinitialiserParEnseignant` dans `lib/comptes.ts`) ; ni les parents, ni les autres classes (testé). Le provisoire n'a pas de date d'expiration. Le compte de l'administrateur de la plateforme n'a toujours aucun secours.
+- **Code QR qui connecte l'application** (comme Pronote) : reporté par Nader à la préparation de la version mobile.
+- **Connexion avec Google : écrite puis retirée le soir même à la demande de Nader** (« c'est moi qui contrôle »). Il n'en reste rien dans le code. Les comptes ne s'ouvrent qu'avec l'identifiant et le mot de passe remis par l'établissement.
+
 ## 5. Reste à faire (phase 1)
 
 | # | Étape | Bloquée par |
@@ -696,7 +704,7 @@ Toujours en attente de Nader : domaine vérifié chez Resend (`EMAIL_EXPEDITEUR`
 - **Pages légales** : seul le titre a changé ; le texte décrit encore Nadtech. À réécrire avant toute mise en ligne.
 - **`Failed to load native binding` au build** après l'ajout de `next-intl` : son module SWC refusait le dossier `~/.cache` du Codespace, modifiable par le groupe. Corrigé par `chmod g-w ~/.cache` (réglage de la machine, à refaire si le Codespace est recréé ; noté dans le README). À surveiller au premier déploiement Vercel.
 - **Création du dépôt GitHub impossible depuis le Codespace LFI** : son jeton est limité au dépôt LFI (`Resource not accessible by integration`).
-- **Dépendances** : `three` retiré. `tiptap`, `mammoth`, `cheerio` ne servent plus qu'au code de `_reserve/` ; conservés pour la phase 2.
+- **Dépendances** : `three` retiré puis remis le 10 octobre 2026 pour la galaxie de l'accueil. `tiptap`, `mammoth`, `cheerio` ne servent plus qu'au code de `_reserve/` ; conservés pour la phase 2.
 
 ## 7. Ce qu'il faut de Nader pour continuer
 

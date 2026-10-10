@@ -227,4 +227,35 @@ describe.skipIf(!baseDisponible)("comptes : isolement entre établissements", ()
     expect(await prisma.user.count({ where: { role: "PARENT", etablissementId: B } })).toBe(1);
     expect(await prisma.user.count({ where: { role: "PARENT", etablissementId: { in: [A, B] } } })).toBe(avant + elevesSansParent);
   });
+  it("un enseignant ne réinitialise que les élèves de ses classes", async () => {
+    // Comptes propres à ce test : ceux du haut ont pu être supprimés entre-temps.
+    const prof = await creer(A, "ENSEIGNANT", "enseignant-mdp");
+    const eleve = await creer(A, "ELEVE", "eleve-mdp", ids.classeA);
+    const parent = await creer(A, "PARENT", "parent-mdp");
+    const direction = await creer(A, "DIRECTION", "direction-mdp");
+    const eleveAilleurs = await creer(B, "ELEVE", "eleve-mdp-b", ids.classeB);
+
+    // Avant d'enseigner dans la classe : aucun droit sur l'élève.
+    expect(await c.reinitialiserParEnseignant(A, prof, eleve)).toEqual({ ok: false, erreur: "introuvable" });
+
+    const matiere = await prisma.matiere.create({ data: { etablissementId: A, code: "MATH", nom: "Maths", nomAr: "Maths" } });
+    await prisma.enseignement.create({ data: { classeId: ids.classeA, matiereId: matiere.id, enseignantId: prof } });
+
+    const classes = await c.listerElevesDeLEnseignant(A, prof);
+    expect(classes.map((k) => k.id)).toEqual([ids.classeA]);
+    expect(classes[0].eleves.map((u) => u.id)).toContain(eleve);
+
+    const r = await c.reinitialiserParEnseignant(A, prof, eleve);
+    expect(r.ok).toBe(true);
+    const compte = await prisma.user.findUniqueOrThrow({ where: { id: eleve } });
+    expect(compte.doitChangerMdp).toBe(true);
+    expect(compte.sessionsRevoqueesLe).not.toBeNull();
+    if (r.ok) expect(await bcrypt.compare(r.valeur.motDePasse, compte.motDePasse)).toBe(true);
+
+    // Ni un parent, ni la direction, ni un élève d'un autre établissement.
+    expect(await c.reinitialiserParEnseignant(A, prof, parent)).toEqual({ ok: false, erreur: "introuvable" });
+    expect(await c.reinitialiserParEnseignant(A, prof, direction)).toEqual({ ok: false, erreur: "introuvable" });
+    expect(await c.reinitialiserParEnseignant(A, prof, eleveAilleurs)).toEqual({ ok: false, erreur: "introuvable" });
+    expect(await c.reinitialiserParEnseignant(B, prof, eleveAilleurs)).toEqual({ ok: false, erreur: "introuvable" });
+  }, 60_000);
 });

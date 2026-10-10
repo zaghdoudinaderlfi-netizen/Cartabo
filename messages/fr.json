@@ -187,7 +187,8 @@
     "quiz": "Quiz",
     "fiches": "Documents",
     "casier": "Casier",
-    "oral": "Oral"
+    "oral": "Oral",
+    "motsDePasse": "Mots de passe"
   },
   "notifications": {
     "titre": "Notifications",
@@ -526,6 +527,12 @@
       "titre": "Mots de passe",
       "intro": "Un élève ou un parent a perdu son mot de passe : donnez-lui en un nouveau, provisoire, et imprimez sa fiche.",
       "aucun": "Aucun compte."
+    },
+    "enseignant": {
+      "titre": "Mots de passe des élèves",
+      "intro": "Un élève de vos classes a perdu son mot de passe : donnez-lui en un nouveau, provisoire. Il devra le changer à sa première connexion.",
+      "aucun": "Aucun élève dans vos classes.",
+      "aucunEleve": "Aucun élève dans cette classe."
     }
   },
   "demo": {

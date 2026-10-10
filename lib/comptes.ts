@@ -481,6 +481,36 @@ export async function reinitialiserParVieScolaire(etablissementId: string, acteu
   return reinitialiserMotDePasse(etablissementId, acteurId, id);
 }
 
+/**
+ * Réinitialisation par un enseignant : seulement les élèves d'une classe où
+ * il enseigne. Ni les parents, ni les élèves des autres classes.
+ */
+export async function reinitialiserParEnseignant(etablissementId: string, enseignantId: string, id: string): Promise<Resultat<Acces>> {
+  const eleve = await prisma.user.findFirst({
+    where: { id, etablissementId, role: "ELEVE", classe: { enseignements: { some: { enseignantId } } } },
+    select: { id: true },
+  });
+  if (!eleve) return echec("introuvable");
+  return reinitialiserMotDePasse(etablissementId, enseignantId, id);
+}
+
+/** Les élèves des classes de l'enseignant (année en cours), rangés par classe. */
+export function listerElevesDeLEnseignant(etablissementId: string, enseignantId: string) {
+  return prisma.classe.findMany({
+    where: { etablissementId, anneeScolaire: { courante: true }, enseignements: { some: { enseignantId } } },
+    orderBy: { nom: "asc" },
+    select: {
+      id: true,
+      nom: true,
+      eleves: {
+        where: { role: "ELEVE" },
+        orderBy: [{ nom: "asc" }, { prenom: "asc" }],
+        select: { id: true, nom: true, prenom: true, email: true, identifiant: true, statut: true, derniereConnexionLe: true },
+      },
+    },
+  });
+}
+
 /** Élèves et parents de l'établissement, pour la vie scolaire. */
 export function listerPourVieScolaire(etablissementId: string, role: "ELEVE" | "PARENT") {
   return prisma.user.findMany({

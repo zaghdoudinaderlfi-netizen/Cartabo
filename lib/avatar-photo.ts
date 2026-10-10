@@ -32,10 +32,11 @@ export async function televerserPhotoAvatar(userId: string, fichier: File): Prom
   try {
     await assurerBucketPublic(BUCKET_AVATARS_PHOTOS);
   } catch (erreur) {
-    if (erreur instanceof StockageIndisponible) {
-      throw new AvatarPhotoError("photoIndisponible");
+    // Clé absente, ou refusée par le stockage : un message, pas une page d'erreur.
+    if (!(erreur instanceof StockageIndisponible)) {
+      console.error("[avatar] stockage refusé :", erreur instanceof Error ? erreur.message : erreur);
     }
-    throw erreur;
+    throw new AvatarPhotoError("photoIndisponible");
   }
 
   const nomNettoye = nomFichierSur(fichier.name);

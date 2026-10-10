@@ -646,6 +646,16 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
 .lfi-contraste-eleve .connexion-verre { background: rgb(var(--space-surface)); border: 2px solid rgb(var(--space-border)); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* ───────────────────────────────────────────────
+   Accueil : panneau nuit du haut de page, derrière lequel tourne la galaxie
+   reprise de Nadtech (components/landing/galaxie.tsx). Toujours sombre,
+   quel que soit le thème : la galaxie ne se voit pas sur fond clair.
+   ─────────────────────────────────────────────── */
+.hero-galaxie { background: radial-gradient(120% 90% at 70% 45%, #17402f 0%, #0d2219 55%, #08150f 100%); }
+.hero-galaxie-voile { background: linear-gradient(90deg, rgb(8 21 15 / 0.82) 0%, rgb(8 21 15 / 0.5) 38%, transparent 68%); }
+[dir="rtl"] .hero-galaxie-voile { background: linear-gradient(270deg, rgb(8 21 15 / 0.82) 0%, rgb(8 21 15 / 0.5) 38%, transparent 68%); }
+@media (max-width: 1023px) { .hero-galaxie-voile, [dir="rtl"] .hero-galaxie-voile { background: rgb(8 21 15 / 0.55); } }
+
+/* ───────────────────────────────────────────────
    Affiches qui défilent sur la page de connexion
    (components/connexion/affiches.tsx, dossier public/connexion/affiches/).
    ─────────────────────────────────────────────── */
