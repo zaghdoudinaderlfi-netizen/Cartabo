@@ -68,7 +68,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -167,6 +167,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         { href: "/eleve/cours", cle: "cours", icone: Library, module: "cours", avance: true },
         { href: "/eleve/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
         { href: "/eleve/fiches", cle: "fiches", icone: FilePenLine, module: "messages", avance: true },
+        { href: "/eleve/casier", cle: "casier", icone: Inbox, module: "absences", avance: true },
         { href: "/eleve/ressources", cle: "ressources", icone: Link2, module: "liens", avance: true },
       ],
     },

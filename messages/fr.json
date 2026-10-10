@@ -185,7 +185,8 @@
     "ressources": "Ressources",
     "cours": "Cours",
     "quiz": "Quiz",
-    "fiches": "Documents"
+    "fiches": "Documents",
+    "casier": "Casier"
   },
   "notifications": {
     "titre": "Notifications",
@@ -1804,6 +1805,10 @@
         "fiches": {
           "titre": "Documents interactifs",
           "texte": "Un PDF ou un Word à remplir, et les comptes rendus."
+        },
+        "casier": {
+          "titre": "Casier",
+          "texte": "Les travaux que vos élèves vous déposent."
         }
       }
     }
@@ -2421,6 +2426,91 @@
       "sansContenu": "Ce document n'a pas de contenu : il ne peut pas être publié.",
       "dejaRendue": "Vous avez déjà rendu ce compte rendu.",
       "commentaireTropLong": "Ce mot est trop long.",
+      "stockage": "Le stockage des fichiers est indisponible pour le moment."
+    }
+  },
+  "casier": {
+    "titre": "Casier",
+    "intro": "Ouvrez un casier pour un travail à rendre : vos élèves y déposent leurs fichiers, vous les téléchargez et laissez un mot à chacun.",
+    "vide": "Aucun casier pour l'instant. Ouvrez le premier ci-dessous.",
+    "retourListe": "Casiers de {matiere}",
+    "casier": {
+      "ajouter": "Ouvrir un casier",
+      "champTitre": "Travail à rendre",
+      "champConsigne": "Consigne (facultative)",
+      "champPourLe": "À rendre pour le (facultatif)",
+      "pourLeAide": "Passé ce jour, un dépôt reste possible tant que le casier est ouvert ; il est signalé « en retard ».",
+      "classes": "Classes concernées",
+      "classesAide": "Sans rien cocher, le casier est ouvert à toutes vos classes de la matière.",
+      "ouvertBadge": "Ouvert",
+      "fermeBadge": "Fermé",
+      "pour": "Pour : {classes}",
+      "pourLe": "à rendre pour le {date}",
+      "compte": "{n, plural, =0 {aucun dépôt} one {# dépôt} other {# dépôts}}",
+      "voir": "Voir les dépôts",
+      "fermer": "Fermer le casier",
+      "rouvrir": "Rouvrir le casier",
+      "reglages": "Modifier, fermer ou supprimer",
+      "enregistrer": "Enregistrer",
+      "supprimer": "Supprimer le casier",
+      "supprimerConfirmer": "Supprimer le casier « {titre} » et tous les fichiers déposés par les élèves ?",
+      "modifie": "Casier modifié.",
+      "ouvertOk": "Casier ouvert.",
+      "fermeOk": "Casier fermé : plus aucun dépôt.",
+      "rouvertOk": "Casier rouvert."
+    },
+    "depots": {
+      "aucuneClasse": "Ce casier n'est ouvert à aucune de vos classes actuelles.",
+      "aucunEleve": "Aucun élève dans cette classe.",
+      "participation": "Dépôts : {n} sur {total}",
+      "depose": "Déposé",
+      "rien": "Rien déposé",
+      "enRetard": "En retard",
+      "champCommentaire": "Un mot pour l'élève",
+      "enregistrer": "Enregistrer",
+      "commentaireEnregistre": "Mot enregistré."
+    },
+    "eleve": {
+      "titre": "Casier",
+      "intro": "Les travaux à rendre : déposez ici vos fichiers pour vos enseignants.",
+      "vide": "Aucun travail à déposer pour l'instant.",
+      "par": "par {nom}",
+      "pourLe": "à rendre pour le {date}",
+      "commente": "Annoté",
+      "depose": "Déposé",
+      "aFaire": "À rendre",
+      "ferme": "Fermé",
+      "retour": "Tous les casiers",
+      "motDuProf": "Le mot de votre enseignant",
+      "monDepot": "Mon dépôt",
+      "enRetard": "Déposé en retard",
+      "rienDepose": "Vous n'avez encore rien déposé.",
+      "rienDeposeFerme": "Ce casier est fermé : vous n'y avez rien déposé.",
+      "demo": "Démonstration : le dépôt de fichiers est désactivé.",
+      "aide": "PDF, Word, PowerPoint, Excel ou image ; {n} fichiers au plus. Vous pouvez retirer ou remplacer un fichier tant que le casier est ouvert.",
+      "champMessage": "Un message pour votre enseignant (facultatif)",
+      "enregistrerMessage": "Enregistrer le message",
+      "retire": "Fichier retiré.",
+      "messageEnregistre": "Message enregistré.",
+      "deposeOk": "Fichier déposé."
+    },
+    "erreurs": {
+      "acces": "Vous n'avez pas le droit de faire cela.",
+      "formulaire": "Formulaire incomplet.",
+      "formule": "Le casier fait partie de la formule « gestion + outils avancés ».",
+      "introuvable": "Ce casier est introuvable.",
+      "titreObligatoire": "Donnez un titre.",
+      "titreTropLong": "Ce titre est trop long.",
+      "consigneTropLongue": "Cette consigne est trop longue.",
+      "dateInvalide": "Cette date n'est pas valide.",
+      "classeInconnue": "Une des classes cochées n'est pas une de vos classes pour cette matière.",
+      "trop": "Vous avez atteint le nombre maximal de casiers pour cette matière.",
+      "ferme": "Ce casier est fermé.",
+      "messageTropLong": "Ce texte est trop long.",
+      "fichierNom": "Le nom de ce fichier n'est pas utilisable.",
+      "fichierFormat": "Ce format n'est pas accepté : PDF, Word, PowerPoint, Excel ou image.",
+      "fichierTaille": "Ce fichier est vide ou trop volumineux.",
+      "fichierTrop": "Vous avez déjà déposé le nombre maximal de fichiers : retirez-en un.",
       "stockage": "Le stockage des fichiers est indisponible pour le moment."
     }
   }

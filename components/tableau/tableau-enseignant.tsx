@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BookOpenCheck, CalendarClock, Check, ChevronRight, CircleHelp, Dices, FilePenLine, GraduationCap, Hand, Library, Link2, ListTodo, NotebookPen, Video, Wrench } from "lucide-react";
+import { BookOpenCheck, CalendarClock, Check, ChevronRight, CircleHelp, Dices, FilePenLine, Inbox, GraduationCap, Hand, Library, Link2, ListTodo, NotebookPen, Video, Wrench } from "lucide-react";
 import type { Acces } from "@/lib/acces";
 import { etablissementDe } from "@/lib/acces";
 import { formaterDate, isoler, nomLocalise } from "@/i18n/config";
@@ -31,6 +31,7 @@ const OUTILS = [
   { cle: "cours", chemin: "/cours", icone: Library, module: "cours" },
   { cle: "quiz", chemin: "/quiz", icone: CircleHelp, module: "quiz" },
   { cle: "fiches", chemin: "/fiches", icone: FilePenLine, module: "messages" },
+  { cle: "casier", chemin: "/casier", icone: Inbox, module: "absences" },
   { cle: "visio", chemin: "#visio", icone: Video, module: "cahier" },
   { cle: "direct", chemin: "/direct", icone: Hand, module: "messages" },
   { cle: "ressources", chemin: "/ressources", icone: Link2, module: "liens" },

@@ -153,6 +153,9 @@ model Etablissement {
   lecons          Lecon[]
   fichiersLecons  FichierLecon[]
   fichiersSeances FichierSeance[]
+  casiers         Casier[]
+  depotsCasier    DepotCasier[]
+  fichiersDepots  FichierDepot[]
   quiz            Quiz[]
   tentativesQuiz  TentativeQuiz[]
   fiches          Fiche[]
@@ -274,6 +277,7 @@ model Classe {
   chapitres     ChapitreClasse[]
   quiz          QuizClasse[]
   fiches        FicheClasse[]
+  casiers       CasierClasse[]
 
   createdAt DateTime @default(now())
 
@@ -300,6 +304,7 @@ model Matiere {
   chapitres     Chapitre[]
   quiz          Quiz[]
   fiches        Fiche[]
+  casiers       Casier[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -633,6 +638,8 @@ model User {
   tentativesQuiz    TentativeQuiz[]
   fiches            Fiche[]
   reponsesFiches    ReponseFiche[]
+  casiers           Casier[]
+  depotsCasier      DepotCasier[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1147,4 +1154,95 @@ model ReponseFiche {
   @@id([ficheId, eleveId])
   @@index([etablissementId])
   @@index([eleveId])
+}
+
+// ───────────────────────────────────────────────
+//  CASIER : TRAVAUX DÉPOSÉS PAR LES ÉLÈVES
+// ───────────────────────────────────────────────
+
+// Casier ouvert par un enseignant pour un travail à rendre : les élèves des
+// classes concernées y déposent leurs fichiers, tant qu'il est ouvert.
+model Casier {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  enseignant   User    @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  enseignantId String
+  matiere      Matiere @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId    String
+
+  titre    String
+  consigne String    @default("")
+  // Date limite annoncée. Un dépôt plus tardif reste possible tant que le
+  // casier est ouvert ; il est signalé « en retard ».
+  pourLe   DateTime? @db.Date
+  ouvert   Boolean   @default(true)
+
+  classes CasierClasse[]
+  depots  DepotCasier[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([etablissementId])
+  @@index([enseignantId, matiereId])
+}
+
+// Classes auxquelles un casier est ouvert.
+model CasierClasse {
+  casier   Casier @relation(fields: [casierId], references: [id], onDelete: Cascade)
+  casierId String
+  classe   Classe @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId String
+
+  @@id([casierId, classeId])
+  @@index([classeId])
+}
+
+// Le dépôt d'un élève dans un casier : ses fichiers, un message, et le mot de
+// l'enseignant en retour.
+model DepotCasier {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  casier   Casier @relation(fields: [casierId], references: [id], onDelete: Cascade)
+  casierId String
+  eleve    User   @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId  String
+
+  message     String    @default("")
+  commentaire String    @default("")
+  // Dernier fichier déposé.
+  deposeLe    DateTime?
+
+  fichiers FichierDepot[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([casierId, eleveId])
+  @@index([etablissementId])
+  @@index([eleveId])
+}
+
+// Fichier déposé par un élève, rangé dans le stockage privé.
+model FichierDepot {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  depot   DepotCasier @relation(fields: [depotId], references: [id], onDelete: Cascade)
+  depotId String
+
+  nom    String
+  chemin String @unique
+  type   String
+  taille Int
+
+  createdAt DateTime @default(now())
+
+  @@index([etablissementId])
+  @@index([depotId])
 }

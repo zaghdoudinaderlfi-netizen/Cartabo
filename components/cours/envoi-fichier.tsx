@@ -8,13 +8,14 @@ import { EXTENSIONS_ACCEPTEES, TAILLE_MAX_FICHIER } from "@/lib/cours-regles";
 import { useToast } from "@/components/ui/toast";
 import { enregistrerFichierAction, preparerEnvoiFichierAction } from "@/app/(espace)/enseignant/cours-actions";
 import { enregistrerPieceJointeAction, preparerPieceJointeAction } from "@/app/(espace)/cahier-actions";
+import { enregistrerDepotAction, preparerDepotAction } from "@/app/(espace)/casier-actions";
 
 /**
  * Envoi d'un fichier pour une leçon : le serveur vérifie le fichier annoncé et
  * rend une adresse signée ; le fichier part directement vers le stockage, sans
  * passer par l'application ; le serveur le relit puis l'enregistre.
  */
-export function EnvoiFichier({ leconId, seanceId, max = TAILLE_MAX_FICHIER }: { /** Leçon à laquelle joindre le fichier… */ leconId?: string; /** … ou séance du cahier de textes. */ seanceId?: string; max?: number }) {
+export function EnvoiFichier({ leconId, seanceId, casierId, max = TAILLE_MAX_FICHIER }: { /** Leçon à laquelle joindre le fichier… */ leconId?: string; /** … ou séance du cahier de textes. */ seanceId?: string; /** … ou casier où l'élève dépose son travail. */ casierId?: string; max?: number }) {
   const t = useTranslations("cours.fichiers");
   const { addToast } = useToast();
   const router = useRouter();
@@ -25,8 +26,8 @@ export function EnvoiFichier({ leconId, seanceId, max = TAILLE_MAX_FICHIER }: { 
     if (fichier.size > max) return addToast({ type: "error", message: t("tropGros") });
     setEnvoi(true);
     try {
-      const cible = seanceId ?? leconId ?? "";
-      const [preparer, enregistrer] = seanceId ? [preparerPieceJointeAction, enregistrerPieceJointeAction] : [preparerEnvoiFichierAction, enregistrerFichierAction];
+      const cible = casierId ?? seanceId ?? leconId ?? "";
+      const [preparer, enregistrer] = casierId ? [preparerDepotAction, enregistrerDepotAction] : seanceId ? [preparerPieceJointeAction, enregistrerPieceJointeAction] : [preparerEnvoiFichierAction, enregistrerFichierAction];
       const prepare = await preparer(cible, fichier.name, fichier.size);
       if (!prepare.ok) return addToast({ type: "error", message: prepare.message });
       const depot = await fetch(prepare.adresse, { method: "PUT", headers: { "content-type": prepare.type, "x-upsert": "false" }, body: fichier }).catch(() => null);

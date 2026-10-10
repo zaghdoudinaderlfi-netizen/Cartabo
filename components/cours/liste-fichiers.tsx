@@ -8,6 +8,8 @@ export type FichierDeLecon = { id: string; nom: string; type: string; taille: nu
 export const adresseFichier = (id: string) => `/api/cours/fichiers/${id}`;
 /** Adresse de téléchargement d'une pièce jointe du cahier de textes. */
 export const adressePieceJointe = (id: string) => `/api/cahier/fichiers/${id}`;
+/** Adresse de téléchargement d'un fichier déposé dans un casier. */
+export const adresseFichierDepose = (id: string) => `/api/casier/fichiers/${id}`;
 
 /** Fichiers d'une leçon, à télécharger. `action` ajoute un bouton par fichier (supprimer, côté enseignant). */
 export async function ListeFichiers({ fichiers, action, adresse = adresseFichier }: { fichiers: FichierDeLecon[]; action?: (fichier: FichierDeLecon) => React.ReactNode; /** Adresse de téléchargement d'un fichier (par défaut : fichiers de leçon). */ adresse?: (id: string) => string }) {
