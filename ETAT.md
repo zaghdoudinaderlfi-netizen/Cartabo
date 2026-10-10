@@ -1,4 +1,4 @@
-# ÉTAT DES LIEUX — Cartabo (10 octobre 2026, fin de séance)
+# ÉTAT DES LIEUX — Cartabo (10 octobre 2026, matin)
 
 > L'espace du super-admin s'appelle maintenant `/plateforme` : les sections anciennes qui citent `/admin` décrivent le même espace.
 
@@ -455,7 +455,7 @@ Il n'y a pas d'inscription libre : les établissements sont ouverts par Nader, l
 
 *Outils d'enseignement par matière — plan validé par Nader le 9 octobre 2026 (nuit) : le tableau de bord du professeur par matière d'abord, puis le retour de TOUS les outils de Nadtech, réécrits pour Cartabo et réservés à la formule « gestion + outils avancés ».*
 
-Ordre convenu : 1. tableau de bord par matière (**fait**, ci-dessous) ; 2. logiciels et liens par matière (**fait**, ci-dessous) ; 3. outils de classe (tirage au sort et groupes : **faits**, ci-dessous ; mains levées et présence en ligne : pas commencés) ; 4. quiz et flashcards ; 5. cours par matière et par chapitre (cours simples, puis pages interactives ; c'est aussi ce qui apportera les pièces jointes du cahier de textes) ; 6. casier, comptes rendus, suivi de l'oral. Laissés de côté sauf demande : tuteur IA (il faut une clé d'IA et des quotas), statistiques d'investissement, vitrine « Découvrir », espace « prof particulier ». **La fin de l'étape 3 et les étapes 4 à 6 ne sont pas commencées** ; le code d'origine est toujours dans `_reserve/espace-cours/`, il ne se recolle pas tel quel (une seule école, matières et niveaux figés).
+Ordre convenu : 1. tableau de bord par matière (**fait**, ci-dessous) ; 2. logiciels et liens par matière (**fait**, ci-dessous) ; 3. outils de classe (**faits**, ci-dessous : tirage au sort et groupes, puis cours en direct avec présence et mains levées) ; 4. quiz et flashcards ; 5. cours par matière et par chapitre (cours simples, puis pages interactives ; c'est aussi ce qui apportera les pièces jointes du cahier de textes) ; 6. casier, comptes rendus, suivi de l'oral. Laissés de côté sauf demande : tuteur IA (il faut une clé d'IA et des quotas), statistiques d'investissement, vitrine « Découvrir », espace « prof particulier ». **Les étapes 4 à 6 ne sont pas commencées** ; le code d'origine est toujours dans `_reserve/espace-cours/`, il ne se recolle pas tel quel (une seule école, matières et niveaux figés).
 
 *Étape 1, tableau de bord du professeur par matière (9 octobre 2026, nuit).*
 - `/enseignant` : avec une seule matière, l'écran reste celui d'avant. Avec plusieurs, une section par matière (nom, lien « Espace de la matière ») : ses classes du jour et leurs boutons, un bloc « À faire » (cahiers à compléter, notes à saisir, travail donné), ses outils ; puis le travail donné et le pense-bête, une seule fois. Au-delà de trois matières, des onglets en montrent une à la fois (`?matiere=…`).
@@ -486,6 +486,18 @@ Ordre convenu : 1. tableau de bord par matière (**fait**, ci-dessous) ; 2. logi
 - **Vérifié** : `npm run typecheck`, `npm run lint`, `npm run i18n:verifier` ; tests relancés pour les fichiers concernés seulement (règles du tirage, accès du tableau de bord, des ressources, gardes : tous réussis), pas la suite entière. Dans un navigateur, en local, 15 vérifications : quatre tirages sans doublon ni absent, « tout le monde est passé », groupes, changement de classe, aucune requête d'écriture, quatre rôles renvoyés chez eux, enseignant d'une autre école en 404, arabe sur téléphone.
 - **Non fait** : pas de roue animée comme dans Nadtech (un nom affiché) ; les groupes ne sont pas enregistrés ni liés à un travail.
 
+*Étape 3, seconde partie : cours en direct, présence en ligne et mains levées (10 octobre 2026, matin).*
+- **Question tranchée en commençant (choix de Claude, à confirmer par Nader)** : un cours à distance commence quand l'enseignant clique « Démarrer le cours » et finit quand il clique « Terminer le cours ». S'il oublie, le cours se ferme tout seul au bout de 3 heures (`DUREE_MAX_COURS_MS`, `lib/direct-regles.ts`). Il faut d'abord une salle de visioconférence pour la classe.
+- **Enseignant** : `/enseignant/matieres/[matiereId]/direct` (tuile « Cours en direct »). Pour chacune de ses classes de la matière : démarrer le cours, puis un écran de suivi qui se met à jour tout seul toutes les 5 secondes — qui a rejoint le cours (« En ligne », « A rejoint », « Pas encore là », et « n sur total »), les mains levées dans l'ordre où elles l'ont été, « Baisser » une main ou « Tout baisser », « Ouvrir la salle », « Terminer le cours ».
+- **Élève** : pendant un cours, sa salle est marquée « En direct » sur son tableau de bord et le bouton devient « Participer », vers `/eleve/direct` : rejoindre la salle, lever ou baisser la main. Tant que cette page est ouverte, elle donne signe de vie toutes les 30 secondes. Une main baissée par l'enseignant se baisse chez l'élève. **Parent** : il voit « En direct » sur la salle de son enfant, rien de plus.
+- **Ce que « présent » veut dire** : l'élève a ouvert la page du cours dans Cartabo pendant le cours. Cartabo ne sait pas s'il est réellement dans la salle de visioconférence (service extérieur). Sur un téléphone, la page s'endort quand l'élève passe dans l'application de visio : il reste noté « a rejoint » (plus « en ligne » après 2 min 30), et sa main reste levée.
+- **Règles** : formule avancée obligatoire pour lire comme pour écrire ; un enseignant n'ouvre, ne suit et ne termine que ses propres cours ; seuls les élèves actifs de la classe rejoignent le cours ; le cours d'un enseignant suspendu n'est plus proposé ; un seul cours en direct à la fois par classe et matière ; les présences d'un cours terminé sont conservées (aucun écran ne les relit encore).
+- **Base** : migration `20261010050000_cours_en_direct` (tables `CoursEnDirect` et `PresenceCours`, RLS activée), **appliquée à la base CARTABO** (additive, sans effet sur la version en ligne). 31 tables protégées.
+- **Code** : `lib/direct.ts`, `lib/direct-regles.ts`, `app/(espace)/enseignant/direct-actions.ts`, `app/api/direct/[coursId]/route.ts` (suivi, enseignant), `app/api/direct/[coursId]/presence/route.ts` (signe de vie, élève), `components/direct/`. `liensDeLaClasse` (`lib/tableau-de-bord.ts`) dit maintenant si une salle est en direct. 1442 clés.
+- **Vérifié** : `npm run typecheck`, `npm run lint`, `npm run i18n:verifier`, `npm run base:verifier`, compilation locale (`BUILD_SANS_TYPES=1`), `npm test` en entier : **222 tests** (la suite complète, relancée d'abord à la reprise : 208 réussis ; puis 5 sur les règles et 9 sur la base, `tests/direct-acces.test.ts`, deux établissements jetables). Dans un navigateur, en local, 48 vérifications avec une école d'essai en formule avancée, supprimée ensuite : démarrage, élève qui rejoint en arabe sur téléphone, compteur et mains mis à jour sans recharger, ordre des mains, main baissée par l'enseignant, « Tout baisser », fin du cours vue par l'élève ; requêtes forcées refusées (élève d'une autre classe 404, collègue 404, élève sur le suivi 403, enseignant sur la présence 403, visiteur 401) ; hors formule (404, plus de tuile) ; démonstration (bouton gelé, présence refusée en 403) ; pas de défilement horizontal, aucune erreur de console. Capture : `docs/design/apres/enseignant-cours-en-direct.webp`.
+- **Non vérifié** : pas déployé, donc rien n'a été essayé en ligne ; aucun vrai téléphone (la page qui s'endort en arrière-plan n'a pas été observée, seulement prévue par la règle) ; la fermeture automatique après 3 heures n'est vérifiée que par les tests, avec une heure simulée ; aucune classe entière (30 élèves en même temps) n'a été simulée ; l'arabe n'a été relu par personne dont c'est la langue.
+- **Non fait** : dans la démonstration on ne peut pas démarrer un cours (lecture seule), donc l'écran de suivi n'y est pas visible ; pas de notification aux élèves quand un cours commence ; pas d'historique des présences à l'écran, et elles ne créent pas d'absence ; pas d'entrée « Cours en direct » dans le menu de l'élève (il y arrive par son tableau de bord) ; l'élève doit recharger son tableau de bord pour voir « En direct » apparaître.
+
 **Compilation locale** : `npx next build` est de nouveau tué pendant sa vérification des types (mémoire du Codespace, VS Code en occupe environ 3 Go). `BUILD_SANS_TYPES=1 npx next build --no-lint` la saute (réglage de `next.config.ts`, inactif sur Vercel) ; les types et le lint se vérifient à part (`npm run typecheck`, `npm run lint`).
 
 Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (listes, formulaires, bulletin, fiches, emails), fluidité, mesures de vitesse.
@@ -511,7 +523,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
-**Aucune étape n'est à moitié faite dans le code.** **Tout est poussé sur GitHub et déployé** (dernier commit de code : `f149872`, déployé le 10 octobre 2026 vers 0 h 30, heure de Tunis ; un `git push` ne redéploie rien, il faut `vercel deploy --prod`).
+**Aucune étape n'est à moitié faite dans le code.** Dernier commit déployé : `f149872` (10 octobre 2026 vers 0 h 30, heure de Tunis). **Le cours en direct (séance du 10 octobre au matin) est dans un commit local : ni poussé sur GitHub, ni déployé** — en attente de l'accord de Nader. Sa migration est déjà appliquée à la base. Un `git push` ne redéploie rien, il faut `vercel deploy --prod`.
 
 **POINT DE REPRISE — séance du 9 au 10 octobre 2026, arrêtée par Nader (« à demain »)**
 
@@ -525,13 +537,14 @@ Fait pendant cette séance, dans l'ordre (dix commits, de `ac4c5df` à `f149872`
 7. plan « outils par matière » validé, puis ses étapes 1 (tableau de bord par matière), 2 (logiciels et liens) et 3, première partie (tirage au sort et groupes).
 
 À reprendre, dans l'ordre du plan validé (`/home/codespace/.claude/plans/luminous-percolating-hippo.md`, résumé plus haut dans « Outils d'enseignement par matière ») :
-1. **Mains levées et présence en ligne** pendant un cours à distance (fin de l'étape 3). Question à trancher en commençant : comment un cours à distance « commence » et « finit » (bouton de l'enseignant, ou simple présence sur la page).
-2. **Quiz et flashcards** (étape 4).
+1. ~~Mains levées et présence en ligne~~ : **fait le 10 octobre 2026 au matin** (voir « Étape 3, seconde partie »). Reste à pousser, à déployer et à rejouer le parcours en ligne.
+2. **Quiz et flashcards** (étape 4) : **la suite**.
 3. **Cours par matière et par chapitre**, avec fichiers (étape 5) ; apporte aussi les pièces jointes du cahier de textes. Les fichiers ne s'essaient qu'en ligne.
 4. **Casier, comptes rendus, suivi de l'oral** (étape 6).
 
 À vérifier en premier à la reprise :
-- relancer `npm test` en entier : la suite complète n'a pas été relancée après la correction de `tests/plateforme-acces.test.ts` ni après le tirage au sort (dernier résultat complet : 202 réussis, 1 échec, celui qui a été corrigé) ;
+- ~~relancer `npm test` en entier~~ : fait le 10 octobre 2026 au matin, 208 réussis avant le cours en direct, 222 après ;
+- le navigateur de test : `playwright-core` attend maintenant Chromium 1248, qui n'est pas installé ; les essais passent avec celui qui l'est (`CHROMIUM=~/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`) ;
 - ce que Nader pense des écrans, qu'il n'a vus que par ce compte rendu : captures dans `docs/design/apres/`, ou `/demo` sur le site.
 
 Toujours en attente de Nader : domaine vérifié chez Resend (`EMAIL_EXPEDITEUR`), relecture de l'arabe, vrais bulletins tunisiens, juriste pour les pages légales, tarifs, « détails » à corriger sur le site.
@@ -594,6 +607,6 @@ Toujours en attente de Nader : domaine vérifié chez Resend (`EMAIL_EXPEDITEUR`
 | 8 | Notes et bulletins | ✅ Fait, règles réglables par l'établissement (moyenne annuelle et appréciations à faire) |
 | 9 | Vente, création d'établissement, accès | ✅ Fait, déployé et essayé en ligne (section 4 nonies) |
 | 10 | Identité visuelle | ⚠️ Étapes 1 à 3 faites et déployées ; restent les pages rôle par rôle, la fluidité, la vitesse |
-| 11 | Outils d'enseignement par matière (formule avancée) | ⚠️ Tableau de bord par matière, classe à distance, logiciels et liens, tirage au sort : faits et déployés ; mains levées, quiz, cours, casier : pas commencés |
+| 11 | Outils d'enseignement par matière (formule avancée) | ⚠️ Tableau de bord par matière, classe à distance, logiciels et liens, tirage au sort : faits et déployés ; cours en direct (présence, mains levées) : fait, pas encore déployé ; quiz, cours, casier : pas commencés |
 
 **À savoir pour les déploiements :** le build échoue parfois sur `An error occurred in next/font` (téléchargement des polices Google) ; c'est passager, il suffit de relancer. Un déploiement raté laisse en ligne la version précédente.

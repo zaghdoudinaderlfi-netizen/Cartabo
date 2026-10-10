@@ -1685,7 +1685,9 @@
         "lienInvalide": "L'adresse doit être complète et commencer par https://",
         "lienTropLong": "Cette adresse est trop longue.",
         "formule": "La classe à distance fait partie de la formule « gestion + outils avancés »."
-      }
+      },
+      "enDirect": "En direct",
+      "participer": "Participer"
     },
     "eleve": {
       "travail": {
@@ -1774,6 +1776,10 @@
         "tirage": {
           "titre": "Tirage au sort et groupes",
           "texte": "Qui passe à l'oral, et des groupes au hasard."
+        },
+        "direct": {
+          "titre": "Cours en direct",
+          "texte": "Qui est là, et qui lève la main."
         }
       }
     }
@@ -1843,6 +1849,58 @@
       "reformer": "Refaire au hasard",
       "groupe": "Groupe {n}",
       "attente": "Choisissez une taille, puis formez les groupes."
+    }
+  },
+  "direct": {
+    "titre": "Cours en direct",
+    "intro": "Ouvrez le cours quand vous commencez : les élèves de la classe le voient « en direct » sur leur tableau de bord, et vous voyez ici qui l'a rejoint et qui lève la main. Terminez-le à la fin de l'heure.",
+    "sansSalle": "Cette classe n'a pas encore de salle de visioconférence.",
+    "reglerSalle": "Donner l'adresse de la salle",
+    "demarrer": "Démarrer le cours",
+    "demarre": "Le cours est ouvert.",
+    "terminer": "Terminer le cours",
+    "termine": "Le cours est terminé.",
+    "confirmerFin": "Terminer ce cours en direct ?",
+    "enDirect": "En direct",
+    "depuis": "depuis <h>{heure}</h>",
+    "ouvrirSalle": "Ouvrir la salle",
+    "duree": "Un cours qui n'a pas été terminé se ferme tout seul au bout de {heures} heures.",
+    "mains": {
+      "titre": "Mains levées",
+      "aucune": "Aucune main levée.",
+      "baisser": "Baisser",
+      "toutBaisser": "Tout baisser",
+      "baisserDe": "Baisser la main de {nom}"
+    },
+    "presences": {
+      "titre": "Présences",
+      "compte": "{n} sur {total} ont rejoint le cours",
+      "enLigne": "En ligne",
+      "rejoint": "A rejoint",
+      "absent": "Pas encore là",
+      "aucunEleve": "Cette classe n'a pas encore d'élèves.",
+      "aide": "« En ligne » : la page du cours est ouverte chez l'élève. Sur un téléphone, elle s'endort quand il passe dans la salle : il reste alors noté « a rejoint »."
+    },
+    "eleve": {
+      "titre": "Cours en direct",
+      "intro": "Gardez cette page ouverte pendant le cours : votre enseignant voit que vous êtes là, et vous pouvez lever la main.",
+      "aucun": "Aucun cours en direct pour le moment.",
+      "actualiser": "Actualiser",
+      "avec": "avec {nom}",
+      "rejoindre": "Rejoindre la salle",
+      "lever": "Lever la main",
+      "baisser": "Baisser la main",
+      "mainLevee": "Votre main est levée.",
+      "termine": "Ce cours est terminé.",
+      "echec": "Cela n'a pas fonctionné. Vérifiez votre connexion.",
+      "externe": "La salle s'ouvre sur un service extérieur à Cartabo."
+    },
+    "erreurs": {
+      "acces": "Vous n'avez pas le droit de faire cela.",
+      "formulaire": "Formulaire incomplet.",
+      "formule": "Le cours en direct fait partie de la formule « gestion + outils avancés ».",
+      "introuvable": "Ce cours est introuvable.",
+      "sansSalle": "Donnez d'abord l'adresse de la salle de cette classe."
     }
   }
 }

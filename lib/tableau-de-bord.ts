@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "./prisma";
 import { aujourdHui } from "./absences-regles";
 import { cleDuCours, coursSansCahier, type ErreurVisio } from "./tableau-de-bord-regles";
+import { filtreEnCours } from "./direct-regles";
 
 // Tableau de bord de l'enseignant et « classe à distance ».
 //
@@ -115,13 +116,21 @@ export async function reglerLienVisio(etablissementId: string, enseignantId: str
   return count === 1 ? { ok: true } : { ok: false, erreur: "introuvable" };
 }
 
+/** Salles d'une classe ; `enDirect` dit si l'enseignant y a ouvert un cours en ce moment (lib/direct.ts). */
 async function liensDeLaClasse(etablissementId: string, classeId: string) {
   if (!(await outilsAvancesOuverts(etablissementId))) return [];
-  return prisma.enseignement.findMany({
+  const salles = await prisma.enseignement.findMany({
     where: { classeId, lienVisio: { not: null }, classe: { etablissementId }, enseignant: { etablissementId, statut: "ACTIF" } },
     orderBy: { matiere: { nom: "asc" } },
-    select: { id: true, lienVisio: true, matiere: MATIERE, enseignant: { select: { nom: true, prenom: true, nomAr: true, prenomAr: true } } },
+    select: {
+      id: true,
+      lienVisio: true,
+      matiere: MATIERE,
+      enseignant: { select: { nom: true, prenom: true, nomAr: true, prenomAr: true } },
+      _count: { select: { coursEnDirect: { where: filtreEnCours(new Date()) } } },
+    },
   });
+  return salles.map(({ _count, ...salle }) => ({ ...salle, enDirect: _count.coursEnDirect > 0 }));
 }
 
 /** Salles de visioconférence de la classe de l'élève (vide s'il n'a pas de classe). */

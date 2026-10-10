@@ -148,6 +148,7 @@ model Etablissement {
   absences        Absence[]
   seances         Seance[]
   ressources      Ressource[]
+  coursEnDirect   CoursEnDirect[]
   travauxAFaire   TravailAFaire[]
   evaluations     Evaluation[]
   notes           Note[]
@@ -324,6 +325,8 @@ model Enseignement {
   // Classe à distance : adresse https de la salle de visioconférence (service
   // externe), réglée par l'enseignant. Vue par les élèves de la classe et leurs parents.
   lienVisio String?
+
+  coursEnDirect CoursEnDirect[]
 
   @@unique([classeId, matiereId, enseignantId])
   @@index([enseignantId])
@@ -609,6 +612,7 @@ model User {
   justifications    Absence[]           @relation("JustificationsSaisies")
   actionsPlateforme JournalPlateforme[]
   ressources        Ressource[]
+  presencesCours    PresenceCours[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -794,4 +798,40 @@ model RessourceClasse {
 
   @@id([ressourceId, classeId])
   @@index([classeId])
+}
+
+// Cours à distance en direct : l'enseignant l'ouvre pour un de ses cours qui a
+// une salle de visioconférence, puis le termine. Un cours resté ouvert se ferme
+// tout seul au bout de la durée maximale (lib/direct-regles.ts).
+model CoursEnDirect {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  enseignement   Enseignement @relation(fields: [enseignementId], references: [id], onDelete: Cascade)
+  enseignementId String
+
+  ouvertLe DateTime  @default(now())
+  fermeLe  DateTime?
+
+  presences PresenceCours[]
+
+  @@index([etablissementId])
+  @@index([enseignementId, fermeLe])
+}
+
+// Un élève qui a rejoint un cours en direct : quand il est arrivé, quand sa
+// page a donné signe de vie pour la dernière fois, et sa main levée.
+model PresenceCours {
+  cours   CoursEnDirect @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  coursId String
+  eleve   User          @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String
+
+  rejointLe   DateTime  @default(now())
+  vuLe        DateTime
+  mainLeveeLe DateTime?
+
+  @@id([coursId, eleveId])
+  @@index([eleveId])
 }

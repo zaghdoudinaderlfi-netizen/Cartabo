@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Video } from "lucide-react";
 import type { Acces } from "@/lib/acces";
@@ -39,10 +40,23 @@ export async function ClasseADistance({ acces }: { acces: Acces }) {
             {g.salles.map((s) => (
               <li key={s.id} className="flex items-center gap-3 py-2">
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold text-ink-primary">{nomLocalise(langue, s.matiere)}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-bold text-ink-primary">
+                    {nomLocalise(langue, s.matiere)}
+                    {s.enDirect && (
+                      <span className="badge-succes gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-current" aria-hidden />
+                        {t("enDirect")}
+                      </span>
+                    )}
+                  </p>
                   <p className="text-xs text-ink-muted">{t("avec", { nom: nomCompletLocalise(langue, s.enseignant) })}</p>
                 </div>
-                <a href={s.lienVisio!} target="_blank" rel="noopener noreferrer" className="btn-primary">{t("rejoindre")}</a>
+                {/* Pendant un cours en direct, l'élève passe par sa page du cours : il y est noté présent et peut lever la main. */}
+                {s.enDirect && acces.role === "ELEVE" ? (
+                  <Link href="/eleve/direct" className="btn-primary">{t("participer")}</Link>
+                ) : (
+                  <a href={s.lienVisio!} target="_blank" rel="noopener noreferrer" className="btn-primary">{t("rejoindre")}</a>
+                )}
               </li>
             ))}
           </ul>

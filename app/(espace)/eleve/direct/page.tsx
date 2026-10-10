@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { exigerRole, etablissementDe } from "@/lib/acces";
+import { nomLocalise } from "@/i18n/config";
+import { coursEnDirectDeLEleve } from "@/lib/direct";
+import { nomCompletLocalise } from "@/lib/utilisateurs";
+import { Participer } from "@/components/direct/participer";
+
+/** Les cours en direct de la classe de l'élève : rejoindre la salle, lever la main. */
+export default async function DirectElevePage() {
+  const acces = await exigerRole("ELEVE");
+  const [t, langue, cours] = await Promise.all([getTranslations("direct.eleve"), getLocale(), coursEnDirectDeLEleve(etablissementDe(acces), acces.id)]);
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <div className="animate-fade-in-up">
+        <h1 className="page-title">{t("titre")}</h1>
+        <p className="mt-1 text-sm text-ink-secondary">{t("intro")}</p>
+      </div>
+      {cours.length === 0 ? (
+        <section className="card animate-fade-in-up flex flex-col items-start gap-3 p-5">
+          <p className="text-sm text-ink-secondary">{t("aucun")}</p>
+          <Link href="/eleve/direct" className="btn-secondary">{t("actualiser")}</Link>
+        </section>
+      ) : (
+        cours.map((c) => (
+          <section key={c.id} className="card animate-fade-in-up flex flex-col gap-4 p-5">
+            <div>
+              <h2 className="section-title">{nomLocalise(langue, c.matiere)}</h2>
+              <p className="text-sm text-ink-secondary">{t("avec", { nom: nomCompletLocalise(langue, c.enseignant) })}</p>
+            </div>
+            <Participer coursId={c.id} lienVisio={c.lienVisio} mainInitiale={c.mainLevee} />
+          </section>
+        ))
+      )}
+      {cours.length > 0 && <p className="text-xs text-ink-muted">{t("externe")}</p>}
+    </div>
+  );
+}

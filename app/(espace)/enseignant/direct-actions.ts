@@ -1,0 +1,47 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
+import { autoriserEcriture, etablissementDe } from "@/lib/acces";
+import type { EtatAction } from "@/components/structure/formulaire-action";
+import { baisserMains, demarrerCours, terminerCours } from "@/lib/direct";
+import type { ErreurDirect } from "@/lib/direct-regles";
+
+const identifiant = (valeur: unknown) => (typeof valeur === "string" && valeur ? valeur : null);
+
+/** Ouvre un cours en direct pour un cours de l'enseignant connecté. */
+export async function demarrerCoursAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("direct");
+  const refus = (erreur: ErreurDirect): EtatAction => ({ ok: false, message: t(`erreurs.${erreur}`) });
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return refus("acces");
+  const enseignementId = identifiant(formData.get("enseignementId"));
+  if (!enseignementId) return refus("formulaire");
+
+  const resultat = await demarrerCours(etablissementDe(acces), acces.id, enseignementId);
+  if (!resultat.ok) return refus(resultat.erreur);
+  revalidatePath("/", "layout");
+  return { ok: true, message: t("demarre") };
+}
+
+/** Termine un cours en direct de l'enseignant connecté. */
+export async function terminerCoursAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("direct");
+  const refus = (erreur: ErreurDirect): EtatAction => ({ ok: false, message: t(`erreurs.${erreur}`) });
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return refus("acces");
+  const coursId = identifiant(formData.get("coursId"));
+  if (!coursId) return refus("formulaire");
+
+  const resultat = await terminerCours(etablissementDe(acces), acces.id, coursId);
+  if (!resultat.ok) return refus(resultat.erreur);
+  revalidatePath("/", "layout");
+  return { ok: true, message: t("termine") };
+}
+
+/** Baisse la main d'un élève, ou toutes les mains (eleveId nul), dans un cours de l'enseignant connecté. Appelée par l'écran de suivi. */
+export async function baisserMainsAction(coursId: string, eleveId: string | null): Promise<boolean> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces || typeof coursId !== "string" || (eleveId !== null && typeof eleveId !== "string")) return false;
+  return (await baisserMains(etablissementDe(acces), acces.id, coursId, eleveId)).ok;
+}
