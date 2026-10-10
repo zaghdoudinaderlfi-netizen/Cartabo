@@ -142,7 +142,11 @@ describe.skipIf(!baseDisponible)("messagerie : destinataires permis et discussio
   it("ouvrir une discussion la marque lue ; une réponse la rend non lue pour l'autre", async () => {
     const [discussion] = (await m.listerDiscussions(acces.eleve1)).filter((d) => d.objet === "Devoir de lundi");
     expect(await m.compterDiscussionsNonLues(id("eleve1"))).toBe(1);
+    // Le nouveau message est aussi annoncé dans la cloche, jusqu'à l'ouverture de la discussion.
+    const cloche = () => prisma.notification.count({ where: { destinataireId: id("eleve1"), lien: m.PAGE_DISCUSSION(discussion.id), lu: false } });
+    expect(await cloche()).toBe(1);
     const lue = await m.lireDiscussion(acces.eleve1, discussion.id);
+    expect(await cloche()).toBe(0);
     expect(lue?.messages.map((x) => x.texte)).toEqual(["Bonjour"]);
     expect(await m.compterDiscussionsNonLues(id("eleve1"))).toBe(0);
 

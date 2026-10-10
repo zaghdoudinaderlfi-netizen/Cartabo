@@ -2,7 +2,6 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import type { Acces } from "./acces-compte";
 import { prisma } from "./prisma";
-import { envoyerPushUtilisateurs } from "./push";
 import { formaterNomComplet } from "./utilisateurs";
 import { randomUUID } from "node:crypto";
 import { adresseDEnvoi, adressesDeLecture, retirerDuStockage, tailleDansLeStockage } from "./cours-stockage";
@@ -164,8 +163,9 @@ export async function destinatairesPossibles(acces: Acces) {
 const apercuDe = (texte: string, fichiers: { nom: string }[]) => (texte ? extrait(texte) : fichiers[0] ? `📎 ${fichiers[0].nom}` : "");
 
 async function prevenir(destinataireIds: string[], auteur: string, texte: string, discussionId: string) {
-  // Une notification sur le téléphone, sans ligne dans la cloche : la pastille « Messages » suffit.
-  await envoyerPushUtilisateurs(destinataireIds, { title: `💬 ${auteur}`, body: extrait(texte, 120), url: PAGE_DISCUSSION(discussionId) }).catch((e) =>
+  // Une ligne dans la cloche et, si l'appareil y est abonné, une notification sur le téléphone.
+  // La ligne est marquée lue dès que la discussion est ouverte (lireDiscussion).
+  await notifierUtilisateurs(destinataireIds, `💬 ${auteur} : ${extrait(texte, 120)}`, { lien: PAGE_DISCUSSION(discussionId) }).catch((e) =>
     console.error("[messagerie] notification non envoyée :", e instanceof Error ? e.message : e)
   );
 }
@@ -296,7 +296,13 @@ export async function lireDiscussion(acces: Acces, discussionId: string) {
     },
   });
   if (!place) return null;
-  if (place.nonLu) await prisma.participantDiscussion.update({ where: { discussionId_userId: { discussionId, userId: acces.id } }, data: { nonLu: false } });
+  if (place.nonLu) {
+    await prisma.$transaction([
+      prisma.participantDiscussion.update({ where: { discussionId_userId: { discussionId, userId: acces.id } }, data: { nonLu: false } }),
+      // Les notifications de cette discussion n'ont plus rien à annoncer.
+      prisma.notification.updateMany({ where: { destinataireId: acces.id, lien: PAGE_DISCUSSION(discussionId), lu: false }, data: { lu: true } }),
+    ]);
+  }
   return { ...place.discussion, participants: place.discussion.participants.map((p) => p.user) };
 }
 
