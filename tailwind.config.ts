@@ -31,6 +31,8 @@ const config: Config = {
           cours: "rgb(var(--mod-cours) / <alpha-value>)", "cours-fond": "rgb(var(--mod-cours-fond) / <alpha-value>)",
           messages: "rgb(var(--mod-messages) / <alpha-value>)", "messages-fond": "rgb(var(--mod-messages-fond) / <alpha-value>)",
           reglages: "rgb(var(--mod-reglages) / <alpha-value>)", "reglages-fond": "rgb(var(--mod-reglages-fond) / <alpha-value>)",
+          quiz: "rgb(var(--mod-quiz) / <alpha-value>)", "quiz-fond": "rgb(var(--mod-quiz-fond) / <alpha-value>)",
+          liens: "rgb(var(--mod-liens) / <alpha-value>)", "liens-fond": "rgb(var(--mod-liens-fond) / <alpha-value>)",
         },
         /* Nuances Tailwind écrites en dur dans les pages (prévues pour l'ancien
            fond sombre, trop pâles sur blanc) : ramenées aux couleurs d'état. */

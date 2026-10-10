@@ -28,11 +28,11 @@ export const adresseMatiere = (matiereId: string) => `/enseignant/matieres/${mat
  * tuile par outil livré : la liste s'allonge à mesure qu'ils reviennent.
  */
 const OUTILS = [
-  { cle: "cours", chemin: "/cours", icone: Library, module: "cahier" },
-  { cle: "quiz", chemin: "/quiz", icone: CircleHelp, module: "notes" },
-  { cle: "visio", chemin: "#visio", icone: Video, module: "cours" },
-  { cle: "direct", chemin: "/direct", icone: Hand, module: "notes" },
-  { cle: "ressources", chemin: "/ressources", icone: Link2, module: "cahier" },
+  { cle: "cours", chemin: "/cours", icone: Library, module: "cours" },
+  { cle: "quiz", chemin: "/quiz", icone: CircleHelp, module: "quiz" },
+  { cle: "visio", chemin: "#visio", icone: Video, module: "cahier" },
+  { cle: "direct", chemin: "/direct", icone: Hand, module: "messages" },
+  { cle: "ressources", chemin: "/ressources", icone: Link2, module: "liens" },
   { cle: "tirage", chemin: "/tirage", icone: Dices, module: "absences" },
 ] as const;
 

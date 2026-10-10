@@ -138,6 +138,14 @@
       "vieScolaire": "Vie scolaire",
       "parents": "Parents",
       "eleves": "Élèves"
+    },
+    "affiches": {
+      "titre": "À découvrir",
+      "position": "Affiche {n} sur {total}",
+      "pause": "Arrêter le défilement",
+      "reprendre": "Reprendre le défilement",
+      "precedente": "Affiche précédente",
+      "suivante": "Affiche suivante"
     }
   },
   "nav": {

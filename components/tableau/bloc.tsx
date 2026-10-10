@@ -8,6 +8,8 @@ export const PASTILLES = {
   cours: "bg-mod-cours-fond text-mod-cours",
   messages: "bg-mod-messages-fond text-mod-messages",
   reglages: "bg-mod-reglages-fond text-mod-reglages",
+  quiz: "bg-mod-quiz-fond text-mod-quiz",
+  liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
 /** Bloc d'un tableau de bord : une carte, son icône de module et son titre. */

@@ -36,6 +36,7 @@ import { PushNotificationPrompt } from "@/components/push-notification-prompt";
 import { InstallPromptPopup } from "@/components/install-prompt-popup";
 import { PageTransition } from "@/components/ui/page-transition";
 import { SelecteurLangue } from "@/components/ui/selecteur-langue";
+import { ThemeToggle, useThemeNuit } from "@/components/ui/theme-toggle";
 import { InstallAppButton } from "@/components/install-app-button";
 import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/ui/logo";
@@ -62,6 +63,8 @@ const PASTILLES = {
   cours: "bg-mod-cours-fond text-mod-cours",
   messages: "bg-mod-messages-fond text-mod-messages",
   reglages: "bg-mod-reglages-fond text-mod-reglages",
+  quiz: "bg-mod-quiz-fond text-mod-quiz",
+  liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
 type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
@@ -149,7 +152,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         { href: "/enseignant/notes", cle: "notes", icone: GraduationCap, module: "notes", barre: true },
         { href: "/enseignant/matieres", cle: "mesMatieres", icone: BookOpen, module: "cours" },
         { href: "/enseignant/cours", cle: "cours", icone: Library, module: "cours", avance: true },
-        { href: "/enseignant/quiz", cle: "quiz", icone: CircleHelp, module: "cours", avance: true },
+        { href: "/enseignant/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
       ],
     },
   ],
@@ -160,8 +163,8 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         accueil("ELEVE"),
         { href: "/eleve/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
         { href: "/eleve/cours", cle: "cours", icone: Library, module: "cours", avance: true },
-        { href: "/eleve/quiz", cle: "quiz", icone: CircleHelp, module: "cours", avance: true },
-        { href: "/eleve/ressources", cle: "ressources", icone: Link2, module: "cours", avance: true },
+        { href: "/eleve/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
+        { href: "/eleve/ressources", cle: "ressources", icone: Link2, module: "liens", avance: true },
       ],
     },
     {
@@ -180,8 +183,8 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         accueil("PARENT"),
         { href: "/parent/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
         { href: "/parent/cours", cle: "cours", icone: Library, module: "cours", avance: true },
-        { href: "/parent/quiz", cle: "quiz", icone: CircleHelp, module: "cours", avance: true },
-        { href: "/parent/ressources", cle: "ressources", icone: Link2, module: "cours", avance: true },
+        { href: "/parent/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
+        { href: "/parent/ressources", cle: "ressources", icone: Link2, module: "liens", avance: true },
       ],
     },
     {
@@ -235,6 +238,9 @@ export function AppShell({
   const tc = useTranslations("commun");
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [compteOuvert, setCompteOuvert] = useState(false);
+  // Jour/nuit : proposé aux élèves et aux enseignants.
+  const avecTheme = role === "ELEVE" || role === "ENSEIGNANT";
+  const [sombre, basculerTheme] = useThemeNuit(avecTheme);
 
   // Une navigation referme le volet et le menu du compte.
   useEffect(() => {
@@ -356,7 +362,10 @@ export function AppShell({
           )}
           <div className="flex items-center justify-between gap-2 px-1">
             <SelecteurLangue />
-            <InstallAppButton compact />
+            <div className="flex items-center gap-2">
+              {avecTheme && <ThemeToggle sombre={sombre} onBasculer={basculerTheme} />}
+              <InstallAppButton compact />
+            </div>
           </div>
         </div>
         <div className="glass-sep-t flex flex-col gap-2 px-4 py-3">
@@ -378,6 +387,7 @@ export function AppShell({
             </Link>
           )}
           <div className="min-w-0 flex-1">{marque}</div>
+          {avecTheme && <ThemeToggle sombre={sombre} onBasculer={basculerTheme} />}
           <Link
             href={PAGE_NOTIFICATIONS}
             className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-primary hover:bg-sauge"

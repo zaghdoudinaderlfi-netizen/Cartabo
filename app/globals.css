@@ -37,12 +37,16 @@
   --info: 46 94 140;        --info-fond: 221 232 242;      --info-texte: 46 94 140;
 
   /* Modules : icône, pastille */
-  --mod-notes: 31 77 58;      --mod-notes-fond: 220 232 224;
-  --mod-absences: 185 87 42;  --mod-absences-fond: 247 227 214;
-  --mod-cahier: 46 94 140;    --mod-cahier-fond: 221 232 242;
-  --mod-cours: 30 110 106;    --mod-cours-fond: 217 236 234;
-  --mod-messages: 122 62 101; --mod-messages-fond: 240 225 235;
-  --mod-reglages: 78 90 84;   --mod-reglages-fond: 231 234 229;
+  /* Couleurs vives et distinctes (demande de Nader, 10 octobre 2026) : chaque
+     icône se lit sur sa pastille, et la couleur reste lisible en texte sur blanc. */
+  --mod-notes: 118 72 196;    --mod-notes-fond: 236 227 251;
+  --mod-absences: 196 72 30;  --mod-absences-fond: 254 230 216;
+  --mod-cahier: 37 99 190;    --mod-cahier-fond: 220 233 253;
+  --mod-cours: 12 122 124;    --mod-cours-fond: 210 242 240;
+  --mod-messages: 199 56 118; --mod-messages-fond: 253 225 237;
+  --mod-reglages: 28 124 82;  --mod-reglages-fond: 216 243 229;
+  --mod-quiz: 158 104 6;      --mod-quiz-fond: 253 238 196;
+  --mod-liens: 190 50 60;     --mod-liens-fond: 253 226 228;
 
   /* Noms hérités */
   --space-bg: var(--craie);
@@ -356,7 +360,7 @@ table { font-variant-numeric: tabular-nums; }
 .card-hard {
   border-radius: 12px;
   border: 1px solid rgb(var(--bordure));
-  background: rgb(var(--blanc));
+  background: rgb(var(--space-surface));
 }
 .arcade-screen { overflow: hidden; }
 .card-hard-techno, .card-hard-snt, .card-hard-nsi, .card-hard-violet { border-top: 1px solid rgb(var(--bordure)); }
@@ -394,7 +398,7 @@ table { font-variant-numeric: tabular-nums; }
 }
 .glass-nav {
   border: 1px solid rgb(var(--bordure));
-  background: rgb(var(--blanc));
+  background: rgb(var(--space-surface));
 }
 .glass-drawer { box-shadow: var(--ombre-flottante); }
 .glass-sep-b { border-bottom: 1px solid rgb(var(--bordure)); }
@@ -477,3 +481,209 @@ html[lang="ar"] {
 }
 html[lang="ar"] .page-title,
 html[lang="ar"] .section-title { letter-spacing: 0; }
+
+/* ───────────────────────────────────────────────
+   Thème nuit — proposé aux élèves et aux enseignants (bascule jour/nuit de
+   components/ui/theme-toggle.tsx). La classe .dark est posée sur <html> par
+   la coquille de leurs espaces, jamais ailleurs : les pages publiques, la
+   direction et les impressions restent en thème clair.
+   ─────────────────────────────────────────────── */
+.dark {
+  color-scheme: dark;
+  --vert: 126 203 164;
+  --vert-fonce: 156 221 187;
+  --cuir: 240 148 92;
+  --craie: 17 24 21;
+  --encre: 232 238 234;
+  --ardoise: 172 186 179;
+  --sauge: 38 54 46;
+  --bordure: 50 64 57;
+  --bordure-champ: 118 133 125;
+
+  --succes: 92 190 135;     --succes-fond: 24 52 38;     --succes-texte: 146 222 176;
+  --attention: 224 168 80;  --attention-fond: 58 44 18;  --attention-texte: 242 200 126;
+  --erreur: 235 110 98;     --erreur-fond: 62 26 22;     --erreur-texte: 255 164 154;
+  --info: 120 170 225;      --info-fond: 24 42 62;       --info-texte: 164 204 247;
+
+  --mod-notes: 186 156 245;    --mod-notes-fond: 46 36 76;
+  --mod-absences: 246 152 110; --mod-absences-fond: 66 38 24;
+  --mod-cahier: 134 182 246;   --mod-cahier-fond: 26 44 72;
+  --mod-cours: 96 208 204;     --mod-cours-fond: 20 54 54;
+  --mod-messages: 244 142 186; --mod-messages-fond: 66 30 48;
+  --mod-reglages: 120 212 164; --mod-reglages-fond: 24 54 40;
+  --mod-quiz: 236 190 96;      --mod-quiz-fond: 60 46 16;
+  --mod-liens: 246 140 148;    --mod-liens-fond: 66 28 32;
+
+  --space-deep: 12 17 15;
+  --space-surface: 26 35 31;
+  --space-surface2: 33 44 39;
+  --space-borderlight: 72 88 80;
+  --ink-muted: 146 160 153;
+  --accent-fg: 12 20 16;
+  --ombre-flottante: 0 8px 24px -8px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.4);
+  --skeleton-shimmer: rgb(255 255 255 / 0.06);
+}
+.dark .badge-nouveau { color: rgb(22 32 27); }
+.dark .btn-danger:hover:not(:disabled) { color: rgb(22 32 27) !important; }
+@media print {
+  .dark { color-scheme: light; }
+}
+
+/* Bascule jour/nuit : piste ciel ou nuit étoilée, pastille soleil ou lune qui glisse. */
+.theme-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 26px;
+  border-radius: 999px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(100deg, #a9d3e8 0%, #5e9fd6 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: background 0.6s ease, box-shadow 0.6s ease;
+}
+.theme-switch.theme-switch-night {
+  background: linear-gradient(100deg, #12123f 0%, #2c2f60 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.theme-switch-stars { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; }
+.theme-switch.theme-switch-night .theme-switch-stars { opacity: 1; }
+.theme-switch-stars span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  animation: theme-switch-twinkle 2.6s ease-in-out infinite;
+}
+.theme-switch-stars span:nth-child(1) { top: 30%; left: 12%; animation-delay: 0s; }
+.theme-switch-stars span:nth-child(2) { top: 65%; left: 26%; animation-delay: 0.8s; }
+.theme-switch-stars span:nth-child(3) { top: 40%; left: 40%; animation-delay: 1.6s; }
+@keyframes theme-switch-twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+.theme-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fff6c8, #ffe98a 60%, #f7d55c 100%);
+  box-shadow: 0 0 8px 2px rgba(255, 233, 138, 0.75);
+  color: #a4670a;
+  transition: left 0.5s cubic-bezier(0.65, -0.1, 0.25, 1.15), background 0.5s ease, box-shadow 0.5s ease, color 0.5s ease;
+}
+.theme-switch.theme-switch-night .theme-switch-knob {
+  left: 25px;
+  background: radial-gradient(circle at 32% 30%, #ffffff, #eef1ff 55%, #dfe6ff 100%);
+  box-shadow: 0 0 8px 3px rgba(255, 255, 255, 0.85), 0 0 16px 5px rgba(160, 190, 255, 0.55);
+  color: #3b4a8f;
+}
+.theme-switch-knob svg { width: 12px; height: 12px; }
+
+/* ───────────────────────────────────────────────
+   Connexion : décor animé repris de Nadtech (cycliste qui traverse le
+   paysage, arbres, feuilles qui tombent) derrière une carte en verre.
+   app/connexion/scene-connexion.tsx
+   ─────────────────────────────────────────────── */
+.connexion-scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.connexion-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(var(--craie) / 0.1), rgb(var(--craie) / 0.35)); }
+.connexion-scene-plein { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Les images d'origine sont orangées : ramenées vers les verts de la charte. */
+.connexion-scene-decor { filter: hue-rotate(95deg) saturate(0.75) brightness(1.04); }
+.connexion-scene-cycliste {
+  position: absolute;
+  left: 50%;
+  bottom: 16%;
+  width: auto;
+  max-width: none;
+  height: clamp(170px, 34vh, 350px);
+  translate: -50% 0;
+  animation: connexion-cycliste 12s linear infinite;
+}
+/* Aller vers la gauche, demi-tour hors écran, retour vers la droite. */
+@keyframes connexion-cycliste {
+  0% { transform: translateX(calc(100% + 100vw)); }
+  50% { transform: translateX(calc(-100% - 100vw)); }
+  50.01% { transform: translateX(calc(-100% - 100vw)) rotateY(180deg); }
+  100% { transform: translateX(calc(100% + 100vw)) rotateY(180deg); }
+}
+.connexion-feuilles span { position: absolute; top: 0; display: block; filter: hue-rotate(20deg) saturate(1.1); animation: connexion-feuille linear infinite; }
+.connexion-feuilles span:nth-child(1) { left: 20%; animation-duration: 20s; }
+.connexion-feuilles span:nth-child(2) { left: 50%; animation-duration: 14s; }
+.connexion-feuilles span:nth-child(3) { left: 70%; animation-duration: 12s; }
+.connexion-feuilles span:nth-child(4) { left: 5%; animation-duration: 15s; }
+.connexion-feuilles span:nth-child(5) { left: 85%; animation-duration: 18s; }
+.connexion-feuilles span:nth-child(6) { left: 90%; animation-duration: 12s; }
+.connexion-feuilles span:nth-child(7) { left: 15%; animation-duration: 14s; }
+.connexion-feuilles span:nth-child(8) { left: 60%; animation-duration: 15s; }
+@keyframes connexion-feuille {
+  0% { opacity: 0; transform: translate(20px, -10vh) rotate(0deg); }
+  10% { opacity: 1; }
+  20% { transform: translate(-20px, 14vh) rotate(45deg); }
+  40% { transform: translate(-20px, 38vh) rotate(90deg); }
+  60% { transform: translate(20px, 62vh) rotate(180deg); }
+  80% { transform: translate(-20px, 86vh) rotate(45deg); }
+  100% { opacity: 1; transform: translate(20px, 110vh) rotate(225deg); }
+}
+.connexion-verre {
+  border-radius: 20px;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  background: rgb(255 255 255 / 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: 0 18px 50px -18px rgb(22 32 27 / 0.45);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .connexion-verre { background: rgb(var(--space-surface)); }
+}
+.lfi-contraste-eleve .connexion-scene { display: none; }
+.lfi-contraste-eleve .connexion-verre { background: rgb(var(--space-surface)); border: 2px solid rgb(var(--space-border)); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ───────────────────────────────────────────────
+   Affiches qui défilent sur la page de connexion
+   (components/connexion/affiches.tsx, dossier public/connexion/affiches/).
+   ─────────────────────────────────────────────── */
+.affiche { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.7s ease, visibility 0.7s; }
+.affiche-active { opacity: 1; visibility: visible; }
+.affiche-active .affiche-contenu > * { animation: affiche-monte 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.affiche-active .affiche-contenu > *:nth-child(2) { animation-delay: 0.08s; }
+.affiche-active .affiche-contenu > *:nth-child(3) { animation-delay: 0.16s; }
+.affiche-active .affiche-contenu > *:nth-child(4) { animation-delay: 0.24s; }
+@keyframes affiche-monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.affiche-active .affiche-icone { animation: affiche-flotte 6s ease-in-out infinite; }
+@keyframes affiche-flotte { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+.affiche-barre { transform-origin: left; animation: affiche-barre linear forwards; }
+[dir="rtl"] .affiche-barre { transform-origin: right; }
+@keyframes affiche-barre { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* Teintes des affiches de texte : fond plein, texte clair. */
+.affiche-vert      { background: #1f6f4f; }
+.affiche-bleu      { background: #1f5fae; }
+.affiche-violet    { background: #6a45b8; }
+.affiche-rose      { background: #b8336f; }
+.affiche-orange    { background: #b9531c; }
+.affiche-or        { background: #8a6408; }
+.affiche-turquoise { background: #0f7577; }
+.affiche-rouge     { background: #a8323a; }
+
+/* Accueil public : apparitions au défilement et éléments qui flottent. */
+.revele { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.revele-vu { opacity: 1; transform: none; }
+.flotte { animation: affiche-flotte 7s ease-in-out infinite; }
+.flotte-lent { animation: affiche-flotte 11s ease-in-out infinite reverse; }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch, .theme-switch * { animation: none !important; }
+  .theme-switch-knob { transition-duration: 0.01s; }
+  .connexion-scene-cycliste, .connexion-feuilles { display: none; }
+  .affiche, .revele { transition: none; }
+  .revele { opacity: 1; transform: none; }
+  .affiche-active .affiche-contenu > *, .affiche-active .affiche-icone, .flotte, .flotte-lent { animation: none; }
+  .affiche-barre { animation: none; transform: none; }
+}
+.lfi-confort-anim-reduites .connexion-scene-cycliste, .lfi-confort-anim-reduites .connexion-feuilles { display: none; }

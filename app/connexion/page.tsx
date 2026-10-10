@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Backpack, ChevronRight, ClipboardCheck, Compass, House, Presentation, type LucideIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { SelecteurLangue } from "@/components/ui/selecteur-langue";
 import { COOKIE_PARTAGE } from "@/lib/appareil";
 import { auth } from "@/auth";
@@ -10,6 +10,9 @@ import { accueilDuRole } from "@/lib/roles";
 import { Logo } from "@/components/ui/logo";
 import { LegalLinks } from "@/components/legal-links";
 import { LoginForm } from "./login-form";
+import { SceneConnexion } from "./scene-connexion";
+import { Affiches } from "@/components/connexion/affiches";
+import { affichesDuJour } from "@/lib/affiches";
 
 // Les espaces proposés à l'arrivée. Le choix sert à guider la personne : c'est
 // son compte, et lui seul, qui décide de l'espace où elle arrive une fois
@@ -38,10 +41,13 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
 
   const { espace: espaceDemande } = await searchParams;
   const espace = ESPACES.find((e) => e.adresse === espaceDemande);
+  const affiches = espace ? [] : affichesDuJour(await getLocale());
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-space-border bg-space-surface">
+    <div className="relative flex min-h-screen flex-col">
+      {/* Le formulaire s'affiche devant le décor animé repris de Nadtech (le cycliste). */}
+      {espace && <SceneConnexion />}
+      <header className="relative z-10 border-b border-space-border bg-space-surface">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="inline-flex">
             <Logo />
@@ -50,15 +56,15 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-4 py-8 sm:px-6 sm:py-12">
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6 sm:py-12">
         {espace ? (
           <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
-            <Link href="/connexion" className="link-muted text-sm">
+            <Link href="/connexion" className="w-fit rounded-lg bg-space-surface/80 px-3 py-1.5 text-sm font-bold text-ink-primary hover:bg-space-surface">
               <span aria-hidden className="rtl:hidden">← </span>
               <span aria-hidden className="hidden rtl:inline">→ </span>
               {t("choix.changer")}
             </Link>
-            <div className="card w-full animate-fade-in-up p-6">
+            <div className="connexion-verre w-full animate-fade-in-up p-6">
               <div className="mb-6 flex items-center gap-3">
                 <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${espace.pastille}`}>
                   <espace.icone className="h-6 w-6" strokeWidth={1.75} aria-hidden />
@@ -72,18 +78,15 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
             </div>
           </div>
         ) : (
-          <div className="grid w-full items-center gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
-            {/* Carte d'accueil : sous la liste sur téléphone, à gauche sur ordinateur. */}
-            <section className="order-2 animate-fade-in-up rounded-xl bg-sauge p-6 sm:p-10 lg:order-1">
-              <p className="eyebrow mb-3">{t("choix.bienvenue")}</p>
-              <p className="font-heading text-3xl font-extrabold text-vert sm:text-4xl" style={{ letterSpacing: "-0.02em" }}>
-                {ta("slogan")}
-              </p>
-              <p className="mt-4 max-w-md text-ink-secondary">{t("choix.texte")}</p>
-              <Link href="/demo" className="btn-secondary mt-6">
-                {tc("voirDemo")}
-              </Link>
-            </section>
+          <div className="grid w-full items-center gap-8 lg:grid-cols-[1fr_22rem] lg:gap-10">
+            <div className="order-2 flex min-w-0 animate-fade-in-up flex-col gap-4 lg:order-1">
+              {/* Affiches qui défilent : le dossier public/connexion/affiches/ (voir son LISEZ-MOI.md). */}
+              <Affiches affiches={affiches} />
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sauge px-5 py-4">
+                <p className="font-heading text-lg font-extrabold text-vert" style={{ letterSpacing: "-0.02em" }}>{ta("slogan")}</p>
+                <Link href="/demo" className="btn-secondary">{tc("voirDemo")}</Link>
+              </div>
+            </div>
 
             <section className="order-1 animate-fade-in-up lg:order-2" aria-labelledby="choix-espace">
               <h1 id="choix-espace" className="section-title">{t("choix.titre")}</h1>
@@ -109,7 +112,7 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
         )}
       </main>
 
-      <footer className="border-t border-space-border px-4 py-4">
+      <footer className="relative z-10 border-t border-space-border bg-space-surface px-4 py-4">
         <LegalLinks className="justify-center text-xs text-ink-secondary" />
       </footer>
     </div>

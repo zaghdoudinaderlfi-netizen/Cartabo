@@ -1,0 +1,56 @@
+[
+  {
+    "couleur": "vert",
+    "icone": "cartable",
+    "fr": { "surtitre": "Bienvenue", "titre": "Toute la vie de l'école, au même endroit", "texte": "Absences, notes, bulletins, cahier de textes, cours et quiz : chacun retrouve ce qui le concerne dans son espace." },
+    "ar": { "surtitre": "مرحبًا", "titre": "كل حياة المدرسة في مكان واحد", "texte": "الغيابات والأعداد وبطاقات الأعداد وكرّاس النصوص والدروس والاختبارات: يجد كل واحد ما يهمّه في فضائه." }
+  },
+  {
+    "couleur": "orange",
+    "icone": "monument",
+    "fr": { "surtitre": "Histoire", "titre": "Ibn Khaldoun, né à Tunis en 1332", "texte": "Historien et penseur, il écrit la Muqaddima, souvent citée comme l'un des premiers ouvrages de sociologie et de science de l'histoire." },
+    "ar": { "surtitre": "تاريخ", "titre": "ابن خلدون، وُلد بتونس سنة 1332", "texte": "مؤرّخ ومفكّر، ألّف «المقدّمة» التي تُعدّ من أوائل الكتب في علم الاجتماع وعلم التاريخ." }
+  },
+  {
+    "couleur": "bleu",
+    "icone": "formule",
+    "fr": { "surtitre": "La formule du jour", "titre": "a² + b² = c²", "texte": "Théorème de Pythagore : dans un triangle rectangle, le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés." },
+    "ar": { "surtitre": "قاعدة اليوم", "titre": "a² + b² = c²", "texte": "نظرية فيثاغورس: في المثلث القائم، مربّع الوتر يساوي مجموع مربّعي الضلعين الآخرين." }
+  },
+  {
+    "couleur": "rose",
+    "icone": "coeur",
+    "fr": { "surtitre": "13 août", "titre": "Journée nationale de la femme", "texte": "Le 13 août 1956, la Tunisie promulgue le Code du statut personnel. Cette date est fêtée chaque année." },
+    "ar": { "surtitre": "13 أوت", "titre": "العيد الوطني للمرأة", "texte": "في 13 أوت 1956 صدرت في تونس مجلة الأحوال الشخصية. ويُحتفل بهذا التاريخ كل سنة." }
+  },
+  {
+    "couleur": "violet",
+    "icone": "medecine",
+    "fr": { "surtitre": "Une pionnière", "titre": "Tawhida Ben Cheikh (1909-2010)", "texte": "Première femme médecin de Tunisie, diplômée de la faculté de médecine de Paris en 1936." },
+    "ar": { "surtitre": "رائدة", "titre": "توحيدة بن الشيخ (1909-2010)", "texte": "أول طبيبة تونسية، تخرّجت من كلية الطب بباريس سنة 1936." }
+  },
+  {
+    "couleur": "rouge",
+    "icone": "bouclier",
+    "fr": { "surtitre": "Non au harcèlement", "titre": "En parler, c'est déjà agir", "texte": "Témoin ou victime de moqueries, de menaces ou de mise à l'écart ? Parles-en à un adulte de l'établissement : tu ne dénonces pas, tu protèges." },
+    "ar": { "surtitre": "لا للتنمّر", "titre": "الحديث عنه بداية الحلّ", "texte": "هل شاهدتَ أو تعرّضتَ للسخرية أو التهديد أو الإقصاء؟ تحدّث إلى أحد الكهول في المؤسسة: أنت لا تشي بأحد، أنت تحمي." }
+  },
+  {
+    "couleur": "turquoise",
+    "icone": "astuce",
+    "fr": { "surtitre": "Astuce", "titre": "Un peu chaque jour", "texte": "Vingt minutes de révision par jour valent mieux que trois heures la veille du devoir. Les quiz et leurs cartes de révision sont faits pour ça." },
+    "ar": { "surtitre": "نصيحة", "titre": "قليل كل يوم", "texte": "عشرون دقيقة من المراجعة يوميًا أفضل من ثلاث ساعات ليلة الفرض. الاختبارات وبطاقات المراجعة وُضعت لهذا." }
+  },
+  {
+    "couleur": "or",
+    "icone": "plume",
+    "fr": { "surtitre": "Poésie", "titre": "« Lorsqu'un jour le peuple veut vivre, force est pour le destin de répondre. »", "texte": "Abou el Kacem Chebbi, « La volonté de vivre », 1933." },
+    "ar": { "surtitre": "شعر", "titre": "إذا الشعبُ يومًا أراد الحياة فلا بدّ أن يستجيب القدر", "texte": "أبو القاسم الشابي، «إرادة الحياة»، 1933." }
+  },
+  {
+    "couleur": "bleu",
+    "icone": "bateau",
+    "fr": { "surtitre": "Patrimoine", "titre": "Carthage, fondée selon la tradition en 814 av. J.-C.", "texte": "Son site archéologique est inscrit au patrimoine mondial de l'UNESCO depuis 1979." },
+    "ar": { "surtitre": "تراث", "titre": "قرطاج، تأسّست حسب الرواية سنة 814 ق.م", "texte": "موقعها الأثري مسجّل في قائمة التراث العالمي لليونسكو منذ 1979." }
+  }
+]

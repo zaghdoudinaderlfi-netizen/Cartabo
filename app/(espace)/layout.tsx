@@ -46,6 +46,10 @@ export default async function EspaceLayout({ children }: { children: React.React
 
   return (
     <>
+      {/* Thème nuit choisi par l'élève ou l'enseignant : posé avant l'affichage, pour éviter un éclair de thème clair. */}
+      {(acces.role === "ELEVE" || acces.role === "ENSEIGNANT") && (
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("cartabo-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
+      )}
       {acces.isDemo && <BandeauDemo />}
       <div className={`min-h-screen ${classesConfort}`}>
         <AppShell

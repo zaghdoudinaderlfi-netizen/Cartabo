@@ -4,10 +4,10 @@
   "description": "Cartabo — gestion scolaire",
   "main": "index.js",
   "scripts": {
-    "predev": "rm -rf .next",
+    "predev": "rm -rf .next && node scripts/generer-affiches.mjs",
     "postinstall": "prisma generate",
     "dev": "next dev",
-    "build": "prisma migrate deploy && next build",
+    "build": "node scripts/generer-affiches.mjs && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint .",
     "i18n:verifier": "node scripts/verifier-messages.mjs",
@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "base:verifier": "tsx scripts/verifier-base.ts",
     "seed:dev": "tsx prisma/seed-dev.ts",
-    "seed:demo": "tsx prisma/seed-demo.ts"
+    "seed:demo": "tsx prisma/seed-demo.ts",
+    "affiches": "node scripts/generer-affiches.mjs"
   },
   "keywords": [],
   "author": "",
