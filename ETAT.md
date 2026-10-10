@@ -719,6 +719,23 @@ Toujours en attente de Nader : domaine vérifié chez Resend (`EMAIL_EXPEDITEUR`
 - **Code QR qui connecte l'application** (comme Pronote) : reporté par Nader à la préparation de la version mobile.
 - **Connexion avec Google : écrite puis retirée le soir même à la demande de Nader** (« c'est moi qui contrôle »). Il n'en reste rien dans le code. Les comptes ne s'ouvrent qu'avec l'identifiant et le mot de passe remis par l'établissement.
 
+### Point de reprise — 10 octobre 2026, fin de soirée (Nader reprend le lendemain)
+
+**En ligne** (dernier commit poussé : `794a94d`, déploiement Vercel terminé) : galaxie de l'accueil ; bannière de connexion (20 affiches avec photo, trois tirées au sort, sans bouton) ; mot de passe d'un élève redonné par son enseignant ; statistiques par établissement ; messagerie avec signalement et pièces jointes ; emploi du temps et appel par créneau ; visio intégrée JaaS (inactive) ; clavier, calculatrice par matière et aménagements. Les quatre migrations de la soirée (`messagerie`, `emploi_du_temps`, `amenagements`) sont appliquées à la base. `npm test` : 370 réussis.
+
+**Ce que la séance ne peut pas faire seule** : appliquer une migration (`npx prisma migrate deploy`) ou écrire sur le site en ligne — c'est refusé à la séance, Nader lance la commande lui-même avec `!` devant. Les variables Vercel, elles, se posent depuis ce Codespace (`npx vercel env add NOM production`), et `npx vercel redeploy <déploiement>` relance un déploiement tombé sur la panne des polices.
+
+**À faire par Nader** :
+1. **JaaS** : créer une clé d'API sur https://jaas.8x8.vc (page « API Keys »), déposer le fichier de clé privée dans `_prive/` (ignoré par git), donner l'identifiant de la clé. La séance posera `JAAS_KEY_ID` et `JAAS_PRIVATE_KEY` dans Vercel (`JAAS_APP_ID` y est déjà) et redéploiera.
+2. **Formule de « École Démo Cartabo »** : la passer en « gestion + outils avancés » (`/plateforme` › Établissements › sa fiche › Abonnement), sinon ni cours, ni quiz, ni cours en direct n'y apparaissent.
+3. **Essais en ligne que la séance n'a pas pu faire** : joindre un fichier dans la messagerie depuis un compte enseignant et importer une photo de profil (stockage : la clé du `.env` local est refusée par Supabase) ; recevoir une notification sur un vrai téléphone ; ouvrir une visio une fois les clés posées.
+4. **Relectures** : l'arabe de tout ce qui a été écrit ce soir (affiches, messagerie, emploi du temps, aménagements) ; les dates et chiffres des affiches, écrits de mémoire.
+5. Le compte d'essai `eleve@cartabo-dev.invalid` a un mot de passe provisoire (réinitialisé pendant les essais de Nader) : la séance ne peut plus s'y connecter. Le compte `enseignant@cartabo-dev.invalid` n'a aucune classe : plusieurs écrans d'enseignant n'ont été vérifiés que par les tests.
+
+**Suite prévue, dans l'ordre** : (a) à la création d'un contenu, choisir « cours » ou « travail à faire » — à préciser avec Nader (de quel écran parle-t-il : le cahier de textes, les leçons, les documents interactifs ?) ; (b) générateur automatique d'emploi du temps (gros chantier : disponibilités des enseignants, salles, contraintes) ; (c) facturation dans `/plateforme` ; (d) code QR qui connecte, avec la version mobile ; (e) rendu « waouh, pro » demandé par Nader, à préciser écran par écran.
+
+**Petits restes** : une discussion d'essai « Essai messagerie … » dans « École Démo Cartabo » ; les deux captures Pronote de Nader dans `_prive/captures/` (vrais noms, jamais dans le dépôt) ; `next build` local à lancer avec `NODE_OPTIONS=--max-old-space-size=2300 BUILD_SANS_TYPES=1 npx next build --no-lint` (mémoire du Codespace) ; le compte administrateur de la plateforme n'a toujours aucun secours en cas de mot de passe oublié.
+
 ## 5. Reste à faire (phase 1)
 
 | # | Étape | Bloquée par |
