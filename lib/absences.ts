@@ -1,6 +1,7 @@
 import "server-only";
 import { Prisma, type StatutJustification, type TypeAbsence } from "@prisma/client";
 import { prisma } from "./prisma";
+import { regleDAppel } from "./edt";
 import {
   comparerMarques,
   validerDateAppel,
@@ -150,6 +151,9 @@ export async function enregistrerAppel(
 
   const erreurDate = validerDateAppel(date, enseignement.classe.anneeScolaire);
   if (erreurDate) return echec(erreurDate);
+  // Avec un emploi du temps, l'appel ne se fait que pendant le cours ; ensuite il est verrouillé.
+  const refus = await regleDAppel(etablissementId, enseignantId, { classeId, matiereId, date, heure });
+  if (refus) return echec(refus);
 
   const elevesDeLaClasse = await prisma.user.findMany({
     where: { classeId, etablissementId, role: "ELEVE", id: { in: marques.map((m) => m.eleveId) } },
@@ -186,6 +190,63 @@ export async function enregistrerAppel(
     if (estDoublon(e)) return echec("creneauPris");
     throw e;
   }
+}
+
+/**
+ * Appel fait ou corrigé par la vie scolaire (ou la direction) : pour un cours
+ * de l'établissement, à n'importe quelle date passée de l'année scolaire, sans
+ * fenêtre horaire. L'enseignant qui avait fait l'appel reste noté.
+ */
+export async function enregistrerAppelParVieScolaire(
+  etablissementId: string,
+  { classeId, matiereId, date, heure, marques }: { classeId: string; matiereId: string; date: Date; heure: number; marques: Marque[] }
+): Promise<Resultat<AppelEnregistre>> {
+  const enseignement = await prisma.enseignement.findFirst({
+    where: { classeId, matiereId, classe: { etablissementId } },
+    select: { classe: { select: { anneeScolaire: { select: { dateDebut: true, dateFin: true } } } } },
+  });
+  if (!enseignement) return echec("introuvable");
+  const erreurDate = validerDateAppel(date, enseignement.classe.anneeScolaire, undefined, Infinity);
+  if (erreurDate) return echec(erreurDate);
+
+  const elevesDeLaClasse = await prisma.user.findMany({
+    where: { classeId, etablissementId, role: "ELEVE", id: { in: marques.map((m) => m.eleveId) } },
+    select: { id: true },
+  });
+  if (elevesDeLaClasse.length !== marques.length) return echec("eleveHorsClasse");
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const existant = await tx.appel.findUnique({
+        where: { classeId_date_heure: { classeId, date, heure } },
+        select: { id: true, matiereId: true, absences: { select: { eleveId: true, type: true } } },
+      });
+      if (existant?.matiereId && existant.matiereId !== matiereId) return echec("creneauPris");
+      const appel = existant
+        ? await tx.appel.update({ where: { id: existant.id }, data: { matiereId }, select: { id: true } })
+        : await tx.appel.create({ data: { etablissementId, classeId, matiereId, date, heure }, select: { id: true } });
+
+      const { aCreer, aChanger, aRetirer } = comparerMarques(existant?.absences ?? [], marques);
+      await tx.absence.deleteMany({ where: { appelId: appel.id, eleveId: { in: aRetirer } } });
+      for (const m of aChanger) {
+        await tx.absence.updateMany({ where: { appelId: appel.id, eleveId: m.eleveId }, data: { type: m.type } });
+      }
+      await tx.absence.createMany({ data: aCreer.map((m) => ({ etablissementId, appelId: appel.id, eleveId: m.eleveId, type: m.type })) });
+      return reussi({ appelId: appel.id, nouvelles: aCreer });
+    });
+  } catch (e) {
+    if (estDoublon(e)) return echec("creneauPris");
+    throw e;
+  }
+}
+
+/** Feuille d'appel d'un cours, pour la vie scolaire : les élèves de la classe et ce qui est déjà noté. */
+export async function lireFeuillePourVieScolaire(etablissementId: string, { classeId, date, heure }: { classeId: string; date: Date; heure: number }) {
+  const [eleves, appel] = await Promise.all([
+    prisma.user.findMany({ where: { classeId, etablissementId, role: "ELEVE", statut: "ACTIF" }, orderBy: [{ nom: "asc" }, { prenom: "asc" }], select: NOM_ELEVE }),
+    prisma.appel.findFirst({ where: { etablissementId, classeId, date, heure }, select: { matiereId: true, enseignant: { select: { nom: true, prenom: true, nomAr: true, prenomAr: true } }, absences: { select: { eleveId: true, type: true } } } }),
+  ]);
+  return { eleves, appel };
 }
 
 /** Parents à prévenir pour ces élèves : parentId, langue et prénom de l'élève. */

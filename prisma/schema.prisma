@@ -158,6 +158,7 @@ model Etablissement {
   grillesOral       GrilleOral[]
   evaluationsOrales EvaluationOrale[]
   discussions       Discussion[]
+  creneauxEdt       CreneauEdt[]
   fichiersDepots    FichierDepot[]
   quiz              Quiz[]
   tentativesQuiz    TentativeQuiz[]
@@ -351,6 +352,7 @@ model Enseignement {
   lienVisio String?
 
   coursEnDirect CoursEnDirect[]
+  creneauxEdt   CreneauEdt[]
 
   @@unique([classeId, matiereId, enseignantId])
   @@index([enseignantId])
@@ -1430,4 +1432,32 @@ model SignalementMessage {
 
   @@unique([messageId, auteurId])
   @@index([traiteLe])
+}
+
+// ───────────────────────────────────────────────
+//  EMPLOI DU TEMPS
+// ───────────────────────────────────────────────
+
+// Un cours (une classe, une matière, un enseignant : l'Enseignement) à un jour
+// et une heure de la semaine. Réglé par la direction ; lu par l'élève, ses
+// parents et l'enseignant, qui fait l'appel depuis son créneau (lib/edt.ts).
+model CreneauEdt {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  enseignement   Enseignement @relation(fields: [enseignementId], references: [id], onDelete: Cascade)
+  enseignementId String
+
+  // 1 = lundi … 6 = samedi.
+  jour  Int
+  // Heure de début (8 pour 8 h) et durée en heures : les mêmes heures entières que l'appel.
+  heure Int
+  duree Int    @default(1)
+  salle String @default("")
+
+  createdAt DateTime @default(now())
+
+  @@index([etablissementId, jour])
+  @@index([enseignementId])
 }

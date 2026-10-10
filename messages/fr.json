@@ -186,7 +186,9 @@
     "oral": "Oral",
     "motsDePasse": "Mots de passe",
     "statistiques": "Statistiques",
-    "messages": "Messages"
+    "messages": "Messages",
+    "emploiDuTemps": "Emploi du temps",
+    "appels": "Appels"
   },
   "notifications": {
     "titre": "Notifications",
@@ -609,7 +611,22 @@
       "tousPresents": "Par défaut, chaque élève est noté présent.",
       "eleve": "Élève",
       "retourClasses": "Toutes mes classes",
-      "signale": "La vie scolaire a déjà signalé une absence sur ce créneau : complétez l'appel."
+      "signale": "La vie scolaire a déjà signalé une absence sur ce créneau : complétez l'appel.",
+      "blocage": {
+        "horsEmploiDuTemps": {
+          "titre": "Ce cours n'est pas dans votre emploi du temps",
+          "texte": "L'appel se fait depuis l'un de vos créneaux. Ouvrez votre emploi du temps et cliquez sur le cours d'aujourd'hui."
+        },
+        "appelPasEncore": {
+          "titre": "L'appel n'est pas encore ouvert",
+          "texte": "Il s'ouvre 5 minutes avant le début du cours."
+        },
+        "appelVerrouille": {
+          "titre": "Appel verrouillé",
+          "texte": "Le cours est terminé depuis plus de 15 minutes : l'appel ne se modifie plus. En cas d'erreur, adressez-vous à la vie scolaire, qui peut le corriger."
+        }
+      },
+      "versEdt": "Mon emploi du temps"
     },
     "suivi": {
       "intro": "Absences et retards notés par les enseignants. Justifiez une absence en indiquant son motif.",
@@ -656,7 +673,10 @@
       "heureInvalide": "Heure invalide.",
       "creneauPris": "L'appel de ce créneau a déjà été fait par un autre cours.",
       "eleveHorsClasse": "Un élève de la feuille n'appartient pas à cette classe.",
-      "motifTropLong": "Le motif est trop long (200 caractères au plus)."
+      "motifTropLong": "Le motif est trop long (200 caractères au plus).",
+      "horsEmploiDuTemps": "Ce cours n'est pas dans votre emploi du temps à cette heure.",
+      "appelPasEncore": "L'appel n'est pas encore ouvert : il s'ouvre 5 minutes avant le cours.",
+      "appelVerrouille": "Appel verrouillé : le cours est terminé. Adressez-vous à la vie scolaire pour le corriger."
     },
     "sansMatiere": "signalée par la vie scolaire",
     "signalement": {
@@ -2007,6 +2027,13 @@
       "imageAbsente": "L'image de cette page n'est pas disponible pour le moment.",
       "documentDuCours": "Document du cours :",
       "ouvrirDocument": "Ouvrir le document"
+    },
+    "visio": {
+      "rejoindre": "Rejoindre le cours en vidéo",
+      "aide": "La visio s'ouvre ici, dans la page. Votre caméra et votre micro ne s'allument qu'après ce clic, et vous les réglez avant d'entrer.",
+      "quitter": "Quitter la visio",
+      "salle": "Salle de visioconférence",
+      "erreur": "La visio n'a pas pu s'ouvrir. Vérifiez votre connexion puis réessayez."
     }
   },
   "cours": {
@@ -2722,6 +2749,76 @@
       "classer": "Classer",
       "classePar": "Classé par {nom} le {date}",
       "compteSupprime": "compte supprimé"
+    }
+  },
+  "edt": {
+    "titre": "Emploi du temps",
+    "cours": "Cours",
+    "jour": "Jour",
+    "debut": "Début",
+    "duree": "Durée",
+    "salle": "Salle (facultatif)",
+    "heures": "{n, plural, one {# heure} other {# heures}}",
+    "ajoute": "Cours placé dans l'emploi du temps.",
+    "direction": {
+      "intro": "Choisissez une classe et placez ses cours dans la semaine. L'emploi du temps s'affiche chez l'élève, ses parents et l'enseignant, qui fait l'appel depuis son créneau.",
+      "classes": "Classes",
+      "aucuneClasse": "Aucune classe pour l'année en cours.",
+      "ajouter": "Placer un cours — {classe}",
+      "aucunCours": "Aucun enseignant n'est affecté à cette classe.",
+      "affecter": "Affecter les enseignants",
+      "placer": "Placer",
+      "vide": "Aucun cours placé pour cette classe.",
+      "retirer": "Retirer le cours de {cours}"
+    },
+    "enseignant": {
+      "intro": "Vos cours de la semaine. Cliquez sur un cours d'aujourd'hui pour faire l'appel : il s'ouvre 5 minutes avant le cours et se verrouille 15 minutes après la fin.",
+      "vide": "La direction n'a pas encore placé vos cours dans l'emploi du temps."
+    },
+    "eleve": {
+      "vide": "L'emploi du temps n'est pas encore disponible."
+    },
+    "parent": {
+      "aucunEnfant": "Aucun élève n'est rattaché à votre compte.",
+      "enfants": "Vos enfants"
+    },
+    "appel": {
+      "fait": "Appel fait",
+      "aFaire": "Appel à faire",
+      "nonFait": "Appel non fait",
+      "aVenir": "À venir"
+    },
+    "alerte": {
+      "aFaire": "Appel à faire maintenant",
+      "aFaireTexte": "{classe} · {matiere} · {plage}",
+      "faire": "Faire l'appel",
+      "nonFait": "{n, plural, one {# appel non fait aujourd'hui} other {# appels non faits aujourd'hui}}",
+      "nonFaitTexte": "Ces cours sont terminés : l'appel est verrouillé. La vie scolaire le voit et peut le faire à votre place."
+    },
+    "suivi": {
+      "titre": "Suivi des appels",
+      "intro": "Chaque cours de l'emploi du temps et l'état de son appel. Ouvrez un cours pour corriger son appel, ou le faire à la place de l'enseignant.",
+      "aucunCours": "Aucun cours ce jour-là dans l'emploi du temps.",
+      "compte": {
+        "nonFait": "{n, plural, =0 {aucun non fait} one {# non fait} other {# non faits}}",
+        "aFaire": "{n} à faire",
+        "fait": "{n, plural, one {# fait} other {# faits}}"
+      },
+      "dejaFait": "Appel fait par {nom}. Vos corrections le remplacent.",
+      "pasFait": "L'appel de ce cours n'a pas été fait.",
+      "vieScolaire": "la vie scolaire"
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "introuvable": "Cours introuvable.",
+      "jourInvalide": "Jour invalide.",
+      "heureInvalide": "Heure invalide.",
+      "dureeInvalide": "Durée invalide : le cours doit finir à 19 h au plus tard.",
+      "salleTropLongue": "Le nom de la salle est trop long.",
+      "classeOccupee": "Cette classe a déjà un cours à cette heure.",
+      "enseignantOccupe": "Cet enseignant a déjà un cours à cette heure, dans une autre classe.",
+      "salleOccupee": "Cette salle est déjà prise à cette heure."
     }
   }
 }

@@ -13,7 +13,11 @@ export type ErreurAbsences =
   | "heureInvalide"
   | "creneauPris"
   | "eleveHorsClasse"
-  | "motifTropLong";
+  | "motifTropLong"
+  // Appel depuis l'emploi du temps (lib/edt.ts) : hors de ses créneaux, avant l'heure, ou verrouillé après le cours.
+  | "horsEmploiDuTemps"
+  | "appelPasEncore"
+  | "appelVerrouille";
 
 export type TypeMarque = "ABSENCE" | "RETARD";
 export type Marque = { eleveId: string; type: TypeMarque };

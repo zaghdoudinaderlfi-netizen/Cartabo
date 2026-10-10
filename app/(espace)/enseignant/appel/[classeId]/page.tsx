@@ -13,6 +13,8 @@ import {
   parserHeure,
   validerDateAppel,
 } from "@/lib/absences-regles";
+import { edtDeLEnseignant, regleDAppel } from "@/lib/edt";
+import { formaterPlage, jourDeLaSemaine } from "@/lib/edt-regles";
 import { dateIso, parserDate } from "@/lib/structure-regles";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
@@ -44,11 +46,16 @@ export default async function FeuilleAppelPage({
   if (!feuille) notFound();
   const { classe, matieres, eleves, appel } = feuille;
 
+  // Avec un emploi du temps, l'appel ne se fait que sur l'un de ses créneaux, pendant le cours.
+  const edt = await edtDeLEnseignant(etablissementId, acces.id);
+  const creneau = edt.find((c) => c.jour === jourDeLaSemaine(date) && c.heure === heure && c.enseignement.classe.id === classe.id);
+  const blocage = edt.length === 0 ? null : !creneau ? ("horsEmploiDuTemps" as const) : await regleDAppel(etablissementId, acces.id, { classeId: classe.id, matiereId: creneau.enseignement.matiere.id, date, heure });
+
   const erreurDate = validerDateAppel(date, classe.anneeScolaire, jour);
   // Créneau déjà pris par un cours que cet enseignant ne donne pas à cette classe.
   const prisParUnAutreCours = !!appel?.matiereId && !matieres.some((m) => m.id === appel.matiereId);
   // Matière imposée : celle de l'appel déjà fait, ou la seule que l'enseignant donne ici.
-  const matiereFixee = appel?.matiere ? { id: appel.matiereId!, ...appel.matiere } : matieres.length === 1 ? matieres[0] : null;
+  const matiereFixee = appel?.matiere ? { id: appel.matiereId!, ...appel.matiere } : creneau ? creneau.enseignement.matiere : matieres.length === 1 ? matieres[0] : null;
   const marque = new Map(appel?.absences.map((a) => [a.eleveId, a.type]));
 
   return (
@@ -59,12 +66,16 @@ export default async function FeuilleAppelPage({
           {t("appel.feuille")} · {isoler(classe.nom)}
         </h1>
         <p className="mt-1 text-sm text-ink-secondary">
-          {formaterDate(langue, date)} · <span dir="ltr">{formaterHeure(heure)}</span>
+          {formaterDate(langue, date)} · <span dir="ltr">{creneau ? formaterPlage(creneau) : formaterHeure(heure)}</span>
         </p>
       </div>
 
+      {/* Avec un emploi du temps, on arrive ici depuis un créneau : pas de choix libre de la date et de l'heure. */}
+      {edt.length > 0 && (
+        <Link href="/enseignant/emploi-du-temps" className="btn-secondary w-fit animate-fade-in-up">{t("appel.versEdt")}</Link>
+      )}
       {/* Choix du créneau : formulaire GET, la page se recharge sur la date et l'heure voulues. */}
-      <form method="get" className="card flex flex-wrap items-end gap-3 p-4 animate-fade-in-up">
+      <form method="get" className={`card flex-wrap items-end gap-3 p-4 animate-fade-in-up ${edt.length > 0 ? "hidden" : "flex"}`}>
         <label className="flex flex-col gap-1">
           <span className="field-label">{t("date")}</span>
           <input type="date" name="date" required defaultValue={dateIso(date)} max={dateIso(jour)} className="input" />
@@ -80,7 +91,13 @@ export default async function FeuilleAppelPage({
         <button type="submit" className="btn-secondary">{t("appel.afficher")}</button>
       </form>
 
-      {erreurDate ? (
+      {blocage ? (
+        <div role="alert" className="card animate-fade-in-up flex flex-col gap-2 p-6">
+          <p className="font-heading text-lg font-bold text-ink-primary">{t(`appel.blocage.${blocage}.titre`)}</p>
+          <p className="text-sm text-ink-secondary">{t(`appel.blocage.${blocage}.texte`)}</p>
+          {appel && <p className="text-sm text-ink-secondary">{t("appel.resume", { absents: appel.absences.filter((a) => a.type === "ABSENCE").length, retards: appel.absences.filter((a) => a.type === "RETARD").length })}</p>}
+        </div>
+      ) : erreurDate ? (
         <p role="alert" className="card animate-fade-in-up p-6 text-sm text-ink-secondary">
           {t(`erreurs.${erreurDate}`, { jours: JOURS_DE_CORRECTION })}
         </p>

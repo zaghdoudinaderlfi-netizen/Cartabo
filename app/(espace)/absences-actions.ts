@@ -5,7 +5,9 @@ import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import { formaterDate, nomLocalise } from "@/i18n/config";
 import type { EtatAction } from "@/components/structure/formulaire-action";
-import { definirJustification, enregistrerAppel, parentsAPrevenir, signalerAbsence } from "@/lib/absences";
+import { definirJustification, enregistrerAppel, enregistrerAppelParVieScolaire, parentsAPrevenir, signalerAbsence } from "@/lib/absences";
+import { lireCreneau } from "@/lib/edt";
+import { jourDeLaSemaine } from "@/lib/edt-regles";
 import {
   JOURS_DE_CORRECTION,
   formaterHeure,
@@ -80,6 +82,32 @@ export async function enregistrerAppelAction(_p: EtatAction, formData: FormData)
   if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`, { jours: JOURS_DE_CORRECTION }) };
 
   await prevenirLesParents(etablissementId, resultat.valeur.nouvelles, { matiereId, date, heure });
+  revalidatePath("/enseignant", "layout");
+  return { ok: true, message: t("succes.appel") };
+}
+
+/** Appel d'un créneau de l'emploi du temps, fait ou corrigé par la vie scolaire ou la direction. */
+export async function corrigerAppelAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("absences");
+  const acces = await autoriserEcriture("VIE_SCOLAIRE", "DIRECTION");
+  if (!acces) return { ok: false, message: t("erreurs.acces") };
+  const etablissementId = etablissementDe(acces);
+
+  const creneauId = texte(formData, "creneauId");
+  const date = parserDate(formData.get("date"));
+  if (!creneauId) return { ok: false, message: t("erreurs.formulaire") };
+  if (!date) return { ok: false, message: t("erreurs.dateInvalide") };
+  // Le cours vient du créneau, pas du formulaire, et la date doit tomber le jour de ce créneau.
+  const creneau = await lireCreneau(etablissementId, creneauId);
+  if (!creneau || creneau.jour !== jourDeLaSemaine(date)) return { ok: false, message: t("erreurs.introuvable") };
+
+  const cours = { classeId: creneau.enseignement.classe.id, matiereId: creneau.enseignement.matiere.id, date, heure: creneau.heure };
+  const resultat = await enregistrerAppelParVieScolaire(etablissementId, { ...cours, marques: lireMarques(formData.entries()) });
+  if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`, { jours: JOURS_DE_CORRECTION }) };
+
+  await prevenirLesParents(etablissementId, resultat.valeur.nouvelles, cours);
+  revalidatePath("/vie-scolaire", "layout");
+  revalidatePath("/direction", "layout");
   revalidatePath("/enseignant", "layout");
   return { ok: true, message: t("succes.appel") };
 }

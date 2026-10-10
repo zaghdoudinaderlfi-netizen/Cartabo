@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "./prisma";
 import { outilsAvancesOuverts } from "./tableau-de-bord";
 import { coursEnCours, filtreEnCours, mainApres, rangerLeCours, type ErreurDirect } from "./direct-regles";
+import { visioIntegree } from "./visio";
 
 // Cours à distance en direct : présence en ligne et mains levées.
 //
@@ -51,7 +52,8 @@ export async function demarrerCours(
     select: { lienVisio: true },
   });
   if (!enseignement) return { ok: false, erreur: "introuvable" };
-  if (!enseignement.lienVisio) return { ok: false, erreur: "sansSalle" };
+  // Avec la visio intégrée, la salle est créée par le cours : aucun lien à régler.
+  if (!enseignement.lienVisio && !visioIntegree()) return { ok: false, erreur: "sansSalle" };
 
   const dejaOuvert = await prisma.coursEnDirect.findFirst({ where: { enseignementId, ...filtreEnCours(maintenant) }, select: { id: true } });
   if (dejaOuvert) return { ok: true, coursId: dejaOuvert.id };
@@ -127,7 +129,8 @@ async function classeDeLEleve(etablissementId: string, eleveId: string): Promise
 /** Ce qu'un cours doit vérifier pour être proposé à une classe : sa salle, et un enseignant toujours actif. */
 const pourLaClasse = (etablissementId: string, classeId: string) => ({
   classeId,
-  lienVisio: { not: null },
+  // Avec la visio intégrée, un cours en direct a toujours une salle, même sans lien.
+  ...(visioIntegree() ? {} : { lienVisio: { not: null } }),
   enseignant: { etablissementId, statut: "ACTIF" as const },
 });
 
@@ -147,7 +150,7 @@ export async function coursEnDirectDeLEleve(etablissementId: string, eleveId: st
   });
   return cours.map((c) => ({
     id: c.id,
-    lienVisio: c.enseignement.lienVisio!,
+    lienVisio: c.enseignement.lienVisio,
     matiere: c.enseignement.matiere,
     enseignant: c.enseignement.enseignant,
     mainLevee: !!c.presences[0]?.mainLeveeLe,

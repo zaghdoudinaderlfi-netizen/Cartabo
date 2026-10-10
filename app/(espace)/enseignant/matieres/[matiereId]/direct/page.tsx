@@ -5,7 +5,10 @@ import { exigerRole, etablissementDe } from "@/lib/acces";
 import { isoler, nomLocalise } from "@/i18n/config";
 import { coursDeLaMatiere, suiviDuCours } from "@/lib/direct";
 import { DUREE_MAX_COURS_MS } from "@/lib/direct-regles";
+import { prisma } from "@/lib/prisma";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
+import { accesALaSalle, visioIntegree } from "@/lib/visio";
+import { SalleVisio } from "@/components/direct/salle-visio";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { SuiviDirect } from "@/components/direct/suivi-direct";
 import { adresseMatiere } from "@/components/tableau/tableau-enseignant";
@@ -29,6 +32,11 @@ export default async function DirectPage({ params }: { params: Promise<{ matiere
     }))
   );
 
+  // Visio intégrée : l'enseignant entre en modérateur dans la salle de SES cours en direct (vérifiés par suiviDuCours).
+  const integree = visioIntegree();
+  const moi = integree ? await prisma.user.findUnique({ where: { id: acces.id }, select: { nom: true, prenom: true, nomAr: true, prenomAr: true } }) : null;
+  const salle = (coursId: string) => (moi && !acces.isDemo ? accesALaSalle(coursId, { id: acces.id, nom: nomCompletLocalise(langue, moi), moderateur: true }) : null);
+
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <div className="animate-fade-in-up">
@@ -44,6 +52,7 @@ export default async function DirectPage({ params }: { params: Promise<{ matiere
       {cours.map((c) => (
         <section key={c.enseignementId} className="card animate-fade-in-up flex flex-col gap-4 p-5">
           <h2 className="section-title">{isoler(c.classe.nom)}</h2>
+          {c.suivi?.etat.enCours && salle(c.suivi.id) && <SalleVisio acces={salle(c.suivi.id)!} titre={`${nomLocalise(langue, matiere.matiere)} · ${c.classe.nom}`} />}
           {c.suivi?.etat.enCours ? (
             // Seuls l'identifiant et le nom affiché de chaque élève partent vers le navigateur.
             <SuiviDirect
@@ -51,10 +60,10 @@ export default async function DirectPage({ params }: { params: Promise<{ matiere
               coursId={c.suivi.id}
               eleves={c.suivi.eleves.map((e) => ({ id: e.id, nom: nomCompletLocalise(langue, e) }))}
               initial={c.suivi.etat}
-              lienVisio={c.lienVisio}
+              lienVisio={integree ? null : c.lienVisio}
               depuis={HEURE.format(c.suivi.ouvertLe)}
             />
-          ) : c.lienVisio ? (
+          ) : c.lienVisio || integree ? (
             <FormulaireAction action={demarrerCoursAction}>
               <input type="hidden" name="enseignementId" value={c.enseignementId} />
               <button type="submit" className="btn-primary" disabled={acces.isDemo}>{t("demarrer")}</button>

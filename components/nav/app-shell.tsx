@@ -9,6 +9,7 @@ import { Library,
   Bell,
   BookOpen,
   Building2,
+  CalendarDays,
   ChartColumn,
   CalendarX2,
   ChevronDown,
@@ -71,7 +72,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -128,6 +129,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       entrees: [
         { href: "/direction/etablissement", cle: "etablissement", icone: Building2, module: "reglages" },
         { href: "/direction/classes", cle: "classes", icone: School, module: "reglages" },
+        { href: "/direction/emploi-du-temps", cle: "emploiDuTemps", icone: CalendarDays, module: "cahier" },
         { href: "/direction/matieres", cle: "matieres", icone: BookOpen, module: "reglages" },
         { href: "/direction/comptes", cle: "comptes", icone: Users, module: "reglages", barre: true },
       ],
@@ -138,6 +140,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       cle: "vieScolaire",
       entrees: [
         accueil("VIE_SCOLAIRE"),
+        { href: "/vie-scolaire/appels", cle: "appels", icone: ListChecks, module: "cahier", barre: true },
         { href: "/vie-scolaire/absences", cle: "absences", icone: CalendarX2, module: "absences", barre: true },
         { href: "/vie-scolaire/comptes", cle: "comptes", icone: Users, module: "reglages", barre: true },
       ],
@@ -149,6 +152,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       entrees: [
         accueil("ENSEIGNANT"),
         { href: "/enseignant/appel", cle: "appel", icone: ClipboardCheck, module: "absences", barre: true },
+        { href: "/enseignant/emploi-du-temps", cle: "emploiDuTemps", icone: CalendarDays, module: "cahier" },
         { href: "/enseignant/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
       ],
     },
@@ -169,6 +173,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       cle: "journee",
       entrees: [
         accueil("ELEVE"),
+        { href: "/eleve/emploi-du-temps", cle: "emploiDuTemps", icone: CalendarDays, module: "cahier" },
         { href: "/eleve/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
         { href: "/eleve/cours", cle: "cours", icone: Library, module: "cours", avance: true },
         { href: "/eleve/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
@@ -192,6 +197,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       cle: "suivi",
       entrees: [
         accueil("PARENT"),
+        { href: "/parent/emploi-du-temps", cle: "emploiDuTemps", icone: CalendarDays, module: "cahier" },
         { href: "/parent/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
         { href: "/parent/cours", cle: "cours", icone: Library, module: "cours", avance: true },
         { href: "/parent/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },

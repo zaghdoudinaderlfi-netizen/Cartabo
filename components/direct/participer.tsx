@@ -11,7 +11,7 @@ import { useToast } from "@/components/ui/toast";
  * signe de vie (l'enseignant voit l'élève en ligne), et l'élève peut lever ou
  * baisser la main. La main baissée par l'enseignant se baisse ici aussi.
  */
-export function Participer({ coursId, lienVisio, mainInitiale }: { coursId: string; lienVisio: string; mainInitiale: boolean }) {
+export function Participer({ coursId, lienVisio, mainInitiale }: { coursId: string; /** Salle extérieure collée par l'enseignant ; nulle quand la visio est intégrée à la page. */ lienVisio: string | null; mainInitiale: boolean }) {
   const t = useTranslations("direct.eleve");
   const { addToast } = useToast();
   const [mainLevee, setMainLevee] = useState(mainInitiale);
@@ -66,10 +66,12 @@ export function Participer({ coursId, lienVisio, mainInitiale }: { coursId: stri
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <a href={lienVisio} target="_blank" rel="noopener noreferrer" className="btn-primary">
-          <Video className="h-4 w-4" aria-hidden />
-          {t("rejoindre")}
-        </a>
+        {lienVisio && (
+          <a href={lienVisio} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            <Video className="h-4 w-4" aria-hidden />
+            {t("rejoindre")}
+          </a>
+        )}
         <button type="button" className={mainLevee ? "btn-primary" : "btn-secondary"} aria-pressed={mainLevee} disabled={envoi} onClick={basculer}>
           <Hand className="h-4 w-4" aria-hidden />
           {t(mainLevee ? "baisser" : "lever")}

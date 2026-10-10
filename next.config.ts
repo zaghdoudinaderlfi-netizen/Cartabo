@@ -60,7 +60,8 @@ async function headersSecurite() {
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "SAMEORIGIN" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-        { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+        // La caméra, le micro et le partage d'écran ne sont ouverts qu'à la page elle-même et à la visio intégrée des cours en direct (JaaS, 8x8.vc).
+        { key: "Permissions-Policy", value: 'camera=(self "https://8x8.vc"), microphone=(self "https://8x8.vc"), display-capture=(self "https://8x8.vc"), geolocation=()' },
         {
           key: "Content-Security-Policy",
           value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",

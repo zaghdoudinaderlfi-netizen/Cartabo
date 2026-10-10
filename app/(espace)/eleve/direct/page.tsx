@@ -3,7 +3,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
 import { coursEnDirectDeLEleve } from "@/lib/direct";
+import { prisma } from "@/lib/prisma";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
+import { accesALaSalle } from "@/lib/visio";
+import { SalleVisio } from "@/components/direct/salle-visio";
 import { Participer } from "@/components/direct/participer";
 import { DocumentDuCours } from "@/components/direct/tableau-direct";
 
@@ -11,6 +14,9 @@ import { DocumentDuCours } from "@/components/direct/tableau-direct";
 export default async function DirectElevePage() {
   const acces = await exigerRole("ELEVE");
   const [t, langue, cours] = await Promise.all([getTranslations("direct.eleve"), getLocale(), coursEnDirectDeLEleve(etablissementDe(acces), acces.id)]);
+  // Visio intégrée : un jeton par cours de SA classe (la liste ci-dessus ne contient que ceux-là), jamais modérateur.
+  const moi = cours.length > 0 ? await prisma.user.findUnique({ where: { id: acces.id }, select: { nom: true, prenom: true, nomAr: true, prenomAr: true } }) : null;
+  const salle = (coursId: string) => (moi && !acces.isDemo ? accesALaSalle(coursId, { id: acces.id, nom: nomCompletLocalise(langue, moi), moderateur: false }) : null);
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -30,7 +36,15 @@ export default async function DirectElevePage() {
               <h2 className="section-title">{nomLocalise(langue, c.matiere)}</h2>
               <p className="text-sm text-ink-secondary">{t("avec", { nom: nomCompletLocalise(langue, c.enseignant) })}</p>
             </div>
-            <Participer coursId={c.id} lienVisio={c.lienVisio} mainInitiale={c.mainLevee} />
+            {(() => {
+              const visio = salle(c.id);
+              return (
+                <>
+                  {visio && <SalleVisio acces={visio} titre={nomLocalise(langue, c.matiere)} micCoupe />}
+                  <Participer coursId={c.id} lienVisio={visio ? null : c.lienVisio} mainInitiale={c.mainLevee} />
+                </>
+              );
+            })()}
             <DocumentDuCours coursId={c.id} />
           </section>
         ))
