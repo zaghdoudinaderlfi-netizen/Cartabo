@@ -559,7 +559,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
-**Aucune étape n'est à moitié faite dans le code, mais deux ne sont pas déployées** : les fichiers joints aux leçons (commit `835d3dd`) et les quiz (commit suivant). Dernier commit déployé : `da0dfd8` (cours par chapitre, 10 octobre 2026 au matin). Les deux migrations correspondantes sont déjà appliquées à la base, que le site en ligne partage : elles sont additives et sans effet sur lui. Un `git push` ne redéploie rien, il faut `vercel deploy --prod`, **avec l'accord de Nader à chaque fois**.
+**Aucune étape n'est à moitié faite dans le code, mais deux ne sont pas déployées** : les fichiers joints aux leçons (commit `835d3dd`) et les quiz (commit `4cac8af`). Dernier commit déployé : `da0dfd8` (cours par chapitre, 10 octobre 2026 au matin). Les deux migrations correspondantes sont déjà appliquées à la base, que le site en ligne partage : elles sont additives et sans effet sur lui. Un `git push` ne redéploie rien, il faut `vercel deploy --prod`, **avec l'accord de Nader à chaque fois**.
 
 **À faire au prochain déploiement** : rejouer en ligne le parcours des quiz (37 vérifications) ; essayer pour la première fois un vrai dépôt de fichier sur une leçon (voir « fichiers joints aux leçons », « Non vérifié »).
 
