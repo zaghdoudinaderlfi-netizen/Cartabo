@@ -589,6 +589,13 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 **Aucune étape n'est à moitié faite dans le code.** Dernier commit déployé avant cette séance de l'après-midi : `0b26d41`. L'habillage (`9e1c3a2`) et les documents interactifs (`3128b51`) sont commités ; leur mise en ligne et leur essai sur le site sont notés plus bas, à la fin de cette section, s'ils ont eu lieu.
 
+**Mis en ligne le 10 octobre 2026 vers 13 h (heure de Tunis), avec l'accord de Nader** (push de `e4429b4`, déployé par Vercel), puis rejoué sur https://cartabo.vercel.app avec une école d'essai supprimée ensuite :
+- documents interactifs : les 17 vérifications, dont **le premier essai réel d'un PDF** — rendu en image de page dans le stockage, zone posée par l'enseignant, remplie par l'élève, image retirée du stockage à la suppression du document (capture `docs/design/apres/enseignant-fiche-pdf.webp`). Le script en a compté 16 : il mesurait l'image de l'enseignant avant la fin de son chargement ; la capture montre la page affichée ;
+- tableau du cours en direct : 7 sur 7 (document montré, trait de l'enseignant arrivé chez l'élève sans recharger, refus, effacement) ;
+- quiz : 38 sur 38, pour s'assurer que rien n'a régressé ;
+- habillage : neuf affiches, vélo, bascule jour/nuit gardée après rechargement, direction et connexion restées claires, aucune erreur de console ; fiche de démonstration remplie par l'élève de démonstration sans rien enregistrer.
+- **Toujours pas essayé, même en ligne** : des photos comme pages d'un document ; un PDF de plusieurs pages ou un vrai Word de professeur ; un vrai téléphone ; le lien d'une leçon affiché dans la page (la case existe, aucun site réel n'a été intégré) ; une photo ou une vidéo déposée dans le dossier des affiches.
+
 **ATTENTION — le dépôt GitHub est maintenant relié à Vercel** (constaté le 10 octobre 2026 : un `git push` sur `main` a créé seul un déploiement de production, alias `cartabo-git-main-…`). **Pousser sur `main`, c'est déployer en production** : demander l'accord de Nader avant de pousser, comme avant `vercel deploy --prod`. Ne pas lancer `vercel deploy --prod` après un push (cela crée un second déploiement identique, c'est ce qui s'est produit le 10 octobre à 10 h 17 puis 10 h 19 UTC, et sans doute déjà le matin) ; vérifier avec `vercel ls cartabo`. Le premier push de la séance (quiz) est parti avant la question à Nader, qui a donné son accord deux minutes plus tard.
 
 **POINT DE REPRISE — séance du 9 au 10 octobre 2026, arrêtée par Nader (« à demain »)**
