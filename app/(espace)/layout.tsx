@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { exigerConnexion } from "@/lib/acces";
 import { compterNotificationsNonLues, compterNotificationsNonLuesParType } from "@/lib/notifications";
 import { compterDiscussionsNonLues } from "@/lib/messagerie";
+import { amenagementsDeLEleve } from "@/lib/amenagements";
+import { accesCalculatrice } from "@/lib/amenagements-regles";
 import { AppShell } from "@/components/nav/app-shell";
 import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
 import { BandeauDemo } from "@/components/espace/bandeau-demo";
@@ -13,7 +15,7 @@ import { OutilsAccessibilite } from "@/components/espace/outils-accessibilite";
 export default async function EspaceLayout({ children }: { children: React.ReactNode }) {
   const acces = await exigerConnexion();
 
-  const [user, notificationsNonLues, notificationsParType, messagesNonLus] = await Promise.all([
+  const [user, notificationsNonLues, notificationsParType, messagesNonLus, amenagements] = await Promise.all([
     prisma.user.findUnique({
       where: { id: acces.id },
       select: {
@@ -34,6 +36,8 @@ export default async function EspaceLayout({ children }: { children: React.React
     compterNotificationsNonLues(acces.id),
     compterNotificationsNonLuesParType(acces.id),
     compterDiscussionsNonLues(acces.id),
+    // Seul l'élève a des aménagements ; l'un d'eux ouvre la calculatrice partout.
+    acces.role === "ELEVE" && acces.etablissementId ? amenagementsDeLEleve(acces.etablissementId, acces.id) : [],
   ]);
 
   // Confort de lecture : classes posées côté serveur, donc sans flash.
@@ -68,7 +72,7 @@ export default async function EspaceLayout({ children }: { children: React.React
         </AppShell>
       </div>
       <PWAInstallPrompt />
-      <OutilsAccessibilite />
+      <OutilsAccessibilite calculatrice={accesCalculatrice(acces.role, amenagements)} />
       {!acces.isDemo && user?.doitChangerMdp && <PopupChangerMdpObligatoire />}
     </>
   );

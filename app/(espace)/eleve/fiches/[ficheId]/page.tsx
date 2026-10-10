@@ -5,6 +5,7 @@ import { exigerRole, etablissementDe } from "@/lib/acces";
 import { formaterDate, nomLocalise } from "@/i18n/config";
 import { fichePourLEleve } from "@/lib/fiches-interactives";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
+import { CalculatriceDeLaMatiere } from "@/components/espace/calculatrice-de-la-matiere";
 import { RemplirFiche } from "@/components/fiches/remplir-fiche";
 
 /** Un document interactif à remplir, ou le compte rendu déjà remis. Un brouillon, ou le document d'une autre classe : introuvable. */
@@ -23,6 +24,7 @@ export default async function FicheDeLElevePage({ params, searchParams }: { para
           {t("retour")}
         </Link>
         <p className="eyebrow mt-3">{nomLocalise(langue, fiche.matiere)}</p>
+        <CalculatriceDeLaMatiere etablissementId={etablissementDe(acces)} matiereId={fiche.matiere.id} />
         <h1 className="page-title mt-1" dir="auto">{fiche.titre}</h1>
         <p className="mt-1 text-sm text-ink-secondary">{t("par", { nom: nomCompletLocalise(langue, fiche.enseignant) })}</p>
         {fiche.consigne && <p className="mt-3 whitespace-pre-wrap text-sm text-ink-primary" dir="auto">{fiche.consigne}</p>}

@@ -4,6 +4,9 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  ALargeSmall,
+  Delete,
+  Keyboard,
   Sparkles,
   Calculator as CalculatorIcon,
   Contrast,
@@ -33,10 +36,28 @@ const PALIERS_ZOOM = [100, 115, 130, 145, 160];
  * `lfi-accessibilite` avec les pages de cours : un même réglage garde un
  * rendu cohérent qu'on soit sur le tableau de bord ou dans un cours.
  */
-export function OutilsAccessibilite() {
+export function OutilsAccessibilite({ calculatrice = "toujours" }: { /** « selonLaPage » : la calculatrice n'apparaît que dans les contenus d'une matière qui l'autorise (élève sans aménagement). */ calculatrice?: "toujours" | "selonLaPage" }) {
   const t = useTranslations("accessibilite");
+  const pathname = usePathname();
   const [ouvert, setOuvert] = useState(false);
-  const [section, setSection] = useState<null | "affichage" | "lecture" | "calculatrice">(null);
+  const [section, setSection] = useState<null | "affichage" | "lecture" | "clavier" | "calculatrice">(null);
+  // La page d'un contenu dont la matière autorise la calculatrice porte un repère (components/espace/calculatrice-de-la-matiere.tsx).
+  // Dernier champ de texte où l'on a cliqué : le clavier y écrit. Suivi ici, et non dans la section du clavier, parce que le champ est choisi AVANT d'ouvrir le panneau.
+  const champ = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  useEffect(() => {
+    const TYPES = ["text", "search", "url", "tel", "email", ""];
+    function retenir(e: FocusEvent) {
+      const cible = e.target;
+      const texte = cible instanceof HTMLTextAreaElement || (cible instanceof HTMLInputElement && TYPES.includes(cible.type));
+      if (texte && !cible.readOnly && !cible.disabled) champ.current = cible;
+    }
+    document.addEventListener("focusin", retenir);
+    return () => document.removeEventListener("focusin", retenir);
+  }, []);
+  const [calculatriceIci, setCalculatriceIci] = useState(calculatrice === "toujours");
+  useEffect(() => {
+    setCalculatriceIci(calculatrice === "toujours" || !!document.querySelector("[data-calculatrice]"));
+  }, [calculatrice, pathname, ouvert]);
 
   const [pret, setPret] = useState(false);
   const [zoomIndex, setZoomIndex] = useState(0);
@@ -110,7 +131,7 @@ export function OutilsAccessibilite() {
     }
   }, [zoomIndex, contraste, espacement, largeurReduite, regle, pret]);
 
-  function basculerSection(nom: "affichage" | "lecture" | "calculatrice") {
+  function basculerSection(nom: "affichage" | "lecture" | "clavier" | "calculatrice") {
     setSection((actuelle) => (actuelle === nom ? null : nom));
   }
 
@@ -145,10 +166,13 @@ export function OutilsAccessibilite() {
             setRegle={setRegle}
           />
           <SectionLecture actif={section === "lecture"} onToggle={() => basculerSection("lecture")} />
-          <SectionCalculatrice
-            actif={section === "calculatrice"}
-            onToggle={() => basculerSection("calculatrice")}
-          />
+          <SectionClavier actif={section === "clavier"} onToggle={() => basculerSection("clavier")} champ={champ} />
+          {calculatriceIci && (
+            <SectionCalculatrice
+              actif={section === "calculatrice"}
+              onToggle={() => basculerSection("calculatrice")}
+            />
+          )}
         </div>
       )}
 
@@ -203,7 +227,7 @@ function SectionAffichage({
         className="flex w-full items-center justify-between text-sm font-medium"
       >
         <span className="flex items-center gap-2">
-          <Contrast className="h-4 w-4" /> {t("affichage")}
+          <ALargeSmall className="h-4 w-4" /> {t("affichage")}
         </span>
         <span className="text-xs text-ink-muted">{actif ? "−" : "+"}</span>
       </button>
@@ -564,6 +588,92 @@ function reducerCalc(etat: EtatCalc, touche: Touche): EtatCalc {
     return { ...etat, valeur: etat.valeur.length > 1 ? etat.valeur.slice(0, -1) : "0" };
   }
   return etat;
+}
+
+// Caractères qu'un clavier ordinaire ne donne pas facilement : accents du français, lettres arabes, signes de maths.
+const CARACTERES = {
+  francais: "é è ê ë à â ç ù û î ï ô œ æ É È À Ç « » … ’".split(" "),
+  arabe: "ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ء ة ى أ إ آ ؤ ئ ، ؟".split(" "),
+  maths: "× ÷ ± √ π ² ³ ≤ ≥ ≠ ≈ ° % ∞ ½ ¼ → ∈ Δ".split(" "),
+} as const;
+type Clavier = keyof typeof CARACTERES;
+
+/** Écrit dans un champ comme le ferait une frappe : React (champs contrôlés) voit le changement. */
+function ecrireDans(champ: HTMLInputElement | HTMLTextAreaElement, transformer: (valeur: string, debut: number, fin: number) => { valeur: string; curseur: number }) {
+  const debut = champ.selectionStart ?? champ.value.length;
+  const fin = champ.selectionEnd ?? champ.value.length;
+  const { valeur, curseur } = transformer(champ.value, debut, fin);
+  const prototype = champ instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(prototype, "value")?.set?.call(champ, valeur);
+  champ.dispatchEvent(new Event("input", { bubbles: true }));
+  try {
+    champ.setSelectionRange(curseur, curseur);
+  } catch {
+    // Champ sans sélection de texte (type « number », « email »…) : le caractère est écrit en fin de champ.
+  }
+}
+
+/**
+ * Clavier de caractères spéciaux, pour tout le monde : il écrit dans le
+ * dernier champ de texte où l'on a cliqué (réponse d'un quiz, message, zone
+ * d'un document…). Les touches ne prennent pas le focus, le champ le garde.
+ */
+function SectionClavier({ actif, onToggle, champ }: { actif: boolean; onToggle: () => void; champ: React.RefObject<HTMLInputElement | HTMLTextAreaElement | null> }) {
+  const t = useTranslations("accessibilite");
+  const langue = useLocale();
+  const [clavier, setClavier] = useState<Clavier>(langue === "ar" ? "arabe" : "francais");
+  // Relu à chaque ouverture de la section : y a-t-il un champ où écrire ?
+  const [champPret, setChampPret] = useState(false);
+  useEffect(() => {
+    if (actif) setChampPret(!!champ.current?.isConnected);
+  }, [actif, champ]);
+
+  function agir(transformer: Parameters<typeof ecrireDans>[1]) {
+    const cible = champ.current;
+    if (!cible || !cible.isConnected) return setChampPret(false);
+    setChampPret(true);
+    cible.focus();
+    ecrireDans(cible, transformer);
+  }
+  const taper = (caractere: string) => agir((v, d, f) => ({ valeur: v.slice(0, d) + caractere + v.slice(f), curseur: d + caractere.length }));
+  const effacer = () => agir((v, d, f) => (d === f ? { valeur: v.slice(0, Math.max(0, d - 1)) + v.slice(f), curseur: Math.max(0, d - 1) } : { valeur: v.slice(0, d) + v.slice(f), curseur: d }));
+
+  return (
+    <div className="border-b border-space-border py-2">
+      <button type="button" onClick={onToggle} className="flex w-full items-center justify-between text-sm font-medium">
+        <span className="flex items-center gap-2">
+          <Keyboard className="h-4 w-4" /> {t("clavier.titre")}
+        </span>
+        <span className="text-xs text-ink-muted">{actif ? "−" : "+"}</span>
+      </button>
+      {actif && (
+        <div className="mt-2 flex flex-col gap-2">
+          <div className="flex gap-1" role="tablist" aria-label={t("clavier.titre")}>
+            {(Object.keys(CARACTERES) as Clavier[]).map((c) => (
+              <button key={c} type="button" role="tab" aria-selected={clavier === c} onClick={() => setClavier(c)} className={`flex-1 rounded-lg px-2 py-1 text-xs font-bold ${clavier === c ? "bg-vert text-accent-fg" : "bg-space-surface2 text-ink-secondary"}`}>
+                {t(`clavier.${c}`)}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1" dir={clavier === "arabe" ? "rtl" : "ltr"}>
+            {CARACTERES[clavier].map((caractere) => (
+              // onMouseDown : la touche ne prend pas le focus, le champ garde le sien.
+              <button key={caractere} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => taper(caractere)} className="flex h-9 items-center justify-center rounded-lg border border-space-border bg-space-surface text-base font-semibold hover:bg-sauge">
+                {caractere}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-1">
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => taper(" ")} className="h-9 flex-1 rounded-lg border border-space-border bg-space-surface text-xs text-ink-secondary hover:bg-sauge">{t("clavier.espace")}</button>
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={effacer} aria-label={t("clavier.effacer")} title={t("clavier.effacer")} className="flex h-9 w-12 items-center justify-center rounded-lg border border-space-border bg-space-surface hover:bg-sauge">
+              <Delete className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+            </button>
+          </div>
+          <p className="text-xs text-ink-muted" role="status">{t(champPret ? "clavier.aide" : "clavier.choisirChamp")}</p>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function SectionCalculatrice({ actif, onToggle }: { actif: boolean; onToggle: () => void }) {

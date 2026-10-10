@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Library,
+  Accessibility,
   ArrowLeft,
   Bell,
   BookOpen,
@@ -72,7 +73,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -164,6 +165,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         { href: "/enseignant/cours", cle: "cours", icone: Library, module: "cours", avance: true },
         { href: "/enseignant/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
         { href: "/enseignant/fiches", cle: "fiches", icone: FilePenLine, module: "messages", avance: true },
+        { href: "/enseignant/amenagements", cle: "amenagements", icone: Accessibility, module: "notes" },
         { href: "/enseignant/comptes", cle: "motsDePasse", icone: KeyRound, module: "reglages" },
       ],
     },

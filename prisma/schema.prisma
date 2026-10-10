@@ -159,6 +159,7 @@ model Etablissement {
   evaluationsOrales EvaluationOrale[]
   discussions       Discussion[]
   creneauxEdt       CreneauEdt[]
+  amenagements      AmenagementEleve[]
   fichiersDepots    FichierDepot[]
   quiz              Quiz[]
   tentativesQuiz    TentativeQuiz[]
@@ -299,6 +300,10 @@ model Matiere {
   code  String
   nom   String
   nomAr String
+
+  // La calculatrice des « Outils d'aide » est proposée aux élèves dans les
+  // contenus de cette matière (lib/amenagements.ts). Réglé par la direction.
+  calculatrice Boolean @default(false)
 
   programmes    Programme[]
   enseignements Enseignement[]
@@ -654,6 +659,8 @@ model User {
   messagesEcrits    MessageDiscussion[]
   signalementsFaits   SignalementMessage[] @relation("SignalementsFaits")
   signalementsTraites SignalementMessage[] @relation("SignalementsTraites")
+  amenagements        AmenagementEleve[]   @relation("AmenagementsDeLEleve")
+  amenagementsValides AmenagementEleve[]   @relation("AmenagementsValides")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1460,4 +1467,30 @@ model CreneauEdt {
 
   @@index([etablissementId, jour])
   @@index([enseignementId])
+}
+
+// ───────────────────────────────────────────────
+//  AMÉNAGEMENTS
+// ───────────────────────────────────────────────
+
+// Un aménagement accordé à un élève (plan d'accompagnement), validé par un
+// enseignant de sa classe. Les types sont dans lib/amenagements-regles.ts.
+model AmenagementEleve {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  eleve   User   @relation("AmenagementsDeLEleve", fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String
+
+  type String
+
+  // L'enseignant qui l'a validé ; l'aménagement reste si son compte est supprimé.
+  validePar   User?   @relation("AmenagementsValides", fields: [valideParId], references: [id], onDelete: SetNull)
+  valideParId String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([eleveId, type])
+  @@index([etablissementId])
 }

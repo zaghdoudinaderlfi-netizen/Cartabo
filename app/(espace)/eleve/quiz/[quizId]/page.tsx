@@ -5,6 +5,7 @@ import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
 import { quizPourLEleve } from "@/lib/quiz";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
+import { CalculatriceDeLaMatiere } from "@/components/espace/calculatrice-de-la-matiere";
 import { PasserQuiz } from "@/components/quiz/passer-quiz";
 
 /** Un quiz à passer. Un brouillon, ou le quiz d'une autre classe : introuvable. */
@@ -23,6 +24,7 @@ export default async function QuizDeLElevePage({ params }: { params: Promise<{ q
           {t("retour")}
         </Link>
         <p className="eyebrow mt-3">{nomLocalise(langue, quiz.matiere)}</p>
+        <CalculatriceDeLaMatiere etablissementId={etablissementDe(acces)} matiereId={quiz.matiere.id} />
         <h1 className="page-title mt-1" dir="auto">{quiz.titre}</h1>
         <p className="mt-1 text-sm text-ink-secondary">
           {t("par", { nom: nomCompletLocalise(langue, quiz.enseignant) })} · {t("questions", { n: quiz.questions.length })}

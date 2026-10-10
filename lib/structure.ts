@@ -1,5 +1,6 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
+import { calculatriceParDefaut } from "./amenagements-regles";
 import { prisma } from "./prisma";
 import { MATIERES_COURANTES, NIVEAUX_TUNISIE, SECTIONS_TUNISIE } from "./referentiel-tunisie";
 import {
@@ -292,7 +293,7 @@ export async function creerMatiere(
   donnees: { code: string; nom: string; nomAr: string }
 ): Promise<Resultat> {
   try {
-    await prisma.matiere.create({ data: { etablissementId, ...donnees } });
+    await prisma.matiere.create({ data: { etablissementId, ...donnees, calculatrice: calculatriceParDefaut(donnees.code) } });
   } catch (e) {
     if (estDoublon(e)) return echec("matiereExistante");
     throw e;
@@ -313,7 +314,7 @@ export async function renommerMatiere(
 /** Ajoute les matières courantes du référentiel qui manquent ; renvoie leur nombre. */
 export async function ajouterMatieresCourantes(etablissementId: string): Promise<number> {
   const { count } = await prisma.matiere.createMany({
-    data: MATIERES_COURANTES.map((m) => ({ etablissementId, ...m })),
+    data: MATIERES_COURANTES.map((m) => ({ etablissementId, ...m, calculatrice: calculatriceParDefaut(m.code) })),
     skipDuplicates: true,
   });
   return count;

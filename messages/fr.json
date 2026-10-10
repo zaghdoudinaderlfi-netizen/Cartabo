@@ -188,7 +188,8 @@
     "statistiques": "Statistiques",
     "messages": "Messages",
     "emploiDuTemps": "Emploi du temps",
-    "appels": "Appels"
+    "appels": "Appels",
+    "amenagements": "Aménagements"
   },
   "notifications": {
     "titre": "Notifications",
@@ -298,7 +299,10 @@
       "code": "Code",
       "creer": "Créer la matière",
       "confirmerSuppression": "Supprimer la matière {matiere}, ses coefficients et ses affectations d'enseignants ?",
-      "modifier": "Modifier"
+      "modifier": "Modifier",
+      "calculatrice": "Calculatrice",
+      "autoriserCalculatrice": "Autoriser la calculatrice",
+      "retirerCalculatrice": "Retirer la calculatrice"
     },
     "programme": {
       "titre": "Coefficients par niveau",
@@ -1690,7 +1694,7 @@
   "accessibilite": {
     "titre": "Outils d'aide",
     "fermer": "Fermer",
-    "affichage": "Affichage",
+    "affichage": "Aa · Affichage",
     "reduire": "Réduire le texte",
     "agrandir": "Agrandir le texte",
     "contraste": "Contraste élevé",
@@ -1707,7 +1711,17 @@
     "enCours": "Lecture en cours…",
     "enPause": "En pause.",
     "calculatrice": "Calculatrice",
-    "erreur": "Erreur"
+    "erreur": "Erreur",
+    "clavier": {
+      "titre": "Clavier",
+      "francais": "Français",
+      "arabe": "عربي",
+      "maths": "Maths",
+      "espace": "Espace",
+      "effacer": "Effacer",
+      "aide": "Les touches écrivent dans le champ où vous avez cliqué.",
+      "choisirChamp": "Cliquez d'abord dans un champ de texte, puis sur une touche."
+    }
   },
   "sessionPartagee": {
     "deconnexion": "Déconnexion dans {temps}",
@@ -2819,6 +2833,50 @@
       "classeOccupee": "Cette classe a déjà un cours à cette heure.",
       "enseignantOccupe": "Cet enseignant a déjà un cours à cette heure, dans une autre classe.",
       "salleOccupee": "Cette salle est déjà prise à cette heure."
+    }
+  },
+  "amenagements": {
+    "titre": "Aménagements",
+    "intro": "Validez, pour un élève de vos classes, les aménagements auxquels il a droit. Les autres enseignants de la classe les voient aussi.",
+    "pourTous": "Pour tous les élèves, sans rien valider : le réglage de l'affichage (taille du texte « Aa », contraste, règle de lecture), la lecture à voix haute et le clavier de caractères spéciaux. La calculatrice dépend de la matière, réglée par la direction.",
+    "aucuneClasse": "Aucune classe ne vous est affectée pour l'année en cours.",
+    "aucunEleve": "Aucun élève dans cette classe.",
+    "ajouter": "Ajouter",
+    "modifier": "Modifier",
+    "valider": "Valider",
+    "validePar": "Validé par {nom}",
+    "enregistre": "Aménagements enregistrés.",
+    "types": {
+      "CALCULATRICE": {
+        "court": "Calculatrice",
+        "titre": "Calculatrice dans toutes les matières",
+        "texte": "L'élève a la calculatrice des outils d'aide partout sur le site, quelle que soit la matière."
+      },
+      "TEMPS_MAJORE": {
+        "court": "Temps majoré",
+        "titre": "Temps majoré",
+        "texte": "Un tiers de temps en plus aux devoirs et aux évaluations."
+      },
+      "ORDINATEUR": {
+        "court": "Ordinateur",
+        "titre": "Ordinateur ou clavier en classe",
+        "texte": "L'élève écrit au clavier plutôt qu'à la main."
+      },
+      "SUJET_AGRANDI": {
+        "court": "Sujet agrandi",
+        "titre": "Sujets et documents agrandis",
+        "texte": "Documents imprimés en grand format, ou affichés agrandis."
+      },
+      "CONSIGNES_LUES": {
+        "court": "Consignes lues",
+        "titre": "Consignes lues ou reformulées",
+        "texte": "Les consignes sont lues à voix haute ou reformulées à l'élève."
+      }
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "introuvable": "Élève introuvable dans vos classes."
     }
   }
 }

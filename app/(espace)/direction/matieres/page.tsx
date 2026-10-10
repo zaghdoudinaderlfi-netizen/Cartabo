@@ -8,6 +8,7 @@ import {
   ajouterMatieresCourantesAction,
   creerMatiereAction,
   enregistrerProgrammeAction,
+  reglerCalculatriceAction,
   renommerMatiereAction,
   supprimerMatiereAction,
 } from "../structure-actions";
@@ -63,6 +64,7 @@ export default async function MatieresPage({
                         {" · "}
                         <span dir="rtl" lang="ar">{m.nomAr}</span>
                       </span>
+                      {m.calculatrice && <span className="rounded-full bg-mod-cours-fond px-2 py-0.5 text-xs font-bold text-mod-cours">{t("matieres.calculatrice")}</span>}
                       <code dir="ltr" className="text-xs text-ink-muted">{m.code}</code>
                       <span className="text-xs font-semibold text-neon-cyan">{t("matieres.modifier")}</span>
                     </summary>
@@ -79,6 +81,11 @@ export default async function MatieresPage({
                         </label>
                         <button type="submit" className="btn-secondary">{t("enregistrer")}</button>
                       </FormulaireAction>
+                      <form action={reglerCalculatriceAction}>
+                        <input type="hidden" name="id" value={m.id} />
+                        <input type="hidden" name="autorisee" value={m.calculatrice ? "0" : "1"} />
+                        <button type="submit" className="btn-secondary">{t(m.calculatrice ? "matieres.retirerCalculatrice" : "matieres.autoriserCalculatrice")}</button>
+                      </form>
                       <FormulaireAction
                         action={supprimerMatiereAction}
                         confirmation={t("matieres.confirmerSuppression", { matiere: nomLocalise(langue, m) })}

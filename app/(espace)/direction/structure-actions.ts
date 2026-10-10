@@ -1,5 +1,6 @@
 "use server";
 
+import { reglerCalculatrice } from "@/lib/amenagements";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
@@ -231,4 +232,14 @@ export async function enregistrerProgrammeAction(_p: EtatAction, formData: FormD
     }
     return enregistrerProgramme(etablissementId, { niveauId, sectionId: texte(formData, "sectionId") }, lignes);
   });
+}
+
+/** Autorise ou retire la calculatrice des « Outils d'aide » pour une matière. */
+export async function reglerCalculatriceAction(formData: FormData): Promise<void> {
+  const acces = await autoriserEcriture("DIRECTION");
+  const id = formData.get("id");
+  if (!acces || typeof id !== "string" || !id) return;
+  await reglerCalculatrice(etablissementDe(acces), id, formData.get("autorisee") === "1");
+  revalidatePath("/direction", "layout");
+  revalidatePath("/eleve", "layout");
 }
