@@ -1,6 +1,7 @@
 // Règles pures des cours par matière (sans base de données), testées par
 // tests/cours-regles.test.ts.
 import { normaliserLienVisio } from "./tableau-de-bord-regles";
+import { TAILLE_MAX_OCTETS, extensionDe } from "./fichiers";
 
 export type ErreurCours =
   | "acces"
@@ -13,7 +14,12 @@ export type ErreurCours =
   | "lienInvalide"
   | "lienTropLong"
   | "classeInconnue"
-  | "trop";
+  | "trop"
+  | "fichierNom"
+  | "fichierFormat"
+  | "fichierTaille"
+  | "fichierTrop"
+  | "stockage";
 
 export const LONGUEUR_MAX_TITRE = 120;
 export const LONGUEUR_MAX_CONTENU = 20_000;
@@ -85,4 +91,50 @@ export function voisinAEchanger<T extends { id: string }>(liste: T[], id: string
   const autre = sens === "monter" ? rang - 1 : rang + 1;
   if (rang === -1 || autre < 0 || autre >= liste.length) return null;
   return [liste[rang], liste[autre]];
+}
+
+/** Fichiers qu'une leçon peut porter. */
+export const FICHIERS_MAX = 10;
+export const LONGUEUR_MAX_NOM_FICHIER = 120;
+export const TAILLE_MAX_FICHIER = TAILLE_MAX_OCTETS;
+
+// Documents de cours et images. Pas de HTML ni de SVG : ils peuvent contenir du script.
+export const TYPES_DE_FICHIER: Record<string, string> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
+/** Pour le champ de choix du fichier. */
+export const EXTENSIONS_ACCEPTEES = Object.keys(TYPES_DE_FICHIER).map((e) => `.${e}`).join(",");
+
+export type FichierSaisi = { nom: string; extension: string; type: string; taille: number };
+
+/** Le fichier qu'un enseignant veut joindre : son nom tel qu'il sera affiché, son format (d'après l'extension) et sa taille annoncée. */
+export function lireFichier(champs: { nom: unknown; taille: unknown }): { fichier: FichierSaisi } | { erreur: ErreurCours } {
+  if (typeof champs.nom !== "string" || typeof champs.taille !== "number" || !Number.isInteger(champs.taille)) return { erreur: "formulaire" };
+  // Le nom seul, sans dossier ni caractère de contrôle.
+  const nom = (champs.nom.split(/[/\\]/).pop() ?? "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
+  if (!nom || nom.length > LONGUEUR_MAX_NOM_FICHIER) return { erreur: "fichierNom" };
+  const extension = extensionDe(nom);
+  const type = TYPES_DE_FICHIER[extension];
+  if (!type) return { erreur: "fichierFormat" };
+  if (champs.taille <= 0 || champs.taille > TAILLE_MAX_FICHIER) return { erreur: "fichierTaille" };
+  return { fichier: { nom, extension, type, taille: champs.taille } };
+}
+
+/** Dossier d'une leçon dans le stockage : un fichier ne s'y range que là. */
+export const dossierDeLaLecon = (etablissementId: string, leconId: string) => `${etablissementId}/${leconId}/`;
+
+/** Vrai si ce chemin est bien un fichier du dossier de la leçon (un identifiant et une extension connue, rien d'autre). */
+export function cheminDeLaLecon(chemin: unknown, etablissementId: string, leconId: string): chemin is string {
+  if (typeof chemin !== "string") return false;
+  const dossier = dossierDeLaLecon(etablissementId, leconId);
+  if (!chemin.startsWith(dossier)) return false;
+  const [identifiant, extension, ...reste] = chemin.slice(dossier.length).split(".");
+  return reste.length === 0 && /^[0-9a-f-]{36}$/.test(identifiant) && extension in TYPES_DE_FICHIER;
 }

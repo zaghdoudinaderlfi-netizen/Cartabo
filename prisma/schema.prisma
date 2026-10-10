@@ -151,6 +151,7 @@ model Etablissement {
   coursEnDirect   CoursEnDirect[]
   chapitres       Chapitre[]
   lecons          Lecon[]
+  fichiersLecons  FichierLecon[]
   travauxAFaire   TravailAFaire[]
   evaluations     Evaluation[]
   notes           Note[]
@@ -898,9 +899,33 @@ model Lecon {
   publiee Boolean @default(false)
   ordre   Int
 
+  fichiers FichierLecon[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([etablissementId])
   @@index([chapitreId])
+}
+
+// Fichier joint à une leçon (PDF, Word, PowerPoint, image), rangé dans le
+// stockage privé : il ne se télécharge que par une adresse signée, de courte
+// durée, délivrée après le contrôle d'accès.
+model FichierLecon {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  lecon   Lecon  @relation(fields: [leconId], references: [id], onDelete: Cascade)
+  leconId String
+
+  nom    String
+  chemin String @unique
+  type   String
+  taille Int
+
+  createdAt DateTime @default(now())
+
+  @@index([etablissementId])
+  @@index([leconId])
 }

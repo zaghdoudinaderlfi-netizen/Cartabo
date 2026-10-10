@@ -3,6 +3,7 @@ import { prisma } from "./prisma";
 import { outilsAvancesOuverts } from "./tableau-de-bord";
 import { choisirClasses } from "./ressources-regles";
 import { CHAPITRES_MAX, LECONS_MAX, voisinAEchanger, type ErreurCours, type LeconSaisie } from "./cours-regles";
+import { retirerDuStockage } from "./cours-stockage";
 
 // Cours par matière et par chapitre : l'enseignant range des leçons dans des
 // chapitres, pour les classes où il enseigne la matière ; les élèves de ces
@@ -22,6 +23,7 @@ const echec = (erreur: ErreurCours): { ok: false; erreur: ErreurCours } => ({ ok
 const MATIERE = { select: { id: true, nom: true, nomAr: true } } as const;
 const NOM = { nom: true, prenom: true, nomAr: true, prenomAr: true } as const;
 const ORDRE = [{ ordre: "asc" as const }, { createdAt: "asc" as const }];
+const FICHIERS = { orderBy: { createdAt: "asc" as const }, select: { id: true, nom: true, type: true, taille: true } };
 
 /** Classes de l'année en cours où l'enseignant porte cette matière. */
 function classesDeLaMatiere(etablissementId: string, enseignantId: string, matiereId: string) {
@@ -110,8 +112,11 @@ export async function enregistrerChapitre(
 /** Supprime un chapitre de l'enseignant, avec ses leçons. */
 export async function supprimerChapitre(etablissementId: string, enseignantId: string, chapitreId: string): Promise<Resultat> {
   if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const fichiers = await prisma.fichierLecon.findMany({ where: { etablissementId, lecon: { chapitre: { id: chapitreId, etablissementId, enseignantId } } }, select: { chemin: true } });
   const { count } = await prisma.chapitre.deleteMany({ where: { id: chapitreId, etablissementId, enseignantId } });
-  return count === 1 ? { ok: true } : echec("introuvable");
+  if (count !== 1) return echec("introuvable");
+  await retirerDuStockage(fichiers.map((f) => f.chemin));
+  return { ok: true };
 }
 
 /** Monte ou descend d'un cran un chapitre de l'enseignant, parmi ceux de la matière. */
@@ -149,7 +154,7 @@ export async function leconDeLEnseignant(etablissementId: string, enseignantId: 
   if (!(await outilsAvancesOuverts(etablissementId))) return null;
   return prisma.lecon.findFirst({
     where: { id: leconId, etablissementId, chapitre: { etablissementId, enseignantId } },
-    select: { id: true, titre: true, contenu: true, lien: true, video: true, publiee: true, chapitre: { select: { id: true, titre: true, matiere: MATIERE } } },
+    select: { id: true, titre: true, contenu: true, lien: true, video: true, publiee: true, fichiers: FICHIERS, chapitre: { select: { id: true, titre: true, matiere: MATIERE } } },
   });
 }
 
@@ -182,8 +187,11 @@ export async function publierLecon(etablissementId: string, enseignantId: string
 
 export async function supprimerLecon(etablissementId: string, enseignantId: string, leconId: string): Promise<Resultat> {
   if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const fichiers = await prisma.fichierLecon.findMany({ where: { etablissementId, lecon: { id: leconId, chapitre: { etablissementId, enseignantId } } }, select: { chemin: true } });
   const { count } = await prisma.lecon.deleteMany({ where: { id: leconId, etablissementId, chapitre: { etablissementId, enseignantId } } });
-  return count === 1 ? { ok: true } : echec("introuvable");
+  if (count !== 1) return echec("introuvable");
+  await retirerDuStockage(fichiers.map((f) => f.chemin));
+  return { ok: true };
 }
 
 /** Monte ou descend d'un cran une leçon de l'enseignant, dans son chapitre. */
@@ -246,6 +254,7 @@ async function leconDesClasses(etablissementId: string, classeIds: string[], lec
       lien: true,
       video: true,
       updatedAt: true,
+      fichiers: FICHIERS,
       chapitre: { select: { id: true, titre: true, enseignantId: true, matiere: MATIERE, enseignant: { select: { ...NOM, statut: true, etablissementId: true } }, classes: { select: { classeId: true } } } },
     },
   });
@@ -257,7 +266,7 @@ async function leconDesClasses(etablissementId: string, classeIds: string[], lec
       // Les leçons publiées du même chapitre, pour passer à la précédente ou à la suivante.
       const voisines = await prisma.lecon.findMany({ where: { chapitreId: chapitre.id, publiee: true }, orderBy: ORDRE, select: { id: true, titre: true } });
       const { statut: _statut, etablissementId: _etablissement, ...enseignant } = chapitre.enseignant;
-      return { id: lecon.id, titre: lecon.titre, contenu: lecon.contenu, lien: lecon.lien, video: lecon.video, updatedAt: lecon.updatedAt, chapitre: { titre: chapitre.titre, matiere: chapitre.matiere, enseignant }, voisines };
+      return { id: lecon.id, titre: lecon.titre, contenu: lecon.contenu, lien: lecon.lien, video: lecon.video, updatedAt: lecon.updatedAt, fichiers: lecon.fichiers, chapitre: { titre: chapitre.titre, matiere: chapitre.matiere, enseignant }, voisines };
     }
   }
   return null;

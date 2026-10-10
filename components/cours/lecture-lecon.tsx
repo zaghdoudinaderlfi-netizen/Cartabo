@@ -5,6 +5,7 @@ import { formaterDate, nomLocalise } from "@/i18n/config";
 import { lecteurVideo } from "@/lib/cours-regles";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import type { leconPourLEleve } from "@/lib/cours";
+import { ListeFichiers } from "@/components/cours/liste-fichiers";
 
 /** Une leçon publiée, telle que l'élève ou le parent la lit. Les données viennent de lib/cours.ts, qui porte les contrôles d'accès. */
 export async function LectureLecon({ lecon, base }: { lecon: NonNullable<Awaited<ReturnType<typeof leconPourLEleve>>>; /** /eleve/cours ou /parent/cours. */ base: string }) {
@@ -62,6 +63,12 @@ export async function LectureLecon({ lecon, base }: { lecon: NonNullable<Awaited
               </a>
             )}
           </div>
+        )}
+        {lecon.fichiers.length > 0 && (
+          <section aria-labelledby="fichiers-de-la-lecon" className="border-t border-space-border pt-4">
+            <h2 id="fichiers-de-la-lecon" className="eyebrow mb-1">{t("fichiers")}</h2>
+            <ListeFichiers fichiers={lecon.fichiers} />
+          </section>
         )}
       </article>
 

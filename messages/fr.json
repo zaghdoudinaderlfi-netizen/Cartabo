@@ -1976,7 +1976,8 @@
       "precedente": "Précédente :",
       "suivante": "Suivante :",
       "majLe": "mise à jour le {date}",
-      "externe": "Les liens et les vidéos viennent de sites extérieurs à Cartabo."
+      "externe": "Les liens et les vidéos viennent de sites extérieurs à Cartabo.",
+      "fichiers": "Fichiers"
     },
     "erreurs": {
       "acces": "Vous n'avez pas le droit de faire cela.",
@@ -1989,7 +1990,28 @@
       "lienInvalide": "L'adresse doit être complète et commencer par https://",
       "lienTropLong": "Cette adresse est trop longue.",
       "classeInconnue": "Une des classes cochées n'est pas une de vos classes pour cette matière.",
-      "trop": "Vous avez atteint le nombre maximal de chapitres ou de leçons."
+      "trop": "Vous avez atteint le nombre maximal de chapitres ou de leçons.",
+      "fichierNom": "Le nom de ce fichier n'est pas utilisable.",
+      "fichierFormat": "Ce format n'est pas accepté : PDF, Word, PowerPoint, Excel ou image.",
+      "fichierTaille": "Ce fichier est vide ou trop volumineux.",
+      "fichierTrop": "Cette leçon a déjà le nombre maximal de fichiers.",
+      "stockage": "Le stockage des fichiers est indisponible pour le moment."
+    },
+    "fichiers": {
+      "titre": "Fichiers de la leçon",
+      "aucun": "Aucun fichier pour cette leçon.",
+      "apresEnregistrement": "Enregistrez d'abord la leçon : vous pourrez ensuite lui joindre des fichiers en la rouvrant.",
+      "ajouter": "Joindre un fichier",
+      "envoiEnCours": "Envoi en cours…",
+      "aide": "PDF, Word, PowerPoint, Excel ou image, {taille} Mo au plus.",
+      "telecharger": "Télécharger",
+      "supprimer": "Retirer",
+      "supprimerConfirmer": "Retirer le fichier « {nom} » ?",
+      "ajoute": "Fichier joint.",
+      "supprime": "Fichier retiré.",
+      "tropGros": "Ce fichier est trop volumineux.",
+      "echec": "L'envoi du fichier a échoué. Vérifiez votre connexion et réessayez.",
+      "plein": "Cette leçon a déjà {n} fichiers : retirez-en un pour en joindre un autre."
     }
   }
 }

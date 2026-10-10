@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { nomLocalise } from "@/i18n/config";
-import { LONGUEUR_MAX_CONTENU, LONGUEUR_MAX_TITRE } from "@/lib/cours-regles";
+import { FICHIERS_MAX, LONGUEUR_MAX_CONTENU, LONGUEUR_MAX_TITRE } from "@/lib/cours-regles";
 import { LONGUEUR_MAX_LIEN } from "@/lib/tableau-de-bord-regles";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { adresseMatiere } from "@/components/tableau/tableau-enseignant";
-import { enregistrerLeconAction } from "@/app/(espace)/enseignant/cours-actions";
+import { EnvoiFichier } from "@/components/cours/envoi-fichier";
+import { ListeFichiers, type FichierDeLecon } from "@/components/cours/liste-fichiers";
+import { enregistrerLeconAction, supprimerFichierAction } from "@/app/(espace)/enseignant/cours-actions";
 
 type Matiere = { id: string; nom: string; nomAr: string | null };
 
@@ -16,7 +18,7 @@ export async function FormulaireLecon({
   gele,
 }: {
   chapitre: { id: string; titre: string; matiere: Matiere };
-  lecon?: { id: string; titre: string; contenu: string; lien: string | null; video: string | null; publiee: boolean };
+  lecon?: { id: string; titre: string; contenu: string; lien: string | null; video: string | null; publiee: boolean; fichiers: FichierDeLecon[] };
   gele: boolean;
 }) {
   const [t, langue] = await Promise.all([getTranslations("cours"), getLocale()]);
@@ -64,6 +66,31 @@ export async function FormulaireLecon({
             </label>
             <div><button type="submit" className="btn-primary">{t("lecon.enregistrer")}</button></div>
           </FormulaireAction>
+        </section>
+
+        <section className="card animate-fade-in-up flex flex-col gap-3 p-5">
+          <h2 className="section-title">{t("fichiers.titre")}</h2>
+          {!lecon ? (
+            <p className="text-sm text-ink-secondary">{t("fichiers.apresEnregistrement")}</p>
+          ) : (
+            <>
+              {lecon.fichiers.length === 0 && <p className="text-sm text-ink-secondary">{t("fichiers.aucun")}</p>}
+              <ListeFichiers
+                fichiers={lecon.fichiers}
+                action={(f) => (
+                  <FormulaireAction action={supprimerFichierAction} confirmation={t("fichiers.supprimerConfirmer", { nom: f.nom })}>
+                    <input type="hidden" name="id" value={f.id} />
+                    <button type="submit" className="btn-danger">{t("fichiers.supprimer")}</button>
+                  </FormulaireAction>
+                )}
+              />
+              {gele ? null : lecon.fichiers.length >= FICHIERS_MAX ? (
+                <p className="text-xs text-ink-muted">{t("fichiers.plein", { n: FICHIERS_MAX })}</p>
+              ) : (
+                <EnvoiFichier leconId={lecon.id} />
+              )}
+            </>
+          )}
         </section>
       </fieldset>
     </div>

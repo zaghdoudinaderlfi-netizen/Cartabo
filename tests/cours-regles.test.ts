@@ -50,3 +50,36 @@ describe("cours par matière : ordre", () => {
     expect(voisinAEchanger(liste, "absent", "monter")).toBeNull();
   });
 });
+
+describe("cours par matière : fichiers joints", () => {
+  it("accepte les documents et les images, garde le nom seul, déduit le type de l'extension", async () => {
+    const { lireFichier } = await import("../lib/cours-regles");
+    expect(lireFichier({ nom: "C:\\Cours\\Fiche  1.PDF", taille: 2048 })).toEqual({ fichier: { nom: "Fiche 1.PDF", extension: "pdf", type: "application/pdf", taille: 2048 } });
+    expect(lireFichier({ nom: "dossier/schéma.png", taille: 10 })).toMatchObject({ fichier: { nom: "schéma.png", type: "image/png" } });
+    expect(lireFichier({ nom: "درس.docx", taille: 10 })).toMatchObject({ fichier: { extension: "docx" } });
+  });
+
+  it("refuse les formats qui peuvent porter du script, les fichiers vides ou trop gros, les noms inutilisables", async () => {
+    const { lireFichier, TAILLE_MAX_FICHIER } = await import("../lib/cours-regles");
+    for (const nom of ["page.html", "image.svg", "script.js", "archive.zip", "sans-extension", "piege.pdf.exe"]) {
+      expect(lireFichier({ nom, taille: 10 }), nom).toEqual({ erreur: "fichierFormat" });
+    }
+    expect(lireFichier({ nom: "a.pdf", taille: 0 })).toEqual({ erreur: "fichierTaille" });
+    expect(lireFichier({ nom: "a.pdf", taille: TAILLE_MAX_FICHIER + 1 })).toEqual({ erreur: "fichierTaille" });
+    expect(lireFichier({ nom: "a.pdf", taille: TAILLE_MAX_FICHIER })).toMatchObject({ fichier: { taille: TAILLE_MAX_FICHIER } });
+    expect(lireFichier({ nom: "   ", taille: 10 })).toEqual({ erreur: "fichierNom" });
+    expect(lireFichier({ nom: `${"a".repeat(120)}.pdf`, taille: 10 })).toEqual({ erreur: "fichierNom" });
+    expect(lireFichier({ nom: "a.pdf", taille: "10" })).toEqual({ erreur: "formulaire" });
+    expect(lireFichier({ nom: 5, taille: 10 })).toEqual({ erreur: "formulaire" });
+  });
+
+  it("un chemin n'est accepté que dans le dossier de la leçon", async () => {
+    const { cheminDeLaLecon, dossierDeLaLecon } = await import("../lib/cours-regles");
+    const uuid = "3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b";
+    expect(dossierDeLaLecon("etab", "lecon")).toBe("etab/lecon/");
+    expect(cheminDeLaLecon(`etab/lecon/${uuid}.pdf`, "etab", "lecon")).toBe(true);
+    for (const chemin of [`autre/lecon/${uuid}.pdf`, `etab/autre/${uuid}.pdf`, `etab/lecon/../autre/${uuid}.pdf`, `etab/lecon/${uuid}.html`, `etab/lecon/${uuid}.pdf.exe`, `etab/lecon/sous/${uuid}.pdf`, "etab/lecon/nom.pdf", null, 12]) {
+      expect(cheminDeLaLecon(chemin, "etab", "lecon"), String(chemin)).toBe(false);
+    }
+  });
+});

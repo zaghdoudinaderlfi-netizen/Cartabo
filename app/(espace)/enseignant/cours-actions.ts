@@ -6,7 +6,8 @@ import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import type { EtatAction } from "@/components/structure/formulaire-action";
 import { deplacerChapitre, deplacerLecon, enregistrerChapitre, enregistrerLecon, publierLecon, supprimerChapitre, supprimerLecon } from "@/lib/cours";
-import { lireChapitre, lireLecon, type ErreurCours } from "@/lib/cours-regles";
+import { enregistrerFichier, preparerEnvoi, supprimerFichier } from "@/lib/cours-fichiers";
+import { lireChapitre, lireFichier, lireLecon, type ErreurCours } from "@/lib/cours-regles";
 
 // Actions des cours par matière, réservées à l'enseignant. Chacune repasse par
 // la garde (rôle, compte non démo) et ne transmet à lib/cours.ts que
@@ -106,4 +107,45 @@ export async function supprimerLeconAction(_p: EtatAction, formData: FormData): 
   if (!resultat.ok) return refus(resultat.erreur);
   revalidatePath("/", "layout");
   return { ok: true, message: t("lecon.supprimee") };
+}
+
+// ── Fichiers d'une leçon (appelées par components/cours/fichiers-lecon.tsx) ──
+
+type EnvoiPrepare = { ok: true; adresse: string; chemin: string; type: string } | { ok: false; message: string };
+
+/** Étape 1 : vérifie le fichier annoncé et rend l'adresse signée où le déposer. */
+export async function preparerEnvoiFichierAction(leconId: string, nom: string, taille: number): Promise<EnvoiPrepare> {
+  const { t, acces } = await contexte();
+  const refus = (erreur: ErreurCours): EnvoiPrepare => ({ ok: false, message: t(`erreurs.${erreur}`) });
+  if (!acces) return refus("acces");
+  if (typeof leconId !== "string" || !leconId) return refus("formulaire");
+  const lecture = lireFichier({ nom, taille });
+  if ("erreur" in lecture) return refus(lecture.erreur);
+  const resultat = await preparerEnvoi(etablissementDe(acces), acces.id, leconId, lecture.fichier);
+  return resultat.ok ? resultat : refus(resultat.erreur);
+}
+
+/** Étape 2 : enregistre le fichier déposé, après l'avoir relu dans le stockage. */
+export async function enregistrerFichierAction(leconId: string, chemin: string, nom: string): Promise<{ ok: boolean; message: string }> {
+  const { t, acces } = await contexte();
+  const refus = (erreur: ErreurCours) => ({ ok: false, message: t(`erreurs.${erreur}`) });
+  if (!acces) return refus("acces");
+  if (typeof leconId !== "string" || !leconId) return refus("formulaire");
+  const lecture = lireFichier({ nom, taille: 1 }); // seul le nom compte ici : la taille est relue dans le stockage
+  if ("erreur" in lecture) return refus(lecture.erreur);
+  const resultat = await enregistrerFichier(etablissementDe(acces), acces.id, leconId, chemin, lecture.fichier.nom);
+  if (!resultat.ok) return refus(resultat.erreur);
+  revalidatePath("/", "layout");
+  return { ok: true, message: t("fichiers.ajoute") };
+}
+
+export async function supprimerFichierAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const { t, refus, acces } = await contexte();
+  if (!acces) return refus("acces");
+  const id = identifiant(formData, "id");
+  if (!id) return refus("formulaire");
+  const resultat = await supprimerFichier(etablissementDe(acces), acces.id, id);
+  if (!resultat.ok) return refus(resultat.erreur);
+  revalidatePath("/", "layout");
+  return { ok: true, message: t("fichiers.supprime") };
 }
