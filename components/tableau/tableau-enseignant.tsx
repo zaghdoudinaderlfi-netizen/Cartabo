@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BookOpenCheck, CalendarClock, Check, ChevronRight, Dices, GraduationCap, Hand, Library, Link2, ListTodo, NotebookPen, Video, Wrench } from "lucide-react";
+import { BookOpenCheck, CalendarClock, Check, ChevronRight, CircleHelp, Dices, GraduationCap, Hand, Library, Link2, ListTodo, NotebookPen, Video, Wrench } from "lucide-react";
 import type { Acces } from "@/lib/acces";
 import { etablissementDe } from "@/lib/acces";
 import { formaterDate, isoler, nomLocalise } from "@/i18n/config";
@@ -29,6 +29,7 @@ export const adresseMatiere = (matiereId: string) => `/enseignant/matieres/${mat
  */
 const OUTILS = [
   { cle: "cours", chemin: "/cours", icone: Library, module: "cahier" },
+  { cle: "quiz", chemin: "/quiz", icone: CircleHelp, module: "notes" },
   { cle: "visio", chemin: "#visio", icone: Video, module: "cours" },
   { cle: "direct", chemin: "/direct", icone: Hand, module: "notes" },
   { cle: "ressources", chemin: "/ressources", icone: Link2, module: "cahier" },

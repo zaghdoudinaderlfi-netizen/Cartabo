@@ -15,6 +15,7 @@ import { MATIERES_COURANTES, SECTIONS_TUNISIE, niveauxDesCycles } from "../lib/r
 import { periodeDeLaDate } from "../lib/notes-regles";
 import { libelleAnnee, trimestresParDefaut } from "../lib/structure-regles";
 import { creerCoursDemo } from "./cours-demo";
+import { creerQuizDemo } from "./quiz-demo";
 
 // Client dédié : lib/prisma.ts charge "server-only" et ne s'importe pas hors de Next.js.
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL }) });
@@ -323,6 +324,16 @@ async function main() {
     autresEnseignantIds: autresEnseignants.map((e) => e.id),
     matiereId: (code) => matieres.find((m) => m.code === code)?.id,
     classeIds: idsDesClasses,
+  });
+
+  // Quiz par matière (outils avancés) : dont un brouillon, et un quiz déjà passé par la première classe.
+  await creerQuizDemo(prisma, {
+    etablissementId,
+    enseignantPrincipalId: ids.ENSEIGNANT,
+    autresEnseignantIds: autresEnseignants.map((e) => e.id),
+    matiereId: (code) => matieres.find((m) => m.code === code)?.id,
+    classeIds: idsDesClasses,
+    elevesDeLaPremiereClasse: [ids.ELEVE, ...eleves.filter((e) => e.classeId === idsDesClasses[0]).map((e) => e.id)],
   });
 
   const comptes = await prisma.user.count({ where: { etablissementId } });

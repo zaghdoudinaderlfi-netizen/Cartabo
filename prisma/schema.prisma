@@ -152,6 +152,8 @@ model Etablissement {
   chapitres       Chapitre[]
   lecons          Lecon[]
   fichiersLecons  FichierLecon[]
+  quiz            Quiz[]
+  tentativesQuiz  TentativeQuiz[]
   travauxAFaire   TravailAFaire[]
   evaluations     Evaluation[]
   notes           Note[]
@@ -267,6 +269,7 @@ model Classe {
   evaluations   Evaluation[]
   ressources    RessourceClasse[]
   chapitres     ChapitreClasse[]
+  quiz          QuizClasse[]
 
   createdAt DateTime @default(now())
 
@@ -291,6 +294,7 @@ model Matiere {
   evaluations   Evaluation[]
   ressources    Ressource[]
   chapitres     Chapitre[]
+  quiz          Quiz[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -619,6 +623,8 @@ model User {
   ressources        Ressource[]
   presencesCours    PresenceCours[]
   chapitres         Chapitre[]
+  quiz              Quiz[]
+  tentativesQuiz    TentativeQuiz[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -928,4 +934,105 @@ model FichierLecon {
 
   @@index([etablissementId])
   @@index([leconId])
+}
+
+// ───────────────────────────────────────────────
+//  QUIZ ET CARTES DE RÉVISION
+// ───────────────────────────────────────────────
+
+// Quiz d'une matière, écrit par un enseignant pour les classes où il
+// l'enseigne. Les élèves ne le voient qu'une fois publié. Ses résultats ne
+// comptent dans aucune moyenne.
+model Quiz {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  enseignant   User    @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  enseignantId String
+  matiere      Matiere @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId    String
+
+  titre    String
+  consigne String  @default("")
+  publie   Boolean @default(false)
+
+  classes    QuizClasse[]
+  questions  QuestionQuiz[]
+  tentatives TentativeQuiz[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([etablissementId])
+  @@index([enseignantId, matiereId])
+}
+
+// Classes auxquelles un quiz est proposé.
+model QuizClasse {
+  quiz     Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId   String
+  classe   Classe @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId String
+
+  @@id([quizId, classeId])
+  @@index([classeId])
+}
+
+// Question à choix : de deux à quatre réponses proposées, une seule juste
+// (son rang dans `choix`). L'explication s'affiche à la correction.
+model QuestionQuiz {
+  id     String @id @default(cuid())
+  quiz   Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId String
+
+  enonce       String
+  choix        String[]
+  bonneReponse Int
+  explication  String   @default("")
+  ordre        Int
+
+  reponses ReponseTentative[]
+
+  createdAt DateTime @default(now())
+
+  @@index([quizId])
+}
+
+// Un passage du quiz par un élève. Le score et le nombre de questions sont
+// figés au moment où il le rend.
+model TentativeQuiz {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  quiz    Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId  String
+  eleve   User   @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String
+
+  score Int
+  total Int
+
+  reponses ReponseTentative[]
+
+  createdAt DateTime @default(now())
+
+  @@index([etablissementId])
+  @@index([quizId, eleveId])
+  @@index([eleveId])
+}
+
+// Réponse donnée à une question lors d'un passage (`choix` nul : sans réponse).
+model ReponseTentative {
+  tentative   TentativeQuiz @relation(fields: [tentativeId], references: [id], onDelete: Cascade)
+  tentativeId String
+  question    QuestionQuiz  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionId  String
+
+  choix Int?
+  juste Boolean
+
+  @@id([tentativeId, questionId])
+  @@index([questionId])
 }
