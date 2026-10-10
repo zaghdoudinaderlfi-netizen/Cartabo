@@ -149,6 +149,8 @@ model Etablissement {
   seances         Seance[]
   ressources      Ressource[]
   coursEnDirect   CoursEnDirect[]
+  chapitres       Chapitre[]
+  lecons          Lecon[]
   travauxAFaire   TravailAFaire[]
   evaluations     Evaluation[]
   notes           Note[]
@@ -263,6 +265,7 @@ model Classe {
   seances       Seance[]
   evaluations   Evaluation[]
   ressources    RessourceClasse[]
+  chapitres     ChapitreClasse[]
 
   createdAt DateTime @default(now())
 
@@ -286,6 +289,7 @@ model Matiere {
   seances       Seance[]
   evaluations   Evaluation[]
   ressources    Ressource[]
+  chapitres     Chapitre[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -613,6 +617,7 @@ model User {
   actionsPlateforme JournalPlateforme[]
   ressources        Ressource[]
   presencesCours    PresenceCours[]
+  chapitres         Chapitre[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -834,4 +839,68 @@ model PresenceCours {
 
   @@id([coursId, eleveId])
   @@index([eleveId])
+}
+
+// ───────────────────────────────────────────────
+//  COURS PAR MATIÈRE ET PAR CHAPITRE
+// ───────────────────────────────────────────────
+
+// Chapitre d'une matière, écrit par un enseignant pour les classes où il
+// l'enseigne. Il range des leçons.
+model Chapitre {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  enseignant   User    @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  enseignantId String
+  matiere      Matiere @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId    String
+
+  titre String
+  ordre Int
+
+  classes ChapitreClasse[]
+  lecons  Lecon[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([etablissementId])
+  @@index([enseignantId, matiereId])
+}
+
+// Classes auxquelles un chapitre est proposé.
+model ChapitreClasse {
+  chapitre   Chapitre @relation(fields: [chapitreId], references: [id], onDelete: Cascade)
+  chapitreId String
+  classe     Classe   @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId   String
+
+  @@id([chapitreId, classeId])
+  @@index([classeId])
+}
+
+// Leçon d'un chapitre : un texte, et au besoin un lien et une vidéo. Les
+// élèves ne la voient qu'une fois publiée.
+model Lecon {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  chapitre   Chapitre @relation(fields: [chapitreId], references: [id], onDelete: Cascade)
+  chapitreId String
+
+  titre   String
+  contenu String  @default("")
+  lien    String?
+  video   String?
+  publiee Boolean @default(false)
+  ordre   Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([etablissementId])
+  @@index([chapitreId])
 }

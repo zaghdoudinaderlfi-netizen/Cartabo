@@ -14,6 +14,7 @@ import { ID_ETABLISSEMENT_DEMO, ROLES_DEMO, emailDemo } from "../lib/demo";
 import { MATIERES_COURANTES, SECTIONS_TUNISIE, niveauxDesCycles } from "../lib/referentiel-tunisie";
 import { periodeDeLaDate } from "../lib/notes-regles";
 import { libelleAnnee, trimestresParDefaut } from "../lib/structure-regles";
+import { creerCoursDemo } from "./cours-demo";
 
 // Client dédié : lib/prisma.ts charge "server-only" et ne s'importe pas hors de Next.js.
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL }) });
@@ -314,6 +315,15 @@ async function main() {
       },
     });
   }
+
+  // Cours par matière (outils avancés) : quelques chapitres et leçons, dont un brouillon.
+  await creerCoursDemo(prisma, {
+    etablissementId,
+    enseignantPrincipalId: ids.ENSEIGNANT,
+    autresEnseignantIds: autresEnseignants.map((e) => e.id),
+    matiereId: (code) => matieres.find((m) => m.code === code)?.id,
+    classeIds: idsDesClasses,
+  });
 
   const comptes = await prisma.user.count({ where: { etablissementId } });
   console.log(`Établissement de démonstration recréé : ${classes.length} classes, ${matieres.length} matières, ${comptes} comptes.`);

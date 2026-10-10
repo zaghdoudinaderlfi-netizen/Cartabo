@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import {
+import { Library,
   ArrowLeft,
   Bell,
   BookOpen,
@@ -63,7 +63,7 @@ const PASTILLES = {
   reglages: "bg-mod-reglages-fond text-mod-reglages",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -147,6 +147,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       entrees: [
         { href: "/enseignant/notes", cle: "notes", icone: GraduationCap, module: "notes", barre: true },
         { href: "/enseignant/matieres", cle: "mesMatieres", icone: BookOpen, module: "cours" },
+        { href: "/enseignant/cours", cle: "cours", icone: Library, module: "cours", avance: true },
       ],
     },
   ],
@@ -156,6 +157,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       entrees: [
         accueil("ELEVE"),
         { href: "/eleve/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
+        { href: "/eleve/cours", cle: "cours", icone: Library, module: "cours", avance: true },
         { href: "/eleve/ressources", cle: "ressources", icone: Link2, module: "cours", avance: true },
       ],
     },
@@ -174,6 +176,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       entrees: [
         accueil("PARENT"),
         { href: "/parent/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
+        { href: "/parent/cours", cle: "cours", icone: Library, module: "cours", avance: true },
         { href: "/parent/ressources", cle: "ressources", icone: Link2, module: "cours", avance: true },
       ],
     },
@@ -248,7 +251,13 @@ export function AppShell({
   // « précédent » : une page secondaire propose de remonter d'un niveau.
   const retourHref = pathname.startsWith(`${accueilHref}/`) ? pathname.slice(0, pathname.lastIndexOf("/")) : null;
 
-  const estActive = (href: string) => (href === accueilHref ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  // Les cours d'une matière de l'enseignant (/enseignant/matieres/…/cours) appartiennent à l'entrée « Cours ».
+  const dansLesCours = /^\/enseignant\/matieres\/[^/]+\/cours(\/|$)/.test(pathname);
+  const estActive = (href: string) => {
+    if (href === accueilHref) return pathname === href;
+    if (dansLesCours) return href === "/enseignant/cours";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
   const nombre = (entree: Entree) => (entree.href === PAGE_NOTIFICATIONS ? notificationsNonLues : 0);
 
   const marque = etablissement ? (

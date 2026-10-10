@@ -499,6 +499,18 @@ Ordre convenu : 1. tableau de bord par matière (**fait**, ci-dessous) ; 2. logi
 - **Non vérifié** : aucun vrai téléphone (la page qui s'endort en arrière-plan n'a pas été observée, seulement prévue par la règle) ; la fermeture automatique après 3 heures n'est vérifiée que par les tests, avec une heure simulée ; aucune classe entière (30 élèves en même temps) n'a été simulée ; l'arabe n'a été relu par personne dont c'est la langue.
 - **Non fait** : dans la démonstration on ne peut pas démarrer un cours (lecture seule), donc l'écran de suivi n'y est pas visible ; pas de notification aux élèves quand un cours commence ; pas d'historique des présences à l'écran, et elles ne créent pas d'absence ; pas d'entrée « Cours en direct » dans le menu de l'élève (il y arrive par son tableau de bord) ; l'élève doit recharger son tableau de bord pour voir « En direct » apparaître.
 
+*Étape 5a (avancée avant l'étape 4, à la demande de Nader) : cours par matière et par chapitre (10 octobre 2026, matin).*
+- **Pourquoi maintenant** : Nader a ouvert la démonstration et n'y a trouvé « pas de cours, pas d'outils comme Nadtech ». Il a demandé de commencer par les cours ; les quiz (étape 4) viennent après.
+- **Enseignant** : entrée « Cours » du menu (`/enseignant/cours` : ses matières, ou directement la matière s'il n'en a qu'une) et tuile « Cours » des outils de la matière. `/enseignant/matieres/[matiereId]/cours` : chapitres (titre, classes concernées), leçons de chaque chapitre, « Publier » / « Repasser en brouillon », flèches pour l'ordre, modification et suppression. Une leçon (`…/cours/nouvelle?chapitre=…`, `…/cours/[leconId]`) : titre, texte (20 000 caractères, retours à la ligne gardés), vidéo et lien facultatifs (https).
+- **Élève** (`/eleve/cours`) et **parent** (`/parent/cours`, enfant par enfant), entrée « Cours » du menu : les leçons publiées, par matière et par chapitre ; la leçon se lit sur sa page, avec « précédente » et « suivante ». Une vidéo YouTube s'affiche dans la leçon (lecteur `youtube-nocookie`) ; toute autre adresse s'ouvre par un bouton.
+- **Règles** : formule avancée obligatoire pour lire comme pour écrire ; un enseignant ne voit et ne modifie que ses chapitres et ses leçons, pour une matière et des classes de ses enseignements ; l'élève ne lit que les leçons publiées des chapitres proposés à sa classe (un brouillon ou la leçon d'une autre classe répond 404), le parent celles de ses enfants ; un cours disparaît si l'enseignant est suspendu ou n'enseigne plus la matière à la classe ; 40 chapitres par matière, 40 leçons par chapitre ; changer de formule n'efface rien.
+- **Base** : migration `20261010060000_cours` (tables `Chapitre`, `ChapitreClasse`, `Lecon`, RLS activée), appliquée à la base CARTABO. 34 tables protégées.
+- **Démonstration** : 4 chapitres et 8 leçons fictifs (`prisma/cours-demo.ts`, appelé par `seed-demo.ts`, et ajoutés directement à l'école de démonstration en place) : Mathématiques (nombres relatifs, triangles, dont un brouillon), Informatique (algorithmes, Scratch), Arabe (une leçon en arabe).
+- **Code** : `lib/cours.ts`, `lib/cours-regles.ts`, `app/(espace)/enseignant/cours-actions.ts`, `components/cours/`. Dans le menu, les pages `/enseignant/matieres/…/cours` allument l'entrée « Cours ». 1517 clés.
+- **Vérifié** : `npm run typecheck`, `npm run lint`, `npm run i18n:verifier`, `npm run base:verifier`, compilation locale, `npm test` en entier : **237 tests** (5 sur les règles ; 10 sur la base, `tests/cours-acces.test.ts`, deux établissements jetables). Dans un navigateur, en local, 56 vérifications avec une école d'essai supprimée ensuite (55 réussies ; la 56ᵉ attendait 7 leçons pour le parent de démonstration, qui a deux enfants et en voit 11 : erreur de l'essai, corrigée dans le script) : chapitres, leçon refusée avec saisie conservée, brouillon invisible, publication, lecture, vidéo intégrée, ordre, chapitre réservé à une classe, parent, modification, dépublication, accès refusés (404 et renvois), arabe sur téléphone, hors formule, suppressions, démonstration (élève, parent, enseignante avec boutons gelés). Captures : `docs/design/apres/enseignant-cours.webp`, `eleve-lecon.webp`.
+- **Non vérifié** : la vidéo intégrée n'a pas été lue (seule la présence du lecteur est vérifiée) ; l'entrée « Cours » allumée dans le menu de l'enseignant a été changée après le parcours et n'a pas été revue ; l'arabe n'a été relu par personne dont c'est la langue ; les leçons de démonstration (maths, informatique, arabe) n'ont été relues par aucun enseignant.
+- **Non fait** : **pas de fichiers** (PDF, Word, images) : c'est l'étape suivante, avec le stockage, à essayer en ligne ; texte simple, sans gras, titres ni formules ; pas de pages interactives (étape 5b) ; pas de suivi de lecture par élève ; pas de notification quand une leçon est publiée ; la direction ne voit pas les cours ; pas de copie d'un chapitre d'une année à l'autre ; aucune vidéo dans la démonstration.
+
 **Compilation locale** : `npx next build` est de nouveau tué pendant sa vérification des types (mémoire du Codespace, VS Code en occupe environ 3 Go). `BUILD_SANS_TYPES=1 npx next build --no-lint` la saute (réglage de `next.config.ts`, inactif sur Vercel) ; les types et le lint se vérifient à part (`npm run typecheck`, `npm run lint`).
 
 Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (listes, formulaires, bulletin, fiches, emails), fluidité, mesures de vitesse.
@@ -524,7 +536,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
-**Aucune étape n'est à moitié faite dans le code.** Dernier commit déployé : `f149872` (10 octobre 2026 vers 0 h 30, heure de Tunis). **Tout est poussé sur GitHub et déployé**, cours en direct compris (commit `1862c54`, 10 octobre 2026 au matin). Un `git push` ne redéploie rien, il faut `vercel deploy --prod`.
+**Aucune étape n'est à moitié faite dans le code.** Dernier commit déployé : `f149872` (10 octobre 2026 vers 0 h 30, heure de Tunis). **Tout est poussé sur GitHub et déployé**, cours en direct et cours par chapitre compris (10 octobre 2026 au matin). Un `git push` ne redéploie rien, il faut `vercel deploy --prod`.
 
 **POINT DE REPRISE — séance du 9 au 10 octobre 2026, arrêtée par Nader (« à demain »)**
 
@@ -539,8 +551,8 @@ Fait pendant cette séance, dans l'ordre (dix commits, de `ac4c5df` à `f149872`
 
 À reprendre, dans l'ordre du plan validé (`/home/codespace/.claude/plans/luminous-percolating-hippo.md`, résumé plus haut dans « Outils d'enseignement par matière ») :
 1. ~~Mains levées et présence en ligne~~ : **fait le 10 octobre 2026 au matin** (voir « Étape 3, seconde partie »). Poussé, déployé et rejoué en ligne.
-2. **Quiz et flashcards** (étape 4) : **la suite**.
-3. **Cours par matière et par chapitre**, avec fichiers (étape 5) ; apporte aussi les pièces jointes du cahier de textes. Les fichiers ne s'essaient qu'en ligne.
+2. ~~Cours par matière et par chapitre~~ : **texte, lien et vidéo faits le 10 octobre 2026** (étape 5a, passée devant à la demande de Nader). **La suite : les fichiers des leçons** (PDF, Word, images ; stockage Supabase, à essayer en ligne), qui apporteront aussi les pièces jointes du cahier de textes.
+3. **Quiz et flashcards** (étape 4).
 4. **Casier, comptes rendus, suivi de l'oral** (étape 6).
 
 À vérifier en premier à la reprise :
@@ -608,6 +620,6 @@ Toujours en attente de Nader : domaine vérifié chez Resend (`EMAIL_EXPEDITEUR`
 | 8 | Notes et bulletins | ✅ Fait, règles réglables par l'établissement (moyenne annuelle et appréciations à faire) |
 | 9 | Vente, création d'établissement, accès | ✅ Fait, déployé et essayé en ligne (section 4 nonies) |
 | 10 | Identité visuelle | ⚠️ Étapes 1 à 3 faites et déployées ; restent les pages rôle par rôle, la fluidité, la vitesse |
-| 11 | Outils d'enseignement par matière (formule avancée) | ⚠️ Tableau de bord par matière, classe à distance, logiciels et liens, tirage au sort, cours en direct (présence, mains levées) : faits et déployés ; quiz, cours, casier : pas commencés |
+| 11 | Outils d'enseignement par matière (formule avancée) | ⚠️ Tableau de bord par matière, classe à distance, logiciels et liens, tirage au sort, cours en direct (présence, mains levées), cours par chapitre (texte, lien, vidéo) : faits et déployés ; fichiers des leçons, quiz, pages interactives, casier : pas commencés |
 
 **À savoir pour les déploiements :** le build échoue parfois sur `An error occurred in next/font` (téléchargement des polices Google) ; c'est passager, il suffit de relancer. Un déploiement raté laisse en ligne la version précédente.

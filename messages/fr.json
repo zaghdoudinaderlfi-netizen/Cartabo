@@ -174,7 +174,8 @@
       "moi": "Moi"
     },
     "mesMatieres": "Mes matières",
-    "ressources": "Ressources"
+    "ressources": "Ressources",
+    "cours": "Cours"
   },
   "notifications": {
     "titre": "Notifications",
@@ -1780,6 +1781,10 @@
         "direct": {
           "titre": "Cours en direct",
           "texte": "Qui est là, et qui lève la main."
+        },
+        "cours": {
+          "titre": "Cours",
+          "texte": "Vos chapitres et vos leçons."
         }
       }
     }
@@ -1901,6 +1906,90 @@
       "formule": "Le cours en direct fait partie de la formule « gestion + outils avancés ».",
       "introuvable": "Ce cours est introuvable.",
       "sansSalle": "Donnez d'abord l'adresse de la salle de cette classe."
+    }
+  },
+  "cours": {
+    "titre": "Cours",
+    "intro": "Rangez vos leçons par chapitre. Les élèves des classes concernées et leurs parents lisent les leçons publiées dans « Cours ».",
+    "vide": "Vous n'avez encore aucun chapitre pour cette matière. Commencez par en ajouter un.",
+    "deplace": "Ordre modifié.",
+    "matieres": {
+      "intro": "Choisissez une matière pour voir ses chapitres et ses leçons.",
+      "aucune": "Aucune matière ne vous est encore affectée. La direction le fait depuis la page de chaque classe.",
+      "compte": "{chapitres, plural, =0 {Aucun chapitre} one {# chapitre} other {# chapitres}} · {lecons, plural, =0 {aucune leçon} one {# leçon} other {# leçons}}"
+    },
+    "chapitre": {
+      "ajouter": "Ajouter un chapitre",
+      "champTitre": "Titre du chapitre",
+      "classes": "Classes concernées",
+      "classesAide": "Sans rien cocher, le chapitre est proposé à toutes vos classes de la matière.",
+      "modifier": "Modifier ou supprimer",
+      "enregistrer": "Enregistrer",
+      "supprimer": "Supprimer le chapitre",
+      "supprimerConfirmer": "Supprimer le chapitre « {titre} » et toutes ses leçons ?",
+      "pour": "Pour : {classes}",
+      "vide": "Aucune leçon dans ce chapitre.",
+      "ajoute": "Chapitre ajouté.",
+      "modifie": "Chapitre modifié.",
+      "supprime": "Chapitre supprimé.",
+      "monter": "Monter le chapitre « {titre} »",
+      "descendre": "Descendre le chapitre « {titre} »"
+    },
+    "lecon": {
+      "ajouter": "Ajouter une leçon",
+      "nouvelle": "Nouvelle leçon",
+      "modifier": "Modifier",
+      "champTitre": "Titre de la leçon",
+      "champContenu": "Texte de la leçon",
+      "contenuAide": "Les retours à la ligne sont conservés.",
+      "champLien": "Lien (facultatif, https://…)",
+      "champVideo": "Vidéo (facultative, https://…)",
+      "videoAide": "Une vidéo YouTube s'affiche dans la leçon ; toute autre adresse s'ouvre par un bouton.",
+      "publiee": "Publier : la leçon est visible des élèves et des parents",
+      "enregistrer": "Enregistrer",
+      "supprimerNommee": "Supprimer « {titre} »",
+      "supprimerConfirmer": "Supprimer la leçon « {titre} » ?",
+      "brouillon": "Brouillon",
+      "publieeBadge": "Publiée",
+      "publier": "Publier",
+      "depublier": "Repasser en brouillon",
+      "modifiee": "Leçon enregistrée.",
+      "supprimee": "Leçon supprimée.",
+      "publieeOk": "Leçon publiée.",
+      "depublieeOk": "Leçon repassée en brouillon.",
+      "monter": "Monter la leçon « {titre} »",
+      "descendre": "Descendre la leçon « {titre} »",
+      "retour": "Cours de {matiere}",
+      "dans": "Chapitre : {titre}"
+    },
+    "eleve": {
+      "titre": "Cours",
+      "intro": "Les leçons publiées par vos enseignants, matière par matière.",
+      "introParent": "Les leçons publiées par les enseignants de vos enfants.",
+      "vide": "Aucune leçon n'est publiée pour l'instant.",
+      "par": "par {nom}",
+      "retour": "Tous les cours",
+      "ouvrirLien": "Ouvrir le lien",
+      "ouvrirVideo": "Voir la vidéo",
+      "video": "Vidéo de la leçon",
+      "autres": "Autres leçons du chapitre",
+      "precedente": "Précédente :",
+      "suivante": "Suivante :",
+      "majLe": "mise à jour le {date}",
+      "externe": "Les liens et les vidéos viennent de sites extérieurs à Cartabo."
+    },
+    "erreurs": {
+      "acces": "Vous n'avez pas le droit de faire cela.",
+      "formulaire": "Formulaire incomplet.",
+      "formule": "Les cours font partie de la formule « gestion + outils avancés ».",
+      "introuvable": "Ce chapitre ou cette leçon est introuvable.",
+      "titreObligatoire": "Donnez un titre.",
+      "titreTropLong": "Ce titre est trop long.",
+      "contenuTropLong": "Ce texte est trop long.",
+      "lienInvalide": "L'adresse doit être complète et commencer par https://",
+      "lienTropLong": "Cette adresse est trop longue.",
+      "classeInconnue": "Une des classes cochées n'est pas une de vos classes pour cette matière.",
+      "trop": "Vous avez atteint le nombre maximal de chapitres ou de leçons."
     }
   }
 }
