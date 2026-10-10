@@ -7,6 +7,7 @@ import type { ErreurComptes } from "./comptes-regles";
 import type { StatutDemande } from "./demandes-regles";
 import { creerEtablissement, estDirectionDe, lireEtablissementAdmin, listerEtablissements } from "./etablissements";
 import { prisma } from "./prisma";
+import { JOURS_ACTIVITE, JOURS_CONNEXION_RECENTE, parEtablissement, pourcentage } from "./plateforme-regles";
 import type {
   ActionJournal,
   ErreurPlateforme,
@@ -78,6 +79,89 @@ export async function tableauDeBord(acteurId: string, maintenant: Date = new Dat
       .filter((e) => expireBientot(e, maintenant, 30))
       .map((e) => ({ id: e.id, nom: e.nom, nomAr: e.nomAr, finLe: e.abonnementFinLe!, jours: joursRestants(e, maintenant)! }))
       .sort((a, b) => a.jours - b.jours),
+  };
+}
+
+// ───────────────────────────────────────────────
+//  Statistiques par établissement
+// ───────────────────────────────────────────────
+
+/**
+ * Qui utilise Cartabo, école par école : comptes actifs par rôle, comptes qui
+ * se sont déjà connectés, connexions des 7 derniers jours, et ce qui a été
+ * saisi en 30 jours (appels, séances du cahier, notes, absences). Des
+ * comptages seulement : aucun nom d'élève, aucune note ne remonte ici.
+ * L'établissement de démonstration n'est pas un client : il n'y figure pas.
+ */
+export async function statistiquesParEtablissement(acteurId: string, maintenant: Date = new Date()) {
+  await exigerAdminPlateforme(acteurId);
+  const depuis = (jours: number) => new Date(maintenant.getTime() - jours * 86_400_000);
+  const recent = depuis(JOURS_CONNEXION_RECENTE);
+  const periode = depuis(JOURS_ACTIVITE);
+  const actifs = { statut: "ACTIF" as const, isDemo: false, etablissementId: { not: null } };
+  const compter = { _count: { _all: true } } as const;
+
+  const [etablissements, parRole, dejaConnectes, connectesRecemment, dernieres, appels, seances, notes, absences] = await Promise.all([
+    listerEtablissements(),
+    prisma.user.groupBy({ by: ["etablissementId", "role"], where: actifs, ...compter }),
+    prisma.user.groupBy({ by: ["etablissementId"], where: { ...actifs, derniereConnexionLe: { not: null } }, ...compter }),
+    prisma.user.groupBy({ by: ["etablissementId"], where: { ...actifs, derniereConnexionLe: { gte: recent } }, ...compter }),
+    prisma.user.groupBy({ by: ["etablissementId"], where: actifs, _max: { derniereConnexionLe: true } }),
+    prisma.appel.groupBy({ by: ["etablissementId"], where: { createdAt: { gte: periode } }, ...compter }),
+    prisma.seance.groupBy({ by: ["etablissementId"], where: { createdAt: { gte: periode } }, ...compter }),
+    prisma.note.groupBy({ by: ["etablissementId"], where: { updatedAt: { gte: periode } }, ...compter }),
+    prisma.absence.groupBy({ by: ["etablissementId"], where: { createdAt: { gte: periode } }, ...compter }),
+  ]);
+
+  const total = (lignes: { etablissementId: string | null; _count: { _all: number } }[]) => parEtablissement(lignes, (l) => l._count._all);
+  const roles = (role: string) => total(parRole.filter((l) => l.role === role));
+  const [eleves, enseignants, parents, direction, vieScolaire] = ["ELEVE", "ENSEIGNANT", "PARENT", "DIRECTION", "VIE_SCOLAIRE"].map(roles);
+  const [tousComptes, connus, recents, nAppels, nSeances, nNotes, nAbsences] = [parRole, dejaConnectes, connectesRecemment, appels, seances, notes, absences].map(total);
+  const derniere = new Map(dernieres.map((l) => [l.etablissementId, l._max.derniereConnexionLe]));
+
+  const lignes = etablissements
+    .filter((e) => !e.estDemo)
+    .map((e) => {
+      const comptes = tousComptes.get(e.id) ?? 0;
+      const dejaVenus = connus.get(e.id) ?? 0;
+      return {
+        id: e.id,
+        nom: e.nom,
+        nomAr: e.nomAr,
+        ville: e.ville,
+        formule: e.formule,
+        etat: etatAbonnement(e, maintenant),
+        nbElevesPrevu: e.nbElevesPrevu,
+        classes: e._count.classes,
+        eleves: eleves.get(e.id) ?? 0,
+        enseignants: enseignants.get(e.id) ?? 0,
+        parents: parents.get(e.id) ?? 0,
+        personnel: (direction.get(e.id) ?? 0) + (vieScolaire.get(e.id) ?? 0),
+        comptes,
+        dejaConnectes: dejaVenus,
+        tauxActivation: pourcentage(dejaVenus, comptes),
+        connectesRecemment: recents.get(e.id) ?? 0,
+        derniereConnexionLe: derniere.get(e.id) ?? null,
+        appels: nAppels.get(e.id) ?? 0,
+        seances: nSeances.get(e.id) ?? 0,
+        notes: nNotes.get(e.id) ?? 0,
+        absences: nAbsences.get(e.id) ?? 0,
+      };
+    })
+    // Les écoles les plus actives d'abord ; à égalité, les plus grandes.
+    .sort((a, b) => b.connectesRecemment - a.connectesRecemment || b.eleves - a.eleves || a.nom.localeCompare(b.nom, "fr"));
+
+  const somme = (cle: "eleves" | "enseignants" | "parents" | "comptes" | "dejaConnectes" | "connectesRecemment" | "appels" | "seances" | "notes" | "absences") => lignes.reduce((n, l) => n + l[cle], 0);
+  return {
+    etablissements: lignes,
+    totaux: {
+      eleves: somme("eleves"),
+      enseignants: somme("enseignants"),
+      parents: somme("parents"),
+      connectesRecemment: somme("connectesRecemment"),
+      tauxActivation: pourcentage(somme("dejaConnectes"), somme("comptes")),
+      saisies: somme("appels") + somme("seances") + somme("notes") + somme("absences"),
+    },
   };
 }
 

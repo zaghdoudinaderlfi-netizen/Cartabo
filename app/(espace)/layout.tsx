@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { exigerConnexion } from "@/lib/acces";
 import { compterNotificationsNonLues, compterNotificationsNonLuesParType } from "@/lib/notifications";
+import { compterDiscussionsNonLues } from "@/lib/messagerie";
 import { AppShell } from "@/components/nav/app-shell";
 import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
 import { BandeauDemo } from "@/components/espace/bandeau-demo";
@@ -12,7 +13,7 @@ import { OutilsAccessibilite } from "@/components/espace/outils-accessibilite";
 export default async function EspaceLayout({ children }: { children: React.ReactNode }) {
   const acces = await exigerConnexion();
 
-  const [user, notificationsNonLues, notificationsParType] = await Promise.all([
+  const [user, notificationsNonLues, notificationsParType, messagesNonLus] = await Promise.all([
     prisma.user.findUnique({
       where: { id: acces.id },
       select: {
@@ -32,6 +33,7 @@ export default async function EspaceLayout({ children }: { children: React.React
     }),
     compterNotificationsNonLues(acces.id),
     compterNotificationsNonLuesParType(acces.id),
+    compterDiscussionsNonLues(acces.id),
   ]);
 
   // Confort de lecture : classes posées côté serveur, donc sans flash.
@@ -59,6 +61,7 @@ export default async function EspaceLayout({ children }: { children: React.React
           etablissement={user?.etablissement ?? null}
           outilsAvances={user?.etablissement?.formule === "GESTION_AVANCEE"}
           notificationsNonLues={notificationsNonLues}
+          messagesNonLus={messagesNonLus}
           notificationsParType={notificationsParType}
         >
           {children}

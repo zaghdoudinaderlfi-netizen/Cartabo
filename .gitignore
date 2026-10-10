@@ -24,3 +24,6 @@ sujets-pdf/*
 
 # Copié depuis node_modules à chaque build (scripts/copier-pdf-worker.mjs)
 /public/vendor/
+
+# Captures de référence fournies par Nader (vrais noms) : jamais dans le dépôt ni sur le site.
+/_prive/

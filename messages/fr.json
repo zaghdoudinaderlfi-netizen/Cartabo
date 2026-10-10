@@ -184,7 +184,9 @@
     "fiches": "Documents",
     "casier": "Casier",
     "oral": "Oral",
-    "motsDePasse": "Mots de passe"
+    "motsDePasse": "Mots de passe",
+    "statistiques": "Statistiques",
+    "messages": "Messages"
   },
   "notifications": {
     "titre": "Notifications",
@@ -1525,6 +1527,39 @@
         "DIRECTION_REACTIVEE": "Compte de direction réactivé",
         "DEMANDE_MISE_A_JOUR": "Statut d'une demande changé"
       }
+    },
+    "stats": {
+      "titre": "Statistiques par établissement",
+      "intro": "Qui utilise Cartabo, école par école. Seulement des comptages : aucun nom d'élève, aucune note. L'établissement de démonstration n'est pas compté.",
+      "totaux": {
+        "eleves": "élèves",
+        "enseignants": "enseignants",
+        "parents": "parents",
+        "connectesRecemment": "comptes connectés en 7 jours",
+        "tauxActivation": "des comptes se sont déjà connectés",
+        "saisies": "saisies en 30 jours"
+      },
+      "aucun": "Aucun établissement client pour l'instant.",
+      "comptes": "Comptes actifs",
+      "eleves": "Élèves",
+      "elevesPrevus": "{n} sur {prevu} prévus",
+      "enseignants": "Enseignants",
+      "parents": "Parents",
+      "personnel": "Direction et vie scolaire",
+      "classes": "Classes",
+      "usage": "Utilisation",
+      "activation": "Comptes déjà connectés",
+      "activationDetail": "{n} sur {total}",
+      "recents": "Connectés en 7 jours",
+      "derniere": "Dernière connexion",
+      "jamais": "jamais",
+      "activite": "Saisi en 30 jours",
+      "appels": "Appels",
+      "seances": "Séances du cahier",
+      "notes": "Notes",
+      "absences": "Absences",
+      "fiche": "Ouvrir la fiche",
+      "inactif": "Aucune connexion depuis 7 jours"
     }
   },
   "demarrage": {
@@ -2607,6 +2642,86 @@
       "incomplete": "Choisissez un niveau pour chaque critère avant de publier la note.",
       "commentaireTropLong": "Ce texte est trop long.",
       "dejaPubliee": "Cette note est déjà publiée : corrigez-la, ou retirez l'évaluation."
+    }
+  },
+  "messagerie": {
+    "titre": "Mes discussions",
+    "nouvelle": "Nouvelle discussion",
+    "rechercher": "Rechercher une discussion",
+    "nonLues": "Non lues",
+    "nonLue": "Non lue",
+    "aucune": "Aucune discussion pour l'instant.",
+    "aucunResultat": "Aucune discussion ne correspond.",
+    "sansObjet": "Discussion (sans objet)",
+    "seul": "Plus personne dans cette discussion",
+    "deMoi": "Dernier message envoyé par moi",
+    "aPlusieurs": "Discussion à plusieurs",
+    "aucuneSelection": "Aucune discussion n'est sélectionnée",
+    "aucuneSelectionAide": "Choisissez une discussion dans la liste, ou ouvrez-en une nouvelle.",
+    "retourListe": "Toutes les discussions",
+    "messages": "Messages de la discussion",
+    "compteSupprime": "Compte supprimé",
+    "repondre": "Écrire une réponse",
+    "envoyer": "Envoyer",
+    "envoi": "Envoi…",
+    "destinataires": "Destinataires",
+    "chercherPersonne": "Chercher une personne",
+    "retirer": "Retirer {nom}",
+    "objet": "Objet (facultatif)",
+    "message": "Message",
+    "aucunDestinataire": "Vous ne pouvez écrire à personne pour l'instant.",
+    "envoiSepare": "Chaque élève ou parent recevra ce message dans une discussion séparée : ils ne se voient pas entre eux.",
+    "aQui": {
+      "ELEVE": "Tu peux écrire à tes enseignants et à la vie scolaire.",
+      "PARENT": "Vous pouvez écrire aux enseignants de vos enfants, à la vie scolaire et à la direction.",
+      "PERSONNEL": "Choisissez une ou plusieurs personnes de l'établissement."
+    },
+    "erreurs": {
+      "acces": "Accès refusé.",
+      "formulaire": "Formulaire invalide.",
+      "texteVide": "Écrivez un message.",
+      "texteTropLong": "Le message est trop long (4 000 caractères au plus).",
+      "objetTropLong": "L'objet est trop long (120 caractères au plus).",
+      "aucunDestinataire": "Choisissez au moins un destinataire.",
+      "tropDeDestinataires": "Trop de destinataires (60 au plus).",
+      "destinataireRefuse": "Vous ne pouvez pas écrire à l'une de ces personnes.",
+      "introuvable": "Discussion introuvable.",
+      "fichierRefuse": "Seuls les enseignants et la direction peuvent joindre un fichier.",
+      "fichierTrop": "Trois fichiers au plus par message.",
+      "fichierTaille": "Un fichier est trop lourd.",
+      "stockage": "L'envoi de fichiers est indisponible pour l'instant.",
+      "sonMessage": "Vous ne pouvez pas signaler votre propre message.",
+      "dejaSignale": "Vous avez déjà signalé ce message.",
+      "motifTropLong": "Le motif est trop long (300 caractères au plus)."
+    },
+    "fichiers": {
+      "joindre": "Joindre un fichier",
+      "envoiEnCours": "Envoi du fichier…",
+      "retirer": "Retirer {nom}",
+      "tropGros": "Fichier trop lourd ({taille} Mo au plus).",
+      "echec": "Le fichier n'a pas pu être envoyé."
+    },
+    "signalement": {
+      "titre": "Messages signalés",
+      "intro": "Les messages signalés par un participant. Vous ne voyez que le message signalé, pas le reste de la discussion.",
+      "signaler": "Signaler",
+      "fait": "Signalé à l'établissement",
+      "explication": "Ce message sera transmis à la direction et à la vie scolaire. Son auteur ne sera pas prévenu.",
+      "motif": "Pourquoi ? (facultatif)",
+      "confirmer": "Signaler ce message",
+      "envoi": "Envoi…",
+      "annuler": "Annuler",
+      "aucun": "Aucun message signalé.",
+      "aTraiter": "À traiter",
+      "classes": "Classés",
+      "ecritPar": "Écrit par {nom} ({role}) le {date}",
+      "signalePar": "Signalé par {nom} ({role}) le {date}",
+      "discussion": "Discussion : {objet}",
+      "motifDonne": "Motif : {motif}",
+      "piecesJointes": "Pièces jointes : {noms}",
+      "classer": "Classer",
+      "classePar": "Classé par {nom} le {date}",
+      "compteSupprime": "compte supprimé"
     }
   }
 }

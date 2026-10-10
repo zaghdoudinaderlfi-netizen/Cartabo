@@ -18,10 +18,12 @@ export const ESPACE_DU_ROLE: Record<RoleCartabo, string> = {
 // Pages communes à tous les comptes connectés.
 export const PAGE_PROFIL = "/profil";
 export const PAGE_NOTIFICATIONS = "/notifications";
+// Messagerie de l'établissement, commune aux cinq rôles d'établissement.
+export const PAGE_MESSAGES = "/messages";
 // Affichée aux comptes d'un établissement suspendu ou expiré (publique : la
 // page vérifie elle-même le compte).
 export const PAGE_ACCES_SUSPENDU = "/acces-suspendu";
-const PAGES_COMMUNES = [PAGE_PROFIL, PAGE_NOTIFICATIONS];
+const PAGES_COMMUNES = [PAGE_PROFIL, PAGE_NOTIFICATIONS, PAGE_MESSAGES];
 
 function sousChemin(pathname: string, prefixe: string) {
   return pathname === prefixe || pathname.startsWith(`${prefixe}/`);

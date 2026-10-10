@@ -9,6 +9,7 @@ import { Library,
   Bell,
   BookOpen,
   Building2,
+  ChartColumn,
   CalendarX2,
   ChevronDown,
   CircleHelp,
@@ -23,6 +24,7 @@ import { Library,
   ListChecks,
   LogOut,
   Menu,
+  MessagesSquare,
   NotebookPen,
   School,
   ScrollText,
@@ -44,7 +46,7 @@ import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/ui/logo";
 import { Monogramme } from "@/components/ui/monogramme";
 import { formaterNomComplet } from "@/lib/utilisateurs";
-import { accueilDuRole, PAGE_NOTIFICATIONS, PAGE_PROFIL, type RoleCartabo } from "@/lib/roles";
+import { accueilDuRole, PAGE_MESSAGES, PAGE_NOTIFICATIONS, PAGE_PROFIL, type RoleCartabo } from "@/lib/roles";
 
 type ShellUser = {
   id: string;
@@ -69,7 +71,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -84,6 +86,7 @@ type Entree = {
 type Section = { cle: CleSection; entrees: Entree[] };
 
 const accueil = (role: RoleCartabo): Entree => ({ href: accueilDuRole(role), cle: "accueil", icone: House, module: "reglages", barre: true });
+const MESSAGES: Entree = { href: PAGE_MESSAGES, cle: "messages", icone: MessagesSquare, module: "messages" };
 const MOI: Section = {
   cle: "moi",
   entrees: [
@@ -101,6 +104,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         accueil("SUPER_ADMIN"),
         { href: "/plateforme/demandes", cle: "demandes", icone: Inbox, module: "messages", barre: true },
         { href: "/plateforme/etablissements", cle: "etablissements", icone: Building2, module: "reglages", barre: true },
+        { href: "/plateforme/statistiques", cle: "statistiques", icone: ChartColumn, module: "notes", barre: true },
         { href: "/plateforme/journal", cle: "journal", icone: ScrollText, module: "reglages" },
       ],
     },
@@ -224,6 +228,7 @@ export function AppShell({
   outilsAvances = false,
   isDemo = false,
   notificationsNonLues,
+  messagesNonLus = 0,
   notificationsParType,
   children,
 }: {
@@ -236,6 +241,8 @@ export function AppShell({
   /** Compte de démonstration : il sort par une route API, les Server Actions lui sont refusées. */
   isDemo?: boolean;
   notificationsNonLues: number;
+  /** Discussions non lues de la messagerie : la pastille de l'entrée « Messages ». */
+  messagesNonLus?: number;
   /** Comptes non lues par type au chargement — amorce le son de notification. */
   notificationsParType?: { GENERALE: number; NOTE: number; ABSENCE: number };
   children: React.ReactNode;
@@ -258,7 +265,8 @@ export function AppShell({
 
   const deconnexion = isDemo ? { action: "/api/demo/quitter", method: "post" as const } : { action: logout };
   const propres = MENUS[role].map((s) => ({ ...s, entrees: s.entrees.filter((e) => !e.avance || outilsAvances) }));
-  const sections = [...propres, MOI];
+  // La messagerie est celle de l'établissement : l'administration de la plateforme n'en a pas.
+  const sections = [...propres, role === "SUPER_ADMIN" ? MOI : { ...MOI, entrees: [MESSAGES, ...MOI.entrees] }];
   const barre = propres.flatMap((s) => s.entrees).filter((e) => e.barre).slice(0, 4);
   const accueilHref = accueilDuRole(role);
   const nomUtilisateur = formaterNomComplet(user);
@@ -276,7 +284,7 @@ export function AppShell({
     if (outilDeMatiere) return href === `/enseignant/${outilDeMatiere}`;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
-  const nombre = (entree: Entree) => (entree.href === PAGE_NOTIFICATIONS ? notificationsNonLues : 0);
+  const nombre = (entree: Entree) => (entree.href === PAGE_NOTIFICATIONS ? notificationsNonLues : entree.href === PAGE_MESSAGES ? messagesNonLus : 0);
 
   const marque = etablissement ? (
     <Link href={accueilHref} className="flex min-w-0 items-center gap-3">

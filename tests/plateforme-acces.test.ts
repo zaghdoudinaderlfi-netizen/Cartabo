@@ -136,6 +136,7 @@ describe.skipIf(!baseDisponible)("plateforme : console réservée, abonnement, j
     for (const intrus of [ids.directionA, ids.vieScolaireA, ids.enseignantA, ids.eleveA, ids.parentA, ids.directionB, ids.adminSuspendu, "inconnu"]) {
       const appels: (() => Promise<unknown>)[] = [
         () => p.tableauDeBord(intrus),
+        () => p.statistiquesParEtablissement(intrus),
         () => p.listerDemandes(intrus),
         () => p.compterDemandes(intrus),
         () => p.lireDemande(intrus, ids.demande),
@@ -160,6 +161,32 @@ describe.skipIf(!baseDisponible)("plateforme : console réservée, abonnement, j
     expect(await prisma.user.count({ where: { email: email("intrus") } })).toBe(0);
     expect(await prisma.etablissement.count({ where: { nom: `test-plateforme-intrus-${suffixe}` } })).toBe(0);
   });
+
+  it("les statistiques comptent, école par école, les comptes, les connexions et les saisies", async () => {
+    const maintenant = new Date();
+    await prisma.user.update({ where: { id: ids.eleveA }, data: { derniereConnexionLe: maintenant } });
+    await prisma.user.update({ where: { id: ids.enseignantA }, data: { derniereConnexionLe: new Date(maintenant.getTime() - 20 * 86_400_000) } });
+
+    const stats = await p.statistiquesParEtablissement(ids.admin, maintenant);
+    const a = stats.etablissements.find((e) => e.id === ids.A);
+    const b = stats.etablissements.find((e) => e.id === ids.B);
+    // A : direction, vie scolaire, enseignant, élève, parent. Deux se sont déjà connectés, un seul depuis 7 jours.
+    expect(a).toMatchObject({ eleves: 1, enseignants: 1, parents: 1, personnel: 2, classes: 1, comptes: 5, dejaConnectes: 2, tauxActivation: 40, connectesRecemment: 1, appels: 0, seances: 0, notes: 0, absences: 0 });
+    expect(a?.derniereConnexionLe?.getTime()).toBe(maintenant.getTime());
+    // B : la direction et un élève, personne ne s'est connecté. Rien de A n'y est compté.
+    expect(b).toMatchObject({ eleves: 1, enseignants: 0, parents: 0, personnel: 1, comptes: 2, dejaConnectes: 0, tauxActivation: 0, connectesRecemment: 0, derniereConnexionLe: null });
+    // La plus active passe devant ; l'établissement de démonstration n'y figure pas.
+    expect(stats.etablissements.indexOf(a!)).toBeLessThan(stats.etablissements.indexOf(b!));
+    const demos = await prisma.etablissement.findMany({ where: { estDemo: true }, select: { id: true } });
+    for (const d of demos) expect(stats.etablissements.some((e) => e.id === d.id)).toBe(false);
+    expect(stats.totaux.eleves).toBeGreaterThanOrEqual(2);
+
+    // Un compte suspendu ne compte plus.
+    await prisma.user.update({ where: { id: ids.parentA }, data: { statut: "SUSPENDU" } });
+    const apres = (await p.statistiquesParEtablissement(ids.admin, maintenant)).etablissements.find((e) => e.id === ids.A);
+    expect(apres).toMatchObject({ parents: 0, comptes: 4, tauxActivation: 50 });
+    await prisma.user.update({ where: { id: ids.parentA }, data: { statut: "ACTIF" } });
+  }, 60_000);
 
   it("le tableau de bord compte les établissements, les élèves actifs et les échéances des 30 jours", async () => {
     const bord = await p.tableauDeBord(ids.admin);

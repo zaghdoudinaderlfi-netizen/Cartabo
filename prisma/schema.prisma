@@ -157,6 +157,7 @@ model Etablissement {
   depotsCasier      DepotCasier[]
   grillesOral       GrilleOral[]
   evaluationsOrales EvaluationOrale[]
+  discussions       Discussion[]
   fichiersDepots    FichierDepot[]
   quiz              Quiz[]
   tentativesQuiz    TentativeQuiz[]
@@ -646,6 +647,11 @@ model User {
   depotsCasier      DepotCasier[]
   grillesOral       GrilleOral[]
   evaluationsOrales EvaluationOrale[]
+  discussionsCreees Discussion[]
+  participations    ParticipantDiscussion[]
+  messagesEcrits    MessageDiscussion[]
+  signalementsFaits   SignalementMessage[] @relation("SignalementsFaits")
+  signalementsTraites SignalementMessage[] @relation("SignalementsTraites")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1323,4 +1329,105 @@ model EvaluationOrale {
   @@unique([grilleId, eleveId])
   @@index([etablissementId])
   @@index([eleveId])
+}
+
+// ───────────────────────────────────────────────
+//  MESSAGERIE
+// ───────────────────────────────────────────────
+
+// Une discussion entre des comptes d'un même établissement. Qui peut écrire à
+// qui est décidé par lib/messagerie.ts ; une fois ouverte, seuls ses
+// participants la lisent et y répondent.
+model Discussion {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  // Celui qui a ouvert la discussion. Compte supprimé : la discussion reste.
+  auteur   User?   @relation(fields: [auteurId], references: [id], onDelete: SetNull)
+  auteurId String?
+
+  objet String @default("")
+
+  participants ParticipantDiscussion[]
+  messages     MessageDiscussion[]
+
+  // Date du dernier message : l'ordre de la liste.
+  dernierMessageLe DateTime @default(now())
+  createdAt        DateTime @default(now())
+
+  @@index([etablissementId, dernierMessageLe])
+}
+
+model ParticipantDiscussion {
+  discussion   Discussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  discussionId String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+
+  // Vrai tant que le participant n'a pas ouvert la discussion depuis le dernier message d'un autre.
+  nonLu Boolean @default(false)
+
+  @@id([discussionId, userId])
+  @@index([userId, nonLu])
+}
+
+model MessageDiscussion {
+  id           String     @id @default(cuid())
+  discussion   Discussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  discussionId String
+
+  auteur   User?   @relation(fields: [auteurId], references: [id], onDelete: SetNull)
+  auteurId String?
+
+  // Peut être vide quand le message ne porte que des pièces jointes.
+  texte String
+
+  fichiers     FichierMessage[]
+  signalements SignalementMessage[]
+
+  createdAt DateTime @default(now())
+
+  @@index([discussionId, createdAt])
+}
+
+// Pièce jointe d'un message. Seuls les enseignants et la direction en joignent
+// (lib/messagerie-regles.ts). Le même fichier peut être joint à plusieurs
+// messages, quand un envoi ouvre une discussion par destinataire.
+model FichierMessage {
+  id        String            @id @default(cuid())
+  message   MessageDiscussion @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String
+
+  nom    String
+  // Chemin dans le stockage privé : <établissement>/messages/<auteur>/<uuid>.<ext>
+  chemin String
+  type   String
+  taille Int
+
+  createdAt DateTime @default(now())
+
+  @@index([messageId])
+}
+
+// Message signalé par un participant de la discussion. Lu par la direction et
+// la vie scolaire de l'établissement, qui le classent une fois traité.
+model SignalementMessage {
+  id        String            @id @default(cuid())
+  message   MessageDiscussion @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String
+
+  auteur   User   @relation("SignalementsFaits", fields: [auteurId], references: [id], onDelete: Cascade)
+  auteurId String
+
+  motif String @default("")
+
+  traiteLe    DateTime?
+  traitePar   User?     @relation("SignalementsTraites", fields: [traiteParId], references: [id], onDelete: SetNull)
+  traiteParId String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, auteurId])
+  @@index([traiteLe])
 }

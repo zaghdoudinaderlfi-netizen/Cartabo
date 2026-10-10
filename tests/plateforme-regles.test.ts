@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lireAbonnement, lireIdentite, lireNotes, lireNouvelEtablissement } from "../lib/plateforme-regles";
+import { lireAbonnement, lireIdentite, lireNotes, lireNouvelEtablissement, parEtablissement, pourcentage } from "../lib/plateforme-regles";
 
 const formulaire = {
   nom: " Collège  Ibn Khaldoun ",
@@ -80,5 +80,28 @@ describe("console : assistant de création d'un établissement", () => {
     expect(lireNotes("  ")).toEqual({ ok: true, notes: null });
     expect(lireNotes(" rappeler jeudi ")).toEqual({ ok: true, notes: "rappeler jeudi" });
     expect(lireNotes("x".repeat(2001))).toEqual({ ok: false, erreur: "notesTropLongues" });
+  });
+});
+
+describe("statistiques par établissement", () => {
+  it("un pourcentage est entier, borné, et nul quand il n'y a personne", () => {
+    expect(pourcentage(2, 5)).toBe(40);
+    expect(pourcentage(1, 3)).toBe(33);
+    expect(pourcentage(0, 10)).toBe(0);
+    expect(pourcentage(3, 0)).toBe(0);
+    expect(pourcentage(12, 10)).toBe(100);
+  });
+
+  it("les comptages se rangent par établissement, en additionnant les lignes d'un même établissement", () => {
+    const table = parEtablissement(
+      [
+        { etablissementId: "a", n: 2 },
+        { etablissementId: "a", n: 3 },
+        { etablissementId: "b", n: 1 },
+        { etablissementId: null, n: 9 },
+      ],
+      (l) => l.n
+    );
+    expect([...table]).toEqual([["a", 5], ["b", 1]]);
   });
 });

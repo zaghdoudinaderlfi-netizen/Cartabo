@@ -152,3 +152,26 @@ export function lireNotes(valeur: unknown): { ok: true; notes: string | null } |
   if (notes.length > LONGUEUR_MAX_MESSAGE) return refus("notesTropLongues");
   return { ok: true, notes: notes || null };
 }
+
+// ───────────────────────────────────────────────
+//  Statistiques par établissement
+// ───────────────────────────────────────────────
+
+/** Fenêtres des statistiques : « connectés récemment » et « activité récente ». */
+export const JOURS_CONNEXION_RECENTE = 7;
+export const JOURS_ACTIVITE = 30;
+
+/** Part entière (0 à 100) de `partie` dans `total` ; 0 quand il n'y a personne. */
+export function pourcentage(partie: number, total: number): number {
+  if (total <= 0 || partie <= 0) return 0;
+  return Math.min(100, Math.round((partie / total) * 100));
+}
+
+/** Range un comptage « par établissement » en table de consultation. */
+export function parEtablissement<T extends { etablissementId: string | null }>(lignes: readonly T[], valeur: (ligne: T) => number): Map<string, number> {
+  const table = new Map<string, number>();
+  for (const ligne of lignes) {
+    if (ligne.etablissementId) table.set(ligne.etablissementId, (table.get(ligne.etablissementId) ?? 0) + valeur(ligne));
+  }
+  return table;
+}
