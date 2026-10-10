@@ -186,7 +186,8 @@
     "cours": "Cours",
     "quiz": "Quiz",
     "fiches": "Documents",
-    "casier": "Casier"
+    "casier": "Casier",
+    "oral": "Oral"
   },
   "notifications": {
     "titre": "Notifications",
@@ -1809,6 +1810,10 @@
         "casier": {
           "titre": "Casier",
           "texte": "Les travaux que vos élèves vous déposent."
+        },
+        "oral": {
+          "titre": "Suivi de l'oral",
+          "texte": "Une grille de critères, et la note de chaque élève."
         }
       }
     }
@@ -2512,6 +2517,89 @@
       "fichierTaille": "Ce fichier est vide ou trop volumineux.",
       "fichierTrop": "Vous avez déjà déposé le nombre maximal de fichiers : retirez-en un.",
       "stockage": "Le stockage des fichiers est indisponible pour le moment."
+    }
+  },
+  "oral": {
+    "titre": "Suivi de l'oral",
+    "intro": "Écrivez une grille de critères pour un oral (exposé, récitation, lecture…), puis évaluez chaque élève : la note sur 20 se calcule toute seule, et l'élève la retrouve avec le détail de ses critères.",
+    "vide": "Aucune grille pour l'instant. Écrivez la première ci-dessous.",
+    "retourListe": "Grilles d'oral de {matiere}",
+    "horsMoyenne": "Ces notes d'oral n'entrent pas dans les moyennes et ne figurent pas sur le bulletin.",
+    "niveaux": {
+      "insuffisant": "Insuffisant",
+      "fragile": "Fragile",
+      "satisfaisant": "Satisfaisant",
+      "tresBien": "Très bien",
+      "excellent": "Excellent"
+    },
+    "grille": {
+      "ajouter": "Créer la grille",
+      "champTitre": "Oral évalué",
+      "champConsigne": "Consigne (facultative)",
+      "criteres": "Critères",
+      "champCritere": "Critère {n}",
+      "champPoids": "Coefficient du critère {n}",
+      "criteresAide": "De 1 à {n} critères ; laissez vides les lignes en trop. À droite, le coefficient du critère (de 1 à {max}, 1 si vous ne mettez rien).",
+      "criteresFiges": "Des élèves sont déjà évalués : les critères ne se modifient plus. Pour les changer, retirez les évaluations ou créez une autre grille.",
+      "poids": "coefficient {n}",
+      "classes": "Classes concernées",
+      "classesAide": "Sans rien cocher, la grille est proposée à toutes vos classes de la matière.",
+      "pour": "Pour : {classes}",
+      "nbCriteres": "{n, plural, one {# critère} other {# critères}}",
+      "compte": "{n, plural, =0 {aucune note publiée} one {# note publiée} other {# notes publiées}}",
+      "compteBrouillons": "{n, plural, one {# brouillon} other {# brouillons}}",
+      "voir": "Évaluer les élèves",
+      "reglages": "Modifier ou supprimer la grille",
+      "enregistrer": "Enregistrer",
+      "supprimer": "Supprimer la grille",
+      "supprimerConfirmer": "Supprimer la grille « {titre} » et toutes les notes d'oral données avec elle ?",
+      "modifiee": "Grille modifiée."
+    },
+    "suivi": {
+      "aucuneClasse": "Cette grille n'est proposée à aucune de vos classes actuelles.",
+      "aucunEleve": "Aucun élève dans cette classe.",
+      "avancement": "Notes publiées : {n} sur {total}",
+      "brouillon": "Brouillon",
+      "aEvaluer": "À évaluer"
+    },
+    "evaluation": {
+      "champCommentaire": "Un mot pour l'élève (facultatif)",
+      "publier": "Publier la note",
+      "corriger": "Enregistrer la correction",
+      "brouillon": "Enregistrer en brouillon",
+      "aide": "En brouillon, l'élève ne voit rien et la grille peut rester incomplète. Publiée, la note est visible par l'élève et ses parents.",
+      "aidePubliee": "Cette note est publiée : l'élève et ses parents voient la correction dès son enregistrement.",
+      "brouillonOk": "Brouillon enregistré.",
+      "publieeOk": "Note publiée : {note} / 20.",
+      "retirer": "Retirer cette évaluation",
+      "retirerConfirmer": "Retirer l'évaluation de {nom} ? Sa note d'oral disparaîtra.",
+      "suivant": "Élève suivant"
+    },
+    "eleve": {
+      "titre": "Oral",
+      "intro": "Vos oraux évalués : la note, et le niveau atteint pour chaque critère.",
+      "introParent": "Les oraux évalués de vos enfants : la note, et le niveau atteint pour chaque critère.",
+      "vide": "Aucun oral évalué pour l'instant.",
+      "par": "par {nom}",
+      "motDuProf": "Le mot de l'enseignant"
+    },
+    "erreurs": {
+      "acces": "Vous n'avez pas le droit de faire cela.",
+      "formulaire": "Formulaire incomplet.",
+      "formule": "Le suivi de l'oral fait partie de la formule « gestion + outils avancés ».",
+      "introuvable": "Cette grille ou cet élève est introuvable.",
+      "titreObligatoire": "Donnez un titre.",
+      "titreTropLong": "Ce titre est trop long.",
+      "consigneTropLongue": "Cette consigne est trop longue.",
+      "critereManquant": "Donnez au moins un critère.",
+      "critereTropLong": "Le nom d'un critère est trop long.",
+      "poidsInvalide": "Un coefficient doit être un nombre entier de 1 à 10.",
+      "classeInconnue": "Une des classes cochées n'est pas une de vos classes pour cette matière.",
+      "trop": "Vous avez atteint le nombre maximal de grilles pour cette matière.",
+      "criteresFiges": "Des élèves sont déjà évalués avec cette grille : ses critères ne se modifient plus.",
+      "incomplete": "Choisissez un niveau pour chaque critère avant de publier la note.",
+      "commentaireTropLong": "Ce texte est trop long.",
+      "dejaPubliee": "Cette note est déjà publiée : corrigez-la, ou retirez l'évaluation."
     }
   }
 }

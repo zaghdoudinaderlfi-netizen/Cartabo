@@ -137,35 +137,37 @@ model Etablissement {
   // Réglage du bulletin : le rang de l'élève dans sa classe y figure ou non.
   bulletinAvecRang Boolean @default(false)
 
-  utilisateurs    User[]
-  anneesScolaires AnneeScolaire[]
-  niveaux         Niveau[]
-  sections        Section[]
-  classes         Classe[]
-  matieres        Matiere[]
-  programmes      Programme[]
-  appels          Appel[]
-  absences        Absence[]
-  seances         Seance[]
-  ressources      Ressource[]
-  coursEnDirect   CoursEnDirect[]
-  chapitres       Chapitre[]
-  lecons          Lecon[]
-  fichiersLecons  FichierLecon[]
-  fichiersSeances FichierSeance[]
-  casiers         Casier[]
-  depotsCasier    DepotCasier[]
-  fichiersDepots  FichierDepot[]
-  quiz            Quiz[]
-  tentativesQuiz  TentativeQuiz[]
-  fiches          Fiche[]
-  reponsesFiches  ReponseFiche[]
-  travauxAFaire   TravailAFaire[]
-  evaluations     Evaluation[]
-  notes           Note[]
-  typesEvaluation TypeEvaluation[]
-  mentions        Mention[]
-  journal         JournalPlateforme[]
+  utilisateurs      User[]
+  anneesScolaires   AnneeScolaire[]
+  niveaux           Niveau[]
+  sections          Section[]
+  classes           Classe[]
+  matieres          Matiere[]
+  programmes        Programme[]
+  appels            Appel[]
+  absences          Absence[]
+  seances           Seance[]
+  ressources        Ressource[]
+  coursEnDirect     CoursEnDirect[]
+  chapitres         Chapitre[]
+  lecons            Lecon[]
+  fichiersLecons    FichierLecon[]
+  fichiersSeances   FichierSeance[]
+  casiers           Casier[]
+  depotsCasier      DepotCasier[]
+  grillesOral       GrilleOral[]
+  evaluationsOrales EvaluationOrale[]
+  fichiersDepots    FichierDepot[]
+  quiz              Quiz[]
+  tentativesQuiz    TentativeQuiz[]
+  fiches            Fiche[]
+  reponsesFiches    ReponseFiche[]
+  travauxAFaire     TravailAFaire[]
+  evaluations       Evaluation[]
+  notes             Note[]
+  typesEvaluation   TypeEvaluation[]
+  mentions          Mention[]
+  journal           JournalPlateforme[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -278,6 +280,7 @@ model Classe {
   quiz          QuizClasse[]
   fiches        FicheClasse[]
   casiers       CasierClasse[]
+  grillesOral   GrilleOralClasse[]
 
   createdAt DateTime @default(now())
 
@@ -305,6 +308,7 @@ model Matiere {
   quiz          Quiz[]
   fiches        Fiche[]
   casiers       Casier[]
+  grillesOral   GrilleOral[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -640,6 +644,8 @@ model User {
   reponsesFiches    ReponseFiche[]
   casiers           Casier[]
   depotsCasier      DepotCasier[]
+  grillesOral       GrilleOral[]
+  evaluationsOrales EvaluationOrale[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1245,4 +1251,76 @@ model FichierDepot {
 
   @@index([etablissementId])
   @@index([depotId])
+}
+
+// ───────────────────────────────────────────────
+//  SUIVI DE L'ORAL
+// ───────────────────────────────────────────────
+
+// Grille d'évaluation d'un oral (exposé, récitation, lecture…), écrite par un
+// enseignant pour une matière et proposée à certaines de ses classes.
+model GrilleOral {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  enseignant   User    @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  enseignantId String
+  matiere      Matiere @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId    String
+
+  titre    String
+  consigne String @default("")
+  // Critères : [{ id, nom, poids }]. Ils ne changent plus dès qu'un élève est
+  // évalué (lib/oral.ts), pour que les notes déjà données gardent leur sens.
+  criteres Json
+
+  classes     GrilleOralClasse[]
+  evaluations EvaluationOrale[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([etablissementId])
+  @@index([enseignantId, matiereId])
+}
+
+// Classes auxquelles une grille d'oral est proposée.
+model GrilleOralClasse {
+  grille   GrilleOral @relation(fields: [grilleId], references: [id], onDelete: Cascade)
+  grilleId String
+  classe   Classe     @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId String
+
+  @@id([grilleId, classeId])
+  @@index([classeId])
+}
+
+// L'oral d'un élève sur une grille : le niveau atteint pour chaque critère
+// (0 = insuffisant … 4 = excellent), la note sur 20 qui en découle et un
+// commentaire. Sans date de publication, c'est un brouillon : l'élève et ses
+// parents ne voient rien.
+model EvaluationOrale {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  grille   GrilleOral @relation(fields: [grilleId], references: [id], onDelete: Cascade)
+  grilleId String
+  eleve    User       @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId  String
+
+  // Identifiant du critère → niveau atteint.
+  niveaux     Json
+  // Calculée par le serveur à la publication, jamais lue dans le formulaire.
+  note        Float?
+  commentaire String    @default("")
+  publieeLe   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([grilleId, eleveId])
+  @@index([etablissementId])
+  @@index([eleveId])
 }

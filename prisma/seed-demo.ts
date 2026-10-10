@@ -17,6 +17,7 @@ import { libelleAnnee, trimestresParDefaut } from "../lib/structure-regles";
 import { creerCoursDemo } from "./cours-demo";
 import { creerQuizDemo } from "./quiz-demo";
 import { creerFicheDemo } from "./fiches-demo";
+import { creerOralDemo } from "./oral-demo";
 
 // Client dédié : lib/prisma.ts charge "server-only" et ne s'importe pas hors de Next.js.
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL }) });
@@ -344,6 +345,15 @@ async function main() {
     matiereId: (code) => matieres.find((m) => m.code === code)?.id,
     classeId: idsDesClasses[0],
     camarades: eleves.filter((e) => e.classeId === idsDesClasses[0]).map((e) => e.id),
+  });
+
+  // Suivi de l'oral (outils avancés) : une grille, quatre notes publiées et un brouillon dans la première classe.
+  await creerOralDemo(prisma, {
+    etablissementId,
+    enseignantId: ids.ENSEIGNANT,
+    matiereId: (code) => matieres.find((m) => m.code === code)?.id,
+    classeId: idsDesClasses[0],
+    eleves: [ids.ELEVE, ...eleves.filter((e) => e.classeId === idsDesClasses[0]).map((e) => e.id)],
   });
 
   const comptes = await prisma.user.count({ where: { etablissementId } });
