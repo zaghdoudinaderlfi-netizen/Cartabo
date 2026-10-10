@@ -7,13 +7,14 @@ import { Upload } from "lucide-react";
 import { EXTENSIONS_ACCEPTEES, TAILLE_MAX_FICHIER } from "@/lib/cours-regles";
 import { useToast } from "@/components/ui/toast";
 import { enregistrerFichierAction, preparerEnvoiFichierAction } from "@/app/(espace)/enseignant/cours-actions";
+import { enregistrerPieceJointeAction, preparerPieceJointeAction } from "@/app/(espace)/cahier-actions";
 
 /**
  * Envoi d'un fichier pour une leçon : le serveur vérifie le fichier annoncé et
  * rend une adresse signée ; le fichier part directement vers le stockage, sans
  * passer par l'application ; le serveur le relit puis l'enregistre.
  */
-export function EnvoiFichier({ leconId }: { leconId: string }) {
+export function EnvoiFichier({ leconId, seanceId, max = TAILLE_MAX_FICHIER }: { /** Leçon à laquelle joindre le fichier… */ leconId?: string; /** … ou séance du cahier de textes. */ seanceId?: string; max?: number }) {
   const t = useTranslations("cours.fichiers");
   const { addToast } = useToast();
   const router = useRouter();
@@ -21,14 +22,16 @@ export function EnvoiFichier({ leconId }: { leconId: string }) {
   const [envoi, setEnvoi] = useState(false);
 
   async function envoyer(fichier: File) {
-    if (fichier.size > TAILLE_MAX_FICHIER) return addToast({ type: "error", message: t("tropGros") });
+    if (fichier.size > max) return addToast({ type: "error", message: t("tropGros") });
     setEnvoi(true);
     try {
-      const prepare = await preparerEnvoiFichierAction(leconId, fichier.name, fichier.size);
+      const cible = seanceId ?? leconId ?? "";
+      const [preparer, enregistrer] = seanceId ? [preparerPieceJointeAction, enregistrerPieceJointeAction] : [preparerEnvoiFichierAction, enregistrerFichierAction];
+      const prepare = await preparer(cible, fichier.name, fichier.size);
       if (!prepare.ok) return addToast({ type: "error", message: prepare.message });
       const depot = await fetch(prepare.adresse, { method: "PUT", headers: { "content-type": prepare.type, "x-upsert": "false" }, body: fichier }).catch(() => null);
       if (!depot?.ok) return addToast({ type: "error", message: t("echec") });
-      const resultat = await enregistrerFichierAction(leconId, prepare.chemin, fichier.name);
+      const resultat = await enregistrer(cible, prepare.chemin, fichier.name);
       addToast({ type: resultat.ok ? "success" : "error", message: resultat.message });
       if (resultat.ok) router.refresh();
     } finally {

@@ -2,6 +2,8 @@ import "server-only";
 import { prisma } from "./prisma";
 import { aujourdHui } from "./absences-regles";
 import { validerSeance, type ErreurCahier, type Travail } from "./cahier-regles";
+import { cheminsDeLaSeance } from "./cahier-fichiers";
+import { retirerDuStockage } from "./cours-stockage";
 
 // Cahier de textes : l'enseignant note ce qui a été fait à chaque séance et le
 // travail donné ; l'élève, ses parents et la direction le consultent.
@@ -27,6 +29,7 @@ const DETAIL_SEANCE = {
   matiere: { select: { id: true, nom: true, nomAr: true } },
   enseignant: { select: { nom: true, prenom: true, nomAr: true, prenomAr: true } },
   travaux: { orderBy: { pourLe: "asc" }, select: { id: true, pourLe: true, description: true } },
+  fichiers: { orderBy: { createdAt: "asc" }, select: { id: true, nom: true, type: true, taille: true } },
 } as const;
 
 const DETAIL_TRAVAIL = {
@@ -140,7 +143,10 @@ export async function supprimerSeance(etablissementId: string, enseignantId: str
   });
   if (!enseignement) return echec("introuvable");
 
+  // Ses pièces jointes quittent aussi le stockage.
+  const chemins = await cheminsDeLaSeance(etablissementId, seance.id);
   await prisma.seance.delete({ where: { id: seance.id } });
+  await retirerDuStockage(chemins);
   return OK;
 }
 

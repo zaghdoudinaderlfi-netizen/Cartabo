@@ -562,6 +562,15 @@ Ordre convenu : 1. tableau de bord par matière (**fait**, ci-dessous) ; 2. logi
 - **Non vérifié en local** : **un PDF ou des photos** (ils passent par le stockage, indisponible en local : seul le message d'erreur a été vu) — à essayer en ligne ; aucun vrai Word de professeur (un fichier fabriqué de deux lignes) ; aucun vrai téléphone ni tablette, alors que l'outil se joue au doigt ; un document long ou de 20 pages ; 30 élèves en même temps sur un tableau.
 - **Limites à connaître** : un Word ou une page HTML perdent leur mise en page d'origine (colonnes, couleurs, polices) — pour la garder, l'enregistrer en PDF ; les zones posées sur un texte (Word, HTML) peuvent se décaler d'une ligne sur un appareil qui n'a pas chargé les polices de Cartabo, pas celles posées sur un PDF ou une photo ; une zone « colorier » est un rectangle, pas la forme exacte du dessin ; le tableau en direct ne transmet que les traits de l'enseignant (pas son curseur, ni les réponses des élèves en direct), toutes les trois secondes ; le parent et la direction ne voient pas les documents ; pas de notification ; pas d'impression soignée du compte rendu ; le fichier d'origine n'est pas gardé (seules les images de page ou le texte le sont) ; les comptes rendus de groupe et la grille de l'oral de Nadtech ne sont pas repris.
 
+*Pièces jointes du cahier de textes (10 octobre 2026, après-midi) — la dernière brique manquante de l'étape 7 de la phase 1.*
+- **Enseignant** : sous chaque séance enregistrée de son cahier (`/enseignant/cahier/[classeId]`), « Joindre un fichier » : PDF, Word, PowerPoint, Excel ou image, 10 Mo au plus, **5 fichiers par séance** ; il peut en retirer un. **Élève, parent, direction** : les pièces figurent sous la séance dans le cahier et se téléchargent.
+- **Toutes les formules** : le cahier fait partie de la formule « gestion », ses pièces jointes aussi (aucune condition de formule, contrairement aux fichiers de leçon).
+- **Même mécanisme que les fichiers de leçon**, éprouvé en ligne : adresse d'envoi signée, dépôt direct dans le stockage privé (dossier `<établissement>/cahier/<séance>/`), relecture de la taille avant l'enregistrement, téléchargement par `/api/cahier/fichiers/[fichierId]` après contrôle d'accès. Le composant d'envoi et la liste de fichiers sont ceux des leçons (`components/cours/envoi-fichier.tsx`, `liste-fichiers.tsx`).
+- **Règles** : seul un enseignant qui donne ce cours (classe et matière de la séance) joint ou retire ; téléchargent : lui, un élève de la classe, le parent d'un tel élève, la direction de l'établissement — ni un collègue d'une autre matière, ni la vie scolaire, ni une autre école ; supprimer une séance retire ses pièces du stockage.
+- **Base** : migration `20261010110000_fichiers_seances` (table `FichierSeance`, RLS activée), appliquée à la base CARTABO. 44 tables protégées. **Code** : `lib/cahier-fichiers.ts`, `app/api/cahier/fichiers/[fichierId]/route.ts`, trois actions dans `app/(espace)/cahier-actions.ts`.
+- **Vérifié** : `npm run typecheck`, `npm run lint`, `npm run i18n:verifier` (1879 clés), `npm run base:verifier`, compilation locale, `npm test` en entier : **294 tests** (4 de plus, `tests/cahier-fichiers-acces.test.ts`, deux établissements jetables, stockage simulé). Dans un navigateur, en local (4 vérifications) : bouton présent sous la séance, fichier HTML refusé, message clair quand le stockage manque, aucune erreur de console. L'essai avec de vrais fichiers ne peut se faire qu'en ligne : voir la fin de la section « En cours ».
+- **Non fait** : pas de pièce jointe au moment même de la création de la séance (il faut l'enregistrer d'abord) ; pas de fichier propre au « travail à faire » (la pièce est jointe à la séance) ; l'élève ne dépose rien (ce serait le casier).
+
 **Compilation locale** (deux pièges de plus, vus le 10 octobre : la compilation échoue parfois sur `next/font` — « Cannot read properties of null » — quand le téléchargement des polices rate, il suffit de la relancer ; et `npm install` d'un paquet retire `playwright-core`, installé hors `package.json`, à remettre par `npm i --no-save playwright-core`) : `npx next build` est de nouveau tué pendant sa vérification des types (mémoire du Codespace, VS Code en occupe environ 3 Go). `BUILD_SANS_TYPES=1 npx next build --no-lint` la saute (réglage de `next.config.ts`, inactif sur Vercel) ; les types et le lint se vérifient à part (`npm run typecheck`, `npm run lint`).
 
 Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (listes, formulaires, bulletin, fiches, emails), fluidité, mesures de vitesse.
@@ -614,7 +623,7 @@ Fait pendant cette séance, dans l'ordre (dix commits, de `ac4c5df` à `f149872`
 2. ~~Cours par matière et par chapitre~~ : **faits et déployés le 10 octobre 2026**, fichiers des leçons compris (essayés en ligne avec de vrais fichiers).
 3. ~~Quiz et flashcards~~ (étape 4) : **faits, déployés et rejoués en ligne le 10 octobre 2026**.
 4. ~~Pages de cours interactives et comptes rendus~~ : **faits le 10 octobre 2026 sous la forme des documents interactifs** (voir plus haut), avec le tableau du cours en direct.
-5. **Pièces jointes du cahier de textes** : même mécanisme que les fichiers des leçons (`lib/cours-fichiers.ts` sert de modèle).
+5. ~~Pièces jointes du cahier de textes~~ : **faites le 10 octobre 2026** (voir plus haut).
 6. **Ce qui reste de l'étape 6** : casier (dépôt libre de fichiers par l'élève), suivi de l'oral.
 7. Suites possibles des documents interactifs, si Nader les veut : vue du parent, notification, forme exacte à colorier, réponses des élèves vues en direct par l'enseignant.
 
@@ -639,14 +648,13 @@ Toujours en attente de Nader : domaine vérifié chez Resend (`EMAIL_EXPEDITEUR`
 **Ce qui reste de la phase 1 :**
 - **Étape 8 : faite avec des règles réglables** (section 4 octies). Quand Nader aura de vrais bulletins tunisiens, il s'agira de comparer leurs règles et leur mise en page à ce qui existe.
 - **Fin de la traduction (étape 3)** : faite et déployée (détail en section 4 septies) ; reste la relecture de l'arabe par un locuteur natif.
-- **Pièces jointes du cahier de textes** : clé secrète Supabase.
+- **Pièces jointes du cahier de textes** : faites le 10 octobre 2026.
 
 ## 5. Reste à faire (phase 1)
 
 | # | Étape | Bloquée par |
 |---|---|---|
 | 3 | Relecture de l'arabe (la traduction est finie) | Un locuteur natif |
-| 7 | Pièces jointes du cahier de textes | Clé secrète Supabase |
 | 8 | Moyenne annuelle, appréciations, mise en page conforme | De vrais bulletins tunisiens, pour comparer |
 
 ## 6. Problèmes rencontrés et limites connues
@@ -681,7 +689,7 @@ Toujours en attente de Nader : domaine vérifié chez Resend (`EMAIL_EXPEDITEUR`
 | 4 | Structure de l'établissement | ✅ Fait |
 | 5 | Comptes et rôles | ✅ Fait (import des parents en masse reporté) |
 | 6 | Absences et retards | ✅ Fait |
-| 7 | Cahier de textes | ✅ Fait (pièces jointes reportées) |
+| 7 | Cahier de textes | ✅ Fait, pièces jointes comprises (10 octobre 2026) |
 | 8 | Notes et bulletins | ✅ Fait, règles réglables par l'établissement (moyenne annuelle et appréciations à faire) |
 | 9 | Vente, création d'établissement, accès | ✅ Fait, déployé et essayé en ligne (section 4 nonies) |
 | 10 | Identité visuelle | ⚠️ Étapes 1 à 3 faites et déployées ; le 10 octobre, à la demande de Nader : affiches qui défilent et vélo sur la connexion, jour/nuit pour l'élève et l'enseignant, icônes en couleurs vives, accueil animé ; restent les pages rôle par rôle, la fluidité, la vitesse |

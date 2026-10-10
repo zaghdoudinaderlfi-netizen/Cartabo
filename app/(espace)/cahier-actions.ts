@@ -5,6 +5,8 @@ import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import type { EtatAction } from "@/components/structure/formulaire-action";
 import { enregistrerSeance, supprimerSeance } from "@/lib/cahier";
+import { enregistrerFichierSeance, preparerEnvoiSeance, supprimerFichierSeance } from "@/lib/cahier-fichiers";
+import { lireFichier } from "@/lib/cours-regles";
 import { lireTravail, nettoyerTexte, type ErreurCahier } from "@/lib/cahier-regles";
 import { parserDate } from "@/lib/structure-regles";
 
@@ -65,4 +67,46 @@ export async function supprimerSeanceAction(_p: EtatAction, formData: FormData):
 
   revalidatePath("/enseignant", "layout");
   return { ok: true, message: t("succes.supprimee") };
+}
+
+// ── Pièces jointes d'une séance (components/cours/envoi-fichier.tsx) ──
+
+type EnvoiPrepare = { ok: true; adresse: string; chemin: string; type: string } | { ok: false; message: string };
+
+/** Étape 1 : vérifie le fichier annoncé et rend l'adresse signée où le déposer. */
+export async function preparerPieceJointeAction(seanceId: string, nom: string, taille: number): Promise<EnvoiPrepare> {
+  const t = await getTranslations("cours");
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, message: t("erreurs.acces") };
+  if (typeof seanceId !== "string" || !seanceId) return { ok: false, message: t("erreurs.formulaire") };
+  const lecture = lireFichier({ nom, taille });
+  if ("erreur" in lecture) return { ok: false, message: t(`erreurs.${lecture.erreur}`) };
+  const resultat = await preparerEnvoiSeance(etablissementDe(acces), acces.id, seanceId, lecture.fichier);
+  return resultat.ok ? resultat : { ok: false, message: t(resultat.erreur === "introuvable" ? "fichiers.seanceIntrouvable" : `erreurs.${resultat.erreur}`) };
+}
+
+/** Étape 2 : enregistre la pièce jointe déposée, après l'avoir relue dans le stockage. */
+export async function enregistrerPieceJointeAction(seanceId: string, chemin: string, nom: string): Promise<{ ok: boolean; message: string }> {
+  const t = await getTranslations("cours");
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, message: t("erreurs.acces") };
+  if (typeof seanceId !== "string" || !seanceId) return { ok: false, message: t("erreurs.formulaire") };
+  const lecture = lireFichier({ nom, taille: 1 }); // seul le nom compte ici : la taille est relue dans le stockage
+  if ("erreur" in lecture) return { ok: false, message: t(`erreurs.${lecture.erreur}`) };
+  const resultat = await enregistrerFichierSeance(etablissementDe(acces), acces.id, seanceId, chemin, lecture.fichier.nom);
+  if (!resultat.ok) return { ok: false, message: t(resultat.erreur === "introuvable" ? "fichiers.seanceIntrouvable" : `erreurs.${resultat.erreur}`) };
+  revalidatePath("/", "layout");
+  return { ok: true, message: t("fichiers.ajoute") };
+}
+
+export async function supprimerPieceJointeAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("cours");
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, message: t("erreurs.acces") };
+  const id = texte(formData, "id");
+  if (!id) return { ok: false, message: t("erreurs.formulaire") };
+  const resultat = await supprimerFichierSeance(etablissementDe(acces), acces.id, id);
+  if (!resultat.ok) return { ok: false, message: t("fichiers.seanceIntrouvable") };
+  revalidatePath("/", "layout");
+  return { ok: true, message: t("fichiers.supprime") };
 }

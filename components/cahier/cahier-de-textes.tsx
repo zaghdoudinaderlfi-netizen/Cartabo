@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { formaterDate, nomLocalise } from "@/i18n/config";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
+import { ListeFichiers, adressePieceJointe } from "@/components/cours/liste-fichiers";
 
 type Noms = { nom: string; nomAr: string };
 type Seance = {
@@ -10,6 +11,7 @@ type Seance = {
   matiere: Noms;
   enseignant: { nom: string; prenom: string | null; nomAr: string | null; prenomAr: string | null } | null;
   travaux: { id: string; pourLe: Date; description: string }[];
+  fichiers: { id: string; nom: string; type: string; taille: number }[];
 };
 type Travail = { id: string; pourLe: Date; description: string; seance: { date: Date; matiere: Noms } };
 
@@ -66,6 +68,11 @@ export async function CahierDeTextes({ seances, travaux }: { seances: Seance[]; 
                     <span className="mt-1 block whitespace-pre-line" dir="auto">{x.description}</span>
                   </p>
                 ))}
+                {s.fichiers.length > 0 && (
+                  <div className="mt-2">
+                    <ListeFichiers fichiers={s.fichiers} adresse={adressePieceJointe} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>

@@ -152,6 +152,7 @@ model Etablissement {
   chapitres       Chapitre[]
   lecons          Lecon[]
   fichiersLecons  FichierLecon[]
+  fichiersSeances FichierSeance[]
   quiz            Quiz[]
   tentativesQuiz  TentativeQuiz[]
   fiches          Fiche[]
@@ -433,7 +434,8 @@ model Seance {
   date    DateTime @db.Date
   contenu String
 
-  travaux TravailAFaire[]
+  travaux  TravailAFaire[]
+  fichiers FichierSeance[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -949,6 +951,27 @@ model FichierLecon {
 
   @@index([etablissementId])
   @@index([leconId])
+}
+
+// Pièce jointe d'une séance du cahier de textes (document de cours, énoncé du
+// travail à faire), rangée dans le stockage privé comme les fichiers de leçon.
+model FichierSeance {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  seance   Seance @relation(fields: [seanceId], references: [id], onDelete: Cascade)
+  seanceId String
+
+  nom    String
+  chemin String @unique
+  type   String
+  taille Int
+
+  createdAt DateTime @default(now())
+
+  @@index([etablissementId])
+  @@index([seanceId])
 }
 
 // ───────────────────────────────────────────────

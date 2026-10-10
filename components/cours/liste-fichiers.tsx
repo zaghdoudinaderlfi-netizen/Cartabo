@@ -6,9 +6,11 @@ export type FichierDeLecon = { id: string; nom: string; type: string; taille: nu
 
 /** Adresse de téléchargement d'un fichier de leçon : la route vérifie l'accès avant de renvoyer vers le stockage. */
 export const adresseFichier = (id: string) => `/api/cours/fichiers/${id}`;
+/** Adresse de téléchargement d'une pièce jointe du cahier de textes. */
+export const adressePieceJointe = (id: string) => `/api/cahier/fichiers/${id}`;
 
 /** Fichiers d'une leçon, à télécharger. `action` ajoute un bouton par fichier (supprimer, côté enseignant). */
-export async function ListeFichiers({ fichiers, action }: { fichiers: FichierDeLecon[]; action?: (fichier: FichierDeLecon) => React.ReactNode }) {
+export async function ListeFichiers({ fichiers, action, adresse = adresseFichier }: { fichiers: FichierDeLecon[]; action?: (fichier: FichierDeLecon) => React.ReactNode; /** Adresse de téléchargement d'un fichier (par défaut : fichiers de leçon). */ adresse?: (id: string) => string }) {
   const t = await getTranslations("cours.fichiers");
   if (fichiers.length === 0) return null;
   return (
@@ -25,7 +27,7 @@ export async function ListeFichiers({ fichiers, action }: { fichiers: FichierDeL
               <p className="text-xs text-ink-muted" dir="ltr">{formaterTaille(f.taille)}</p>
             </div>
             {/* Lien simple, pas un lien Next.js : la route renvoie vers le stockage. */}
-            <a href={adresseFichier(f.id)} className="btn-secondary" download>{t("telecharger")}</a>
+            <a href={adresse(f.id)} className="btn-secondary" download>{t("telecharger")}</a>
             {action?.(f)}
           </li>
         );

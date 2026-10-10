@@ -8,11 +8,14 @@ import { lireCahierDeLEnseignant } from "@/lib/cahier";
 import { LONGUEUR_MAX_TEXTE } from "@/lib/cahier-regles";
 import { dateIso } from "@/lib/structure-regles";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
-import { enregistrerSeanceAction, supprimerSeanceAction } from "../../../cahier-actions";
+import { EnvoiFichier } from "@/components/cours/envoi-fichier";
+import { ListeFichiers, adressePieceJointe } from "@/components/cours/liste-fichiers";
+import { FICHIERS_MAX_SEANCE } from "@/lib/cahier-fichiers";
+import { enregistrerSeanceAction, supprimerPieceJointeAction, supprimerSeanceAction } from "../../../cahier-actions";
 
 export default async function CahierDUneClassePage({ params }: { params: Promise<{ classeId: string }> }) {
   const acces = await exigerRole("ENSEIGNANT");
-  const [{ classeId }, t, langue] = await Promise.all([params, getTranslations("cahier"), getLocale()]);
+  const [{ classeId }, t, tf, langue] = await Promise.all([params, getTranslations("cahier"), getTranslations("cours.fichiers"), getLocale()]);
 
   // La classe vient de l'adresse : elle n'est lue que si l'enseignant y enseigne.
   const cahier = await lireCahierDeLEnseignant(etablissementDe(acces), acces.id, classeId);
@@ -105,7 +108,8 @@ export default async function CahierDUneClassePage({ params }: { params: Promise
         </section>
 
         <section className="card animate-fade-in-up p-6 [animation-delay:60ms]">
-          <h2 className="section-title mb-4">{t("enseignant.mesSeances")}</h2>
+          <h2 className="section-title mb-1">{t("enseignant.mesSeances")}</h2>
+          <p className="mb-4 text-xs text-ink-muted">{t("enseignant.piecesJointesAide", { n: FICHIERS_MAX_SEANCE })}</p>
           {seances.length === 0 ? (
             <p className="text-sm text-ink-muted">{t("aucuneSeance")}</p>
           ) : (
@@ -125,6 +129,20 @@ export default async function CahierDUneClassePage({ params }: { params: Promise
                       <span className="mt-1 block whitespace-pre-line" dir="auto">{x.description}</span>
                     </p>
                   ))}
+                  {/* Pièces jointes : documents du cours, énoncé du travail à faire. */}
+                  <div className="mt-2 flex flex-col gap-2">
+                    <ListeFichiers
+                      fichiers={s.fichiers}
+                      adresse={adressePieceJointe}
+                      action={(f) => (
+                        <FormulaireAction action={supprimerPieceJointeAction} confirmation={tf("supprimerConfirmer", { nom: f.nom })}>
+                          <input type="hidden" name="id" value={f.id} />
+                          <button type="submit" className="btn-danger">{tf("supprimer")}</button>
+                        </FormulaireAction>
+                      )}
+                    />
+                    {!acces.isDemo && (s.fichiers.length >= FICHIERS_MAX_SEANCE ? <p className="text-xs text-ink-muted">{tf("plein", { n: FICHIERS_MAX_SEANCE })}</p> : <EnvoiFichier seanceId={s.id} />)}
+                  </div>
                   <details className="mt-2">
                     <summary className="cursor-pointer text-sm text-neon-cyan">{t("enseignant.modifier")}</summary>
                     <div className="mt-3 flex flex-col gap-3">

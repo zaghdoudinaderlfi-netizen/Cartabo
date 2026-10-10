@@ -688,7 +688,8 @@
       "supprimer": "Supprimer",
       "confirmerSuppression": "Supprimer la séance du {date} et son travail à faire ?",
       "mesSeances": "Mes séances dans cette classe",
-      "retourClasses": "Toutes mes classes"
+      "retourClasses": "Toutes mes classes",
+      "piecesJointesAide": "Sous chaque séance enregistrée, vous pouvez joindre jusqu'à {n} fichiers (document du cours, énoncé du travail) : les élèves, leurs parents et la direction les téléchargent depuis le cahier."
     },
     "eleve": {
       "intro": "Ce qui a été fait en classe et le travail à faire, notés par vos enseignants.",
@@ -2063,7 +2064,8 @@
       "supprime": "Fichier retiré.",
       "tropGros": "Ce fichier est trop volumineux.",
       "echec": "L'envoi du fichier a échoué. Vérifiez votre connexion et réessayez.",
-      "plein": "Cette leçon a déjà {n} fichiers : retirez-en un pour en joindre un autre."
+      "plein": "Cette leçon a déjà {n} fichiers : retirez-en un pour en joindre un autre.",
+      "seanceIntrouvable": "Cette séance est introuvable."
     }
   },
   "quiz": {
