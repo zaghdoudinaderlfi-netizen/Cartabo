@@ -154,7 +154,7 @@ export async function leconDeLEnseignant(etablissementId: string, enseignantId: 
   if (!(await outilsAvancesOuverts(etablissementId))) return null;
   return prisma.lecon.findFirst({
     where: { id: leconId, etablissementId, chapitre: { etablissementId, enseignantId } },
-    select: { id: true, titre: true, contenu: true, lien: true, video: true, publiee: true, fichiers: FICHIERS, chapitre: { select: { id: true, titre: true, matiere: MATIERE } } },
+    select: { id: true, titre: true, contenu: true, lien: true, lienIntegre: true, video: true, publiee: true, fichiers: FICHIERS, chapitre: { select: { id: true, titre: true, matiere: MATIERE } } },
   });
 }
 
@@ -165,7 +165,7 @@ export async function enregistrerLecon(
   saisie: LeconSaisie & { id: string | null; chapitreId: string }
 ): Promise<{ ok: true; leconId: string } | { ok: false; erreur: ErreurCours }> {
   if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
-  const donnees = { titre: saisie.titre, contenu: saisie.contenu, lien: saisie.lien, video: saisie.video, publiee: saisie.publiee };
+  const donnees = { titre: saisie.titre, contenu: saisie.contenu, lien: saisie.lien, lienIntegre: !!saisie.lien && !!saisie.lienIntegre, video: saisie.video, publiee: saisie.publiee };
   if (saisie.id) {
     const { count } = await prisma.lecon.updateMany({ where: { id: saisie.id, etablissementId, chapitre: { etablissementId, enseignantId } }, data: donnees });
     return count === 1 ? { ok: true, leconId: saisie.id } : echec("introuvable");
@@ -252,6 +252,7 @@ async function leconDesClasses(etablissementId: string, classeIds: string[], lec
       titre: true,
       contenu: true,
       lien: true,
+      lienIntegre: true,
       video: true,
       updatedAt: true,
       fichiers: FICHIERS,
@@ -266,7 +267,7 @@ async function leconDesClasses(etablissementId: string, classeIds: string[], lec
       // Les leçons publiées du même chapitre, pour passer à la précédente ou à la suivante.
       const voisines = await prisma.lecon.findMany({ where: { chapitreId: chapitre.id, publiee: true }, orderBy: ORDRE, select: { id: true, titre: true } });
       const { statut: _statut, etablissementId: _etablissement, ...enseignant } = chapitre.enseignant;
-      return { id: lecon.id, titre: lecon.titre, contenu: lecon.contenu, lien: lecon.lien, video: lecon.video, updatedAt: lecon.updatedAt, fichiers: lecon.fichiers, chapitre: { titre: chapitre.titre, matiere: chapitre.matiere, enseignant }, voisines };
+      return { id: lecon.id, titre: lecon.titre, contenu: lecon.contenu, lien: lecon.lien, lienIntegre: lecon.lienIntegre, video: lecon.video, updatedAt: lecon.updatedAt, fichiers: lecon.fichiers, chapitre: { titre: chapitre.titre, matiere: chapitre.matiere, enseignant }, voisines };
     }
   }
   return null;

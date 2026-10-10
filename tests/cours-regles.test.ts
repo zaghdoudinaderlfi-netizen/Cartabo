@@ -7,7 +7,7 @@ describe("cours par matière : saisie", () => {
   it("nettoie le titre, garde les retours à la ligne du texte, normalise les adresses", () => {
     expect(lireChapitre("  Chapitre   1 ")).toEqual({ titre: "Chapitre 1" });
     expect(lireLecon({ titre: "  Addition  de relatifs ", contenu: "  Règle :\r\n- même signe\r\n\r\n- signes contraires  ", lien: " https://exemple.org/fiche ", video: "", publiee: "on" })).toEqual({
-      lecon: { titre: "Addition de relatifs", contenu: "Règle :\n- même signe\n\n- signes contraires", lien: "https://exemple.org/fiche", video: null, publiee: true },
+      lecon: { titre: "Addition de relatifs", contenu: "Règle :\n- même signe\n\n- signes contraires", lien: "https://exemple.org/fiche", lienIntegre: false, video: null, publiee: true },
     });
     expect(lireLecon({ ...base, contenu: null })).toMatchObject({ lecon: { contenu: "", lien: null, video: null, publiee: false } });
   });
@@ -22,6 +22,16 @@ describe("cours par matière : saisie", () => {
       expect(lireLecon({ ...base, lien: adresse }), adresse).toEqual({ erreur: "lienInvalide" });
       expect(lireLecon({ ...base, video: adresse }), adresse).toEqual({ erreur: "lienInvalide" });
     }
+  });
+});
+
+describe("cours par matière : lien affiché dans la leçon", () => {
+  const lecon = (plus: Record<string, unknown>) => lireLecon({ titre: "Titre", contenu: "", lien: "https://exemple.tn/simulateur", video: null, publiee: "on", ...plus });
+  it("le lien ne s'intègre à la page que s'il existe et que la case est cochée", () => {
+    expect(lecon({ lienIntegre: "on" })).toMatchObject({ lecon: { lien: "https://exemple.tn/simulateur", lienIntegre: true } });
+    expect(lecon({})).toMatchObject({ lecon: { lienIntegre: false } });
+    expect(lecon({ lien: "", lienIntegre: "on" })).toMatchObject({ lecon: { lien: null, lienIntegre: false } });
+    expect(lecon({ lien: "http://exemple.tn", lienIntegre: "on" })).toEqual({ erreur: "lienInvalide" });
   });
 });
 

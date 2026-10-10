@@ -28,7 +28,7 @@ export const CHAPITRES_MAX = 40;
 /** Leçons d'un chapitre. */
 export const LECONS_MAX = 40;
 
-export type LeconSaisie = { titre: string; contenu: string; lien: string | null; video: string | null; publiee: boolean };
+export type LeconSaisie = { titre: string; contenu: string; lien: string | null; /** Le lien s'affiche dans la page de la leçon (cadre intégré). */ lienIntegre?: boolean; video: string | null; publiee: boolean };
 
 function lireTitre(valeur: unknown): { titre: string } | { erreur: ErreurCours } {
   if (typeof valeur !== "string") return { erreur: "formulaire" };
@@ -49,7 +49,7 @@ function lireAdresse(valeur: unknown): { lien: string | null } | { erreur: Erreu
 }
 
 /** Une leçon : un titre, un texte dont les retours à la ligne sont gardés, et au besoin un lien et une vidéo. */
-export function lireLecon(champs: { titre: unknown; contenu: unknown; lien: unknown; video: unknown; publiee: unknown }): { lecon: LeconSaisie } | { erreur: ErreurCours } {
+export function lireLecon(champs: { titre: unknown; contenu: unknown; lien: unknown; lienIntegre?: unknown; video: unknown; publiee: unknown }): { lecon: LeconSaisie } | { erreur: ErreurCours } {
   const titre = lireTitre(champs.titre);
   if ("erreur" in titre) return titre;
   if (champs.contenu !== null && champs.contenu !== undefined && typeof champs.contenu !== "string") return { erreur: "formulaire" };
@@ -59,7 +59,7 @@ export function lireLecon(champs: { titre: unknown; contenu: unknown; lien: unkn
   if ("erreur" in lien) return lien;
   const video = lireAdresse(champs.video);
   if ("erreur" in video) return video;
-  return { lecon: { titre: titre.titre, contenu, lien: lien.lien, video: video.lien, publiee: champs.publiee === "on" || champs.publiee === true } };
+  return { lecon: { titre: titre.titre, contenu, lien: lien.lien, lienIntegre: !!lien.lien && (champs.lienIntegre === "on" || champs.lienIntegre === true), video: video.lien, publiee: champs.publiee === "on" || champs.publiee === true } };
 }
 
 const HOTES_YOUTUBE = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtube-nocookie.com"]);

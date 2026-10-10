@@ -16,6 +16,7 @@ import { periodeDeLaDate } from "../lib/notes-regles";
 import { libelleAnnee, trimestresParDefaut } from "../lib/structure-regles";
 import { creerCoursDemo } from "./cours-demo";
 import { creerQuizDemo } from "./quiz-demo";
+import { creerFicheDemo } from "./fiches-demo";
 
 // Client dédié : lib/prisma.ts charge "server-only" et ne s'importe pas hors de Next.js.
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL }) });
@@ -334,6 +335,15 @@ async function main() {
     matiereId: (code) => matieres.find((m) => m.code === code)?.id,
     classeIds: idsDesClasses,
     elevesDeLaPremiereClasse: [ids.ELEVE, ...eleves.filter((e) => e.classeId === idsDesClasses[0]).map((e) => e.id)],
+  });
+
+  // Document interactif (outils avancés) : une fiche d'exercices, avec deux comptes rendus de camarades.
+  await creerFicheDemo(prisma, {
+    etablissementId,
+    enseignantId: ids.ENSEIGNANT,
+    matiereId: (code) => matieres.find((m) => m.code === code)?.id,
+    classeId: idsDesClasses[0],
+    camarades: eleves.filter((e) => e.classeId === idsDesClasses[0]).map((e) => e.id),
   });
 
   const comptes = await prisma.user.count({ where: { etablissementId } });

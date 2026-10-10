@@ -9,7 +9,8 @@ import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { SuiviDirect } from "@/components/direct/suivi-direct";
 import { adresseMatiere } from "@/components/tableau/tableau-enseignant";
-import { demarrerCoursAction } from "@/app/(espace)/enseignant/direct-actions";
+import { demarrerCoursAction, montrerFicheAction } from "@/app/(espace)/enseignant/direct-actions";
+import { tableauDeLEnseignant } from "@/lib/direct-tableau";
 
 const HEURE = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Tunis" });
 
@@ -20,7 +21,13 @@ export default async function DirectPage({ params }: { params: Promise<{ matiere
   const [{ matiereId }, t, langue] = await Promise.all([params, getTranslations("direct"), getLocale()]);
   const matiere = await coursDeLaMatiere(etablissementId, acces.id, matiereId);
   if (!matiere) notFound();
-  const cours = await Promise.all(matiere.cours.map(async (c) => ({ ...c, suivi: c.coursId ? await suiviDuCours(etablissementId, acces.id, c.coursId) : null })));
+  const cours = await Promise.all(
+    matiere.cours.map(async (c) => ({
+      ...c,
+      suivi: c.coursId ? await suiviDuCours(etablissementId, acces.id, c.coursId) : null,
+      tableau: c.coursId ? await tableauDeLEnseignant(etablissementId, acces.id, c.coursId) : null,
+    }))
+  );
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
@@ -57,6 +64,33 @@ export default async function DirectPage({ params }: { params: Promise<{ matiere
               {t("sansSalle")}{" "}
               <Link href={`${adresseMatiere(matiere.matiere.id)}#visio`} className="font-bold text-ink-primary underline">{t("reglerSalle")}</Link>
             </p>
+          )}
+          {/* Document interactif montré à la classe pendant le cours, et tableau où l'enseignant trace. */}
+          {c.suivi?.etat.enCours && c.tableau && (
+            <div className="flex flex-col gap-2 border-t border-space-border pt-4">
+              <h3 className="eyebrow">{t("tableau.titreBloc")}</h3>
+              {c.tableau.disponibles.length === 0 ? (
+                <p className="text-sm text-ink-secondary">
+                  {t("tableau.aucunDisponible")}{" "}
+                  <Link href={`${adresseMatiere(matiere.matiere.id)}/fiches`} className="font-bold text-ink-primary underline">{t("tableau.versDocuments")}</Link>
+                </p>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <FormulaireAction action={montrerFicheAction} className="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="coursId" value={c.tableau.coursId} />
+                    <select name="ficheId" defaultValue={c.tableau.ficheId ?? ""} aria-label={t("tableau.choisir")} className="input w-auto max-w-xs" disabled={acces.isDemo}>
+                      <option value="">{t("tableau.aucun")}</option>
+                      {c.tableau.disponibles.map((f) => (
+                        <option key={f.id} value={f.id}>{f.titre}</option>
+                      ))}
+                    </select>
+                    <button type="submit" className="btn-secondary" disabled={acces.isDemo}>{t("tableau.montrer")}</button>
+                  </FormulaireAction>
+                  {c.tableau.ficheId && <Link href={`${adresseMatiere(matiere.matiere.id)}/direct/${c.tableau.coursId}`} className="btn-primary">{t("tableau.ouvrir")}</Link>}
+                </div>
+              )}
+              <p className="text-xs text-ink-muted">{t("tableau.aide")}</p>
+            </div>
           )}
         </section>
       ))}

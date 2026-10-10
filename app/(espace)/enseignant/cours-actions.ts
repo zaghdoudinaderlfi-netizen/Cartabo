@@ -75,7 +75,7 @@ export async function enregistrerLeconAction(_p: EtatAction, formData: FormData)
   const chapitreId = identifiant(formData, "chapitreId");
   const matiereId = identifiant(formData, "matiereId");
   if (!chapitreId || !matiereId) return refus("formulaire");
-  const lecture = lireLecon({ titre: formData.get("titre"), contenu: formData.get("contenu"), lien: formData.get("lien"), video: formData.get("video"), publiee: formData.get("publiee") });
+  const lecture = lireLecon({ titre: formData.get("titre"), contenu: formData.get("contenu"), lien: formData.get("lien"), lienIntegre: formData.get("lienIntegre"), video: formData.get("video"), publiee: formData.get("publiee") });
   if ("erreur" in lecture) return refus(lecture.erreur);
 
   const resultat = await enregistrerLecon(etablissementDe(acces), acces.id, { ...lecture.lecon, id, chapitreId });

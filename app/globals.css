@@ -687,3 +687,28 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
   .affiche-barre { animation: none; transform: none; }
 }
 .lfi-confort-anim-reduites .connexion-scene-cycliste, .lfi-confort-anim-reduites .connexion-feuilles { display: none; }
+
+/* Documents interactifs : la feuille reste une page blanche, à l'encre sombre,
+   même en thème nuit (c'est un document, comme un PDF). */
+.feuille {
+  color-scheme: light;
+  --encre: 22 32 27;
+  --ardoise: 78 90 84;
+  --vert: 31 77 58;
+  --ink-primary: 22 32 27;
+  --ink-secondary: 60 72 66;
+  --ink-muted: 98 109 103;
+  --space-border: 226 217 198;
+  --info: 46 94 140; --info-fond: 221 232 242; --info-texte: 46 94 140;
+  --succes: 47 122 79;
+  --erreur: 180 35 24;
+  --cuir: 227 121 59;
+  color: rgb(22 32 27);
+}
+.feuille-texte { font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
+.feuille-texte img { max-width: 100%; height: auto; }
+.feuille-texte table { width: 100%; border-collapse: collapse; }
+.feuille-texte td, .feuille-texte th { border: 1px solid rgb(201 191 169); padding: 6px 8px; }
+@media print {
+  .feuille { box-shadow: none; break-inside: avoid; }
+}

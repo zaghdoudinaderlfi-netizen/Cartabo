@@ -5,6 +5,7 @@ import { nomLocalise } from "@/i18n/config";
 import { coursEnDirectDeLEleve } from "@/lib/direct";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { Participer } from "@/components/direct/participer";
+import { DocumentDuCours } from "@/components/direct/tableau-direct";
 
 /** Les cours en direct de la classe de l'élève : rejoindre la salle, lever la main. */
 export default async function DirectElevePage() {
@@ -30,6 +31,7 @@ export default async function DirectElevePage() {
               <p className="text-sm text-ink-secondary">{t("avec", { nom: nomCompletLocalise(langue, c.enseignant) })}</p>
             </div>
             <Participer coursId={c.id} lienVisio={c.lienVisio} mainInitiale={c.mainLevee} />
+            <DocumentDuCours coursId={c.id} />
           </section>
         ))
       )}

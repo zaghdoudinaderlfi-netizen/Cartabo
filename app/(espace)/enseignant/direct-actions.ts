@@ -45,3 +45,18 @@ export async function baisserMainsAction(coursId: string, eleveId: string | null
   if (!acces || typeof coursId !== "string" || (eleveId !== null && typeof eleveId !== "string")) return false;
   return (await baisserMains(etablissementDe(acces), acces.id, coursId, eleveId)).ok;
 }
+
+/** Montre à la classe d'un cours en direct un document interactif de l'enseignant (champ « ficheId » vide : plus aucun). */
+export async function montrerFicheAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("direct");
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, message: t("erreurs.acces") };
+  const coursId = identifiant(formData.get("coursId"));
+  if (!coursId) return { ok: false, message: t("erreurs.formulaire") };
+  const ficheId = identifiant(formData.get("ficheId"));
+  const { montrerFiche } = await import("@/lib/direct-tableau");
+  const resultat = await montrerFiche(etablissementDe(acces), acces.id, coursId, ficheId);
+  if (!resultat.ok) return { ok: false, message: t(resultat.erreur === "formule" ? "erreurs.formule" : "erreurs.introuvable") };
+  revalidatePath("/", "layout");
+  return { ok: true, message: t(ficheId ? "tableau.montreOk" : "tableau.retireOk") };
+}

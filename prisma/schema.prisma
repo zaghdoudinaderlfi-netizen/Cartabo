@@ -154,6 +154,8 @@ model Etablissement {
   fichiersLecons  FichierLecon[]
   quiz            Quiz[]
   tentativesQuiz  TentativeQuiz[]
+  fiches          Fiche[]
+  reponsesFiches  ReponseFiche[]
   travauxAFaire   TravailAFaire[]
   evaluations     Evaluation[]
   notes           Note[]
@@ -270,6 +272,7 @@ model Classe {
   ressources    RessourceClasse[]
   chapitres     ChapitreClasse[]
   quiz          QuizClasse[]
+  fiches        FicheClasse[]
 
   createdAt DateTime @default(now())
 
@@ -295,6 +298,7 @@ model Matiere {
   ressources    Ressource[]
   chapitres     Chapitre[]
   quiz          Quiz[]
+  fiches        Fiche[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -625,6 +629,8 @@ model User {
   chapitres         Chapitre[]
   quiz              Quiz[]
   tentativesQuiz    TentativeQuiz[]
+  fiches            Fiche[]
+  reponsesFiches    ReponseFiche[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -826,6 +832,13 @@ model CoursEnDirect {
   ouvertLe DateTime  @default(now())
   fermeLe  DateTime?
 
+  // Document interactif montré pendant le cours, et ce que l'enseignant y
+  // trace (tableau) : les élèves le voient se mettre à jour.
+  fiche        Fiche?    @relation(fields: [ficheId], references: [id], onDelete: SetNull)
+  ficheId      String?
+  tableau      Json      @default("[]")
+  tableauMajLe DateTime?
+
   presences PresenceCours[]
 
   @@index([etablissementId])
@@ -898,12 +911,14 @@ model Lecon {
   chapitre   Chapitre @relation(fields: [chapitreId], references: [id], onDelete: Cascade)
   chapitreId String
 
-  titre   String
-  contenu String  @default("")
-  lien    String?
-  video   String?
-  publiee Boolean @default(false)
-  ordre   Int
+  titre       String
+  contenu     String  @default("")
+  lien        String?
+  // Vrai : le lien s'affiche dans la page de la leçon (cadre intégré), en plus du bouton.
+  lienIntegre Boolean @default(false)
+  video       String?
+  publiee     Boolean @default(false)
+  ordre       Int
 
   fichiers FichierLecon[]
 
@@ -1035,4 +1050,78 @@ model ReponseTentative {
 
   @@id([tentativeId, questionId])
   @@index([questionId])
+}
+
+// ───────────────────────────────────────────────
+//  DOCUMENTS INTERACTIFS
+// ───────────────────────────────────────────────
+
+// Document interactif : l'enseignant part d'un PDF, d'images, d'un Word ou
+// d'une page HTML, et y pose des zones (écrire, compléter, cocher, colorier,
+// relier). Les élèves des classes concernées le remplissent et le rendent.
+model Fiche {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  enseignant   User    @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  enseignantId String
+  matiere      Matiere @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId    String
+
+  titre    String
+  consigne String  @default("")
+  publie   Boolean @default(false)
+
+  // « PAGES » : des images rangées dans le stockage privé (un PDF rendu page
+  // par page, ou des photos). « HTML » : un texte nettoyé (Word, page HTML).
+  source String
+  html   String @default("")
+  // [{ chemin, largeur, hauteur }]
+  pages  Json   @default("[]")
+  // Zones posées sur le document (lib/fiches-regles.ts).
+  zones  Json   @default("[]")
+
+  classes  FicheClasse[]
+  reponses ReponseFiche[]
+  directs  CoursEnDirect[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([etablissementId])
+  @@index([enseignantId, matiereId])
+}
+
+// Classes auxquelles un document interactif est proposé.
+model FicheClasse {
+  fiche    Fiche  @relation(fields: [ficheId], references: [id], onDelete: Cascade)
+  ficheId  String
+  classe   Classe @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId String
+
+  @@id([ficheId, classeId])
+  @@index([classeId])
+}
+
+// Ce qu'un élève a saisi dans un document interactif : son compte rendu.
+// Modifiable tant qu'il n'est pas rendu ; l'enseignant peut y laisser un mot.
+model ReponseFiche {
+  fiche           Fiche         @relation(fields: [ficheId], references: [id], onDelete: Cascade)
+  ficheId         String
+  eleve           User          @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId         String
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  valeurs     Json      @default("{}")
+  rendueLe    DateTime?
+  commentaire String    @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([ficheId, eleveId])
+  @@index([etablissementId])
+  @@index([eleveId])
 }

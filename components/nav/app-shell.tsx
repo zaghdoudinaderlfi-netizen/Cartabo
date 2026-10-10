@@ -12,6 +12,7 @@ import { Library,
   CalendarX2,
   ChevronDown,
   CircleHelp,
+  FilePenLine,
   ClipboardCheck,
   FileText,
   GraduationCap,
@@ -67,7 +68,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -153,6 +154,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         { href: "/enseignant/matieres", cle: "mesMatieres", icone: BookOpen, module: "cours" },
         { href: "/enseignant/cours", cle: "cours", icone: Library, module: "cours", avance: true },
         { href: "/enseignant/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
+        { href: "/enseignant/fiches", cle: "fiches", icone: FilePenLine, module: "messages", avance: true },
       ],
     },
   ],
@@ -164,6 +166,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         { href: "/eleve/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
         { href: "/eleve/cours", cle: "cours", icone: Library, module: "cours", avance: true },
         { href: "/eleve/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
+        { href: "/eleve/fiches", cle: "fiches", icone: FilePenLine, module: "messages", avance: true },
         { href: "/eleve/ressources", cle: "ressources", icone: Link2, module: "liens", avance: true },
       ],
     },
@@ -262,7 +265,7 @@ export function AppShell({
   const retourHref = pathname.startsWith(`${accueilHref}/`) ? pathname.slice(0, pathname.lastIndexOf("/")) : null;
 
   // Les cours et les quiz d'une matière de l'enseignant (/enseignant/matieres/…/cours, …/quiz) appartiennent aux entrées « Cours » et « Quiz ».
-  const outilDeMatiere = /^\/enseignant\/matieres\/[^/]+\/(cours|quiz)(\/|$)/.exec(pathname)?.[1];
+  const outilDeMatiere = /^\/enseignant\/matieres\/[^/]+\/(cours|quiz|fiches)(\/|$)/.exec(pathname)?.[1];
   const estActive = (href: string) => {
     if (href === accueilHref) return pathname === href;
     if (outilDeMatiere) return href === `/enseignant/${outilDeMatiere}`;

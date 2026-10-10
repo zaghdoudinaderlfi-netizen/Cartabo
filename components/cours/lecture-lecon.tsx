@@ -48,6 +48,13 @@ export async function LectureLecon({ lecon, base }: { lecon: NonNullable<Awaited
         {lecon.contenu && (
           <div className="whitespace-pre-wrap break-words text-base leading-relaxed text-ink-primary" dir="auto">{lecon.contenu}</div>
         )}
+        {lecon.lien && lecon.lienIntegre && (
+          // Page d'un autre site, affichée dans un cadre isolé : elle ne peut ni lire ni piloter la page de Cartabo.
+          <div className="overflow-hidden rounded-lg border border-space-border bg-white">
+            <iframe src={lecon.lien} title={t("lienIntegre")} loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerPolicy="no-referrer" className="h-[70vh] min-h-96 w-full" />
+            <p className="border-t border-space-border px-3 py-2 text-xs text-ink-muted">{t("lienIntegreAide")}</p>
+          </div>
+        )}
         {(lecon.lien || (lecon.video && !lecteur)) && (
           <div className="flex flex-wrap gap-2">
             {lecon.video && !lecteur && (

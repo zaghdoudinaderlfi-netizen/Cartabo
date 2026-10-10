@@ -21,3 +21,6 @@ sujets-pdf/*
 /public/workbox-*.js
 /public/swe-worker-*.js
 /public/worker-*.js
+
+# Copié depuis node_modules à chaque build (scripts/copier-pdf-worker.mjs)
+/public/vendor/

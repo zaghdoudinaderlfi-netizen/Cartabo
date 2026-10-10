@@ -184,7 +184,8 @@
     "mesMatieres": "Mes matières",
     "ressources": "Ressources",
     "cours": "Cours",
-    "quiz": "Quiz"
+    "quiz": "Quiz",
+    "fiches": "Documents"
   },
   "notifications": {
     "titre": "Notifications",
@@ -1798,6 +1799,10 @@
         "quiz": {
           "titre": "Quiz",
           "texte": "Des questions à choix, et les résultats par classe."
+        },
+        "fiches": {
+          "titre": "Documents interactifs",
+          "texte": "Un PDF ou un Word à remplir, et les comptes rendus."
         }
       }
     }
@@ -1919,6 +1924,36 @@
       "formule": "Le cours en direct fait partie de la formule « gestion + outils avancés ».",
       "introuvable": "Ce cours est introuvable.",
       "sansSalle": "Donnez d'abord l'adresse de la salle de cette classe."
+    },
+    "tableau": {
+      "titreBloc": "Document du cours",
+      "aucunDisponible": "Aucun de vos documents interactifs publiés n'est proposé à cette classe.",
+      "versDocuments": "Créer un document",
+      "choisir": "Document à montrer",
+      "aucun": "Aucun document",
+      "montrer": "Montrer à la classe",
+      "ouvrir": "Ouvrir le tableau",
+      "aide": "Les élèves ouvrent le document depuis leur page « cours en direct » ; ce que vous tracez au tableau apparaît chez eux en quelques secondes.",
+      "montreOk": "Document montré à la classe.",
+      "retireOk": "Plus aucun document n'est montré.",
+      "retour": "Cours en direct",
+      "classe": "Tableau du cours · {nom}",
+      "intro": "Tracez sur le document : les élèves qui l'ont ouvert voient vos traits apparaître. Leurs réponses restent les leurs.",
+      "outils": "Outils du tableau",
+      "crayon": "Crayon",
+      "gomme": "Gomme",
+      "couleur": "Couleur",
+      "effacer": "Tout effacer",
+      "effacerConfirmer": "Effacer tout ce que vous avez tracé ?",
+      "etat": {
+        "enregistre": "Envoyé à la classe",
+        "envoi": "Envoi…",
+        "erreur": "Non envoyé : vérifiez votre connexion",
+        "demo": "Démonstration : rien n'est envoyé."
+      },
+      "imageAbsente": "L'image de cette page n'est pas disponible pour le moment.",
+      "documentDuCours": "Document du cours :",
+      "ouvrirDocument": "Ouvrir le document"
     }
   },
   "cours": {
@@ -1973,7 +2008,9 @@
       "monter": "Monter la leçon « {titre} »",
       "descendre": "Descendre la leçon « {titre} »",
       "retour": "Cours de {matiere}",
-      "dans": "Chapitre : {titre}"
+      "dans": "Chapitre : {titre}",
+      "lienIntegre": "Afficher ce lien dans la page de la leçon",
+      "lienIntegreAide": "Un simulateur, un exercice en ligne, une page HTML… Certains sites refusent d'être affichés ainsi : le bouton « Ouvrir le lien » reste proposé."
     },
     "eleve": {
       "titre": "Cours",
@@ -1990,7 +2027,9 @@
       "suivante": "Suivante :",
       "majLe": "mise à jour le {date}",
       "externe": "Les liens et les vidéos viennent de sites extérieurs à Cartabo.",
-      "fichiers": "Fichiers"
+      "fichiers": "Fichiers",
+      "lienIntegre": "Contenu intégré à la leçon",
+      "lienIntegreAide": "Si rien ne s'affiche ci-dessus, ce site refuse d'être intégré : utilisez le bouton « Ouvrir le lien »."
     },
     "erreurs": {
       "acces": "Vous n'avez pas le droit de faire cela.",
@@ -2169,6 +2208,218 @@
       "trop": "Vous avez atteint le nombre maximal de quiz ou de questions.",
       "sansQuestion": "Ajoutez au moins une question avant de publier.",
       "tentativesEpuisees": "Vous avez déjà passé ce quiz le nombre maximal de fois."
+    }
+  },
+  "fiches": {
+    "titre": "Documents interactifs",
+    "intro": "Partez d'un PDF, d'un Word, d'une page HTML ou de photos, et posez-y des zones : écrire, compléter, cocher, colorier, relier. Vos élèves remplissent le document et vous rendent leur compte rendu.",
+    "vide": "Aucun document pour l'instant. Créez le premier ci-dessous.",
+    "retourListe": "Documents de {matiere}",
+    "matieres": {
+      "intro": "Choisissez une matière pour voir ses documents.",
+      "aucune": "Vous n'enseignez aucune matière cette année.",
+      "compte": "{fiches, plural, =0 {Aucun document} one {# document} other {# documents}} · {publiees, plural, =0 {aucun publié} one {# publié} other {# publiés}}"
+    },
+    "fiche": {
+      "publieeBadge": "Publié",
+      "brouillon": "Brouillon",
+      "pour": "Pour : {classes}",
+      "compte": "{zones, plural, =0 {aucune zone} one {# zone} other {# zones}} · {rendus, plural, =0 {aucun rendu} one {# rendu} other {# rendus}} · {commences, plural, =0 {aucun commencé} one {# commencé} other {# commencés}}",
+      "sansContenu": "Ce document n'a pas encore de contenu : l'envoi de ses pages n'a pas abouti. Supprimez-le et recréez-le.",
+      "ouvrir": "Zones",
+      "rendus": "Comptes rendus",
+      "publier": "Publier",
+      "depublier": "Repasser en brouillon",
+      "etatPubliee": "Ce document est publié : les élèves des classes concernées peuvent le remplir.",
+      "etatBrouillon": "Ce document est en brouillon : les élèves ne le voient pas encore. Posez vos zones, enregistrez, puis publiez.",
+      "dejaCommencee": "{n, plural, one {# élève a déjà commencé} other {# élèves ont déjà commencé}} : une zone supprimée emporte ce qu'ils y avaient saisi.",
+      "reglages": "Titre, consigne et classes",
+      "enregistrer": "Enregistrer",
+      "supprimer": "Supprimer le document",
+      "supprimerConfirmer": "Supprimer le document « {titre} » et les comptes rendus des élèves ?",
+      "modifiee": "Document modifié.",
+      "publieeOk": "Document publié.",
+      "depublieeOk": "Document repassé en brouillon."
+    },
+    "nouvelle": {
+      "titre": "Nouveau document",
+      "intro": "Le fichier est lu sur votre appareil. Un PDF ou des photos gardent exactement leur mise en page ; un Word ou une page HTML deviennent un texte mis en page par Cartabo.",
+      "demo": "La démonstration ne permet pas de créer un document.",
+      "champTitre": "Titre",
+      "champConsigne": "Consigne (facultative)",
+      "champFichier": "Fichier",
+      "fichierAide": "PDF, Word (.docx), page HTML, ou une à {n} photos (JPG, PNG, WebP). Un PDF est limité à ses {n} premières pages.",
+      "classes": "Classes concernées",
+      "classesAide": "Sans rien cocher, le document est proposé à toutes vos classes de la matière.",
+      "creer": "Créer le document",
+      "sansFichier": "Choisissez un fichier.",
+      "tropGros": "Ce fichier est trop volumineux (25 Mo au plus).",
+      "unSeul": "Choisissez un seul fichier, ou plusieurs photos.",
+      "tropDePages": "{n} pages au plus.",
+      "format": "Ce format n'est pas accepté : PDF, Word (.docx), HTML ou image.",
+      "tropLong": "Ce document est trop long. Découpez-le, ou enregistrez-le en PDF.",
+      "echecEnvoi": "L'envoi d'une page a échoué. Vérifiez votre connexion.",
+      "illisible": "Ce fichier n'a pas pu être lu. Essayez de l'enregistrer en PDF.",
+      "etape": {
+        "lecture": "Lecture du fichier…",
+        "creation": "Création du document…",
+        "envoi": "Envoi de la page {n} sur {total}…"
+      }
+    },
+    "editeur": {
+      "outils": "Zones à poser",
+      "choisir": "Sélectionner",
+      "type": {
+        "texte": "Écrire",
+        "champ": "Compléter",
+        "case": "Cocher",
+        "couleur": "Colorier",
+        "point": "Relier"
+      },
+      "nonEnregistre": "{n, plural, =0 {Aucune zone} one {# zone} other {# zones}} — non enregistré",
+      "aJour": "{n, plural, =0 {Aucune zone} one {# zone} other {# zones}}",
+      "enregistrer": "Enregistrer les zones",
+      "aideLiaison": "Cliquez sur le point auquel celui-ci doit être relié.",
+      "aideChoisir": "Cliquez une zone pour la régler ; faites-la glisser pour la déplacer, tirez son coin pour l'agrandir. Choisissez un type ci-dessus pour en poser une nouvelle.",
+      "aide": {
+        "texte": "Tracez sur le document le cadre où l'élève écrira plusieurs lignes.",
+        "champ": "Tracez le cadre d'un mot ou d'un nombre à compléter. Vous pourrez donner la réponse attendue.",
+        "case": "Cliquez là où poser une case à cocher.",
+        "couleur": "Tracez le cadre d'une forme à colorier.",
+        "point": "Cliquez pour poser les points que l'élève reliera deux à deux."
+      },
+      "attendu": {
+        "champ": "Réponse attendue",
+        "champAide": "Facultatif. Plusieurs réponses : Tunis | tunis",
+        "case": "Correction",
+        "libre": "Pas de correction",
+        "cochee": "Doit être cochée",
+        "vide": "Doit rester vide",
+        "couleur": "Couleur attendue",
+        "relier": "Relier à un autre point",
+        "changerLien": "Changer le point relié",
+        "retirerLien": "Retirer le lien",
+        "texte": "Réponse libre, que vous relirez."
+      },
+      "supprimer": "Supprimer la zone",
+      "imageAbsente": "L'image de cette page n'est pas disponible pour le moment.",
+      "plein": "Un document porte {n} zones au plus.",
+      "echec": "L'enregistrement a échoué. Vérifiez votre connexion.",
+      "couleurs": {
+        "rouge": "Rouge",
+        "orange": "Orange",
+        "jaune": "Jaune",
+        "vert": "Vert",
+        "bleu": "Bleu",
+        "violet": "Violet",
+        "rose": "Rose",
+        "noir": "Noir"
+      },
+      "pagesEnregistrees": "Pages enregistrées.",
+      "enregistre": "Zones enregistrées."
+    },
+    "remplir": {
+      "outils": "Outils",
+      "outil": {
+        "saisir": "Remplir",
+        "crayon": "Crayon",
+        "gomme": "Gomme"
+      },
+      "couleur": "Couleur",
+      "couleurs": {
+        "rouge": "Rouge",
+        "orange": "Orange",
+        "jaune": "Jaune",
+        "vert": "Vert",
+        "bleu": "Bleu",
+        "violet": "Violet",
+        "rose": "Rose",
+        "noir": "Noir"
+      },
+      "etat": {
+        "enregistre": "Enregistré",
+        "modifie": "Modifications en cours…",
+        "envoi": "Enregistrement…",
+        "erreur": "Non enregistré",
+        "demo": "Démonstration : rien n'est enregistré."
+      },
+      "rendre": "Rendre",
+      "rendreConfirmer": "Rendre votre compte rendu ? Vous ne pourrez plus le modifier.",
+      "rendu": "Compte rendu remis.",
+      "echec": "L'enregistrement a échoué. Vérifiez votre connexion.",
+      "juste": "Juste",
+      "faux": "Faux",
+      "zone": {
+        "texte": "Zone {n} : écrire",
+        "champ": "Zone {n} : compléter",
+        "case": "Zone {n} : case à cocher",
+        "couleur": "Zone {n} : colorier",
+        "point": "Zone {n} : point à relier"
+      },
+      "aidePoints": "Pour relier deux points, touchez l'un puis l'autre. Refaites-le pour retirer le lien.",
+      "imageAbsente": "L'image de cette page n'est pas disponible pour le moment. Rechargez la page.",
+      "tableauEnDirect": "Cours en direct : ce que votre enseignant trace sur ce document apparaît ici."
+    },
+    "rendus": {
+      "titre": "Comptes rendus",
+      "intro": "Où en est chaque élève.",
+      "introCorrige": "Où en est chaque élève, et son résultat sur {n, plural, one {la zone corrigée} other {les # zones corrigées}} automatiquement.",
+      "aucuneClasse": "Ce document n'est proposé à aucune de vos classes actuelles.",
+      "participation": "Rendus : {n} sur {total}",
+      "aucunEleve": "Aucun élève dans cette classe.",
+      "etat": {
+        "rendu": "Rendu",
+        "enCours": "En cours",
+        "absent": "Pas commencé"
+      },
+      "commente": "Annoté",
+      "voir": "Voir",
+      "renduLe": "Rendu le {date}",
+      "pasEncoreRendu": "En cours : pas encore rendu",
+      "score": "{justes} sur {total} justes",
+      "champCommentaire": "Un mot pour l'élève",
+      "commentaireAide": "L'élève le lit une fois son compte rendu remis.",
+      "enregistrerCommentaire": "Enregistrer",
+      "rouvrir": "Rouvrir à l'élève",
+      "rouvrirConfirmer": "Rouvrir ce compte rendu ? L'élève pourra le modifier et devra le rendre de nouveau.",
+      "rouvert": "Compte rendu rouvert.",
+      "commentaireEnregistre": "Mot enregistré."
+    },
+    "eleve": {
+      "titre": "Documents à remplir",
+      "intro": "Les documents interactifs proposés par vos enseignants.",
+      "vide": "Aucun document n'est proposé pour l'instant.",
+      "par": "par {nom}",
+      "commente": "Annoté",
+      "etat": {
+        "rendu": "Rendu",
+        "enCours": "En cours",
+        "absent": "À faire"
+      },
+      "retour": "Tous les documents",
+      "renduLe": "Compte rendu remis le {date}",
+      "score": "{justes} sur {total} justes aux questions corrigées automatiquement",
+      "motDuProf": "Le mot de votre enseignant"
+    },
+    "erreurs": {
+      "acces": "Vous n'avez pas le droit de faire cela.",
+      "formulaire": "Formulaire incomplet.",
+      "formule": "Les documents interactifs font partie de la formule « gestion + outils avancés ».",
+      "introuvable": "Ce document est introuvable.",
+      "titreObligatoire": "Donnez un titre.",
+      "titreTropLong": "Ce titre est trop long.",
+      "consigneTropLongue": "Cette consigne est trop longue.",
+      "classeInconnue": "Une des classes cochées n'est pas une de vos classes pour cette matière.",
+      "trop": "Vous avez atteint le nombre maximal de documents pour cette matière.",
+      "documentVide": "Ce fichier ne contient rien de lisible.",
+      "documentTropLong": "Ce document est trop long. Découpez-le, ou enregistrez-le en PDF.",
+      "pagesTrop": "Ce document a trop de pages.",
+      "pageInvalide": "Une page n'a pas pu être enregistrée.",
+      "zonesInvalides": "Ces zones n'ont pas pu être enregistrées.",
+      "sansContenu": "Ce document n'a pas de contenu : il ne peut pas être publié.",
+      "dejaRendue": "Vous avez déjà rendu ce compte rendu.",
+      "commentaireTropLong": "Ce mot est trop long.",
+      "stockage": "Le stockage des fichiers est indisponible pour le moment."
     }
   }
 }

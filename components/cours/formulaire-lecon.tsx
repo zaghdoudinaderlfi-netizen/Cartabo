@@ -18,7 +18,7 @@ export async function FormulaireLecon({
   gele,
 }: {
   chapitre: { id: string; titre: string; matiere: Matiere };
-  lecon?: { id: string; titre: string; contenu: string; lien: string | null; video: string | null; publiee: boolean; fichiers: FichierDeLecon[] };
+  lecon?: { id: string; titre: string; contenu: string; lien: string | null; lienIntegre: boolean; video: string | null; publiee: boolean; fichiers: FichierDeLecon[] };
   gele: boolean;
 }) {
   const [t, langue] = await Promise.all([getTranslations("cours"), getLocale()]);
@@ -59,6 +59,13 @@ export async function FormulaireLecon({
             <label className="flex flex-col gap-1">
               <span className="field-label">{t("lecon.champLien")}</span>
               <input name="lien" type="url" inputMode="url" maxLength={LONGUEUR_MAX_LIEN} defaultValue={lecon?.lien ?? ""} placeholder="https://" className="input" dir="ltr" />
+            </label>
+            <label className="flex min-h-11 items-start gap-2 text-sm text-ink-primary">
+              <input type="checkbox" name="lienIntegre" defaultChecked={lecon?.lienIntegre ?? false} className="mt-1" />
+              <span>
+                {t("lecon.lienIntegre")}
+                <span className="block text-xs text-ink-muted">{t("lecon.lienIntegreAide")}</span>
+              </span>
             </label>
             <label className="flex min-h-11 items-center gap-2 text-sm font-bold text-ink-primary">
               <input type="checkbox" name="publiee" defaultChecked={lecon?.publiee ?? false} />
