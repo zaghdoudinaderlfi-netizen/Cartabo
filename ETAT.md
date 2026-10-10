@@ -631,7 +631,13 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 **ATTENTION — le dépôt GitHub est maintenant relié à Vercel** (constaté le 10 octobre 2026 : un `git push` sur `main` a créé seul un déploiement de production, alias `cartabo-git-main-…`). **Pousser sur `main`, c'est déployer en production** : demander l'accord de Nader avant de pousser, comme avant `vercel deploy --prod`. Ne pas lancer `vercel deploy --prod` après un push (cela crée un second déploiement identique, c'est ce qui s'est produit le 10 octobre à 10 h 17 puis 10 h 19 UTC, et sans doute déjà le matin) ; vérifier avec `vercel ls cartabo`. Le premier push de la séance (quiz) est parti avant la question à Nader, qui a donné son accord deux minutes plus tard.
 
-**POINT DE REPRISE — séance du 9 au 10 octobre 2026, arrêtée par Nader (« à demain »)**
+**POINT DE REPRISE — séance du 10 octobre 2026, arrêtée par Nader en fin d'après-midi (« on continue ce soir »)**
+
+- Tout est commité, poussé et en ligne ; aucune étape n'est à moitié faite. Le plan des outils par matière est terminé (casier et suivi de l'oral essayés sur le site).
+- Rien n'est décidé pour la suite. Pistes ouvertes : identité visuelle, étapes 4 à 6 (pages rôle par rôle, fluidité, vitesse) ; suites des documents interactifs et de l'oral (vue de la direction, notifications) ; la mention « bientôt » de la formule avancée sur la page d'accueil ; ce que Nader pense des écrans.
+- À effacer depuis le tableau de bord Supabase : le fichier d'essai resté dans le stockage (`essai-quiz-mv2dds6c/cahier/`).
+
+**POINT DE REPRISE PRÉCÉDENT — séance du 9 au 10 octobre 2026, arrêtée par Nader (« à demain »)**
 
 Fait pendant cette séance, dans l'ordre (dix commits, de `ac4c5df` à `f149872`) :
 1. fin de la traduction (outils d'aide, avatar, agenda, session partagée) ;
