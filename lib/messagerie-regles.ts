@@ -149,3 +149,15 @@ export function lireMotif(valeur: unknown): { ok: true; motif: string } | Refus 
   if (motif.length > MOTIF_MAX) return { ok: false, erreur: "motifTropLong" };
   return { ok: true, motif };
 }
+
+/**
+ * Rôles dont le compte voit la présence en ligne : l'enseignant voit ses
+ * élèves, la direction et la vie scolaire voient le personnel. Un élève ou un
+ * parent ne voit la présence de personne.
+ */
+export function rolesVisiblesEnLigne(role: RoleCartabo): readonly RoleMessagerie[] {
+  if (role === "ENSEIGNANT") return ["ELEVE"];
+  if (role === "DIRECTION") return ["ENSEIGNANT", "VIE_SCOLAIRE"];
+  if (role === "VIE_SCOLAIRE") return ["ENSEIGNANT", "DIRECTION"];
+  return [];
+}

@@ -2818,7 +2818,19 @@
       "compteSupprime": "compte supprimé"
     },
     "nouveauxMessages": "Nouveaux messages",
-    "envoye": "Envoyé"
+    "envoye": "Envoyé",
+    "dock": {
+      "onglet": "Discussions",
+      "enLigne": "En ligne",
+      "nouveaux": "Nouveaux messages",
+      "recentes": "Discussions récentes",
+      "aucune": "Aucune discussion pour le moment.",
+      "toutVoir": "Ouvrir la messagerie",
+      "fermer": "Fermer la discussion",
+      "ouvrirEnGrand": "Ouvrir dans la messagerie",
+      "chargement": "Chargement…",
+      "debut": "Écris le premier message."
+    }
   },
   "edt": {
     "titre": "Emploi du temps",

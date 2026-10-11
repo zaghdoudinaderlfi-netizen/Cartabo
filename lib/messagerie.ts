@@ -14,6 +14,7 @@ import {
   dossierDesMessages,
   extrait,
   peutJoindreUnFichier,
+  rolesVisiblesEnLigne,
   peutModerer,
   repartirEnDiscussions,
   rolesJoignables,
@@ -157,6 +158,58 @@ export async function destinatairesPossibles(acces: Acces) {
       enfants: { select: { eleve: { select: { nom: true, prenom: true, classe: { select: { nom: true } } } } } },
     },
   });
+}
+
+// ───────────────────────────────────────────────
+//  Présence et discussions à deux (onglet de discussion)
+// ───────────────────────────────────────────────
+
+/** Un compte est « connecté » s'il est passé sur le site depuis moins de deux minutes. */
+const FENETRE_PRESENCE_MS = 2 * 60 * 1000;
+
+/** Note le passage du compte, au plus une fois par minute. Appelé par le compteur de notifications. */
+export async function noterPresence(userId: string) {
+  const maintenant = new Date();
+  await prisma.user.updateMany({ where: { id: userId, OR: [{ vuLe: null }, { vuLe: { lt: new Date(maintenant.getTime() - 60_000) } }] }, data: { vuLe: maintenant } });
+}
+
+/**
+ * Les personnes connectées que le compte peut voir : l'enseignant voit les
+ * élèves de ses classes ; la direction et la vie scolaire voient le personnel.
+ * Un élève ou un parent ne voit personne. Toujours limité aux personnes à qui
+ * le compte a le droit d'écrire.
+ */
+export async function listerConnectes(acces: Acces) {
+  const roles = rolesVisiblesEnLigne(acces.role);
+  const filtre = roles.length > 0 ? await filtreDestinataires(acces) : null;
+  if (!filtre) return [];
+  return prisma.user.findMany({
+    where: { AND: [filtre, { role: { in: [...roles] }, vuLe: { gte: new Date(Date.now() - FENETRE_PRESENCE_MS) } }] },
+    orderBy: [{ nom: "asc" }, { prenom: "asc" }],
+    take: 60,
+    select: { ...CHAMPS_PERSONNE, classe: { select: { nom: true } } },
+  });
+}
+
+/** La discussion à deux, sans objet, entre le compte et une autre personne : celle que rouvre l'onglet de discussion. */
+export async function discussionADeux(acces: Acces, autreId: string): Promise<string | null> {
+  if (!acces.etablissementId) return null;
+  const trouvee = await prisma.discussion.findFirst({
+    where: {
+      etablissementId: acces.etablissementId,
+      AND: [{ participants: { some: { userId: acces.id } } }, { participants: { some: { userId: autreId } } }, { participants: { every: { userId: { in: [acces.id, autreId] } } } }],
+    },
+    orderBy: { dernierMessageLe: "desc" },
+    select: { id: true },
+  });
+  return trouvee?.id ?? null;
+}
+
+/** Une personne à qui le compte a le droit d'écrire, ou nul. */
+export async function destinataireJoignable(acces: Acces, autreId: string) {
+  const filtre = await filtreDestinataires(acces);
+  if (!filtre) return null;
+  return prisma.user.findFirst({ where: { AND: [filtre, { id: autreId }] }, select: { ...CHAMPS_PERSONNE, classe: { select: { nom: true } } } });
 }
 
 /** Ce qu'on montre d'un message sans texte : le nom de sa première pièce jointe. */

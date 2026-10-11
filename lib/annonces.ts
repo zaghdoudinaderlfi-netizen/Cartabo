@@ -8,6 +8,8 @@ import { PAGE_ANNONCES, rolesDeLaCible, type AnnonceSaisie, type Cible, type Err
 // Annonces de l'établissement : écrites par la direction, lues par le public
 // visé. Chaque fonction reçoit l'établissement du compte connecté.
 
+const lienDeLAnnonce = (id: string) => `${PAGE_ANNONCES}?a=${id}`;
+
 type Resultat = { ok: true } | { ok: false; erreur: ErreurAnnonce };
 
 /** Comptes actifs visés par une annonce : par rôle, et par classe si elle en a une. */
@@ -30,15 +32,15 @@ export async function publierAnnonce(etablissementId: string, auteurId: string, 
   if (saisie.classeId && !(await prisma.classe.findFirst({ where: { id: saisie.classeId, etablissementId }, select: { id: true } }))) {
     return { ok: false, erreur: "introuvable" };
   }
-  await prisma.annonce.create({ data: { etablissementId, auteurId, ...saisie } });
+  const annonce = await prisma.annonce.create({ data: { etablissementId, auteurId, ...saisie }, select: { id: true } });
   try {
     await notify(await destinataires(etablissementId, saisie.cible, saisie.classeId), {
       type: "ANNONCE",
       priorite: saisie.priorite,
       titre: saisie.titre,
       corps: saisie.texte.length > 160 ? `${saisie.texte.slice(0, 159)}…` : saisie.texte,
-      // Lien sans regroupement possible : la notification d'une annonce urgente ne doit pas se fondre dans une autre.
-      lien: `${PAGE_ANNONCES}?a=${Date.now().toString(36)}`,
+      // Un lien par annonce : deux annonces ne se regroupent pas, et supprimer l'annonce retire ses notifications.
+      lien: lienDeLAnnonce(annonce.id),
     });
   } catch (e) {
     console.error("Notification d'annonce non envoyée :", e instanceof Error ? e.message : e);
@@ -48,7 +50,10 @@ export async function publierAnnonce(etablissementId: string, auteurId: string, 
 
 export async function supprimerAnnonce(etablissementId: string, annonceId: string): Promise<Resultat> {
   const { count } = await prisma.annonce.deleteMany({ where: { id: annonceId, etablissementId } });
-  return count === 1 ? { ok: true } : { ok: false, erreur: "introuvable" };
+  if (count !== 1) return { ok: false, erreur: "introuvable" };
+  // Une annonce retirée ne doit plus s'annoncer : ses notifications (et son bandeau) disparaissent avec elle.
+  await prisma.notification.deleteMany({ where: { type: "ANNONCE", lien: lienDeLAnnonce(annonceId), destinataire: { etablissementId } } });
+  return { ok: true };
 }
 
 const CHAMPS = { id: true, titre: true, texte: true, cible: true, priorite: true, createdAt: true, classe: { select: { nom: true } } } as const;

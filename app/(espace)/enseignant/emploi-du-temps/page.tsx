@@ -9,7 +9,7 @@ import { GrilleEdt, type Ton } from "@/components/edt/grille-edt";
 
 const TONS: Record<string, Ton> = { fait: "ok", aFaire: "attention", nonFait: "alerte", aVenir: "neutre" };
 
-// Emploi du temps de l'enseignant. Les cours du jour ouvrent la feuille d'appel.
+// Emploi du temps de l'enseignant. Chaque créneau ouvre sa feuille d'appel ; ceux du jour montrent où en est l'appel.
 export default async function EmploiDuTempsEnseignantPage() {
   const acces = await exigerRole("ENSEIGNANT");
   const etablissementId = etablissementDe(acces);
@@ -29,10 +29,13 @@ export default async function EmploiDuTempsEnseignantPage() {
         vide={t("enseignant.vide")}
         cases={creneaux.map((c) => {
           const etat = suivi.get(c.id);
+          // Chaque créneau ouvre sa feuille d'appel, à la date de ce jour dans la semaine en cours :
+          // la feuille dit elle-même si l'appel est ouvert, pas encore ouvert ou verrouillé.
+          const date = new Date(jour.getTime() + (c.jour - jourDeLaSemaine(jour)) * 86_400_000);
           return {
             ...enCase(langue, c, "enseignant"),
-            // Seuls les cours d'aujourd'hui mènent à l'appel : la feuille dit si elle est ouverte ou verrouillée.
-            ...(etat ? { href: `/enseignant/appel/${c.enseignement.classe.id}?date=${dateIso(jour)}&heure=${c.heure}`, pastille: { texte: t(`appel.${etat}`), ton: TONS[etat] } } : {}),
+            href: `/enseignant/appel/${c.enseignement.classe.id}?date=${dateIso(date)}&heure=${c.heure}`,
+            ...(etat ? { pastille: { texte: t(`appel.${etat}`), ton: TONS[etat] } } : {}),
           };
         })}
       />

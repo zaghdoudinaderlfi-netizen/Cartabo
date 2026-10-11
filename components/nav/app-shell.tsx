@@ -14,6 +14,7 @@ import { Compteur, PointNouveau } from "@/components/notifications/compteur";
 import { useNotifications } from "@/components/notifications/notifications-provider";
 import { BandeauPrioritaire, ToastNotification } from "@/components/notifications/toast-et-bandeau";
 import { typeDeLaPage } from "@/lib/notifications-regles";
+import { BlocMessagesAccueil, Dock, DockProvider } from "@/components/messagerie/dock";
 import { InstallPromptPopup } from "@/components/install-prompt-popup";
 import { PageTransition } from "@/components/ui/page-transition";
 import { SelecteurLangue } from "@/components/ui/selecteur-langue";
@@ -247,6 +248,8 @@ export function AppShell({
   const quotidiennes = propres.flatMap((s) => s.entrees).filter((e) => e.barre);
   const barre = role === "SUPER_ADMIN" ? quotidiennes.slice(0, 4) : [...quotidiennes.slice(0, 3), MESSAGES];
   const accueilHref = accueilDuRole(role);
+  // La messagerie est celle de l'établissement : l'administration de la plateforme n'en a pas.
+  const avecMessagerie = role !== "SUPER_ADMIN";
   const nomUtilisateur = formaterNomComplet(user);
   const nomEtablissement = etablissement ? (langue === "ar" && etablissement.nomAr) || etablissement.nom : null;
   // Les avatars dessinés sont réservés aux élèves et aux enseignants.
@@ -333,8 +336,10 @@ export function AppShell({
   );
 
   return (
+    <DockProvider>
     <div className="min-h-screen lg:flex">
       <ToastNotification />
+      {avecMessagerie && <Dock demo={isDemo} />}
       <InstallPromptPopup />
 
       {/* Menu latéral (ordinateur) */}
@@ -399,6 +404,8 @@ export function AppShell({
             pour ne lire que le contenu de la page, sans le menu ni les widgets flottants. */}
         <main id="contenu-principal" className="flex-1 px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:py-8">
           <BandeauPrioritaire />
+          {/* Haut du tableau de bord : messages non lus et personnes connectées. */}
+          {avecMessagerie && pathname === accueilHref && <BlocMessagesAccueil />}
           <PageTransition>{children}</PageTransition>
         </main>
 
@@ -473,5 +480,6 @@ export function AppShell({
         )}
       </div>
     </div>
+    </DockProvider>
   );
 }

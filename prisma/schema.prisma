@@ -629,6 +629,8 @@ model User {
 
   // Dernière connexion réussie (auth.ts). Nulle : le compte n'a jamais servi.
   derniereConnexionLe DateTime?
+  // Dernier passage sur le site (mis à jour au plus une fois par minute) : sert à montrer qui est connecté.
+  vuLe                DateTime?
 
   dateNaissance DateTime? @db.Date
 
