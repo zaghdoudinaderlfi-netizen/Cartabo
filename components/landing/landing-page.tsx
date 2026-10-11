@@ -7,6 +7,7 @@ import { Galaxie } from "./galaxie";
 import { LandingHeader } from "./landing-header";
 import { LegalLinks } from "@/components/legal-links";
 import { FormulaireDemande } from "./formulaire-demande";
+import { BulleContact } from "./bulle-contact";
 import { Logo } from "@/components/ui/logo";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 
@@ -221,6 +222,8 @@ export function LandingPage() {
           </div>
         </section>
       </main>
+
+      <BulleContact devis={<div className="relative"><FormulaireDemande /></div>} />
 
       <footer className="border-t border-space-border bg-space-surface">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-8 sm:flex-row sm:justify-between sm:px-6 lg:px-8">

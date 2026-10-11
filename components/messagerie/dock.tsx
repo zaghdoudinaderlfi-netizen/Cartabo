@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { LifeBuoy } from "lucide-react";
 import { TEXTE_MAX } from "@/lib/messagerie-regles";
-import { PAGE_MESSAGES } from "@/lib/roles";
+import { PAGE_MESSAGES, PAGE_SUPPORT } from "@/lib/roles";
 import { Icon } from "@/components/ui/Icon";
 import { Monogramme } from "@/components/ui/monogramme";
 import { Compteur } from "@/components/notifications/compteur";
@@ -15,10 +16,10 @@ type DiscussionRecente = { id: string; titre: string; objet: string; apercu: str
 type Connecte = { id: string; nom: string; role: string; classe: string | null };
 type Donnees = { discussions: DiscussionRecente[]; connectes: Connecte[] };
 /** Une fenêtre ouverte : une discussion existante (`id`), ou une discussion à deux à commencer (`avec`). */
-type Fenetre = { cle: string; id?: string; avec?: string; titre: string };
+type Fenetre = { cle: string; id?: string; avec?: string; /** Le fil du compte avec le support de Cartabo. */ support?: boolean; titre: string };
 type MessageFil = { id: string; texte: string; deMoi: boolean; auteur: string; quand: string; fichiers: { id: string; nom: string }[] };
 
-type Contexte = { donnees: Donnees; fenetres: Fenetre[]; ouvrir: (cible: { id?: string; avec?: string; titre: string }) => void; fermer: (cle: string) => void; rafraichir: () => void };
+type Contexte = { donnees: Donnees; fenetres: Fenetre[]; ouvrir: (cible: { id?: string; avec?: string; support?: boolean; titre: string }) => void; fermer: (cle: string) => void; rafraichir: () => void };
 const ContexteDock = createContext<Contexte | null>(null);
 const useDock = () => {
   const contexte = useContext(ContexteDock);
@@ -57,7 +58,7 @@ export function DockProvider({ children }: { children: React.ReactNode }) {
   }, [rafraichir, version]);
 
   const ouvrir = useCallback<Contexte["ouvrir"]>((cible) => {
-    const cle = cible.id ?? `avec:${cible.avec}`;
+    const cle = cible.support ? "support" : (cible.id ?? `avec:${cible.avec}`);
     // Déjà ouverte : elle reste où elle est. Sinon elle prend la place de la plus ancienne.
     setFenetres((avant) => (avant.some((f) => f.cle === cle) ? avant : [...avant, { cle, ...cible }].slice(-FENETRES_MAX)));
   }, []);
@@ -155,15 +156,15 @@ function FenetreDiscussion({ fenetre, decalage, demo }: { fenetre: Fenetre; /** 
 
   const charger = useCallback(async () => {
     try {
-      const reponse = await fetch(`/api/messages/fil?${id ? `id=${id}` : `avec=${fenetre.avec}`}`, { cache: "no-store" });
+      const reponse = await fetch(fenetre.support ? "/api/support" : `/api/messages/fil?${id ? `id=${id}` : `avec=${fenetre.avec}`}`, { cache: "no-store" });
       if (!reponse.ok) return;
       const fil: { id: string | null; messages: MessageFil[] } = await reponse.json();
-      if (fil.id) setId(fil.id);
+      if (fil.id && !fenetre.support) setId(fil.id);
       setMessages(fil.messages);
     } catch {
       // Lecture ratée : la prochaine réessaiera.
     }
-  }, [id, fenetre.avec]);
+  }, [id, fenetre.avec, fenetre.support]);
 
   useEffect(() => {
     // La lecture marque la discussion lue : le compteur de la cloche et la liste suivent.
@@ -188,11 +189,11 @@ function FenetreDiscussion({ fenetre, decalage, demo }: { fenetre: Fenetre; /** 
     setTexte("");
     setErreur(null);
     try {
-      const reponse = await fetch("/api/messages/fil", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(id ? { discussionId: id, texte: aEnvoyer } : { avec: fenetre.avec, texte: aEnvoyer }) });
+      const reponse = await fetch(fenetre.support ? "/api/support" : "/api/messages/fil", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fenetre.support ? { texte: aEnvoyer } : id ? { discussionId: id, texte: aEnvoyer } : { avec: fenetre.avec, texte: aEnvoyer }) });
       const corps = await reponse.json().catch(() => ({}));
       if (!reponse.ok) throw new Error(corps.error || t("erreurs.formulaire"));
-      setId(corps.id);
-      const suite = await fetch(`/api/messages/fil?id=${corps.id}`, { cache: "no-store" });
+      if (!fenetre.support) setId(corps.id);
+      const suite = await fetch(fenetre.support ? "/api/support" : `/api/messages/fil?id=${corps.id}`, { cache: "no-store" });
       if (suite.ok) setMessages((await suite.json()).messages);
       rafraichir();
     } catch (e) {
@@ -214,8 +215,8 @@ function FenetreDiscussion({ fenetre, decalage, demo }: { fenetre: Fenetre; /** 
       <header className="flex items-center gap-2 rounded-t-xl bg-vert px-3 py-2 text-accent-fg">
         <Monogramme nom={fenetre.titre} taille="xs" />
         <h2 className="min-w-0 flex-1 truncate text-sm font-bold" dir="auto">{fenetre.titre}</h2>
-        {id && (
-          <Link href={`${PAGE_MESSAGES}/${id}`} onClick={() => fermer(fenetre.cle)} aria-label={t("dock.ouvrirEnGrand")} title={t("dock.ouvrirEnGrand")} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/15">
+        {(id || fenetre.support) && (
+          <Link href={fenetre.support ? PAGE_SUPPORT : `${PAGE_MESSAGES}/${id}`} onClick={() => fermer(fenetre.cle)} aria-label={t("dock.ouvrirEnGrand")} title={t("dock.ouvrirEnGrand")} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/15">
             <Icon name="messages" size={18} className="icon-mute" />
           </Link>
         )}
@@ -288,6 +289,7 @@ function FenetreDiscussion({ fenetre, decalage, demo }: { fenetre: Fenetre; /** 
  */
 export function Dock({ demo }: { demo: boolean }) {
   const t = useTranslations("messagerie.dock");
+  const ts = useTranslations("support");
   const pathname = usePathname();
   const { donnees, fenetres, ouvrir } = useDock();
   const { etat } = useNotifications();
@@ -311,6 +313,16 @@ export function Dock({ demo }: { demo: boolean }) {
         </button>
         {ouvert && (
           <div className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto border-t border-space-border p-2">
+            {/* Le support de Cartabo, toujours en tête : problèmes techniques, questions sur la plateforme. */}
+            <button type="button" onClick={() => ouvrir({ support: true, titre: ts("titre") })} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg bg-mod-cours-fond px-2 py-1.5 text-start text-mod-cours hover:brightness-95">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-space-surface">
+                <LifeBuoy className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold">{ts("titre")}</span>
+                <span className="block truncate text-xs opacity-80">{ts("dock")}</span>
+              </span>
+            </button>
             {donnees.connectes.length > 0 && (
               <div>
                 <h3 className="eyebrow px-2 pb-1">{t("enLigne")}</h3>

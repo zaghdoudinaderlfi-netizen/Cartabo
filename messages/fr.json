@@ -231,7 +231,8 @@
     "appels": "Appels",
     "amenagements": "Aménagements",
     "annonces": "Annonces",
-    "cantine": "Cantine"
+    "cantine": "Cantine",
+    "support": "Support"
   },
   "notifications": {
     "titre": "Notifications",
@@ -3067,5 +3068,48 @@
       "formulaire": "Formulaire invalide.",
       "tropLong": "Un menu est trop long."
     }
+  },
+  "support": {
+    "titre": "Support Cartabo",
+    "intro": "Un problème technique, une question sur la plateforme ? Écris-nous ici : l'équipe de Cartabo te répond dans ce fil.",
+    "vide": "Aucun message pour le moment. Décris ton problème, nous te répondons ici.",
+    "ecrire": "Écrire au support…",
+    "envoyer": "Envoyer",
+    "envoye": "Message envoyé.",
+    "bulle": {
+      "titre": "Nous contacter",
+      "sousTitre": "Une question, un problème, un devis ?",
+      "support": "Écrire au support",
+      "devis": "Demander un devis",
+      "fermer": "Fermer"
+    },
+    "visiteur": {
+      "intro": "Décrivez votre question ou votre problème : nous vous répondons par email ou par téléphone.",
+      "nom": "Votre nom",
+      "contact": "Email ou téléphone",
+      "message": "Votre message",
+      "envoye": "Merci, votre message est bien arrivé. Nous vous répondons rapidement.",
+      "dejaCompte": "Vous avez déjà un compte ? Connectez-vous : le support est dans le menu, et la réponse arrive dans Cartabo."
+    },
+    "plateforme": {
+      "titre": "Support",
+      "intro": "Les messages des comptes et des visiteurs de l'accueil. Une réponse à un compte lui arrive dans Cartabo, avec une notification.",
+      "aucun": "Aucun message pour le moment.",
+      "visiteur": "Visiteur",
+      "choisir": "Choisissez un fil pour le lire et y répondre.",
+      "repondre": "Répondre…",
+      "retour": "← Tous les fils",
+      "visiteurAide": "Ce visiteur n'a pas de compte : il ne verra pas votre réponse dans Cartabo. Joignez-le par son contact : {contact}"
+    },
+    "erreurs": {
+      "acces": "Action non autorisée.",
+      "formulaire": "Formulaire invalide.",
+      "texteVide": "Le message est vide.",
+      "tropLong": "Le message est trop long.",
+      "contactObligatoire": "Indiquez votre nom et un email ou un numéro de téléphone.",
+      "tropDeMessages": "Trop de messages envoyés depuis cette connexion. Réessayez plus tard.",
+      "introuvable": "Fil introuvable."
+    },
+    "dock": "Un problème technique ? Écris-nous."
   }
 }

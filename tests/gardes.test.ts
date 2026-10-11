@@ -25,6 +25,7 @@ function fonctionsExportees(source: string): { nom: string; corps: string }[] {
 // Ouverts à un visiteur par nature : ils ne lisent aucune donnée d'établissement.
 const ACTIONS_PUBLIQUES = new Set([
   "app/actions.ts", // déconnexion
+  "app/support-visiteur-actions.ts", // message d'un visiteur au support : champ piège et limite par adresse IP
   "app/connexion/actions.ts",
   "app/demo/actions.ts",
   "app/demande-actions.ts", // formulaire de la page d'accueil

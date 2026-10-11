@@ -652,6 +652,7 @@ model User {
   parents           LienParentEleve[]   @relation("LiensDeLEleve")
   notifications     Notification[]
   preferencesNotification NotificationPreference[]
+  filSupport        FilSupport?
   annoncesEcrites   Annonce[] @relation("AnnoncesEcrites")
   tokensReinit      TokenReinitMdp[]
   pushSubscriptions PushSubscription[]
@@ -804,6 +805,37 @@ model MenuCantine {
   updatedAt       DateTime      @updatedAt
 
   @@unique([etablissementId, date])
+}
+
+// Support : le fil d'un compte (un seul par compte) ou d'un visiteur de l'accueil
+// (sans compte : il laisse un nom et un moyen de le joindre) avec l'équipe de Cartabo.
+model FilSupport {
+  id      String  @id @default(cuid())
+  user    User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  String? @unique
+  nom     String
+  contact String?
+
+  // Messages que le support n'a pas encore lus, et réponses que le compte n'a pas encore lues.
+  nonLusSupport Int @default(0)
+  nonLusCompte  Int @default(0)
+
+  messages         MessageSupport[]
+  dernierMessageLe DateTime         @default(now())
+  createdAt        DateTime         @default(now())
+
+  @@index([dernierMessageLe])
+}
+
+model MessageSupport {
+  id        String     @id @default(cuid())
+  fil       FilSupport @relation(fields: [filId], references: [id], onDelete: Cascade)
+  filId     String
+  duSupport Boolean    @default(false)
+  texte     String
+  createdAt DateTime   @default(now())
+
+  @@index([filId, createdAt])
 }
 
 // Pense-bête du tableau de bord, propre à chaque compte.
