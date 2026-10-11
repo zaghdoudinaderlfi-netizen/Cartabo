@@ -619,13 +619,12 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 ## En cours
 
 **Point de reprise du 11 octobre 2026 en fin de soirée.**
-- **En ligne** (dernier déploiement : `6bd7b6d`) : logo, accueil refait, icônes Cartabo, notifications, annonces, messagerie, discussions en bas d'écran, présence, appel par créneau, cantine. `CRON_SECRET` est posé dans Vercel.
-- **Commités en local, PAS poussés** : les douze options de l'accueil et les icônes animées (`eb198bc`), le support (`40d8b46`). Le prochain push les déploie et ajoute deux tables (`FilSupport`, `MessageSupport`) à la production. Attendre l'accord de Nader.
+- **Tout est en ligne** (dernier déploiement : `ed2ac9f`, le 11 octobre 2026 en fin de soirée, à la demande de Nader) : logo, accueil et ses douze options, icônes Cartabo animées, notifications, annonces, messagerie, discussions en bas d'écran, présence, appel par créneau, cantine, support. `CRON_SECRET` est posé dans Vercel. Vérifié en ligne sans connexion seulement (pages publiques, bulle de contact, routes protégées).
 - **À décider par Nader** : garder ou non « Emploi du temps automatique » et « IA » en « Bientôt » sur l'accueil ; notification à la publication du menu de la cantine ; bloc « menu du jour » sur le tableau de bord ; WhatsApp pour les absences (compte WhatsApp Business à ouvrir d'abord).
 - **Essais que seul Nader peut faire** : le push sur un vrai téléphone avec l'application installée ; les nouveautés avec de vrais comptes en production (rien n'y a été rejoué après déploiement).
 - **Pour pousser depuis ce codespace** : le jeton du codespace est celui du dépôt LFI et n'a pas accès à Cartabo ; passer par la connexion `gh` enregistrée (`env -u GITHUB_TOKEN git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin main`).
 
-**Support (bulle de contact, fil avec l'équipe de Cartabo) — fait le 11 octobre 2026 au soir, commité en local, PAS déployé.**
+**Support (bulle de contact, fil avec l'équipe de Cartabo) — fait et déployé le 11 octobre 2026 au soir.**
 - **Accueil public** : une bulle en bas de l'écran ouvre « Nous contacter », avec deux onglets — écrire au support (nom, email ou téléphone, message ; champ piège et limite de cinq messages par heure et par adresse IP) et demander un devis (le formulaire de la page).
 - **Comptes connectés** : « Support Cartabo » épinglé en tête de l'onglet Discussions (fenêtre de discussion en bas de l'écran), entrée « Support » dans le menu, page `/support`. Un compte ne voit que son propre fil.
 - **Administration de la plateforme** : `/plateforme/support` liste tous les fils (comptes et visiteurs) et permet de répondre. Une réponse à un compte lui arrive dans Cartabo avec une notification ; un visiteur sans compte ne peut être joint que par le contact qu'il a laissé (la page le rappelle).
@@ -635,7 +634,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 - **Base de développement** : deux fils d'essai y restent (« Visiteur Essai » et l'élève de développement).
 - **WhatsApp pour les absences** : demandé par Nader, pas fait — il faut un compte WhatsApp Business (Meta) ou un prestataire, des modèles de message approuvés, le numéro et l'accord de chaque parent ; chaque message est payant.
 
-**Accueil : toutes les options de la plateforme, et icônes animées au survol — faits le 11 octobre 2026 au soir, commités en local, PAS déployés.**
+**Accueil : toutes les options de la plateforme, et icônes animées au survol — faits et déployés le 11 octobre 2026 au soir.**
 - La section « Fonctionnalités » de l'accueil public passe de quatre à douze cartes : structure, absences, cahier de textes, notes et bulletins, emploi du temps, cours interactifs, quiz et révisions, cours en direct, messages et notifications, annonces et cantine.
 - **Deux cartes portent l'étiquette « Bientôt », parce que ces fonctions n'existent pas dans le code** : « Emploi du temps automatique » (aujourd'hui la direction place les cours à la main) et « Une IA qui accompagne les élèves » (aucun assistant n'est branché). Ne pas retirer l'étiquette tant qu'elles ne sont pas livrées.
 - Menu des espaces : au survol d'une entrée, la pastille se soulève et l'icône rebondit ; rebond de l'icône active dans la barre du bas ; même geste sur les cartes de l'accueil. Rien ne bouge avec « moins d'animations ».
