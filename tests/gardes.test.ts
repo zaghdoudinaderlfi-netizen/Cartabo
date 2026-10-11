@@ -30,7 +30,8 @@ const ACTIONS_PUBLIQUES = new Set([
   "app/demande-actions.ts", // formulaire de la page d'accueil
   "app/mot-de-passe-oublie/actions.ts", // vérifie le compte dans lib/reinitialisation-mdp.ts
 ]);
-const ROUTES_PUBLIQUES = new Set(["app/api/auth/[...nextauth]/route.ts", "app/api/demo/quitter/route.ts"]);
+// La tâche planifiée n'a pas de compte : elle présente le secret CRON_SECRET (vérifié plus bas).
+const ROUTES_PUBLIQUES = new Set(["app/api/auth/[...nextauth]/route.ts", "app/api/demo/quitter/route.ts", "app/api/cron/rappels-devoirs/route.ts"]);
 
 describe("contrôle d'accès côté serveur, partout", () => {
   it("chaque page d'un espace appelle elle-même une garde de rôle ou de connexion", () => {
@@ -82,6 +83,12 @@ describe("contrôle d'accès côté serveur, partout", () => {
     const routes = fichiers("app/api", (c) => c.endsWith("route.ts")).filter((c) => !ROUTES_PUBLIQUES.has(c));
     expect(routes.length).toBeGreaterThanOrEqual(3);
     expect(routes.filter((r) => !lire(r).includes("await utilisateurCourant()"))).toEqual([]);
+  });
+
+  it("la tâche planifiée refuse tout appel sans son secret", () => {
+    const route = lire("app/api/cron/rappels-devoirs/route.ts");
+    expect(route).toContain("process.env.CRON_SECRET");
+    expect(route).toMatch(/if \(!secret \|\| request\.headers\.get\("authorization"\) !== `Bearer \$\{secret\}`\)/);
   });
 
   it("personne ne lit la session en court-circuitant lib/acces.ts", () => {

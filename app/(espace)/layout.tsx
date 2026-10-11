@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { exigerConnexion } from "@/lib/acces";
-import { compterNotificationsNonLues, compterNotificationsNonLuesParType } from "@/lib/notifications";
-import { compterDiscussionsNonLues } from "@/lib/messagerie";
+import { etatDesNotifications } from "@/lib/notifications";
+import { NotificationsProvider } from "@/components/notifications/notifications-provider";
 import { amenagementsDeLEleve } from "@/lib/amenagements";
 import { accesCalculatrice } from "@/lib/amenagements-regles";
 import { AppShell } from "@/components/nav/app-shell";
@@ -15,7 +15,7 @@ import { OutilsAccessibilite } from "@/components/espace/outils-accessibilite";
 export default async function EspaceLayout({ children }: { children: React.ReactNode }) {
   const acces = await exigerConnexion();
 
-  const [user, notificationsNonLues, notificationsParType, messagesNonLus, amenagements] = await Promise.all([
+  const [user, notifications, amenagements] = await Promise.all([
     prisma.user.findUnique({
       where: { id: acces.id },
       select: {
@@ -33,9 +33,7 @@ export default async function EspaceLayout({ children }: { children: React.React
         etablissement: { select: { nom: true, nomAr: true, logoUrl: true, formule: true } },
       },
     }),
-    compterNotificationsNonLues(acces.id),
-    compterNotificationsNonLuesParType(acces.id),
-    compterDiscussionsNonLues(acces.id),
+    etatDesNotifications(acces.id),
     // Seul l'élève a des aménagements ; l'un d'eux ouvre la calculatrice partout.
     acces.role === "ELEVE" && acces.etablissementId ? amenagementsDeLEleve(acces.etablissementId, acces.id) : [],
   ]);
@@ -58,18 +56,17 @@ export default async function EspaceLayout({ children }: { children: React.React
       )}
       {acces.isDemo && <BandeauDemo />}
       <div className={`min-h-screen ${classesConfort}`}>
+        <NotificationsProvider initial={notifications}>
         <AppShell
           role={acces.role}
           isDemo={acces.isDemo}
           user={user ?? { id: acces.id, nom: "" }}
           etablissement={user?.etablissement ?? null}
           outilsAvances={user?.etablissement?.formule === "GESTION_AVANCEE"}
-          notificationsNonLues={notificationsNonLues}
-          messagesNonLus={messagesNonLus}
-          notificationsParType={notificationsParType}
         >
           {children}
         </AppShell>
+        </NotificationsProvider>
       </div>
       <PWAInstallPrompt />
       <OutilsAccessibilite calculatrice={accesCalculatrice(acces.role, amenagements)} />

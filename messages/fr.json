@@ -197,14 +197,54 @@
     "messages": "Messages",
     "emploiDuTemps": "Emploi du temps",
     "appels": "Appels",
-    "amenagements": "Aménagements"
+    "amenagements": "Aménagements",
+    "annonces": "Annonces"
   },
   "notifications": {
     "titre": "Notifications",
-    "toutLuEffacer": "Tout lu — effacer",
-    "toutEffacer": "Tout effacer",
-    "infoBulle": "Marque tout comme lu et efface les notifications",
-    "aucune": "Aucune notification pour le moment."
+    "nonLues": "Non lues",
+    "toutes": "Toutes",
+    "toutLu": "Tout marquer comme lu",
+    "reglages": "Réglages des notifications",
+    "vide": "Rien de nouveau. Tu es à jour.",
+    "videToutes": "Aucune notification pour le moment.",
+    "aujourdhui": "Aujourd'hui",
+    "hier": "Hier",
+    "semaine": "Cette semaine",
+    "avant": "Plus ancien",
+    "ouvrir": "Ouvrir",
+    "fermer": "Fermer",
+    "retour": "Retour",
+    "voirPlus": "Voir les précédentes",
+    "chargement": "Chargement…",
+    "erreur": "Les notifications n'ont pas pu être chargées.",
+    "compteur": "{nombre, plural, one {# notification non lue} other {# notifications non lues}}",
+    "messagesNonLus": "{nombre, plural, one {# discussion non lue} other {# discussions non lues}}",
+    "plusieurs": "{nombre} nouvelles notifications",
+    "nouveau": "Du nouveau",
+    "cloche": "Notifications",
+    "prefs": {
+      "titre": "Réglages des notifications",
+      "intro": "Choisis comment Cartabo te prévient. Les notifications s'affichent toujours dans l'application.",
+      "type": "Type",
+      "dansLApp": "Dans l'application",
+      "push": "Sur le téléphone",
+      "email": "Par email",
+      "enregistrer": "Enregistrer",
+      "enregistre": "Réglages enregistrés.",
+      "toujours": "Toujours",
+      "types": {
+        "MESSAGE": "Messages",
+        "NOTE": "Notes",
+        "DEVOIR": "Devoirs",
+        "ABSENCE": "Absences et retards",
+        "BULLETIN": "Bulletins",
+        "ANNONCE": "Annonces",
+        "COURS": "Nouveaux cours",
+        "GENERALE": "Compte et sécurité"
+      },
+      "annoncesUrgentes": "Par défaut, seules les annonces urgentes arrivent sur le téléphone."
+    }
   },
   "roles": {
     "SUPER_ADMIN": "Administration de la plateforme",
@@ -1282,11 +1322,16 @@
     "generique": "Ouvrez le menu de votre navigateur (souvent en haut à droite, icône ⋮ ou ☰) puis choisissez <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>."
   },
   "push": {
-    "question": "Activer les notifications ?",
-    "intro": "Recevez une alerte sur votre téléphone pour chaque absence, retard ou nouvelle note, même quand le site n'est pas ouvert.",
+    "question": "Recevoir les messages et les absences même quand Cartabo est fermé ?",
+    "intro": "Une alerte arrive sur ton téléphone pour chaque message, absence ou annonce urgente. Tu peux changer d'avis dans les réglages des notifications.",
     "activer": "Activer",
     "activation": "Activation…",
-    "erreur": "Impossible d'activer les notifications pour le moment."
+    "erreur": "Impossible d'activer les notifications pour le moment.",
+    "iphoneTitre": "Sur iPhone, ajoute d'abord Cartabo à l'écran d'accueil",
+    "iphoneIntro": "Les alertes ne fonctionnent sur iPhone que depuis l'application installée (iOS 16.4 ou plus).",
+    "iphoneEtape1": "Touche le bouton Partager de Safari.",
+    "iphoneEtape2": "Choisis « Sur l'écran d'accueil ».",
+    "iphoneEtape3": "Ouvre Cartabo depuis ton écran d'accueil, puis reviens ici."
   },
   "theme": {
     "versClair": "Passer au thème clair",
@@ -2771,7 +2816,9 @@
       "classer": "Classer",
       "classePar": "Classé par {nom} le {date}",
       "compteSupprime": "compte supprimé"
-    }
+    },
+    "nouveauxMessages": "Nouveaux messages",
+    "envoye": "Envoyé"
   },
   "edt": {
     "titre": "Emploi du temps",
@@ -2885,6 +2932,74 @@
       "acces": "Accès refusé.",
       "formulaire": "Formulaire invalide.",
       "introuvable": "Élève introuvable dans vos classes."
+    }
+  },
+  "notif": {
+    "note": {
+      "eleve": "Nouvelle note en {matiere}",
+      "parent": "Nouvelle note de {eleve} en {matiere}",
+      "groupeEleve": "{nombre} nouvelles notes en {matiere}",
+      "groupeParent": "{nombre} nouvelles notes de {eleve} en {matiere}"
+    },
+    "absence": {
+      "ABSENCE": "Absence de {eleve}",
+      "RETARD": "Retard de {eleve}"
+    },
+    "devoir": {
+      "titre": "Nouveau devoir en {matiere}",
+      "groupe": "{nombre} nouveaux devoirs en {matiere}",
+      "corps": "Pour le {date} : {description}",
+      "rappel": "Devoir à rendre demain en {matiere}"
+    },
+    "bulletin": {
+      "eleve": "Ton bulletin est disponible",
+      "parent": "Le bulletin de {eleve} est disponible",
+      "corps": "{periode}"
+    },
+    "cours": {
+      "titre": "Nouveau cours en {matiere}",
+      "groupe": "{nombre} nouveaux cours en {matiere}"
+    }
+  },
+  "annonces": {
+    "titre": "Annonces",
+    "intro": "Un message de la direction à tout l'établissement, à un public ou à une classe. Chaque destinataire reçoit une notification.",
+    "nouvelle": "Nouvelle annonce",
+    "publiees": "Annonces publiées",
+    "aucune": "Aucune annonce publiée.",
+    "aucuneRecue": "Aucune annonce pour le moment.",
+    "publier": "Publier l'annonce",
+    "aide": "Une annonce urgente s'affiche en bandeau et arrive aussi sur le téléphone.",
+    "publiee": "Annonce publiée.",
+    "supprimee": "Annonce supprimée.",
+    "supprimer": "Supprimer",
+    "confirmerSuppression": "Supprimer cette annonce ?",
+    "toutesLesClasses": "Toutes les classes",
+    "champs": {
+      "titre": "Titre",
+      "texte": "Texte",
+      "cible": "Public",
+      "classe": "Classe",
+      "priorite": "Priorité"
+    },
+    "cibles": {
+      "TOUS": "Tout l'établissement",
+      "ELEVES": "Élèves",
+      "PARENTS": "Parents",
+      "ENSEIGNANTS": "Enseignants"
+    },
+    "priorites": {
+      "NORMALE": "Normale",
+      "IMPORTANTE": "Importante",
+      "URGENTE": "Urgente"
+    },
+    "erreurs": {
+      "acces": "Action non autorisée.",
+      "formulaire": "Formulaire invalide.",
+      "titreVide": "Le titre est obligatoire.",
+      "texteVide": "Le texte est obligatoire.",
+      "tropLong": "Le titre ou le texte est trop long.",
+      "introuvable": "Annonce ou classe introuvable."
     }
   }
 }

@@ -48,7 +48,7 @@ export function InstallAppButton({
         className={compact ? `btn-ghost !px-2 ${className}` : `btn-secondary ${className}`}
       >
         <Smartphone className="h-5 w-5" aria-hidden />
-        {!compact && <span>📲 {t("titre")}</span>}
+        {!compact && <span>{t("titre")}</span>}
       </button>
 
       {modale && <InstallInstructionsModal type={modale} onClose={() => setModale(null)} />}
@@ -78,7 +78,7 @@ export function InstallInstructionsModal({
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 id="install-modal-titre" className="section-title flex items-center gap-2">
-            📲 {t("titre")}
+            {t("titre")}
           </h2>
           <button
             type="button"

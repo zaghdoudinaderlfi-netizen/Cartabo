@@ -4,9 +4,40 @@ Chantier ouvert le 11 octobre 2026. Ce document contient l'audit de départ et l
 
 Règles : migrations **additives uniquement**, aucune donnée existante modifiée, aucun secret dans le code.
 
-État : **audit et étape 1 (icônes) faits le 11 octobre 2026. La base n'est pas encore touchée ; les étapes 2 à 7 restent à faire.**
+État : **les sept étapes sont faites en local le 11 octobre 2026 (commits locaux, non poussés). Deux migrations additives sont appliquées à la base de développement seulement.**
 
-Étape 1, ce qui est fait : jeu d'icônes installé, 34 fichiers passés à `<Icon>`, menu, barre mobile, tableaux de bord, accueil et connexion compris ; couleurs des modules de la charte ; retournement en arabe vérifié à l'écran. Reste de l'étape 1 : les émoji (1.2) ne sont pas encore retirés.
+### Ce qui est fait
+
+- **Icônes** : jeu Cartabo installé, 34 fichiers passés à `<Icon>`, émoji de l'interface retirés (pense-bête, choix de l'appareil, installation, avatar). `lucide-react` reste pour les icônes sans équivalent (`docs/design-cartabo.md`, section 7).
+- **Modèle** : la table `Notification` existante est étendue (`titre`, `corps`, `priorite`, `luLe`, `nombre`, cinq types, deux index) ; tables `NotificationPreference` et `Annonce` ; `TravailAFaire.rappelLe` ; `ParticipantDiscussion.nonLus`.
+- **Service** : `notify(userIds, charge)` dans `lib/notifications.ts` — préférences, priorité, regroupement sur dix minutes, push avec étiquette, email. Branché sur : message, note, absence ou retard (urgente), devoir donné, rappel de la veille, cours publié, bulletin (clôture du trimestre, importante), annonce, signalement d'un message.
+- **Annonces** : nouveau module — `/direction/annonces` pour écrire (public, classe, priorité), `/annonces` pour lire.
+- **Interface** : `NotificationsProvider` (30 s, retour sur l'onglet, signal du service worker), cloche et centre (380 px sur ordinateur, plein écran sur téléphone), toast, bandeau prioritaire, badges du menu et de la barre du bas, titre et favicon de l'onglet, pastille de l'application, page `/notifications/reglages`.
+- **Push** : icône et badge refaits avec le nouveau logo, étiquette par discussion, clic qui ramène l'onglet, carte d'explication sur l'accueil, guide iPhone.
+- **Messagerie** : compteur par discussion, séparateur « Nouveaux messages », envoi optimiste (« Envoi… » puis « Envoyé »), zone de saisie collée au-dessus de la barre du bas.
+
+### Écarts avec la demande
+
+- **Rappel des devoirs** : la veille à 17 h (heure de Tunis), pas « 24 h avant » à l'heure près — une tâche planifiée quotidienne (`vercel.json`), parce que le forfait gratuit de Vercel n'autorise qu'un passage par jour. Elle exige la variable `CRON_SECRET` dans Vercel ; sans elle, aucun rappel ne part.
+- **Devoir donné** : prévenu à la création de la séance seulement ; un devoir ajouté en corrigeant une séance existante ne prévient pas.
+- **Bulletin publié** : l'événement est la clôture du trimestre par la direction.
+- **« Tout marquer comme lu »** garde les notifications (l'ancien bouton les effaçait).
+- **Barre du bas** : trois pages du quotidien, Messages, puis « Plus » (Messages remplace la quatrième page).
+- **Une notification déjà regroupée** dans un type que l'utilisateur consulte à ce moment est marquée lue aussitôt arrivée (son badge ne s'affiche pas sur la page ouverte).
+
+### Vérifié
+
+- `npm run typecheck`, `npm run lint`, `npm test` (380 tests), `next build`, `npm run i18n:verifier`, `npm run base:verifier` (toutes les tables protégées).
+- Essai à deux comptes dans deux navigateurs, sur le site compilé, base de développement : la direction écrit à l'élève, trois notes sont envoyées par le service, une annonce urgente est publiée. Vu chez l'élève, sur ordinateur et sur téléphone : compteur de la cloche, toast (en bas à droite, en haut sur téléphone), badge du menu sur Messages et sur Notes, badge chiffré et point orange de la barre du bas, titre « (1) Cartabo… », favicon à point, panneau de 380 px, Échap et retour du focus, plein écran sur téléphone, séparateur « Nouveaux messages », envoi optimiste, badge effacé à l'ouverture de la page, bandeau de l'annonce urgente. 27 vérifications sur 27. Captures dans `docs/design/apres/notifications-*.webp`.
+
+### Pas vérifié
+
+- **Le push réel** sur un téléphone (application installée, Android et iPhone), la pastille sur l'icône de l'application et le guide iPhone : impossibles à essayer depuis un navigateur sans écran.
+- **Le message envoyé par un professeur à un élève** : dans la base de développement, le professeur n'enseigne pas dans la classe de l'élève ; c'est la direction qui a écrit. Le chemin de code est le même.
+- **La note publiée depuis l'écran de saisie** : les trois notes de l'essai sont passées par `notify` directement.
+- **L'email des absences** (suppose `RESEND_API_KEY` et une adresse sur le compte du parent), le rappel des devoirs, la notification de cours et celle de bulletin : écrits, compilés, non rejoués.
+- **Le thème sombre** : les couleurs sont prévues, l'écran n'a pas été regardé.
+- **Le glissement vers le haut** pour fermer un toast : non essayé au doigt.
 
 ---
 

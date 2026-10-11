@@ -100,6 +100,17 @@ enum TypeNotification {
   GENERALE
   NOTE
   ABSENCE
+  MESSAGE
+  DEVOIR
+  BULLETIN
+  ANNONCE
+  COURS
+}
+
+enum PrioriteNotification {
+  NORMALE
+  IMPORTANTE
+  URGENTE
 }
 
 // ───────────────────────────────────────────────
@@ -166,6 +177,7 @@ model Etablissement {
   fiches            Fiche[]
   reponsesFiches    ReponseFiche[]
   travauxAFaire     TravailAFaire[]
+  annonces          Annonce[]
   evaluations       Evaluation[]
   notes             Note[]
   typesEvaluation   TypeEvaluation[]
@@ -284,6 +296,7 @@ model Classe {
   fiches        FicheClasse[]
   casiers       CasierClasse[]
   grillesOral   GrilleOralClasse[]
+  annonces      Annonce[]
 
   createdAt DateTime @default(now())
 
@@ -472,6 +485,8 @@ model TravailAFaire {
 
   pourLe      DateTime @db.Date
   description String
+  // Rappel de la veille envoyé aux élèves (app/api/cron/rappels-devoirs).
+  rappelLe    DateTime?
 
   @@index([seanceId])
   @@index([etablissementId, pourLe])
@@ -633,6 +648,8 @@ model User {
   enfants           LienParentEleve[]   @relation("LiensDuParent")
   parents           LienParentEleve[]   @relation("LiensDeLEleve")
   notifications     Notification[]
+  preferencesNotification NotificationPreference[]
+  annoncesEcrites   Annonce[] @relation("AnnoncesEcrites")
   tokensReinit      TokenReinitMdp[]
   pushSubscriptions PushSubscription[]
   penseBetes        PenseBete[]
@@ -715,15 +732,62 @@ model Notification {
   id             String  @id @default(cuid())
   destinataire   User    @relation(fields: [destinataireId], references: [id], onDelete: Cascade)
   destinataireId String
+  // Texte d'un seul tenant (avant le 11 octobre 2026) ; les nouvelles lignes
+  // y recopient leur titre, pour les écrans qui ne lisent que lui.
   message        String
+  titre          String?
+  corps          String?
   lien           String?
-  lu             Boolean @default(false)
+  // « lu » et « luLe » sont écrits ensemble : « lu » sert aux anciens comptages.
+  lu             Boolean   @default(false)
+  luLe           DateTime?
 
-  type TypeNotification @default(GENERALE)
+  type     TypeNotification     @default(GENERALE)
+  priorite PrioriteNotification @default(NORMALE)
+  // Notifications du même type sur le même lien regroupées en une ligne (lib/notifications.ts).
+  nombre   Int                  @default(1)
 
   createdAt DateTime @default(now())
 
   @@index([destinataireId])
+  @@index([destinataireId, luLe])
+  @@index([destinataireId, createdAt])
+}
+
+// Réglage d'un compte pour un type de notification. Sans ligne, les valeurs
+// par défaut de lib/notifications-regles.ts s'appliquent.
+model NotificationPreference {
+  id     String           @id @default(cuid())
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  type   TypeNotification
+  inApp  Boolean          @default(true)
+  push   Boolean
+  email  Boolean
+
+  @@unique([userId, type])
+}
+
+// Annonce de la direction à un public de l'établissement (tous, élèves,
+// parents, enseignants), au besoin limitée à une classe.
+model Annonce {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+  auteur          User?         @relation("AnnoncesEcrites", fields: [auteurId], references: [id], onDelete: SetNull)
+  auteurId        String?
+  classe          Classe?       @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId        String?
+
+  titre    String
+  texte    String
+  // TOUS, ELEVES, PARENTS ou ENSEIGNANTS (lib/annonces-regles.ts).
+  cible    String
+  priorite PrioriteNotification @default(NORMALE)
+
+  createdAt DateTime @default(now())
+
+  @@index([etablissementId, createdAt])
 }
 
 // Pense-bête du tableau de bord, propre à chaque compte.
@@ -1375,7 +1439,9 @@ model ParticipantDiscussion {
   userId       String
 
   // Vrai tant que le participant n'a pas ouvert la discussion depuis le dernier message d'un autre.
-  nonLu Boolean @default(false)
+  nonLu  Boolean @default(false)
+  // Nombre de messages reçus depuis sa dernière lecture (zéro pour les discussions non lues d'avant le 11 octobre 2026).
+  nonLus Int     @default(0)
 
   @@id([discussionId, userId])
   @@index([userId, nonLu])

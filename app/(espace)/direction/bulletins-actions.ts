@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
+import { notifierBulletins } from "@/lib/notifications-evenements";
 import type { EtatAction } from "@/components/structure/formulaire-action";
 import { creerMention, creerType, definirCloture, definirRang, modifierType, supprimerMention, supprimerType, type Resultat } from "@/lib/bulletins";
 import { nettoyerNom, parserPoids, parserSeuil, type ErreurBulletins } from "@/lib/bulletins-regles";
@@ -94,6 +95,10 @@ export async function definirClotureAction(_p: EtatAction, formData: FormData): 
   const cloturee = formData.get("cloturee") === "1";
   return executer(cloturee ? "cloture" : "rouvert", async (etablissementId) => {
     const id = texte(formData, "id");
-    return id ? definirCloture(etablissementId, id, cloturee) : "formulaire";
+    if (!id) return "formulaire";
+    const resultat = await definirCloture(etablissementId, id, cloturee);
+    // Clôturer publie les bulletins du trimestre : élèves et parents sont prévenus.
+    if (resultat.ok && cloturee) await notifierBulletins(etablissementId, id);
+    return resultat;
   });
 }

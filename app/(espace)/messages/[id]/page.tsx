@@ -37,6 +37,7 @@ export default async function DiscussionPage({ params }: { params: Promise<{ id:
       </header>
       <Fil
         discussionId={discussion.id}
+        nouveaux={discussion.nouveaux}
         demo={acces.isDemo}
         fichiersPermis={peutJoindreUnFichier(acces.role)}
         action={repondreAction}

@@ -16,7 +16,7 @@ import {
   parserHeure,
   type Marque,
 } from "@/lib/absences-regles";
-import { notifierUtilisateurs } from "@/lib/notifications";
+import { notify } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { parserDate } from "@/lib/structure-regles";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
@@ -51,7 +51,9 @@ async function prevenirLesParents(
       const message = matiere
         ? t(type, { ...commun, matiere: nomLocalise(langue, matiere) })
         : t(type === "ABSENCE" ? "ABSENCE_SIGNALEE" : "RETARD_SIGNALE", commun);
-      await notifierUtilisateurs([lien.parent.id], message, { lien: `/parent/absences?enfant=${lien.eleveId}`, type: "ABSENCE" });
+      const tn = await getTranslations({ locale: langue, namespace: "notif.absence" });
+      // Urgente : le parent la voit en bandeau tant qu'il ne l'a pas lue.
+      await notify([lien.parent.id], { type: "ABSENCE", priorite: "URGENTE", titre: tn(type, { eleve: commun.eleve }), corps: message, lien: `/parent/absences?enfant=${lien.eleveId}` });
     }
   } catch (e) {
     console.error("Notification d'absence non envoyée :", e);

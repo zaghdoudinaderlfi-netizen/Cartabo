@@ -9,8 +9,11 @@ import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
 import { AvatarDisplay } from "@/components/avatar/avatar-display";
-import { NotificationSon } from "@/components/nav/notification-son";
-import { PushNotificationPrompt } from "@/components/push-notification-prompt";
+import { Cloche } from "@/components/notifications/centre";
+import { Compteur, PointNouveau } from "@/components/notifications/compteur";
+import { useNotifications } from "@/components/notifications/notifications-provider";
+import { BandeauPrioritaire, ToastNotification } from "@/components/notifications/toast-et-bandeau";
+import { typeDeLaPage } from "@/lib/notifications-regles";
 import { InstallPromptPopup } from "@/components/install-prompt-popup";
 import { PageTransition } from "@/components/ui/page-transition";
 import { SelecteurLangue } from "@/components/ui/selecteur-langue";
@@ -45,7 +48,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage" | "annonces";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -100,6 +103,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
     {
       cle: "etablissement",
       entrees: [
+        { href: "/direction/annonces", cle: "annonces", icone: "annonces", module: "messages" },
         { href: "/direction/etablissement", cle: "etablissement", icone: "etablissement", module: "reglages" },
         { href: "/direction/classes", cle: "classes", icone: "classes", module: "reglages" },
         { href: "/direction/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
@@ -194,9 +198,7 @@ function Pastille({ entree, nombre = 0 }: { entree: Entree; nombre?: number }) {
   return (
     <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${PASTILLES[entree.module]}`}>
       <IconeModule icone={entree.icone} />
-      {nombre > 0 && (
-        <span className="badge-nouveau absolute -end-1.5 -top-1.5 h-4 min-w-4 px-1 text-[10px]">{nombre > 99 ? "99+" : nombre}</span>
-      )}
+      <Compteur nombre={nombre} className="absolute -end-2 -top-2" />
     </span>
   );
 }
@@ -207,9 +209,6 @@ export function AppShell({
   etablissement,
   outilsAvances = false,
   isDemo = false,
-  notificationsNonLues,
-  messagesNonLus = 0,
-  notificationsParType,
   children,
 }: {
   role: RoleCartabo;
@@ -220,17 +219,14 @@ export function AppShell({
   outilsAvances?: boolean;
   /** Compte de démonstration : il sort par une route API, les Server Actions lui sont refusées. */
   isDemo?: boolean;
-  notificationsNonLues: number;
-  /** Discussions non lues de la messagerie : la pastille de l'entrée « Messages ». */
-  messagesNonLus?: number;
-  /** Comptes non lues par type au chargement — amorce le son de notification. */
-  notificationsParType?: { GENERALE: number; NOTE: number; ABSENCE: number };
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const langue = useLocale();
   const tn = useTranslations("nav");
   const tc = useTranslations("commun");
+  const tnotif = useTranslations("notifications");
+  const { etat } = useNotifications();
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [compteOuvert, setCompteOuvert] = useState(false);
   // Jour/nuit : proposé aux élèves et aux enseignants.
@@ -247,7 +243,9 @@ export function AppShell({
   const propres = MENUS[role].map((s) => ({ ...s, entrees: s.entrees.filter((e) => !e.avance || outilsAvances) }));
   // La messagerie est celle de l'établissement : l'administration de la plateforme n'en a pas.
   const sections = [...propres, role === "SUPER_ADMIN" ? MOI : { ...MOI, entrees: [MESSAGES, ...MOI.entrees] }];
-  const barre = propres.flatMap((s) => s.entrees).filter((e) => e.barre).slice(0, 4);
+  // Barre du bas : les pages de tous les jours, et la messagerie quand le compte en a une.
+  const quotidiennes = propres.flatMap((s) => s.entrees).filter((e) => e.barre);
+  const barre = role === "SUPER_ADMIN" ? quotidiennes.slice(0, 4) : [...quotidiennes.slice(0, 3), MESSAGES];
   const accueilHref = accueilDuRole(role);
   const nomUtilisateur = formaterNomComplet(user);
   const nomEtablissement = etablissement ? (langue === "ar" && etablissement.nomAr) || etablissement.nom : null;
@@ -264,7 +262,13 @@ export function AppShell({
     if (outilDeMatiere) return href === `/enseignant/${outilDeMatiere}`;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
-  const nombre = (entree: Entree) => (entree.href === PAGE_NOTIFICATIONS ? notificationsNonLues : entree.href === PAGE_MESSAGES ? messagesNonLus : 0);
+  // Non-lues d'une entrée : discussions pour Messages, total pour Notifications, type du module pour Notes, Devoirs, Bulletins…
+  const nombre = (entree: Entree) => {
+    if (entree.href === PAGE_MESSAGES) return etat.messages;
+    if (entree.href === PAGE_NOTIFICATIONS) return etat.total;
+    const type = typeDeLaPage(entree.href);
+    return type ? etat.parType[type] : 0;
+  };
 
   const marque = etablissement ? (
     <Link href={accueilHref} className="flex min-w-0 items-center gap-3">
@@ -330,8 +334,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen lg:flex">
-      {notificationsParType && <NotificationSon initial={notificationsParType} />}
-      <PushNotificationPrompt />
+      <ToastNotification />
       <InstallPromptPopup />
 
       {/* Menu latéral (ordinateur) */}
@@ -384,21 +387,18 @@ export function AppShell({
           )}
           <div className="min-w-0 flex-1">{marque}</div>
           {avecTheme && <ThemeToggle sombre={sombre} onBasculer={basculerTheme} />}
-          <Link
-            href={PAGE_NOTIFICATIONS}
-            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-primary hover:bg-sauge"
-            aria-label={tn("notifications")}
-          >
-            <Icon name="notifications" className="h-5 w-5" aria-hidden />
-            {notificationsNonLues > 0 && (
-              <span className="badge-nouveau absolute end-1 top-1 h-4 min-w-4 px-1 text-[10px]">{notificationsNonLues > 99 ? "99+" : notificationsNonLues}</span>
-            )}
-          </Link>
+          <Cloche />
+        </header>
+
+        {/* En-tête (ordinateur) : la cloche et son centre de notifications. */}
+        <header className="sticky top-0 z-30 hidden h-14 items-center justify-end gap-2 border-b border-space-border bg-space-bg/90 px-8 backdrop-blur print:hidden lg:flex">
+          <Cloche />
         </header>
 
         {/* id ciblé par la lecture à voix haute (components/espace/outils-accessibilite.tsx)
             pour ne lire que le contenu de la page, sans le menu ni les widgets flottants. */}
         <main id="contenu-principal" className="flex-1 px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:py-8">
+          <BandeauPrioritaire />
           <PageTransition>{children}</PageTransition>
         </main>
 
@@ -416,8 +416,14 @@ export function AppShell({
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-tight ${active ? "font-bold text-vert" : "text-ink-secondary"}`}
               >
-                <span className={`flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-sauge" : ""}`}>
+                <span className={`relative flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-sauge" : ""}`}>
                   <IconeModule icone={entree.icone} className={active ? "" : "icon-mute"} />
+                  {/* Chiffre sur Messages ; simple point orange sur les autres entrées qui ont du nouveau. */}
+                  {entree.href === PAGE_MESSAGES ? (
+                    <Compteur nombre={nombre(entree)} libelle={tnotif("messagesNonLus", { nombre: nombre(entree) })} className="absolute -top-1.5 end-0" />
+                  ) : (
+                    nombre(entree) > 0 && <PointNouveau className="absolute end-2 top-0" />
+                  )}
                 </span>
                 <span className="max-w-full truncate">{tn(entree.cle)}</span>
               </Link>

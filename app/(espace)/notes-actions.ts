@@ -15,7 +15,7 @@ import {
   type NotesEnregistrees,
 } from "@/lib/notes";
 import { lireFeuilleDeNotes, nettoyerTitre, parserBareme, type ErreurNotes } from "@/lib/notes-regles";
-import { notifierUtilisateurs } from "@/lib/notifications";
+import { notify } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { parserDate } from "@/lib/structure-regles";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
@@ -105,11 +105,18 @@ async function prevenir(etablissementId: string, { matiereId, titre, nouveaux }:
 
     for (const d of destinataires) {
       const langue = d.langue === "AR" ? "ar" : "fr";
-      const t = await getTranslations({ locale: langue, namespace: "notes.notification" });
-      const commun = { matiere: nomLocalise(langue, matiere), titre };
-      const message = d.enfant ? t("parent", { ...commun, eleve: nomCompletLocalise(langue, d.enfant) }) : t("eleve", commun);
-      const lien = d.enfant ? `/parent/notes?enfant=${d.enfant.id}` : "/eleve/notes";
-      await notifierUtilisateurs([d.id], message, { lien, type: "NOTE" });
+      const t = await getTranslations({ locale: langue, namespace: "notif.note" });
+      const nom = nomLocalise(langue, matiere);
+      const eleve = d.enfant ? nomCompletLocalise(langue, d.enfant) : "";
+      // Un lien par matière : plusieurs notes publiées d'affilée se regroupent (« 3 nouvelles notes en SNT »).
+      const lien = d.enfant ? `/parent/notes?enfant=${d.enfant.id}&matiere=${matiereId}` : `/eleve/notes?matiere=${matiereId}`;
+      await notify([d.id], {
+        type: "NOTE",
+        titre: d.enfant ? t("parent", { matiere: nom, eleve }) : t("eleve", { matiere: nom }),
+        titreGroupe: (nombre) => (d.enfant ? t("groupeParent", { nombre, matiere: nom, eleve }) : t("groupeEleve", { nombre, matiere: nom })),
+        corps: titre,
+        lien,
+      });
     }
   } catch (e) {
     console.error("Notification de note non envoyée :", e);

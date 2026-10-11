@@ -5,6 +5,7 @@ import type { Acces } from "@/lib/acces";
 import { AvatarDisplay } from "@/components/avatar/avatar-display";
 import { PenseBete } from "@/components/pense-bete/pense-bete";
 import { listerRappels } from "@/lib/pense-bete";
+import { PushNotificationPrompt } from "@/components/push-notification-prompt";
 
 /**
  * En-tête commun des tableaux de bord : salutation, rôle, établissement et
@@ -55,6 +56,9 @@ export async function AccueilEspace({
           </p>
         </div>
       </div>
+
+      {/* Notifications sur le téléphone : expliquées ici, demandées seulement après un clic. */}
+      {!acces.isDemo && <PushNotificationPrompt />}
 
       {children}
 

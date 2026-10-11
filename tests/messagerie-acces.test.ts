@@ -217,7 +217,9 @@ describe.skipIf(!baseDisponible)("messagerie : destinataires permis et discussio
     expect(vueProf.find((x) => x.id === duProf.id)?.signalements).toHaveLength(0);
 
     // La direction et la vie scolaire sont prévenues et lisent les deux messages signalés.
-    expect(await prisma.notification.count({ where: { destinataireId: id("direction"), lien: m.PAGE_SIGNALEMENTS } })).toBe(2);
+    // Deux signalements à quelques secondes d'écart : une seule ligne dans la cloche, qui en compte deux.
+    const prevenue = await prisma.notification.findMany({ where: { destinataireId: id("direction"), lien: m.PAGE_SIGNALEMENTS }, select: { nombre: true, titre: true } });
+    expect(prevenue).toEqual([{ nombre: 2, titre: "2 messages ont été signalés dans la messagerie." }]);
     for (const qui of ["direction", "vieScolaire"]) {
       const liste = await m.listerSignalements(acces[qui]);
       expect(liste.map((s) => s.message.texte).sort()).toEqual(["Bonjour", "Merci monsieur"]);

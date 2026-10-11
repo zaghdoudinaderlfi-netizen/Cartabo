@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { adresseDEnvoi, adressesDeLecture, retirerDuStockage, tailleDansLeStockage } from "./cours-stockage";
 import { TAILLE_MAX_FICHIER, TYPES_DE_FICHIER, avecNomDeTelechargement, lireFichier, type FichierSaisi } from "./cours-regles";
 import { extensionDe } from "./fichiers";
-import { notifierUtilisateurs } from "./notifications";
+import { notify } from "./notifications";
 import {
   aLaMessagerie,
   cheminDeSesMessages,
@@ -160,14 +160,31 @@ export async function destinatairesPossibles(acces: Acces) {
 }
 
 /** Ce qu'on montre d'un message sans texte : le nom de sa première pièce jointe. */
-const apercuDe = (texte: string, fichiers: { nom: string }[]) => (texte ? extrait(texte) : fichiers[0] ? `📎 ${fichiers[0].nom}` : "");
+const apercuDe = (texte: string, fichiers: { nom: string }[]) => (texte ? extrait(texte) : fichiers[0] ? fichiers[0].nom : "");
+
+/** Titre d'une notification qui regroupe plusieurs messages de la même discussion, dans la langue du destinataire. */
+const titreDeGroupe = (langue: "fr" | "ar", nombre: number, auteur: string) => (langue === "ar" ? `${nombre} رسائل جديدة من ${auteur}` : `${nombre} nouveaux messages de ${auteur}`);
 
 async function prevenir(destinataireIds: string[], auteur: string, texte: string, discussionId: string) {
   // Une ligne dans la cloche et, si l'appareil y est abonné, une notification sur le téléphone.
   // La ligne est marquée lue dès que la discussion est ouverte (lireDiscussion).
-  await notifierUtilisateurs(destinataireIds, `💬 ${auteur} : ${extrait(texte, 120)}`, { lien: PAGE_DISCUSSION(discussionId) }).catch((e) =>
-    console.error("[messagerie] notification non envoyée :", e instanceof Error ? e.message : e)
-  );
+  try {
+    const comptes = await prisma.user.findMany({ where: { id: { in: destinataireIds } }, select: { id: true, langue: true } });
+    for (const langue of ["fr", "ar"] as const) {
+      const ids = comptes.filter((c) => (c.langue === "AR" ? "ar" : "fr") === langue).map((c) => c.id);
+      await notify(ids, {
+        type: "MESSAGE",
+        titre: auteur,
+        titreGroupe: (nombre) => titreDeGroupe(langue, nombre, auteur),
+        corps: extrait(texte, 120),
+        lien: PAGE_DISCUSSION(discussionId),
+        // Une étiquette par discussion : sur le téléphone, le nouveau message remplace le précédent.
+        tag: `discussion:${discussionId}`,
+      });
+    }
+  } catch (e) {
+    console.error("[messagerie] notification non envoyée :", e instanceof Error ? e.message : e);
+  }
 }
 
 /**
@@ -195,7 +212,7 @@ export async function ouvrirDiscussion(acces: Acces, saisie: NouvelleDiscussion,
           etablissementId,
           auteurId: acces.id,
           objet: saisie.objet,
-          participants: { create: [{ userId: acces.id, nonLu: false }, ...groupe.map((d) => ({ userId: d.id, nonLu: true }))] },
+          participants: { create: [{ userId: acces.id, nonLu: false }, ...groupe.map((d) => ({ userId: d.id, nonLu: true, nonLus: 1 }))] },
           messages: { create: { auteurId: acces.id, texte: saisie.texte, fichiers: { create: fichiers.valeur } } },
         },
         select: { id: true, participants: { select: { userId: true } } },
@@ -225,7 +242,7 @@ export async function repondre(acces: Acces, discussionId: string, texte: string
   const [, , , autres, moi] = await prisma.$transaction([
     prisma.messageDiscussion.create({ data: { discussionId, auteurId: acces.id, texte, createdAt: maintenant, fichiers: { create: fichiers.valeur } } }),
     prisma.discussion.update({ where: { id: discussionId }, data: { dernierMessageLe: maintenant } }),
-    prisma.participantDiscussion.updateMany({ where: { discussionId, userId: { not: acces.id } }, data: { nonLu: true } }),
+    prisma.participantDiscussion.updateMany({ where: { discussionId, userId: { not: acces.id } }, data: { nonLu: true, nonLus: { increment: 1 } } }),
     prisma.participantDiscussion.findMany({ where: { discussionId, userId: { not: acces.id }, user: { statut: "ACTIF" } }, select: { userId: true } }),
     prisma.user.findUnique({ where: { id: acces.id }, select: { nom: true, prenom: true } }),
   ]);
@@ -242,6 +259,7 @@ export async function listerDiscussions(acces: Acces) {
     take: 200,
     select: {
       nonLu: true,
+      nonLus: true,
       discussion: {
         select: {
           id: true,
@@ -254,12 +272,14 @@ export async function listerDiscussions(acces: Acces) {
       },
     },
   });
-  return lignes.map(({ nonLu, discussion }) => ({
+  return lignes.map(({ nonLu, nonLus, discussion }) => ({
     id: discussion.id,
     objet: discussion.objet,
     dernierMessageLe: discussion.dernierMessageLe,
     nombre: discussion._count.messages,
     nonLu,
+    // Une discussion non lue d'avant le compteur compte pour un message.
+    nonLus: nonLu ? Math.max(nonLus, 1) : 0,
     autres: discussion.participants.map((p) => p.user),
     apercu: discussion.messages[0] ? apercuDe(discussion.messages[0].texte, discussion.messages[0].fichiers) : "",
     dernierDeMoi: discussion.messages[0]?.auteurId === acces.id,
@@ -273,6 +293,7 @@ export async function lireDiscussion(acces: Acces, discussionId: string) {
     where: { discussionId, userId: acces.id, discussion: { etablissementId: acces.etablissementId } },
     select: {
       nonLu: true,
+      nonLus: true,
       discussion: {
         select: {
           id: true,
@@ -298,12 +319,13 @@ export async function lireDiscussion(acces: Acces, discussionId: string) {
   if (!place) return null;
   if (place.nonLu) {
     await prisma.$transaction([
-      prisma.participantDiscussion.update({ where: { discussionId_userId: { discussionId, userId: acces.id } }, data: { nonLu: false } }),
+      prisma.participantDiscussion.update({ where: { discussionId_userId: { discussionId, userId: acces.id } }, data: { nonLu: false, nonLus: 0 } }),
       // Les notifications de cette discussion n'ont plus rien à annoncer.
-      prisma.notification.updateMany({ where: { destinataireId: acces.id, lien: PAGE_DISCUSSION(discussionId), lu: false }, data: { lu: true } }),
+      prisma.notification.updateMany({ where: { destinataireId: acces.id, lien: PAGE_DISCUSSION(discussionId), lu: false }, data: { lu: true, luLe: new Date() } }),
     ]);
   }
-  return { ...place.discussion, participants: place.discussion.participants.map((p) => p.user) };
+  // Messages arrivés depuis la dernière lecture : le fil pose son séparateur « Nouveaux messages » devant le premier.
+  return { ...place.discussion, nouveaux: place.nonLu ? Math.max(place.nonLus, 1) : 0, participants: place.discussion.participants.map((p) => p.user) };
 }
 
 /** Nombre de discussions non lues : la pastille du menu. */
@@ -334,7 +356,7 @@ export async function signalerMessage(acces: Acces, messageId: string, motif: st
     where: { etablissementId: acces.etablissementId, statut: "ACTIF", role: { in: [...ROLES_MODERATION] }, id: { not: acces.id } },
     select: { id: true },
   });
-  await notifierUtilisateurs(moderation.map((u) => u.id), "Un message a été signalé dans la messagerie.", { lien: PAGE_SIGNALEMENTS }).catch((e) =>
+  await notify(moderation.map((u) => u.id), { type: "MESSAGE", priorite: "IMPORTANTE", titre: "Un message a été signalé dans la messagerie.", titreGroupe: (nombre) => `${nombre} messages ont été signalés dans la messagerie.`, lien: PAGE_SIGNALEMENTS }).catch((e: unknown) =>
     console.error("[messagerie] signalement non notifié :", e instanceof Error ? e.message : e)
   );
   return { ok: true, valeur: undefined };

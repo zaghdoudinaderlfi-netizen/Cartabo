@@ -44,6 +44,11 @@ await png(icone({ rayon: 112, echelle: 0.62 }), 192, "public/brand/icon-192.png"
 await png(icone({ rayon: 112, echelle: 0.62 }), 512, "public/brand/icon-512.png");
 await png(icone({ rayon: 0, echelle: 0.6 }), 180, "public/brand/apple-touch-icon.png");
 await png(icone({ rayon: 0, echelle: 0.5 }), 512, "public/icon-512-maskable.png");
+// Notifications push : l'icône de l'application, et le badge Android (symbole blanc
+// sur fond transparent ; Android n'en garde que la silhouette, le fermoir est donc évidé).
+await png(icone({ rayon: 112, echelle: 0.62 }), 192, "public/icons/notifications/notification-icon-192.png");
+const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 6 82 88"><mask id="m"><rect x="0" y="0" width="96" height="96" fill="#fff"/><rect x="39" y="47" width="18" height="26" rx="9" fill="#000"/></mask><g mask="url(#m)">${symbole("#FFFFFF", "#FFFFFF")}</g></svg>`;
+await png(badge, 96, "public/icons/notifications/badge-96.png");
 for (const fichier of ["icon-192.png", "icon-512.png", "apple-touch-icon.png"]) copyFileSync(`public/brand/${fichier}`, `public/${fichier}`);
 
 // favicon.ico : deux images PNG (16 et 32 px) dans un conteneur ICO.

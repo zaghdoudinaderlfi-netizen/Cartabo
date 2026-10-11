@@ -618,12 +618,16 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
-**Chantier « icônes Cartabo, messages et notifications » ouvert le 11 octobre 2026 — plan et audit dans `docs/notifications.md`. Étape 1 sur 7 faite, commitée en local, pas déployée.**
-- **Fait (étape 1, icônes)** : les 30 icônes dessinées pour Cartabo sont dans `components/ui/Icon.tsx` et `public/icons/` ; 34 fichiers les utilisent (menu, barre mobile, en-tête, tableaux de bord, messagerie, accueil, connexion). Les couleurs des modules reviennent à celles de la charte (notes en vert tableau, absences cuir foncé…), ce qui annule pour six modules les « couleurs vives » du 10 octobre ; quiz et liens gardent les leurs. En arabe, seules `chevron` et `deconnexion` se retournent (vérifié à l'écran).
-- **`lucide-react` reste** : environ 80 icônes n'ont pas d'équivalent dans le jeu. Elles sont listées dans `docs/design-cartabo.md` (section 7), à dessiner.
-- **Vérifié** : typecheck, lint, 370 tests, `next build` ; tableau de bord de l'élève (ordinateur, français) et de l'enseignant (téléphone, arabe) regardés en démonstration.
-- **Pas fait** : les émoji de l'interface (pense-bête, choix de l'appareil à la connexion, titres des push) ; les étapes 2 à 7 (modèle et service de notifications, cloche et centre, téléphone, push, messagerie, essai à deux comptes).
-- **À trancher par Nader avant l'étape 2** (détail dans `docs/notifications.md`, section 3) : une table `Notification` existe déjà avec d'autres champs — le plan est de l'étendre, pas d'en créer une seconde ; il n'y a pas de module d'annonces ; « Tout lu » efface aujourd'hui les notifications ; l'email des absences suppose un envoi d'emails en service.
+**Chantier « icônes Cartabo, messages et notifications » : les sept étapes sont faites le 11 octobre 2026, commitées en local, PAS poussées, PAS déployées.** Détail, écarts et ce qui n'est pas vérifié : `docs/notifications.md`.
+- **Icônes** : les 30 icônes Cartabo (`components/ui/Icon.tsx`, `public/icons/`) remplacent lucide partout où une correspondance existe ; couleurs des modules de la charte (annule pour six modules les « couleurs vives » du 10 octobre) ; émoji retirés. `lucide-react` reste : environ 80 icônes à dessiner, listées dans `docs/design-cartabo.md`, section 7.
+- **Notifications** : service unique `notify` (`lib/notifications.ts`) avec préférences, priorité et regroupement sur dix minutes ; cloche et centre de notifications, toast, bandeau prioritaire, badges du menu et de la barre du bas, titre et favicon de l'onglet, réglages par type (`/notifications/reglages`).
+- **Annonces de l'établissement** : nouveau module (`/direction/annonces`, `/annonces`).
+- **Messagerie** : compteur par discussion, séparateur « Nouveaux messages », envoi optimiste.
+- **Base** : deux migrations additives (`20261011100000_notifications`, `20261011110000_messages_non_lus`), appliquées à la base de développement. **Le prochain déploiement les appliquera à la production.**
+- **Vérifié** : typecheck, lint, 380 tests, build, clés de traduction, protection des tables ; essai à deux comptes dans deux navigateurs sur le site compilé (27 vérifications sur 27, captures `docs/design/apres/notifications-*.webp`).
+- **Pas vérifié** : le push sur un vrai téléphone, la pastille de l'application, le guide iPhone, l'email des absences, le rappel des devoirs, le thème sombre.
+- **À faire par Nader avant ou après le déploiement** : poser `CRON_SECRET` dans Vercel (sans lui, aucun rappel de devoir ne part) ; vérifier que les clés VAPID et `RESEND_API_KEY` y sont.
+- **Base de développement touchée pendant l'essai** : `npm run seed:dev` a remis le mot de passe des six comptes de développement ; l'obligation de changer de mot de passe du compte élève a été levée ; une discussion « TP de vendredi » et quelques notifications d'essai y restent.
 
 **Logo et accueil public refaits le 11 octobre 2026, à la demande de Nader — commités en local (`e98632b`), pas poussés, pas déployés.**
 - **Logo** : l'ancien symbole (contour ouvert et poignée) évoquait une casserole. Nouveau symbole : un cartable plein, rabat arrondi, fermoir cuir au centre. Il est symétrique, donc plus retourné en arabe. `components/ui/logo.tsx` et tous les fichiers dérivés (`public/brand/`, icônes de l'application, favicon, `app/icon.svg`) sont refaits par `node scripts/generer-marque.mjs`. Une application déjà installée sur un téléphone garde l'ancienne icône jusqu'à sa réinstallation.

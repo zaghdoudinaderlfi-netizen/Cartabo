@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { CornerUpLeft, Flag, MessageSquarePlus, Users } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { Monogramme } from "@/components/ui/monogramme";
+import { Compteur, PointNouveau } from "@/components/notifications/compteur";
 import { PAGE_MESSAGES } from "@/lib/roles";
 
 export type DiscussionListee = {
@@ -15,6 +16,8 @@ export type DiscussionListee = {
   quand: string;
   nombre: number;
   nonLu: boolean;
+  /** Nombre de messages non lus : le compteur à droite de la ligne. */
+  nonLus: number;
   dernierDeMoi: boolean;
   apercu: string;
   personnes: { nom: string; classe: string | null }[];
@@ -99,7 +102,12 @@ export function VoletDiscussions({ discussions, demo, signalements }: { discussi
                       <span className="truncate" dir="auto">{d.apercu}</span>
                     </span>
                   </span>
-                  {nonLu && <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-cuir" aria-label={t("nonLue")} />}
+                  {nonLu && (
+                    <span className="flex shrink-0 flex-col items-end gap-1.5 pt-1">
+                      <PointNouveau className="!shadow-none" />
+                      <Compteur nombre={d.nonLus} libelle={t("nonLue")} className="!shadow-none" />
+                    </span>
+                  )}
                 </Link>
               </li>
             );

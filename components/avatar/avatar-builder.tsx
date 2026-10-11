@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { Dices } from "lucide-react";
 import {
   AUCUN,
   AVATAR_CATEGORIES,
@@ -99,7 +100,8 @@ export function AvatarBuilder({
 
         <div className="flex w-full gap-2">
           <button type="button" onClick={aleatoire} className="btn-secondary flex-1">
-            🎲 {t("aleatoire")}
+            <Dices className="h-4 w-4" aria-hidden />
+            {t("aleatoire")}
           </button>
         </div>
 

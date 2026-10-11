@@ -25,6 +25,7 @@ export default async function MessagesLayout({ children }: { children: React.Rea
           quand: formaterQuand(langue, d.dernierMessageLe),
           nombre: d.nombre,
           nonLu: d.nonLu,
+          nonLus: d.nonLus,
           dernierDeMoi: d.dernierDeMoi,
           apercu: d.apercu,
           personnes: d.autres.map((u) => ({ nom: nomCompletLocalise(langue, u), classe: u.classe?.nom ?? null })),

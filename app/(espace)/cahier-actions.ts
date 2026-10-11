@@ -1,5 +1,6 @@
 "use server";
 
+import { notifierDevoir } from "@/lib/notifications-evenements";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
@@ -50,6 +51,10 @@ export async function enregistrerSeanceAction(_p: EtatAction, formData: FormData
     id
   );
   if (!resultat.ok) return refus(resultat.erreur);
+
+  // Devoir donné avec une nouvelle séance : les élèves de la classe sont prévenus.
+  // Une séance corrigée ne prévient pas de nouveau.
+  if (!id && travail.travail) await notifierDevoir(etablissementDe(acces), { classeId, matiereId, ...travail.travail });
 
   revalidatePath("/enseignant", "layout");
   return { ok: true, message: t(id ? "succes.enregistree" : "succes.ajoutee") };

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Icon } from "@/components/ui/Icon";
 import { ajouterRappelAction, supprimerRappelAction } from "@/app/pense-bete-actions";
 import { TEXTE_MAX, lienAjoutAgendaGoogle, type Rappel } from "@/lib/pense-bete-constants";
 
@@ -71,7 +72,7 @@ export function PenseBete({ rappels, agendaGoogle = false }: { rappels: Rappel[]
         className="absolute -top-3 left-1/2 h-6 w-24 -translate-x-1/2 rotate-2 bg-white/50 shadow-sm"
       />
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="font-heading text-lg font-bold">📌 {t("titre")}</h2>
+        <h2 className="font-heading text-lg font-bold">{t("titre")}</h2>
         {urgents > 0 && (
           <span className="text-xs font-bold text-red-700">
             {t("urgents", { n: urgents })}
@@ -97,7 +98,7 @@ export function PenseBete({ rappels, agendaGoogle = false }: { rappels: Rappel[]
                   aria-label={t("fait", { texte: r.texte })}
                   title={t("faitTitre")}
                 >
-                  ✓
+                  <Icon name="valider" size={14} />
                 </button>
                 <span className="min-w-0 flex-1 break-words text-sm font-medium" dir="auto">{r.texte}</span>
                 {lienAgenda && (
@@ -108,7 +109,7 @@ export function PenseBete({ rappels, agendaGoogle = false }: { rappels: Rappel[]
                     className="shrink-0 text-xs font-bold underline decoration-dotted hover:decoration-solid"
                     title={t("agendaTitre")}
                   >
-                    📅 {t("agenda")}
+                    {t("agenda")}
                   </a>
                 )}
                 {r.date && <Echeance date={r.date} heure={r.heure} />}

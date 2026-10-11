@@ -16,6 +16,10 @@ export type ChargePush = {
   title: string;
   body: string;
   url?: string;
+  /** Une notification de même étiquette remplace la précédente sur le téléphone. */
+  tag?: string;
+  /** Urgente : elle reste affichée jusqu'à ce qu'on la touche. */
+  urgent?: boolean;
 };
 
 /**

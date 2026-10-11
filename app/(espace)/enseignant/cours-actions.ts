@@ -1,5 +1,6 @@
 "use server";
 
+import { notifierCours } from "@/lib/notifications-evenements";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -94,6 +95,7 @@ export async function publierLeconAction(_p: EtatAction, formData: FormData): Pr
   const publiee = formData.get("publiee") === "oui";
   const resultat = await publierLecon(etablissementDe(acces), acces.id, id, publiee);
   if (!resultat.ok) return refus(resultat.erreur);
+  if (publiee) await notifierCours(etablissementDe(acces), id);
   revalidatePath("/", "layout");
   return { ok: true, message: t(publiee ? "lecon.publieeOk" : "lecon.depublieeOk") };
 }

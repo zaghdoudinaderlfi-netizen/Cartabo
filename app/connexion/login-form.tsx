@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Monitor, Smartphone, type LucideIcon } from "lucide-react";
 import { ChampMotDePasse } from "@/components/ui/champ-mot-de-passe";
 import type { Appareil } from "@/lib/appareil";
 import { authenticate } from "./actions";
 
-const CHOIX_APPAREIL: { valeur: Appareil; icone: string; cle: "personnel" | "partage" }[] = [
-  { valeur: "PERSONNEL", icone: "📱", cle: "personnel" },
-  { valeur: "PARTAGE", icone: "💻", cle: "partage" },
+const CHOIX_APPAREIL: { valeur: Appareil; icone: LucideIcon; cle: "personnel" | "partage" }[] = [
+  { valeur: "PERSONNEL", icone: Smartphone, cle: "personnel" },
+  { valeur: "PARTAGE", icone: Monitor, cle: "partage" },
 ];
 
 export function LoginForm() {
@@ -78,7 +79,7 @@ export function LoginForm() {
               onChange={() => setAppareil(c.valeur)}
             />
             <span className="text-xl" aria-hidden>
-              {c.icone}
+              <c.icone className="h-5 w-5 text-ink-secondary" strokeWidth={1.75} aria-hidden />
             </span>
             <span>
               <span className="font-medium text-ink-primary">{t(`appareil.${c.cle}.titre`)}</span>

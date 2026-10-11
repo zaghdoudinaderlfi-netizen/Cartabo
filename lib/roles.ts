@@ -23,7 +23,9 @@ export const PAGE_MESSAGES = "/messages";
 // Affichée aux comptes d'un établissement suspendu ou expiré (publique : la
 // page vérifie elle-même le compte).
 export const PAGE_ACCES_SUSPENDU = "/acces-suspendu";
-const PAGES_COMMUNES = [PAGE_PROFIL, PAGE_NOTIFICATIONS, PAGE_MESSAGES];
+// Annonces de l'établissement reçues par le compte (lib/annonces-regles.ts).
+export const PAGE_ANNONCES = "/annonces";
+const PAGES_COMMUNES = [PAGE_PROFIL, PAGE_NOTIFICATIONS, PAGE_MESSAGES, PAGE_ANNONCES];
 
 function sousChemin(pathname: string, prefixe: string) {
   return pathname === prefixe || pathname.startsWith(`${prefixe}/`);

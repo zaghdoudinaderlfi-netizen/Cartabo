@@ -1,34 +1,23 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { exigerConnexion } from "@/lib/acces";
-import { marquerNotificationLue, effacerToutesNotifications } from "@/lib/notifications";
-import { PAGE_NOTIFICATIONS } from "@/lib/roles";
+import { getTranslations } from "next-intl/server";
+import { autoriserEcriture } from "@/lib/acces";
+import type { EtatAction } from "@/components/structure/formulaire-action";
+import { enregistrerPreferences } from "@/lib/notifications";
+import { TYPES_NOTIFICATION } from "@/lib/notifications-regles";
 
-// Un lien de notification ne mène qu'à une page du site : jamais une adresse
-// externe, même si une notification a été mal construite.
-function lienInterne(lien: FormDataEntryValue | null): string {
-  return typeof lien === "string" && lien.startsWith("/") && !lien.startsWith("//") ? lien : PAGE_NOTIFICATIONS;
-}
+/** Enregistre les réglages de notification du compte connecté : une case « push » et une case « email » par type. */
+export async function reglerNotificationsAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("notifications.prefs");
+  const acces = await autoriserEcriture();
+  if (!acces) return { ok: false, message: (await getTranslations("annonces"))("erreurs.acces") };
 
-export async function ouvrirNotificationAction(formData: FormData) {
-  const acces = await exigerConnexion();
-
-  const id = formData.get("id");
-  if (typeof id === "string") {
-    await marquerNotificationLue(id, acces.id);
-  }
-
-  revalidatePath("/", "layout");
-  redirect(lienInterne(formData.get("lien")));
-}
-
-export async function toutMarquerLuAction() {
-  const acces = await exigerConnexion();
-
-  await effacerToutesNotifications(acces.id);
-
-  revalidatePath("/", "layout");
-  redirect(PAGE_NOTIFICATIONS);
+  await enregistrerPreferences(
+    acces.id,
+    acces.role,
+    TYPES_NOTIFICATION.map((type) => ({ type, push: formData.get(`push-${type}`) === "on", email: formData.get(`email-${type}`) === "on" }))
+  );
+  revalidatePath("/notifications/reglages");
+  return { ok: true, message: t("enregistre") };
 }

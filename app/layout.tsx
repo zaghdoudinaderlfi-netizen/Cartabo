@@ -52,6 +52,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: "#1F4D3A",
+  // Le clavier du téléphone réduit la page au lieu de la recouvrir : une zone de saisie collée en bas reste visible.
+  interactiveWidget: "resizes-content",
 };
 
 // Capture "beforeinstallprompt" le plus tôt possible. Cet événement ne se
