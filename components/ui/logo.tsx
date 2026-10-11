@@ -7,9 +7,9 @@ const TAILLES = {
 } as const;
 
 /**
- * Logo Cartabo : le symbole (un cartable ouvert, point couleur cuir) et le nom
- * en Bricolage Grotesque. En arabe, le nom s'écrit « كرتابو » et le symbole
- * est retourné, pour que son ouverture regarde toujours vers le texte.
+ * Logo Cartabo : le symbole (un cartable plein, rabat fermé par un fermoir
+ * couleur cuir) et le nom en Bricolage Grotesque. En arabe, le nom s'écrit
+ * « كرتابو » ; le symbole est symétrique, il ne se retourne pas.
  */
 export function Logo({
   variante = "couleur",
@@ -26,10 +26,11 @@ export function Logo({
 
   return (
     <span className={`inline-flex items-center gap-2 ${className}`} role="img" aria-label={arabe ? "كرتابو" : "Cartabo"}>
-      <svg viewBox="0 0 96 96" aria-hidden className={`${t.symbole} shrink-0`} style={arabe ? { transform: "scaleX(-1)" } : undefined}>
-        <path d="M37 24 V18 a7 7 0 0 1 7 -7 h8 a7 7 0 0 1 7 7 V24" fill="none" stroke={trait} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M82 44 V42 a16 16 0 0 0 -16 -16 H30 a16 16 0 0 0 -16 16 V70 a16 16 0 0 0 16 16 H66 a16 16 0 0 0 16 -16 V68" fill="none" stroke={trait} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="82" cy="56" r="7.5" fill="rgb(var(--cuir))" />
+      <svg viewBox="0 0 96 96" aria-hidden className={`${t.symbole} shrink-0`}>
+        <path d="M37 24 V20 a8 8 0 0 1 8 -8 h6 a8 8 0 0 1 8 8 V24" fill="none" stroke={trait} strokeWidth="7" strokeLinecap="round" />
+        <path d="M28 22 H68 a14 14 0 0 1 14 14 V45 a12 12 0 0 1 -12 12 H26 a12 12 0 0 1 -12 -12 V36 a14 14 0 0 1 14 -14 z" fill={trait} />
+        <path d="M14 57.04 A17 17 0 0 0 26 62 H70 A17 17 0 0 0 82 57.04 V76 a14 14 0 0 1 -14 14 H28 a14 14 0 0 1 -14 -14 z" fill={trait} />
+        <rect x="41" y="49" width="14" height="22" rx="7" fill="rgb(var(--cuir))" />
       </svg>
       {variante !== "symbole-seul" && (
         <span

@@ -65,3 +65,41 @@ export function CapturesAnimees({ captures }: { captures: { src: string; alt: st
     </div>
   );
 }
+
+/** Aperçu à onglets : une grande capture à la fois, choisie par son nom. */
+export function CapturesOnglets({ captures, libelle }: { captures: { src: string; alt: string; titre: string }[]; libelle: string }) {
+  const [rang, setRang] = useState(0);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div role="tablist" aria-label={libelle} className="flex flex-wrap gap-2">
+        {captures.map((c, i) => (
+          <button
+            key={c.src}
+            type="button"
+            role="tab"
+            id={`apercu-onglet-${i}`}
+            aria-selected={i === rang}
+            aria-controls="apercu-panneau"
+            onClick={() => setRang(i)}
+            className={`min-h-11 rounded-full border px-4 text-sm font-bold transition-colors sm:min-h-10 ${i === rang ? "border-vert bg-vert text-accent-fg" : "border-space-border bg-space-surface text-ink-secondary hover:border-vert/50 hover:text-vert"}`}
+          >
+            {c.titre}
+          </button>
+        ))}
+      </div>
+      <div id="apercu-panneau" role="tabpanel" aria-labelledby={`apercu-onglet-${rang}`} className="overflow-hidden rounded-2xl border border-space-border bg-space-surface shadow-flottante">
+        <div className="flex items-center gap-1.5 border-b border-space-border px-4 py-3" aria-hidden>
+          <span className="h-2.5 w-2.5 rounded-full bg-space-borderlight" />
+          <span className="h-2.5 w-2.5 rounded-full bg-space-borderlight" />
+          <span className="h-2.5 w-2.5 rounded-full bg-space-borderlight" />
+        </div>
+        <div className="relative aspect-[16/10]">
+          {captures.map((c, i) => (
+            <img key={c.src} src={c.src} alt={i === rang ? c.alt : ""} aria-hidden={i !== rang} width={1280} height={800} loading="lazy" className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-500 ${i === rang ? "opacity-100" : "opacity-0"}`} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -651,9 +651,9 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
    quel que soit le thème : la galaxie ne se voit pas sur fond clair.
    ─────────────────────────────────────────────── */
 .hero-galaxie { background: radial-gradient(120% 90% at 70% 45%, #17402f 0%, #0d2219 55%, #08150f 100%); }
-.hero-galaxie-voile { background: linear-gradient(90deg, rgb(8 21 15 / 0.82) 0%, rgb(8 21 15 / 0.5) 38%, transparent 68%); }
-[dir="rtl"] .hero-galaxie-voile { background: linear-gradient(270deg, rgb(8 21 15 / 0.82) 0%, rgb(8 21 15 / 0.5) 38%, transparent 68%); }
-@media (max-width: 1023px) { .hero-galaxie-voile, [dir="rtl"] .hero-galaxie-voile { background: rgb(8 21 15 / 0.55); } }
+.hero-galaxie-voile { background: linear-gradient(90deg, rgb(8 21 15 / 0.92) 0%, rgb(8 21 15 / 0.78) 40%, transparent 72%); }
+[dir="rtl"] .hero-galaxie-voile { background: linear-gradient(270deg, rgb(8 21 15 / 0.92) 0%, rgb(8 21 15 / 0.78) 40%, transparent 72%); }
+@media (max-width: 1023px) { .hero-galaxie-voile, [dir="rtl"] .hero-galaxie-voile { background: rgb(8 21 15 / 0.72); } }
 
 /* ───────────────────────────────────────────────
    Affiches qui défilent sur la page de connexion

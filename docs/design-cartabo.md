@@ -170,7 +170,7 @@ Dans `components/ui/`, chacun en Server Component sauf mention.
 
 | Composant | Contenu |
 | --- | --- |
-| `Logo` | symbole SVG inline + « cartabo » (ou « كرتابو », symbole retourné) ; variantes `couleur`, `blanc`, `symbole-seul` ; tailles `sm`, `md`, `lg` |
+| `Logo` | symbole SVG inline (cartable plein, rabat et fermoir cuir ; refait le 11 octobre 2026, l'ancien tracé ouvert évoquait une casserole) + « cartabo » (ou « كرتابو », symbole symétrique, non retourné) ; fichiers refaits par `node scripts/generer-marque.mjs` ; variantes `couleur`, `blanc`, `symbole-seul` ; tailles `sm`, `md`, `lg` |
 | `PastilleIcone` | icône lucide (trait 1,75) sur carré arrondi de 32 px, couleur du module |
 | `Bouton` et classes `btn-*` | principal, secondaire, discret, danger ; état d'envoi |
 | `Champ`, `Selection`, `ZoneTexte` | libellé, aide, erreur sous le champ |

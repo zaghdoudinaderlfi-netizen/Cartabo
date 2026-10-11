@@ -98,7 +98,15 @@
         "points": "Tout le contenu de la formule gestion · Outils pour les professeurs"
       }
     },
-    "demande": "Demander une démo"
+    "demande": "Demander une démo",
+    "dejaCompte": "Déjà un compte ?",
+    "fonctionnalitesIntro": "L'essentiel de la vie scolaire, dans un seul outil.",
+    "pourQuiIntro": "Un espace pour chacun, avec ce qui le concerne.",
+    "atouts": {
+      "langues": "Arabe et français",
+      "appareils": "Ordinateur et téléphone",
+      "accompagnement": "Mise en route accompagnée"
+    }
   },
   "connexion": {
     "titre": "Connexion",

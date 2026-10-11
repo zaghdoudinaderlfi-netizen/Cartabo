@@ -618,6 +618,12 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Logo et accueil public refaits le 11 octobre 2026, à la demande de Nader — commités nulle part, pas déployés.**
+- **Logo** : l'ancien symbole (contour ouvert et poignée) évoquait une casserole. Nouveau symbole : un cartable plein, rabat arrondi, fermoir cuir au centre. Il est symétrique, donc plus retourné en arabe. `components/ui/logo.tsx` et tous les fichiers dérivés (`public/brand/`, icônes de l'application, favicon, `app/icon.svg`) sont refaits par `node scripts/generer-marque.mjs`. Une application déjà installée sur un téléphone garde l'ancienne icône jusqu'à sa réinstallation.
+- **Accueil** (`components/landing/landing-page.tsx`) : un seul bouton principal en haut de page (demander une démo), la démonstration en second, « Se connecter » en lien sous les boutons ; trois atouts cochés ; voile plus dense derrière le texte, qui se lisait mal devant les étoiles ; deux pastilles flottantes au lieu de quatre ; grands titres de section avec un trait cuir ; fonctionnalités sur quatre colonnes ; aperçu en une grande capture à onglets (au lieu de quatre vignettes illisibles) ; tarifs avec liste cochée et bouton ; formulaire de demande dans un panneau à deux colonnes ; pied de page avec le logo. Sept textes ajoutés en français et en arabe (arabe à faire relire).
+- **Vérifié** : typecheck, lint des fichiers touchés, `next build`, clés de traduction ; page regardée sur ordinateur (français) et sur téléphone (français et arabe). Les polices Google ne se sont pas téléchargées pendant cet essai : les titres ont été vus dans la police de secours, pas en Bricolage Grotesque. Captures de `docs/design/apres/` pas refaites pour cette raison.
+- **Non fait** : le prompt « icônes Cartabo + notifications » (archive `components/cartabo-icones (1).zip`, non suivie par git) n'a pas été exécuté.
+
 **Aucune étape n'est à moitié faite dans le code.** Dernier commit déployé avant cette séance de l'après-midi : `0b26d41`. L'habillage (`9e1c3a2`) et les documents interactifs (`3128b51`) sont commités ; leur mise en ligne et leur essai sur le site sont notés plus bas, à la fin de cette section, s'ils ont eu lieu.
 
 **Mis en ligne le 10 octobre 2026 vers 13 h (heure de Tunis), avec l'accord de Nader** (push de `e4429b4`, déployé par Vercel), puis rejoué sur https://cartabo.vercel.app avec une école d'essai supprimée ensuite :
