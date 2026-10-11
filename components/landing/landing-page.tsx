@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { Sparkles, Video } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { CapturesAnimees, CapturesOnglets, Revele } from "./animations";
 import { Galaxie } from "./galaxie";
@@ -9,11 +10,20 @@ import { FormulaireDemande } from "./formulaire-demande";
 import { Logo } from "@/components/ui/logo";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 
-const MODULES: { cle: "structure" | "absences" | "cahier" | "notes"; icon: IconeDeModule; pastille: string }[] = [
+// Ce que fait la plateforme. `bientot` : annoncé, pas encore en service — jamais présenté comme disponible.
+const MODULES: { cle: "structure" | "absences" | "cahier" | "notes" | "edt" | "cours" | "quiz" | "direct" | "messages" | "vie" | "edtAuto" | "ia"; icon: IconeDeModule; pastille: string; bientot?: boolean }[] = [
   { cle: "structure", icon: "etablissement", pastille: "bg-mod-reglages-fond text-mod-reglages" },
   { cle: "absences", icon: "absences", pastille: "bg-mod-absences-fond text-mod-absences" },
   { cle: "cahier", icon: "cahier-textes", pastille: "bg-mod-cahier-fond text-mod-cahier" },
   { cle: "notes", icon: "notes", pastille: "bg-mod-notes-fond text-mod-notes" },
+  { cle: "edt", icon: "emploi-du-temps", pastille: "bg-mod-cahier-fond text-mod-cahier" },
+  { cle: "cours", icon: "cours", pastille: "bg-mod-cours-fond text-mod-cours" },
+  { cle: "quiz", icon: "quiz", pastille: "bg-mod-quiz-fond text-mod-quiz" },
+  { cle: "direct", icon: Video, pastille: "bg-mod-liens-fond text-mod-liens" },
+  { cle: "messages", icon: "messages", pastille: "bg-mod-messages-fond text-mod-messages" },
+  { cle: "vie", icon: "annonces", pastille: "bg-mod-messages-fond text-mod-messages" },
+  { cle: "edtAuto", icon: "emploi-du-temps", pastille: "bg-mod-cahier-fond text-mod-cahier", bientot: true },
+  { cle: "ia", icon: Sparkles, pastille: "bg-mod-quiz-fond text-mod-quiz", bientot: true },
 ];
 
 // Pastilles qui flottent autour de l'aperçu, en haut de page (décor).
@@ -116,13 +126,16 @@ export function LandingPage() {
 
         <section id="fonctionnalites" className="flex scroll-mt-24 flex-col gap-8">
           <EnTeteSection titre={t("fonctionnalites")} intro={t("fonctionnalitesIntro")} />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {MODULES.map(({ cle, icon: Icone, pastille }, n) => (
-              <Revele key={cle} delai={n * 80}>
-                <article className="card flex h-full flex-col gap-3 p-6 transition-colors duration-200 hover:border-vert/50">
-                  <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${pastille}`}>
-                    <IconeModule icone={Icone} taille={24} />
-                  </span>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {MODULES.map(({ cle, icon: Icone, pastille, bientot }, n) => (
+              <Revele key={cle} delai={(n % 4) * 80}>
+                <article className={`carte-option card flex h-full flex-col gap-3 p-6 ${bientot ? "border-dashed bg-space-surface/60" : ""}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className={`carte-option-icone flex h-12 w-12 items-center justify-center rounded-xl ${pastille}`}>
+                      <IconeModule icone={Icone} taille={24} />
+                    </span>
+                    {bientot && <span className="rounded-full bg-sauge px-2.5 py-0.5 text-xs font-bold text-vert">{t("bientot")}</span>}
+                  </div>
                   <h3 className="mt-2 font-heading text-lg font-bold leading-snug text-ink-primary">{t(`modules.${cle}.titre`)}</h3>
                   <p className="text-sm leading-relaxed text-ink-secondary">{t(`modules.${cle}.texte`)}</p>
                 </article>

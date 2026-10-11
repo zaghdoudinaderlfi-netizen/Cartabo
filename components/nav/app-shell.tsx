@@ -198,7 +198,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
 
 function Pastille({ entree, nombre = 0 }: { entree: Entree; nombre?: number }) {
   return (
-    <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${PASTILLES[entree.module]}`}>
+    <span className={`pastille-menu relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${PASTILLES[entree.module]}`}>
       <IconeModule icone={entree.icone} />
       <Compteur nombre={nombre} className="absolute -end-2 -top-2" />
     </span>
@@ -425,7 +425,7 @@ export function AppShell({
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-tight ${active ? "font-bold text-vert" : "text-ink-secondary"}`}
               >
-                <span className={`relative flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-sauge" : ""}`}>
+                <span className={`pastille-barre relative flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-sauge" : ""}`}>
                   <IconeModule icone={entree.icone} className={active ? "" : "icon-mute"} />
                   {/* Chiffre sur Messages ; simple point orange sur les autres entrées qui ont du nouveau. */}
                   {entree.href === PAGE_MESSAGES ? (

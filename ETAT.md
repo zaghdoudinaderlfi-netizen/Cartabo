@@ -618,7 +618,13 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
-**Menu de la cantine — fait le 11 octobre 2026 au soir, commité en local, PAS déployé.**
+**Accueil : toutes les options de la plateforme, et icônes animées au survol — faits le 11 octobre 2026 au soir, commités en local, PAS déployés.**
+- La section « Fonctionnalités » de l'accueil public passe de quatre à douze cartes : structure, absences, cahier de textes, notes et bulletins, emploi du temps, cours interactifs, quiz et révisions, cours en direct, messages et notifications, annonces et cantine.
+- **Deux cartes portent l'étiquette « Bientôt », parce que ces fonctions n'existent pas dans le code** : « Emploi du temps automatique » (aujourd'hui la direction place les cours à la main) et « Une IA qui accompagne les élèves » (aucun assistant n'est branché). Ne pas retirer l'étiquette tant qu'elles ne sont pas livrées.
+- Menu des espaces : au survol d'une entrée, la pastille se soulève et l'icône rebondit ; rebond de l'icône active dans la barre du bas ; même geste sur les cartes de l'accueil. Rien ne bouge avec « moins d'animations ».
+- **Vérifié** : typecheck, lint, build, clés de traduction ; section regardée à l'écran en français, survol du menu mesuré. Arabe et téléphone pas regardés.
+
+**Menu de la cantine — fait et déployé le 11 octobre 2026 au soir (`6bd7b6d`, déploiement Vercel réussi ; pas rejoué avec de vrais comptes en production).**
 - Page `/cantine`, dans le menu de tous les comptes d'un établissement : le menu de la semaine, du lundi au samedi, jour courant mis en avant, semaines précédente et suivante. Le dimanche, la page montre la semaine qui vient.
 - La direction et la vie scolaire le saisissent sur la même page : un plat par ligne, en français et au besoin en arabe ; un jour vidé perd son menu. En arabe, le menu arabe s'affiche s'il existe, sinon le français.
 - Table `MenuCantine` (migration additive `20261011130000_cantine`, sécurité au niveau des lignes activée), appliquée à la base de développement.

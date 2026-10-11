@@ -45,6 +45,38 @@
       "notes": {
         "titre": "Notes et bulletins",
         "texte": "Évaluations, coefficients, moyennes par trimestre et bulletins, en arabe et en français."
+      },
+      "edt": {
+        "titre": "Emploi du temps",
+        "texte": "La direction place les cours de chaque classe ; l'enseignant fait l'appel depuis son créneau."
+      },
+      "cours": {
+        "titre": "Cours interactifs",
+        "texte": "Des leçons par chapitre, avec textes, vidéos, fichiers et documents à compléter par l'élève."
+      },
+      "quiz": {
+        "titre": "Quiz et révisions",
+        "texte": "Des quiz corrigés tout de suite et des cartes pour réviser avant le contrôle."
+      },
+      "direct": {
+        "titre": "Cours en direct",
+        "texte": "La classe à distance : visio, mains levées, tableau partagé et présence."
+      },
+      "messages": {
+        "titre": "Messages et notifications",
+        "texte": "Une messagerie entre l'école et les familles, et une alerte sur le téléphone pour chaque absence."
+      },
+      "vie": {
+        "titre": "Annonces et cantine",
+        "texte": "Les annonces de la direction à toute l'école ou à une classe, et le menu de la semaine."
+      },
+      "edtAuto": {
+        "titre": "Emploi du temps automatique",
+        "texte": "Cartabo proposera un emploi du temps complet à partir des classes, des enseignants et des salles."
+      },
+      "ia": {
+        "titre": "Une IA qui accompagne les élèves",
+        "texte": "Un assistant qui explique, fait réviser et guide l'élève, sans donner la réponse à sa place."
       }
     },
     "publics": {
@@ -100,7 +132,7 @@
     },
     "demande": "Demander une démo",
     "dejaCompte": "Déjà un compte ?",
-    "fonctionnalitesIntro": "L'essentiel de la vie scolaire, dans un seul outil.",
+    "fonctionnalitesIntro": "Toute la vie de l'école dans un seul outil : la gestion, l'enseignement et le lien avec les familles.",
     "pourQuiIntro": "Un espace pour chacun, avec ce qui le concerne.",
     "atouts": {
       "langues": "Arabe et français",
