@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronRight } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { isoler, nomLocalise } from "@/i18n/config";
 import { formaterNote } from "@/lib/notes-regles";
@@ -55,7 +55,7 @@ export default async function GrilleOralPage({ params }: { params: Promise<{ mat
                   ) : (
                     <span className="badge-neutre shrink-0">{t("suivi.aEvaluer")}</span>
                   )}
-                  <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted rtl:rotate-180" aria-hidden />
+                  <Icon name="chevron" className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
                 </Link>
               </li>
             ))}

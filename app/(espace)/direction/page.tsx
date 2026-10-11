@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BarChart3, FileText, ListChecks } from "lucide-react";
+import { ListChecks } from "lucide-react";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { formaterDate, nomLocalise } from "@/i18n/config";
 import { listerClassesDuSuivi } from "@/lib/absences";
@@ -55,7 +55,7 @@ export default async function DirectionPage() {
 
         <BlocsAbsences etablissementId={etablissementId} base="/direction/absences" />
 
-        <Bloc titre={td("chiffres.titre")} icone={BarChart3} module="reglages" className="lg:col-span-2">
+        <Bloc titre={td("chiffres.titre")} icone="statistiques" module="reglages" className="lg:col-span-2">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Chiffre valeur={nombre("ELEVE")} libelle={td("chiffres.eleves")} />
             <Chiffre valeur={nombre("ENSEIGNANT")} libelle={td("chiffres.enseignants")} />
@@ -64,7 +64,7 @@ export default async function DirectionPage() {
           </div>
         </Bloc>
 
-        <Bloc titre={td("trimestres.titre")} icone={FileText} module="notes">
+        <Bloc titre={td("trimestres.titre")} icone="bulletins" module="notes">
           {periodes.length === 0 ? (
             <p className="flex-1 text-sm text-ink-secondary">{td("trimestres.aucun")}</p>
           ) : (

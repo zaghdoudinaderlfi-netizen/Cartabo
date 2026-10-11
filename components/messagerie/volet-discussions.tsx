@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { CornerUpLeft, Flag, MessageSquarePlus, Search, Users } from "lucide-react";
+import { CornerUpLeft, Flag, MessageSquarePlus, Users } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { Monogramme } from "@/components/ui/monogramme";
 import { PAGE_MESSAGES } from "@/lib/roles";
 
@@ -58,7 +59,7 @@ export function VoletDiscussions({ discussions, demo, signalements }: { discussi
         )}
         <label className="relative block">
           <span className="sr-only">{t("rechercher")}</span>
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+          <Icon name="recherche" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
           <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={t("rechercher")} className="input ps-9" />
         </label>
         <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-ink-secondary">

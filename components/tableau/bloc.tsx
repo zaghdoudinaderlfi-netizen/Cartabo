@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 
 // Couleur du module : l'icône sur sa pastille (docs/design-cartabo.md, 2.4).
 export const PASTILLES = {
@@ -15,13 +15,13 @@ export const PASTILLES = {
 /** Bloc d'un tableau de bord : une carte, son icône de module et son titre. */
 export function Bloc({
   titre,
-  icone: Icone,
+  icone,
   module,
   className = "",
   children,
 }: {
   titre: string;
-  icone: LucideIcon;
+  icone: IconeDeModule;
   module: keyof typeof PASTILLES;
   className?: string;
   children: React.ReactNode;
@@ -30,7 +30,7 @@ export function Bloc({
     <section className={`card animate-fade-in-up flex flex-col p-5 ${className}`}>
       <h2 className="section-title mb-4 flex items-center gap-3">
         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${PASTILLES[module]}`}>
-          <Icone className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+          <IconeModule icone={icone} />
         </span>
         {titre}
       </h2>

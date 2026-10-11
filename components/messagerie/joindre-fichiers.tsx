@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Paperclip, X } from "lucide-react";
+import { Paperclip } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { EXTENSIONS_ACCEPTEES, TAILLE_MAX_FICHIER } from "@/lib/cours-regles";
 import { FICHIERS_MAX_MESSAGE } from "@/lib/messagerie-regles";
 import { preparerFichierMessageAction } from "@/app/(espace)/messages/actions";
@@ -49,7 +50,7 @@ export function JoindreFichiers({ fichiers, onChange }: { fichiers: FichierPret[
               <Paperclip className="h-3.5 w-3.5" aria-hidden />
               <span className="max-w-48 truncate" dir="auto">{f.nom}</span>
               <button type="button" onClick={() => onChange(fichiers.filter((x) => x.chemin !== f.chemin))} aria-label={t("retirer", { nom: f.nom })} className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-mod-cahier/15">
-                <X className="h-3.5 w-3.5" aria-hidden />
+                <Icon name="fermer" className="h-3.5 w-3.5" aria-hidden />
               </button>
             </li>
           ))}

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Check, Eraser, Hand, Pencil, X } from "lucide-react";
+import { Eraser, Hand, Pencil } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/toast";
 import { COULEURS, LARGEUR, TEINTES, type Couleur, type ErreurFiche, type Valeurs, type Zone } from "@/lib/fiches-interactives-regles";
 import { Feuille, SurfaceDeDessin, Traits, type PageDeFeuille } from "./feuille";
@@ -157,7 +158,7 @@ export function RemplirFiche({
   const marque = (z: Zone) =>
     correction && z.id in correction ? (
       <span className={`absolute -end-3 -top-3 flex h-7 w-7 items-center justify-center rounded-full text-white ${correction[z.id] ? "bg-succes" : "bg-erreur"}`} title={t(correction[z.id] ? "juste" : "faux")}>
-        {correction[z.id] ? <Check className="h-5 w-5" aria-hidden /> : <X className="h-5 w-5" aria-hidden />}
+        {correction[z.id] ? <Icon name="valider" className="h-5 w-5" aria-hidden /> : <Icon name="fermer" className="h-5 w-5" aria-hidden />}
         <span className="sr-only">{t(correction[z.id] ? "juste" : "faux")}</span>
       </span>
     ) : null;
@@ -186,7 +187,7 @@ export function RemplirFiche({
     if (z.type === "case") {
       return (
         <button key={z.id} type="button" role="checkbox" aria-checked={v === true} aria-label={libelle} disabled={lecture} onClick={() => champ(z.id, v === true ? null : true)} className={`${cadre} flex items-center justify-center`} style={style}>
-          {v === true && <Check className="h-4/5 w-4/5 text-info-texte" strokeWidth={3.5} aria-hidden />}
+          {v === true && <Icon name="valider" className="h-4/5 w-4/5 text-info-texte" aria-hidden />}
           {marque(z)}
         </button>
       );

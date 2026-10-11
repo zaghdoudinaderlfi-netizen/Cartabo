@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronRight } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { nomLocalise } from "@/i18n/config";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import type { coursDeLEleve } from "@/lib/cours";
@@ -31,7 +31,7 @@ export async function ListeCours({ chapitres, base }: { chapitres: Awaited<Retur
                   <li key={l.id}>
                     <Link href={`${base}/${l.id}`} className="flex min-h-11 items-center gap-3 py-2 font-bold text-ink-primary hover:underline">
                       <span className="min-w-0 flex-1" dir="auto">{l.titre}</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted rtl:rotate-180" aria-hidden />
+                      <Icon name="chevron" className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
                     </Link>
                   </li>
                 ))}

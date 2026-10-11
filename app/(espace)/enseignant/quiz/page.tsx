@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronRight } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
 import { matieresAvecQuiz } from "@/lib/quiz";
@@ -30,7 +30,7 @@ export default async function QuizEnseignantPage() {
                   <span className="block font-heading text-lg font-bold text-ink-primary">{nomLocalise(langue, m.matiere)}</span>
                   <span className="block text-sm text-ink-secondary">{t("matieres.compte", { quiz: m.quiz, publies: m.publies })}</span>
                 </span>
-                <ChevronRight className="h-5 w-5 shrink-0 text-ink-muted rtl:rotate-180" aria-hidden />
+                <Icon name="chevron" className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden />
               </Link>
             </li>
           ))}

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, Shuffle } from "lucide-react";
+import { Shuffle } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 type Carte = { id: string; enonce: string; reponse: string; explication: string };
 
@@ -54,12 +55,12 @@ export function CartesRevision({ cartes }: { cartes: Carte[] }) {
 
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => aller(rang - 1)} disabled={rang === 0} className="btn-secondary">
-          <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
+          <Icon name="chevron" className="rotate-180 h-4 w-4" aria-hidden />
           {t("precedente")}
         </button>
         <button type="button" onClick={() => aller(rang + 1)} disabled={rang === cartes.length - 1} className="btn-secondary">
           {t("suivante")}
-          <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+          <Icon name="chevron" className="h-4 w-4" aria-hidden />
         </button>
         {cartes.length > 1 && (
           <button type="button" onClick={melanger} className="btn-secondary">

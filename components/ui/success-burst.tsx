@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 const COULEURS = ["#22d3ee", "#a78bfa", "#60a5fa", "#f472b6", "#34d399", "#fbbf24"];
 
@@ -18,7 +18,7 @@ export function SuccessBurst({ show }: { show: boolean }) {
             transition={{ type: "spring", stiffness: 320, damping: 16 }}
             className="absolute inset-0 flex items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300"
           >
-            <Check className="h-4 w-4" />
+            <Icon name="valider" className="h-4 w-4" />
           </motion.span>
           {COULEURS.map((couleur, i) => (
             <motion.span

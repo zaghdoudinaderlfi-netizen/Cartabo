@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { BellRing, X } from "lucide-react";
+import { BellRing } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const CLE_STOCKAGE_MASQUE = "lfi-push-prompt-masque";
@@ -104,7 +105,7 @@ export function PushNotificationPrompt() {
           aria-label={ti("fermer")}
           className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-space-surface2 hover:text-ink-primary"
         >
-          <X className="h-4 w-4" />
+          <Icon name="fermer" className="h-4 w-4" />
         </button>
       </div>
       <div className="flex justify-end gap-2">

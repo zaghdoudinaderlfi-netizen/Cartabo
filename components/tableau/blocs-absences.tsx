@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CalendarCheck2, CalendarX2 } from "lucide-react";
+import { CalendarCheck2 } from "lucide-react";
 import { formaterDate, isoler } from "@/i18n/config";
 import { compterAbsencesAJustifier, listerAbsences } from "@/lib/absences";
 import { aujourdHui } from "@/lib/absences-regles";
@@ -34,7 +34,7 @@ export async function BlocsAbsences({ etablissementId, base }: { etablissementId
 
   return (
     <>
-      <Bloc titre={t("aJustifier.titre")} icone={CalendarX2} module="absences" className="lg:col-span-2">
+      <Bloc titre={t("aJustifier.titre")} icone="absences" module="absences" className="lg:col-span-2">
         {aJustifier === 0 ? (
           <p className="flex-1 text-sm text-ink-secondary">{t("aJustifier.vide")}</p>
         ) : (

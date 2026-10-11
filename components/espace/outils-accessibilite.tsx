@@ -3,21 +3,8 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  ALargeSmall,
-  Delete,
-  Keyboard,
-  Sparkles,
-  Calculator as CalculatorIcon,
-  Contrast,
-  Minus,
-  MoveHorizontal,
-  Pause,
-  Play,
-  Plus,
-  Volume2,
-  X,
-} from "lucide-react";
+import { ALargeSmall, Delete, Keyboard, Sparkles, Calculator as CalculatorIcon, Contrast, Minus, MoveHorizontal, Pause, Play, Volume2 } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 const CLE_ACCESSIBILITE = "lfi-accessibilite";
 const PALIERS_ZOOM = [100, 115, 130, 145, 160];
@@ -147,7 +134,7 @@ export function OutilsAccessibilite({ calculatrice = "toujours" }: { /** « selo
               aria-label={t("fermer")}
               className="rounded-lg p-1 text-ink-secondary hover:bg-space-surface2 hover:text-ink-primary"
             >
-              <X className="h-4 w-4" />
+              <Icon name="fermer" className="h-4 w-4" />
             </button>
           </div>
 
@@ -249,7 +236,7 @@ function SectionAffichage({
               onClick={() => setZoomIndex((i) => Math.min(PALIERS_ZOOM.length - 1, i + 1))}
               className="rounded-md p-1 hover:bg-space-surface2"
             >
-              <Plus className="h-4 w-4" />
+              <Icon name="ajouter" className="h-4 w-4" />
             </button>
           </div>
           <button

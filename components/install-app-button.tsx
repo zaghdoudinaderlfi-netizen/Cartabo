@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Smartphone, X, Share, PlusSquare, Check } from "lucide-react";
+import { Smartphone, Share, PlusSquare } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { usePwaInstall } from "@/lib/use-pwa-install";
 
 /**
@@ -85,7 +86,7 @@ export function InstallInstructionsModal({
             aria-label={t("fermer")}
             className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-space-surface2 hover:text-ink-primary"
           >
-            <X className="h-5 w-5" />
+            <Icon name="fermer" className="h-5 w-5" />
           </button>
         </div>
 
@@ -97,7 +98,7 @@ export function InstallInstructionsModal({
             <Etape numero={2} icone={<PlusSquare className="h-5 w-5" />}>
               {t.rich("ios2", GRAS)}
             </Etape>
-            <Etape numero={3} icone={<Check className="h-5 w-5" />}>
+            <Etape numero={3} icone={<Icon name="valider" className="h-5 w-5" />}>
               {t.rich("ios3", GRAS)}
             </Etape>
           </ol>

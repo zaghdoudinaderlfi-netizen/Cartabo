@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BookOpenCheck, CalendarClock, Check, ChevronRight, CircleHelp, Dices, FilePenLine, Inbox, GraduationCap, Hand, Library, Link2, ListTodo, Mic, NotebookPen, Video, Wrench } from "lucide-react";
+import { CalendarClock, Dices, Inbox, Hand, Link2, Mic, Video, Wrench } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import type { Acces } from "@/lib/acces";
 import { etablissementDe } from "@/lib/acces";
 import { formaterDate, isoler, nomLocalise } from "@/i18n/config";
@@ -12,6 +13,7 @@ import { PenseBete } from "@/components/pense-bete/pense-bete";
 import { Bloc, PASTILLES } from "@/components/tableau/bloc";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { reglerLienVisioAction } from "@/app/(espace)/enseignant/visio-actions";
+import { IconeModule } from "@/components/ui/icone-module";
 
 const ISO = (date: Date) => date.toISOString().slice(0, 10);
 const GRILLE = "grid gap-6 lg:grid-cols-3 [&>*]:min-w-0";
@@ -28,9 +30,9 @@ export const adresseMatiere = (matiereId: string) => `/enseignant/matieres/${mat
  * tuile par outil livré : la liste s'allonge à mesure qu'ils reviennent.
  */
 const OUTILS = [
-  { cle: "cours", chemin: "/cours", icone: Library, module: "cours" },
-  { cle: "quiz", chemin: "/quiz", icone: CircleHelp, module: "quiz" },
-  { cle: "fiches", chemin: "/fiches", icone: FilePenLine, module: "messages" },
+  { cle: "cours", chemin: "/cours", icone: "cours", module: "cours" },
+  { cle: "quiz", chemin: "/quiz", icone: "quiz", module: "quiz" },
+  { cle: "fiches", chemin: "/fiches", icone: "fiches", module: "messages" },
   { cle: "casier", chemin: "/casier", icone: Inbox, module: "absences" },
   { cle: "oral", chemin: "/oral", icone: Mic, module: "notes" },
   { cle: "visio", chemin: "#visio", icone: Video, module: "cahier" },
@@ -42,7 +44,7 @@ const OUTILS = [
 function BlocClasses({ cours, jour, avecMatiere, t, langue, className = "" }: Contexte & { cours: Cours; jour: Date; avecMatiere: boolean; className?: string }) {
   const creneau = `date=${ISO(jour)}&heure=${heureDeCoursCourante()}`;
   return (
-    <Bloc titre={t("cours.titre")} icone={GraduationCap} module="notes" className={className}>
+    <Bloc titre={t("cours.titre")} icone="notes" module="notes" className={className}>
       <p className="-mt-2 mb-3 text-sm text-ink-secondary">{formaterDate(langue, jour)}</p>
       {cours.length === 0 ? (
         <p className="text-sm text-ink-secondary">{t("cours.aucune")}</p>
@@ -59,12 +61,12 @@ function BlocClasses({ cours, jour, avecMatiere, t, langue, className = "" }: Co
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {c.appelFait ? (
-                  <span className="badge-succes h-8 gap-1 px-2"><Check className="h-4 w-4" aria-hidden />{t("cours.appelFait")}</span>
+                  <span className="badge-succes h-8 gap-1 px-2"><Icon name="valider" className="h-4 w-4" aria-hidden />{t("cours.appelFait")}</span>
                 ) : (
                   <Link href={`/enseignant/appel/${c.classe.id}?${creneau}`} className="btn-primary">{t("cours.appel")}</Link>
                 )}
                 {c.cahierFait ? (
-                  <span className="badge-succes h-8 gap-1 px-2"><Check className="h-4 w-4" aria-hidden />{t("cours.cahierFait")}</span>
+                  <span className="badge-succes h-8 gap-1 px-2"><Icon name="valider" className="h-4 w-4" aria-hidden />{t("cours.cahierFait")}</span>
                 ) : (
                   <Link href={`/enseignant/cahier/${c.classe.id}`} className="btn-secondary">{t("cours.cahier")}</Link>
                 )}
@@ -86,7 +88,7 @@ function BlocClasses({ cours, jour, avecMatiere, t, langue, className = "" }: Co
 
 function BlocCahiers({ cahiers, avecMatiere, t, langue }: Contexte & { cahiers: GroupeMatiere["cahiersACompleter"]; avecMatiere: boolean }) {
   return (
-    <Bloc titre={t("cahiers.titre")} icone={NotebookPen} module="cahier">
+    <Bloc titre={t("cahiers.titre")} icone="cahier-textes" module="cahier">
       {cahiers.length === 0 ? (
         <p className="text-sm text-ink-secondary">{t("cahiers.vide")}</p>
       ) : (
@@ -114,7 +116,7 @@ function BlocCahiers({ cahiers, avecMatiere, t, langue }: Contexte & { cahiers: 
 
 function BlocNotes({ notes, avecMatiere, t, langue }: Contexte & { notes: GroupeMatiere["notesASaisir"]; avecMatiere: boolean }) {
   return (
-    <Bloc titre={t("notes.titre")} icone={BookOpenCheck} module="notes">
+    <Bloc titre={t("notes.titre")} icone="evaluations" module="notes">
       {notes.length === 0 ? (
         <p className="text-sm text-ink-secondary">{t("notes.vide")}</p>
       ) : (
@@ -198,7 +200,7 @@ function BlocOutils({ matiereId, t, large = false }: { matiereId: string; t: T; 
           <li key={o.cle}>
             <Link href={`${adresseMatiere(matiereId)}${o.chemin}`} className="flex h-full items-center gap-3 rounded-lg border border-space-border p-3 transition-colors hover:border-vert/50 hover:bg-sauge/40">
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${PASTILLES[o.module]}`}>
-                <o.icone className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+                <IconeModule icone={o.icone} />
               </span>
               <span className="min-w-0">
                 <span className="block font-bold text-ink-primary">{t(`matieres.outil.${o.cle}.titre`)}</span>
@@ -241,13 +243,13 @@ function ResumeMatiere({ groupe, jour, outilsAvances, t, langue }: Contexte & { 
         <h2 id={`matiere-${groupe.matiere.id}`} className="page-title !text-2xl">{nomLocalise(langue, groupe.matiere)}</h2>
         <Link href={adresseMatiere(groupe.matiere.id)} className="link-muted inline-flex items-center gap-1 text-sm">
           {t("matieres.espace")}
-          <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+          <Icon name="chevron" className="h-4 w-4" aria-hidden />
         </Link>
       </div>
       <div className={GRILLE}>
         <BlocClasses cours={groupe.cours} jour={jour} avecMatiere={false} t={t} langue={langue} className="lg:col-span-2" />
         <div className="flex flex-col gap-6">
-          <Bloc titre={t("matieres.aFaire")} icone={ListTodo} module="cahier">
+          <Bloc titre={t("matieres.aFaire")} icone="devoirs" module="cahier">
             <ul className="flex flex-col gap-2 text-sm">
               {lignes.map((l) => (
                 <li key={l.texte} className="flex items-center gap-2">

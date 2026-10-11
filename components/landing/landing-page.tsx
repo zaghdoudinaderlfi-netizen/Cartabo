@@ -1,36 +1,25 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  ArrowRight,
-  BookOpenCheck,
-  Check,
-  ClipboardCheck,
-  GraduationCap,
-  Hand,
-  NotebookPen,
-  School,
-  ShieldCheck,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { CapturesAnimees, CapturesOnglets, Revele } from "./animations";
 import { Galaxie } from "./galaxie";
 import { LandingHeader } from "./landing-header";
 import { LegalLinks } from "@/components/legal-links";
 import { FormulaireDemande } from "./formulaire-demande";
 import { Logo } from "@/components/ui/logo";
+import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 
-const MODULES: { cle: "structure" | "absences" | "cahier" | "notes"; icon: LucideIcon; pastille: string }[] = [
-  { cle: "structure", icon: School, pastille: "bg-mod-reglages-fond text-mod-reglages" },
-  { cle: "absences", icon: ClipboardCheck, pastille: "bg-mod-absences-fond text-mod-absences" },
-  { cle: "cahier", icon: NotebookPen, pastille: "bg-mod-cahier-fond text-mod-cahier" },
-  { cle: "notes", icon: BookOpenCheck, pastille: "bg-mod-notes-fond text-mod-notes" },
+const MODULES: { cle: "structure" | "absences" | "cahier" | "notes"; icon: IconeDeModule; pastille: string }[] = [
+  { cle: "structure", icon: "etablissement", pastille: "bg-mod-reglages-fond text-mod-reglages" },
+  { cle: "absences", icon: "absences", pastille: "bg-mod-absences-fond text-mod-absences" },
+  { cle: "cahier", icon: "cahier-textes", pastille: "bg-mod-cahier-fond text-mod-cahier" },
+  { cle: "notes", icon: "notes", pastille: "bg-mod-notes-fond text-mod-notes" },
 ];
 
 // Pastilles qui flottent autour de l'aperçu, en haut de page (décor).
-const FLOTTANTS: { icon: LucideIcon; pastille: string; place: string; rythme: string }[] = [
-  { icon: Hand, pastille: "bg-mod-messages-fond text-mod-messages", place: "start-8 -bottom-5", rythme: "flotte-lent" },
-  { icon: GraduationCap, pastille: "bg-mod-notes-fond text-mod-notes", place: "end-10 -top-5", rythme: "flotte" },
+const FLOTTANTS: { icon: IconeDeModule; pastille: string; place: string; rythme: string }[] = [
+  { icon: "messages", pastille: "bg-mod-messages-fond text-mod-messages", place: "start-8 -bottom-5", rythme: "flotte-lent" },
+  { icon: "notes", pastille: "bg-mod-notes-fond text-mod-notes", place: "end-10 -top-5", rythme: "flotte" },
 ];
 
 // Captures de la démonstration (public/captures/, une par langue), refaites
@@ -42,10 +31,10 @@ const FORMULES: { cle: "gestion" | "avancee"; bientot: boolean }[] = [
   { cle: "avancee", bientot: true },
 ];
 
-const PUBLICS: { cle: "direction" | "enseignants" | "familles"; icon: LucideIcon; pastille: string }[] = [
-  { cle: "direction", icon: ShieldCheck, pastille: "bg-mod-reglages-fond text-mod-reglages" },
-  { cle: "enseignants", icon: GraduationCap, pastille: "bg-mod-cours-fond text-mod-cours" },
-  { cle: "familles", icon: Users, pastille: "bg-mod-messages-fond text-mod-messages" },
+const PUBLICS: { cle: "direction" | "enseignants" | "familles"; icon: IconeDeModule; pastille: string }[] = [
+  { cle: "direction", icon: "etablissement", pastille: "bg-mod-reglages-fond text-mod-reglages" },
+  { cle: "enseignants", icon: "classes", pastille: "bg-mod-cours-fond text-mod-cours" },
+  { cle: "familles", icon: "parents", pastille: "bg-mod-messages-fond text-mod-messages" },
 ];
 
 const ATOUTS = ["langues", "appareils", "accompagnement"] as const;
@@ -101,7 +90,7 @@ export function LandingPage() {
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/80">
               {ATOUTS.map((cle) => (
                 <li key={cle} className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-cuir" strokeWidth={2.5} aria-hidden />
+                  <Icon name="valider" className="h-4 w-4 text-cuir" aria-hidden />
                   {t(`atouts.${cle}`)}
                 </li>
               ))}
@@ -110,7 +99,7 @@ export function LandingPage() {
               {t("dejaCompte")}{" "}
               <Link href="/connexion" className="inline-flex items-center gap-1 font-bold text-white underline underline-offset-4 hover:text-sauge">
                 {tc("seConnecter")}
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+                <Icon name="chevron" className="h-4 w-4" />
               </Link>
               <span className="mt-1 block">{t("identifiants")}</span>
             </p>
@@ -119,7 +108,7 @@ export function LandingPage() {
             <CapturesAnimees captures={captures} />
             {FLOTTANTS.map(({ icon: Icone, pastille, place, rythme }, n) => (
               <span key={n} aria-hidden className={`absolute hidden h-14 w-14 items-center justify-center rounded-2xl border border-space-border shadow-flottante sm:flex ${pastille} ${place} ${rythme}`}>
-                <Icone className="h-7 w-7" strokeWidth={1.75} />
+                <IconeModule icone={Icone} taille={28} />
               </span>
             ))}
           </div>
@@ -132,7 +121,7 @@ export function LandingPage() {
               <Revele key={cle} delai={n * 80}>
                 <article className="card flex h-full flex-col gap-3 p-6 transition-colors duration-200 hover:border-vert/50">
                   <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${pastille}`}>
-                    <Icone className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+                    <IconeModule icone={Icone} taille={24} />
                   </span>
                   <h3 className="mt-2 font-heading text-lg font-bold leading-snug text-ink-primary">{t(`modules.${cle}.titre`)}</h3>
                   <p className="text-sm leading-relaxed text-ink-secondary">{t(`modules.${cle}.texte`)}</p>
@@ -146,7 +135,7 @@ export function LandingPage() {
           <EnTeteSection titre={t("captures")} intro={t("capturesIntro")}>
             <Link href="/demo" className="btn-secondary">
               {tc("voirDemo")}
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+              <Icon name="chevron" className="h-4 w-4" />
             </Link>
           </EnTeteSection>
           <Revele>
@@ -161,7 +150,7 @@ export function LandingPage() {
               <Revele key={cle} delai={n * 80}>
                 <article className="card flex h-full items-start gap-4 p-6 transition-colors duration-200 hover:border-vert/50">
                   <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${pastille}`}>
-                    <Icone className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+                    <IconeModule icone={Icone} taille={24} />
                   </span>
                   <div className="flex flex-col gap-1">
                     <h3 className="font-heading text-lg font-bold text-ink-primary">{t(`publics.${cle}.titre`)}</h3>
@@ -186,7 +175,7 @@ export function LandingPage() {
                 <ul className="flex flex-col gap-2 text-sm text-ink-primary">
                   {t(`formules.${cle}.points`).split(" · ").map((point) => (
                     <li key={point} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-vert" strokeWidth={2.5} aria-hidden />
+                      <Icon name="valider" className="mt-0.5 h-4 w-4 shrink-0 text-vert" aria-hidden />
                       {point}
                     </li>
                   ))}
@@ -207,7 +196,7 @@ export function LandingPage() {
               {ATOUTS.map((cle) => (
                 <li key={cle} className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-vert text-accent-fg">
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
+                    <Icon name="valider" className="h-3.5 w-3.5" aria-hidden />
                   </span>
                   {t(`atouts.${cle}`)}
                 </li>

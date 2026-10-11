@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronRight } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { formaterDate, nomLocalise } from "@/i18n/config";
 import { casiersDeLEleve } from "@/lib/casier";
@@ -32,7 +32,7 @@ export default async function CasiersElevePage() {
                 </span>
                 {c.commente && <span className="badge-info shrink-0">{t("commente")}</span>}
                 <span className={`shrink-0 ${c.fichiers > 0 ? "badge-succes" : c.ouvert ? "badge-attention" : "badge-neutre"}`}>{t(c.fichiers > 0 ? "depose" : c.ouvert ? "aFaire" : "ferme")}</span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted rtl:rotate-180" aria-hidden />
+                <Icon name="chevron" className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
               </Link>
             </li>
           ))}

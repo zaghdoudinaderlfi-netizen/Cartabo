@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { X, Download } from "lucide-react";
+import { Download } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { usePwaInstall } from "@/lib/use-pwa-install";
 
 export function PWAInstallPrompt() {
@@ -40,7 +41,7 @@ export function PWAInstallPrompt() {
         aria-label={t("fermer")}
         className="shrink-0 text-ink-muted transition-colors hover:text-ink-primary"
       >
-        <X size={16} />
+        <Icon name="fermer" size={16} />
       </button>
     </div>
   );

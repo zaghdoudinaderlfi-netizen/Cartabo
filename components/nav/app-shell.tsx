@@ -4,37 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Library,
-  Accessibility,
-  ArrowLeft,
-  Bell,
-  BookOpen,
-  Building2,
-  CalendarDays,
-  ChartColumn,
-  CalendarX2,
-  ChevronDown,
-  CircleHelp,
-  FilePenLine,
-  ClipboardCheck,
-  FileText,
-  GraduationCap,
-  House,
-  Inbox, Mic,
-  KeyRound,
-  Link2,
-  ListChecks,
-  LogOut,
-  Menu,
-  MessagesSquare,
-  NotebookPen,
-  School,
-  ScrollText,
-  User,
-  Users,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { Accessibility, ArrowLeft, BookOpen, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
 import { AvatarDisplay } from "@/components/avatar/avatar-display";
 import { NotificationSon } from "@/components/nav/notification-son";
@@ -78,7 +50,7 @@ type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfa
 type Entree = {
   href: string;
   cle: CleNav;
-  icone: LucideIcon;
+  icone: IconeDeModule;
   module: keyof typeof PASTILLES;
   /** Aussi dans la barre du bas, sur téléphone (quatre au plus par rôle). */
   barre?: boolean;
@@ -87,13 +59,13 @@ type Entree = {
 };
 type Section = { cle: CleSection; entrees: Entree[] };
 
-const accueil = (role: RoleCartabo): Entree => ({ href: accueilDuRole(role), cle: "accueil", icone: House, module: "reglages", barre: true });
-const MESSAGES: Entree = { href: PAGE_MESSAGES, cle: "messages", icone: MessagesSquare, module: "messages" };
+const accueil = (role: RoleCartabo): Entree => ({ href: accueilDuRole(role), cle: "accueil", icone: "accueil", module: "reglages", barre: true });
+const MESSAGES: Entree = { href: PAGE_MESSAGES, cle: "messages", icone: "messages", module: "messages" };
 const MOI: Section = {
   cle: "moi",
   entrees: [
-    { href: PAGE_NOTIFICATIONS, cle: "notifications", icone: Bell, module: "messages" },
-    { href: PAGE_PROFIL, cle: "profil", icone: User, module: "reglages" },
+    { href: PAGE_NOTIFICATIONS, cle: "notifications", icone: "notifications", module: "messages" },
+    { href: PAGE_PROFIL, cle: "profil", icone: "profil", module: "reglages" },
   ],
 };
 
@@ -105,8 +77,8 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       entrees: [
         accueil("SUPER_ADMIN"),
         { href: "/plateforme/demandes", cle: "demandes", icone: Inbox, module: "messages", barre: true },
-        { href: "/plateforme/etablissements", cle: "etablissements", icone: Building2, module: "reglages", barre: true },
-        { href: "/plateforme/statistiques", cle: "statistiques", icone: ChartColumn, module: "notes", barre: true },
+        { href: "/plateforme/etablissements", cle: "etablissements", icone: "etablissement", module: "reglages", barre: true },
+        { href: "/plateforme/statistiques", cle: "statistiques", icone: "statistiques", module: "notes", barre: true },
         { href: "/plateforme/journal", cle: "journal", icone: ScrollText, module: "reglages" },
       ],
     },
@@ -119,18 +91,18 @@ const MENUS: Record<RoleCartabo, Section[]> = {
     {
       cle: "vieScolaire",
       entrees: [
-        { href: "/direction/absences", cle: "absences", icone: CalendarX2, module: "absences", barre: true },
-        { href: "/direction/cahier", cle: "cahier", icone: NotebookPen, module: "cahier" },
-        { href: "/direction/notes", cle: "notes", icone: GraduationCap, module: "notes", barre: true },
-        { href: "/direction/bulletins", cle: "bulletins", icone: FileText, module: "notes" },
+        { href: "/direction/absences", cle: "absences", icone: "absences", module: "absences", barre: true },
+        { href: "/direction/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier" },
+        { href: "/direction/notes", cle: "notes", icone: "notes", module: "notes", barre: true },
+        { href: "/direction/bulletins", cle: "bulletins", icone: "bulletins", module: "notes" },
       ],
     },
     {
       cle: "etablissement",
       entrees: [
-        { href: "/direction/etablissement", cle: "etablissement", icone: Building2, module: "reglages" },
-        { href: "/direction/classes", cle: "classes", icone: School, module: "reglages" },
-        { href: "/direction/emploi-du-temps", cle: "emploiDuTemps", icone: CalendarDays, module: "cahier" },
+        { href: "/direction/etablissement", cle: "etablissement", icone: "etablissement", module: "reglages" },
+        { href: "/direction/classes", cle: "classes", icone: "classes", module: "reglages" },
+        { href: "/direction/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
         { href: "/direction/matieres", cle: "matieres", icone: BookOpen, module: "reglages" },
         { href: "/direction/comptes", cle: "comptes", icone: Users, module: "reglages", barre: true },
       ],
@@ -141,8 +113,8 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       cle: "vieScolaire",
       entrees: [
         accueil("VIE_SCOLAIRE"),
-        { href: "/vie-scolaire/appels", cle: "appels", icone: ListChecks, module: "cahier", barre: true },
-        { href: "/vie-scolaire/absences", cle: "absences", icone: CalendarX2, module: "absences", barre: true },
+        { href: "/vie-scolaire/appels", cle: "appels", icone: "appel", module: "cahier", barre: true },
+        { href: "/vie-scolaire/absences", cle: "absences", icone: "absences", module: "absences", barre: true },
         { href: "/vie-scolaire/comptes", cle: "comptes", icone: Users, module: "reglages", barre: true },
       ],
     },
@@ -152,19 +124,19 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       cle: "journee",
       entrees: [
         accueil("ENSEIGNANT"),
-        { href: "/enseignant/appel", cle: "appel", icone: ClipboardCheck, module: "absences", barre: true },
-        { href: "/enseignant/emploi-du-temps", cle: "emploiDuTemps", icone: CalendarDays, module: "cahier" },
-        { href: "/enseignant/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
+        { href: "/enseignant/appel", cle: "appel", icone: "appel", module: "absences", barre: true },
+        { href: "/enseignant/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
+        { href: "/enseignant/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier", barre: true },
       ],
     },
     {
       cle: "classes",
       entrees: [
-        { href: "/enseignant/notes", cle: "notes", icone: GraduationCap, module: "notes", barre: true },
+        { href: "/enseignant/notes", cle: "notes", icone: "notes", module: "notes", barre: true },
         { href: "/enseignant/matieres", cle: "mesMatieres", icone: BookOpen, module: "cours" },
-        { href: "/enseignant/cours", cle: "cours", icone: Library, module: "cours", avance: true },
-        { href: "/enseignant/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
-        { href: "/enseignant/fiches", cle: "fiches", icone: FilePenLine, module: "messages", avance: true },
+        { href: "/enseignant/cours", cle: "cours", icone: "cours", module: "cours", avance: true },
+        { href: "/enseignant/quiz", cle: "quiz", icone: "quiz", module: "quiz", avance: true },
+        { href: "/enseignant/fiches", cle: "fiches", icone: "fiches", module: "messages", avance: true },
         { href: "/enseignant/amenagements", cle: "amenagements", icone: Accessibility, module: "notes" },
         { href: "/enseignant/comptes", cle: "motsDePasse", icone: KeyRound, module: "reglages" },
       ],
@@ -175,11 +147,11 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       cle: "journee",
       entrees: [
         accueil("ELEVE"),
-        { href: "/eleve/emploi-du-temps", cle: "emploiDuTemps", icone: CalendarDays, module: "cahier" },
-        { href: "/eleve/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
-        { href: "/eleve/cours", cle: "cours", icone: Library, module: "cours", avance: true },
-        { href: "/eleve/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
-        { href: "/eleve/fiches", cle: "fiches", icone: FilePenLine, module: "messages", avance: true },
+        { href: "/eleve/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
+        { href: "/eleve/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier", barre: true },
+        { href: "/eleve/cours", cle: "cours", icone: "cours", module: "cours", avance: true },
+        { href: "/eleve/quiz", cle: "quiz", icone: "quiz", module: "quiz", avance: true },
+        { href: "/eleve/fiches", cle: "fiches", icone: "fiches", module: "messages", avance: true },
         { href: "/eleve/casier", cle: "casier", icone: Inbox, module: "absences", avance: true },
         { href: "/eleve/oral", cle: "oral", icone: Mic, module: "notes", avance: true },
         { href: "/eleve/ressources", cle: "ressources", icone: Link2, module: "liens", avance: true },
@@ -188,9 +160,9 @@ const MENUS: Record<RoleCartabo, Section[]> = {
     {
       cle: "scolarite",
       entrees: [
-        { href: "/eleve/notes", cle: "notes", icone: GraduationCap, module: "notes", barre: true },
-        { href: "/eleve/absences", cle: "absences", icone: CalendarX2, module: "absences", barre: true },
-        { href: "/eleve/bulletins", cle: "bulletins", icone: FileText, module: "notes" },
+        { href: "/eleve/notes", cle: "notes", icone: "notes", module: "notes", barre: true },
+        { href: "/eleve/absences", cle: "absences", icone: "absences", module: "absences", barre: true },
+        { href: "/eleve/bulletins", cle: "bulletins", icone: "bulletins", module: "notes" },
       ],
     },
   ],
@@ -199,10 +171,10 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       cle: "suivi",
       entrees: [
         accueil("PARENT"),
-        { href: "/parent/emploi-du-temps", cle: "emploiDuTemps", icone: CalendarDays, module: "cahier" },
-        { href: "/parent/cahier", cle: "cahier", icone: NotebookPen, module: "cahier", barre: true },
-        { href: "/parent/cours", cle: "cours", icone: Library, module: "cours", avance: true },
-        { href: "/parent/quiz", cle: "quiz", icone: CircleHelp, module: "quiz", avance: true },
+        { href: "/parent/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
+        { href: "/parent/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier", barre: true },
+        { href: "/parent/cours", cle: "cours", icone: "cours", module: "cours", avance: true },
+        { href: "/parent/quiz", cle: "quiz", icone: "quiz", module: "quiz", avance: true },
         { href: "/parent/oral", cle: "oral", icone: Mic, module: "notes", avance: true },
         { href: "/parent/ressources", cle: "ressources", icone: Link2, module: "liens", avance: true },
       ],
@@ -210,9 +182,9 @@ const MENUS: Record<RoleCartabo, Section[]> = {
     {
       cle: "scolariteEnfants",
       entrees: [
-        { href: "/parent/notes", cle: "notes", icone: GraduationCap, module: "notes", barre: true },
-        { href: "/parent/absences", cle: "absences", icone: CalendarX2, module: "absences", barre: true },
-        { href: "/parent/bulletins", cle: "bulletins", icone: FileText, module: "notes" },
+        { href: "/parent/notes", cle: "notes", icone: "notes", module: "notes", barre: true },
+        { href: "/parent/absences", cle: "absences", icone: "absences", module: "absences", barre: true },
+        { href: "/parent/bulletins", cle: "bulletins", icone: "bulletins", module: "notes" },
       ],
     },
   ],
@@ -221,7 +193,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
 function Pastille({ entree, nombre = 0 }: { entree: Entree; nombre?: number }) {
   return (
     <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${PASTILLES[entree.module]}`}>
-      <entree.icone className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+      <IconeModule icone={entree.icone} />
       {nombre > 0 && (
         <span className="badge-nouveau absolute -end-1.5 -top-1.5 h-4 min-w-4 px-1 text-[10px]">{nombre > 99 ? "99+" : nombre}</span>
       )}
@@ -344,12 +316,12 @@ export function AppShell({
   const compte = (
     <div className="flex flex-col gap-1">
       <Link href={PAGE_PROFIL} className="nav-arcade-link nav-arcade-link-inactive">
-        <User className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden />
+        <Icon name="profil" className="h-5 w-5 shrink-0" aria-hidden />
         {tc("monProfil")}
       </Link>
       <form {...deconnexion}>
         <button type="submit" className="nav-arcade-link w-full text-erreur-texte hover:bg-erreur-fond">
-          <LogOut className="h-5 w-5 shrink-0 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
+          <Icon name="deconnexion" className="h-5 w-5 shrink-0" aria-hidden />
           {tc("seDeconnecter")}
         </button>
       </form>
@@ -376,7 +348,7 @@ export function AppShell({
           >
             {portrait("sm")}
             <span className="min-w-0 flex-1 truncate text-start font-bold">{nomUtilisateur}</span>
-            <ChevronDown className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${compteOuvert ? "" : "rotate-180"}`} aria-hidden />
+            <Icon name="chevron" className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${compteOuvert ? "rotate-90" : "-rotate-90"}`} />
           </button>
           {compteOuvert && (
             <>
@@ -417,7 +389,7 @@ export function AppShell({
             className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-primary hover:bg-sauge"
             aria-label={tn("notifications")}
           >
-            <Bell className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            <Icon name="notifications" className="h-5 w-5" aria-hidden />
             {notificationsNonLues > 0 && (
               <span className="badge-nouveau absolute end-1 top-1 h-4 min-w-4 px-1 text-[10px]">{notificationsNonLues > 99 ? "99+" : notificationsNonLues}</span>
             )}
@@ -445,7 +417,7 @@ export function AppShell({
                 className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-tight ${active ? "font-bold text-vert" : "text-ink-secondary"}`}
               >
                 <span className={`flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-sauge" : ""}`}>
-                  <entree.icone className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+                  <IconeModule icone={entree.icone} className={active ? "" : "icon-mute"} />
                 </span>
                 <span className="max-w-full truncate">{tn(entree.cle)}</span>
               </Link>
@@ -458,7 +430,7 @@ export function AppShell({
             className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-tight text-ink-secondary"
           >
             <span className="flex h-7 w-12 items-center justify-center">
-              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+              <Icon name="menu" className="h-5 w-5" aria-hidden />
             </span>
             <span>{tn("plus")}</span>
           </button>
@@ -478,7 +450,7 @@ export function AppShell({
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-primary hover:bg-sauge"
                   aria-label={tc("fermerMenu")}
                 >
-                  <X className="h-5 w-5" aria-hidden />
+                  <Icon name="fermer" className="h-5 w-5" aria-hidden />
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto px-3 py-4">{navigation}</div>

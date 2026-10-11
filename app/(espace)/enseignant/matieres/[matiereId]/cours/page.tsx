@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowDown, ArrowUp, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { isoler, nomLocalise } from "@/i18n/config";
 import { coursDeLEnseignant } from "@/lib/cours";
@@ -116,9 +117,9 @@ export default async function CoursMatierePage({ params }: { params: Promise<{ m
 
             <div>
               {acces.isDemo ? (
-                <span className="btn-secondary opacity-50"><Plus className="h-4 w-4" aria-hidden />{t("lecon.ajouter")}</span>
+                <span className="btn-secondary opacity-50"><Icon name="ajouter" className="h-4 w-4" aria-hidden />{t("lecon.ajouter")}</span>
               ) : (
-                <Link href={`${base}/nouvelle?chapitre=${c.id}`} className="btn-primary"><Plus className="h-4 w-4" aria-hidden />{t("lecon.ajouter")}</Link>
+                <Link href={`${base}/nouvelle?chapitre=${c.id}`} className="btn-primary"><Icon name="ajouter" className="h-4 w-4" aria-hidden />{t("lecon.ajouter")}</Link>
               )}
             </div>
 

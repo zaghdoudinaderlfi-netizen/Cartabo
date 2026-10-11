@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Download, X } from "lucide-react";
+import { Download } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { usePwaInstall } from "@/lib/use-pwa-install";
 import { InstallInstructionsModal } from "@/components/install-app-button";
 
@@ -77,7 +78,7 @@ export function InstallPromptPopup() {
             aria-label={t("fermer")}
             className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-space-surface2 hover:text-ink-primary"
           >
-            <X className="h-4 w-4" />
+            <Icon name="fermer" className="h-4 w-4" />
           </button>
         </div>
         <div className="flex justify-end gap-2">

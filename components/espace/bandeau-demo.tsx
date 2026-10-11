@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
-import { Eye, LogOut } from "lucide-react";
+import { Eye } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 /** Bandeau des comptes de démonstration : tout est visible, rien n'est modifiable. */
 export function BandeauDemo() {
@@ -13,7 +14,7 @@ export function BandeauDemo() {
       {/* Formulaire HTML vers une route API : une Server Action serait refusée à ce compte. */}
       <form action="/api/demo/quitter" method="post">
         <button type="submit" className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 px-3 py-0.5 text-xs font-bold hover:bg-amber-500/20">
-          <LogOut className="h-3.5 w-3.5" />
+          <Icon name="deconnexion" className="h-3.5 w-3.5" />
           {t("quitterDemo")}
         </button>
       </form>

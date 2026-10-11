@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Upload, X } from "lucide-react";
+import { Upload } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/toast";
 
 type Action = (
@@ -104,7 +105,7 @@ export function PhotoAvatarForm({
               disabled={suppressionEnCours}
               className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-red-400"
             >
-              <X className="h-3.5 w-3.5" />
+              <Icon name="fermer" className="h-3.5 w-3.5" />
               {t("revenir")}
             </button>
           </form>

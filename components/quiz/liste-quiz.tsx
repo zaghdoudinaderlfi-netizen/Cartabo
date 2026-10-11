@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronRight } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { nomLocalise } from "@/i18n/config";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import type { quizDeLEleve } from "@/lib/quiz";
@@ -44,7 +44,7 @@ export async function ListeQuiz({ quiz, base }: { quiz: Awaited<ReturnType<typeo
                   {base ? (
                     <Link href={`${base}/${q.id}`} className="flex min-h-11 items-center gap-3 py-2 hover:underline">
                       {contenu}
-                      <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted rtl:rotate-180" aria-hidden />
+                      <Icon name="chevron" className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
                     </Link>
                   ) : (
                     <div className="flex min-h-11 items-center gap-3 py-2">{contenu}</div>

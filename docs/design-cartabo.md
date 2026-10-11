@@ -246,3 +246,22 @@ Les classes CSS `lfi-*` sont renommées `cartabo-*`. Les clés de stockage du na
 - LCP sur téléphone en 4G (Lighthouse, profil mobile) sur l'accueil, la connexion et le tableau de bord de l'élève : objectif sous 2,5 s. Mesure « avant » à prendre au début de l'étape 2, sur le même build que les captures.
 - Poids du JavaScript du premier chargement (colonne « First Load JS » du build) : 105 kB partagés aujourd'hui ; il ne doit pas monter.
 - Réaction à un clic sous 100 ms sur l'appel et la saisie des notes (mise à jour optimiste).
+
+---
+
+## 7. Icônes Cartabo (11 octobre 2026)
+
+Le jeu de 30 icônes dessinées pour Cartabo remplace lucide partout où une correspondance existe : `components/ui/Icon.tsx` (`<Icon name="notes" />`), fichiers dans `public/icons/`, variables et liseré dans `app/globals.css`. `components/ui/icone-module.tsx` affiche une icône de module, qu'elle soit déjà dessinée ou encore tirée de lucide. Les couleurs des modules sont revenues à celles du tableau 2.4 ; quiz et liens gardent leur couleur vive du 10 octobre. En arabe, seules `chevron` et `deconnexion` se retournent.
+
+### Icônes qui manquent, à dessiner
+
+Elles restent en lucide en attendant (`lucide-react` reste donc dans les dépendances).
+
+- **Menu** : comptes, matières, demandes et casier, journal, mise en route, oral, ressources, aménagements, mots de passe.
+- **Espaces de la connexion** : enseignant, élève (cartable).
+- **Actions** : supprimer, télécharger, envoyer un fichier, lien externe, monter, descendre, retour (flèche), envoyer, joindre, signaler, nouvelle discussion, voir, masquer, enregistrer, mélanger, tirage au sort, verrou, lieu, langue, partager, téléphone.
+- **Cours en direct** : caméra, raccrocher, main levée, crayon, gomme, lecture, pause, image.
+- **États** : rappel, information, succès, erreur, tout lu, calendrier (ajouter, validé, horloge), rapide, outils.
+- **Confort de lecture et éditeur de fiches** : taille du texte, effacer, clavier, calculatrice, contraste, moins, espacement, son, case à cocher, bouton radio, pointeur, remplissage, champ de texte, lune, soleil.
+- **Affiches de la connexion** : 18 icônes de matières, décoratives, hors du jeu.
+

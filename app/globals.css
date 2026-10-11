@@ -37,14 +37,14 @@
   --info: 46 94 140;        --info-fond: 221 232 242;      --info-texte: 46 94 140;
 
   /* Modules : icône, pastille */
-  /* Couleurs vives et distinctes (demande de Nader, 10 octobre 2026) : chaque
-     icône se lit sur sa pastille, et la couleur reste lisible en texte sur blanc. */
-  --mod-notes: 118 72 196;    --mod-notes-fond: 236 227 251;
-  --mod-absences: 196 72 30;  --mod-absences-fond: 254 230 216;
-  --mod-cahier: 37 99 190;    --mod-cahier-fond: 220 233 253;
-  --mod-cours: 12 122 124;    --mod-cours-fond: 210 242 240;
-  --mod-messages: 199 56 118; --mod-messages-fond: 253 225 237;
-  --mod-reglages: 28 124 82;  --mod-reglages-fond: 216 243 229;
+  /* Couleurs de la charte (docs/design-cartabo.md, 2.4), reprises le 11 octobre 2026
+     avec les icônes Cartabo ; quiz et liens gardent leur couleur vive du 10 octobre. */
+  --mod-notes: 31 77 58;    --mod-notes-fond: 220 232 224;
+  --mod-absences: 185 87 42;  --mod-absences-fond: 246 225 213;
+  --mod-cahier: 46 94 140;    --mod-cahier-fond: 220 230 241;
+  --mod-cours: 30 110 106;    --mod-cours-fond: 214 236 234;
+  --mod-messages: 122 62 101; --mod-messages-fond: 238 221 232;
+  --mod-reglages: 78 90 84;  --mod-reglages-fond: 230 233 231;
   --mod-quiz: 158 104 6;      --mod-quiz-fond: 253 238 196;
   --mod-liens: 190 50 60;     --mod-liens-fond: 253 226 228;
 
@@ -727,3 +727,31 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
 @media print {
   .feuille { box-shadow: none; break-inside: avoid; }
 }
+
+/* ───────────────────────────────────────────────
+   Icônes Cartabo (components/ui/Icon.tsx, fichiers dans public/icons/).
+   Formes pleines en deux tons ; une touche cuir par icône, détachée par un
+   liseré de la couleur du fond (`--cb-cut`).
+   ─────────────────────────────────────────────── */
+:root {
+  --cb-accent: #E3793B;    /* orange cuir : la touche de chaque icône */
+  --cb-on-accent: #FFFFFF; /* coche ou tiret posé sur l'accent */
+  --cb-paper: #FFFFFF;     /* découpes claires à l'intérieur des formes */
+  --cb-cut: #FFFFFF;       /* liseré : la couleur du fond derrière l'icône */
+}
+/* Entrée de menu inactive : accent neutralisé. */
+.icon-mute { --cb-accent: currentColor; }
+/* Thème sombre : les découpes prennent la couleur du fond. */
+.dark { --cb-accent: #F08A4E; --cb-paper: #16201B; --cb-cut: #16201B; --cb-on-accent: #16201B; }
+/* Arabe : seules `chevron` et `deconnexion` se retournent. `scale` s'ajoute aux rotations éventuelles. */
+[dir="rtl"] .cb-miroir { scale: -1 1; }
+/* Dans une pastille de module, le liseré prend la couleur de la pastille. */
+.bg-mod-notes-fond { --cb-cut: rgb(var(--mod-notes-fond)); }
+.bg-mod-absences-fond { --cb-cut: rgb(var(--mod-absences-fond)); }
+.bg-mod-cahier-fond { --cb-cut: rgb(var(--mod-cahier-fond)); }
+.bg-mod-cours-fond { --cb-cut: rgb(var(--mod-cours-fond)); }
+.bg-mod-messages-fond { --cb-cut: rgb(var(--mod-messages-fond)); }
+.bg-mod-reglages-fond { --cb-cut: rgb(var(--mod-reglages-fond)); }
+.bg-mod-quiz-fond { --cb-cut: rgb(var(--mod-quiz-fond)); }
+.bg-mod-liens-fond { --cb-cut: rgb(var(--mod-liens-fond)); }
+.bg-sauge { --cb-cut: rgb(var(--sauge)); }

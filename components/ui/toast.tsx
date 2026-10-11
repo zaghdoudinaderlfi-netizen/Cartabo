@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Info, X, XCircle } from "lucide-react";
+import { CheckCircle2, Info, XCircle } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 type ToastType = "success" | "error" | "info";
 type Toast = { id: number; type: ToastType; message: string };
@@ -74,7 +75,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   aria-label={tc("fermerMessage")}
                   className="text-ink-muted transition-colors hover:text-ink-primary"
                 >
-                  <X className="h-4 w-4" />
+                  <Icon name="fermer" className="h-4 w-4" />
                 </button>
               </motion.div>
             );

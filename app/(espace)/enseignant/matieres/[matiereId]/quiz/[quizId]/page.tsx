@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowDown, ArrowUp, Check } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
 import { quizAModifier } from "@/lib/quiz";
@@ -75,7 +76,7 @@ export default async function QuizEnseignantPage({ params }: { params: Promise<{
                   <li key={i} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${i === q.bonneReponse ? "border-succes/50 bg-succes-fond font-bold text-ink-primary" : "border-space-border text-ink-secondary"}`}>
                     <span className="min-w-0 flex-1" dir="auto">{choix}</span>
                     {i === q.bonneReponse && (
-                      <span className="flex shrink-0 items-center gap-1 text-xs"><Check className="h-4 w-4" aria-hidden />{t("question.bonne")}</span>
+                      <span className="flex shrink-0 items-center gap-1 text-xs"><Icon name="valider" className="h-4 w-4" aria-hidden />{t("question.bonne")}</span>
                     )}
                   </li>
                 ))}

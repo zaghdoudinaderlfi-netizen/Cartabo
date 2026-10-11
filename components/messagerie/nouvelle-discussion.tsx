@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Search, Send, X } from "lucide-react";
+import { Send } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { DESTINATAIRES_MAX, OBJET_MAX, TEXTE_MAX } from "@/lib/messagerie-regles";
 import { JoindreFichiers, type FichierPret } from "./joindre-fichiers";
 
@@ -38,7 +39,7 @@ export function NouvelleDiscussion({ groupes, action, demo, fichiersPermis }: { 
                   <input type="hidden" name="destinataires" value={id} />
                   {parId.get(id)?.nom}
                   <button type="button" onClick={() => basculer(id)} aria-label={t("retirer", { nom: parId.get(id)?.nom ?? "" })} className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-vert/15">
-                    <X className="h-3.5 w-3.5" aria-hidden />
+                    <Icon name="fermer" className="h-3.5 w-3.5" aria-hidden />
                   </button>
                 </li>
               ))}
@@ -46,7 +47,7 @@ export function NouvelleDiscussion({ groupes, action, demo, fichiersPermis }: { 
           )}
           <label className="relative block">
             <span className="sr-only">{t("chercherPersonne")}</span>
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+            <Icon name="recherche" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
             <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={t("chercherPersonne")} className="input ps-9" />
           </label>
           <div className="max-h-72 overflow-y-auto rounded-lg border border-space-border">

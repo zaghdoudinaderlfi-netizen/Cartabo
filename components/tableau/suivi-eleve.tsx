@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CalendarX2, GraduationCap, NotebookPen } from "lucide-react";
 import { formaterDate, nomLocalise } from "@/i18n/config";
 import { compterAbsences } from "@/lib/absences-regles";
 import type { listerAbsencesDeLEleve } from "@/lib/absences";
@@ -35,7 +34,7 @@ export async function SuiviEleve({
 
   return (
     <>
-      <Bloc titre={t("travail.titre")} icone={NotebookPen} module="cahier">
+      <Bloc titre={t("travail.titre")} icone="cahier-textes" module="cahier">
         {travaux.length === 0 ? (
           <p className="flex-1 text-sm text-ink-secondary">{t("travail.vide")}</p>
         ) : (
@@ -53,7 +52,7 @@ export async function SuiviEleve({
         <Link href={liens.cahier} className="link-muted mt-3 text-sm">{t("travail.tout")}</Link>
       </Bloc>
 
-      <Bloc titre={t("notes.titre")} icone={GraduationCap} module="notes">
+      <Bloc titre={t("notes.titre")} icone="notes" module="notes">
         {dernieres.length === 0 ? (
           <p className="flex-1 text-sm text-ink-secondary">{t("notes.vide")}</p>
         ) : (
@@ -78,7 +77,7 @@ export async function SuiviEleve({
         <Link href={liens.notes} className="link-muted mt-3 text-sm">{t("notes.tout")}</Link>
       </Bloc>
 
-      <Bloc titre={t("absences.titre")} icone={CalendarX2} module="absences">
+      <Bloc titre={t("absences.titre")} icone="absences" module="absences">
         <div className="grid flex-1 grid-cols-3 content-start gap-2">
           <Chiffre valeur={decompte.absences} libelle={t("absences.absences")} />
           <Chiffre valeur={decompte.retards} libelle={t("absences.retards")} />

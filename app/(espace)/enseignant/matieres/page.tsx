@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { isoler, nomLocalise } from "@/i18n/config";
 import { tableauDeBordEnseignant } from "@/lib/tableau-de-bord";
@@ -40,7 +41,7 @@ export default async function MesMatieresPage() {
                     {t("cahiers", { n: g.cahiersACompleter.length })} · {t("notes", { n: g.notesASaisir.length })}
                   </span>
                 </span>
-                <ChevronRight className="h-5 w-5 shrink-0 text-ink-muted rtl:rotate-180" aria-hidden />
+                <Icon name="chevron" className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden />
               </Link>
             </li>
           ))}

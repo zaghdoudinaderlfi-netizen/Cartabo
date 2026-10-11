@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Check, X } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/toast";
 import type { Correction } from "@/lib/quiz";
 import type { ErreurQuiz } from "@/lib/quiz-regles";
@@ -92,7 +92,7 @@ export function PasserQuiz({ quizId, questions, restants, dejaPasse }: { quizId:
                   >
                     <span className="min-w-0 flex-1" dir="auto">{choix}</span>
                     {choisie && <span className="shrink-0 text-xs">{t("taReponse")}</span>}
-                    {bonne ? <Check className="h-4 w-4 shrink-0 text-succes-texte" aria-label={t("bonneReponse")} /> : choisie ? <X className="h-4 w-4 shrink-0 text-erreur-texte" aria-hidden /> : null}
+                    {bonne ? <Icon name="valider" className="h-4 w-4 shrink-0 text-succes-texte" aria-label={t("bonneReponse")} /> : choisie ? <Icon name="fermer" className="h-4 w-4 shrink-0 text-erreur-texte" aria-hidden /> : null}
                   </li>
                 );
               })}

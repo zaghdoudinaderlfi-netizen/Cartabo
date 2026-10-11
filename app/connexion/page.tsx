@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Backpack, ChevronRight, ClipboardCheck, Compass, House, Presentation, type LucideIcon } from "lucide-react";
+import { Backpack, Presentation } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -18,11 +20,11 @@ import { affichesDuJour, tirerAffiches } from "@/lib/affiches";
 // son compte, et lui seul, qui décide de l'espace où elle arrive une fois
 // connectée (lib/roles.ts). L'administration de la plateforme n'a pas d'entrée :
 // elle se connecte par n'importe laquelle.
-const ESPACES: { cle: "direction" | "enseignants" | "vieScolaire" | "parents" | "eleves"; adresse: string; icone: LucideIcon; pastille: string }[] = [
-  { cle: "direction", adresse: "direction", icone: Compass, pastille: "bg-mod-reglages-fond text-mod-reglages" },
+const ESPACES: { cle: "direction" | "enseignants" | "vieScolaire" | "parents" | "eleves"; adresse: string; icone: IconeDeModule; pastille: string }[] = [
+  { cle: "direction", adresse: "direction", icone: "etablissement", pastille: "bg-mod-reglages-fond text-mod-reglages" },
   { cle: "enseignants", adresse: "enseignants", icone: Presentation, pastille: "bg-mod-cours-fond text-mod-cours" },
-  { cle: "vieScolaire", adresse: "vie-scolaire", icone: ClipboardCheck, pastille: "bg-mod-absences-fond text-mod-absences" },
-  { cle: "parents", adresse: "parents", icone: House, pastille: "bg-mod-messages-fond text-mod-messages" },
+  { cle: "vieScolaire", adresse: "vie-scolaire", icone: "vie-scolaire", pastille: "bg-mod-absences-fond text-mod-absences" },
+  { cle: "parents", adresse: "parents", icone: "parents", pastille: "bg-mod-messages-fond text-mod-messages" },
   { cle: "eleves", adresse: "eleves", icone: Backpack, pastille: "bg-mod-notes-fond text-mod-notes" },
 ];
 
@@ -68,7 +70,7 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
             <div className="connexion-verre w-full animate-fade-in-up p-6">
               <div className="mb-6 flex items-center gap-3">
                 <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${espace.pastille}`}>
-                  <espace.icone className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+                  <IconeModule icone={espace.icone} taille={24} />
                 </span>
                 <div>
                   <h1 className="section-title">{t("choix.espace", { nom: t(`espaces.${espace.cle}`) })}</h1>
@@ -100,10 +102,10 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
                       className="flex min-h-16 items-center gap-4 px-4 py-3 font-bold text-ink-primary transition-colors hover:bg-sauge/50"
                     >
                       <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${e.pastille}`}>
-                        <e.icone className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+                        <IconeModule icone={e.icone} taille={24} />
                       </span>
                       <span className="flex-1">{t(`espaces.${e.cle}`)}</span>
-                      <ChevronRight className="h-5 w-5 text-ink-muted rtl:rotate-180" aria-hidden />
+                      <Icon name="chevron" className="h-5 w-5 text-ink-muted" aria-hidden />
                     </Link>
                   </li>
                 ))}

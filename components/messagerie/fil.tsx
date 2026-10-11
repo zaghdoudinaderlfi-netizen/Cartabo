@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { FileText, Send } from "lucide-react";
+import { Send } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { formaterTaille } from "@/lib/fichiers";
 import { TEXTE_MAX } from "@/lib/messagerie-regles";
 import { JoindreFichiers, type FichierPret } from "./joindre-fichiers";
@@ -59,7 +60,7 @@ export function Fil({ discussionId, messages, action, demo, fichiersPermis }: { 
             {m.fichiers.map((f) => (
               // Lien simple, pas un lien Next.js : la route vérifie l'accès puis renvoie vers le stockage.
               <a key={f.id} href={`/api/messages/fichiers/${f.id}`} download className="flex max-w-full items-center gap-2 rounded-xl border border-space-border bg-space-surface px-3 py-2 text-sm font-semibold text-ink-primary hover:border-vert/50">
-                <FileText className="h-4 w-4 shrink-0 text-mod-cahier" aria-hidden />
+                <Icon name="documents" className="h-4 w-4 shrink-0 text-mod-cahier" aria-hidden />
                 <span className="truncate" dir="auto">{f.nom}</span>
                 <span className="shrink-0 text-xs font-normal text-ink-muted" dir="ltr">{formaterTaille(f.taille)}</span>
               </a>

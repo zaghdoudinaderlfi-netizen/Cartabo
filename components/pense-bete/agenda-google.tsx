@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CalendarDays } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { useTranslations } from "next-intl";
 import { enregistrerAgendaGoogleAction } from "@/app/pense-bete-actions";
 
@@ -31,7 +31,7 @@ export function AgendaGoogle({ lien }: { lien: string | null }) {
     <section className="card-hard card-hard-snt animate-fade-in-up p-6">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="section-title flex items-center gap-2">
-          <CalendarDays className="h-5 w-5" style={{ color: "rgb(var(--arcade-snt))" }} />
+          <Icon name="emploi-du-temps" className="h-5 w-5" style={{ color: "rgb(var(--arcade-snt))" }} />
           {t("titre")}
         </h2>
         <div className="flex items-center gap-3 text-sm">

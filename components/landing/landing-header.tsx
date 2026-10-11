@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { useTranslations } from "next-intl";
 import { SelecteurLangue } from "@/components/ui/selecteur-langue";
 import { InstallAppButton } from "@/components/install-app-button";
@@ -54,7 +54,7 @@ export function LandingHeader() {
             aria-label={ouvert ? tc("fermerMenu") : tc("ouvrirMenu")}
             aria-expanded={ouvert}
           >
-            {ouvert ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {ouvert ? <Icon name="fermer" className="h-6 w-6" /> : <Icon name="menu" className="h-6 w-6" />}
           </button>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronRight } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
 import { fichesDeLEleve } from "@/lib/fiches-interactives";
@@ -38,7 +38,7 @@ export default async function FichesElevePage() {
                   </span>
                   {f.commente && <span className="badge-info shrink-0">{t("commente")}</span>}
                   <span className={`${BADGES[f.etat]} shrink-0`}>{t(`etat.${f.etat}`)}</span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted rtl:rotate-180" aria-hidden />
+                  <Icon name="chevron" className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
                 </Link>
               </li>
             ))}
