@@ -618,6 +618,13 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Point de reprise du 11 octobre 2026 en fin de soirée.**
+- **En ligne** (dernier déploiement : `6bd7b6d`) : logo, accueil refait, icônes Cartabo, notifications, annonces, messagerie, discussions en bas d'écran, présence, appel par créneau, cantine. `CRON_SECRET` est posé dans Vercel.
+- **Commités en local, PAS poussés** : les douze options de l'accueil et les icônes animées (`eb198bc`), le support (`40d8b46`). Le prochain push les déploie et ajoute deux tables (`FilSupport`, `MessageSupport`) à la production. Attendre l'accord de Nader.
+- **À décider par Nader** : garder ou non « Emploi du temps automatique » et « IA » en « Bientôt » sur l'accueil ; notification à la publication du menu de la cantine ; bloc « menu du jour » sur le tableau de bord ; WhatsApp pour les absences (compte WhatsApp Business à ouvrir d'abord).
+- **Essais que seul Nader peut faire** : le push sur un vrai téléphone avec l'application installée ; les nouveautés avec de vrais comptes en production (rien n'y a été rejoué après déploiement).
+- **Pour pousser depuis ce codespace** : le jeton du codespace est celui du dépôt LFI et n'a pas accès à Cartabo ; passer par la connexion `gh` enregistrée (`env -u GITHUB_TOKEN git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin main`).
+
 **Support (bulle de contact, fil avec l'équipe de Cartabo) — fait le 11 octobre 2026 au soir, commité en local, PAS déployé.**
 - **Accueil public** : une bulle en bas de l'écran ouvre « Nous contacter », avec deux onglets — écrire au support (nom, email ou téléphone, message ; champ piège et limite de cinq messages par heure et par adresse IP) et demander un devis (le formulaire de la page).
 - **Comptes connectés** : « Support Cartabo » épinglé en tête de l'onglet Discussions (fenêtre de discussion en bas de l'écran), entrée « Support » dans le menu, page `/support`. Un compte ne voit que son propre fil.
