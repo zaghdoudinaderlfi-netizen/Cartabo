@@ -618,7 +618,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
-**Discussions en bas d'écran, présence en ligne, appel depuis chaque créneau — faits le 11 octobre 2026 au soir, commités en local, PAS déployés.**
+**Discussions en bas d'écran, présence en ligne, appel depuis chaque créneau — faits et déployés le 11 octobre 2026 au soir (`0729838`, déploiement Vercel réussi ; routes vérifiées en ligne sans connexion, fonctions pas rejouées avec de vrais comptes en production).**
 - **Onglet « Discussions »** en bas de l'écran sur ordinateur (`components/messagerie/dock.tsx`) : discussions récentes et personnes connectées ; un clic ouvre une fenêtre de discussion posée en bas (deux au plus), relue toutes les dix secondes, qui se ferme d'une croix. Sur téléphone, la fenêtre s'ouvre en plein écran. Absent des pages `/messages`.
 - **Haut du tableau de bord** (tous les rôles qui ont la messagerie) : les messages non lus et les personnes connectées ; un clic ouvre la fenêtre.
 - **Présence** : colonne `User.vuLe` (migration additive `20261011120000_presence`), mise à jour au plus une fois par minute par le compteur de notifications ; « connecté » = vu depuis moins de deux minutes. L'enseignant voit les élèves de ses classes ; la direction et la vie scolaire voient le personnel ; un élève ou un parent ne voit la présence de personne. Les comptes de démonstration ne sont pas suivis.
@@ -635,7 +635,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 - **Base** : deux migrations additives (`20261011100000_notifications`, `20261011110000_messages_non_lus`), appliquées à la base de développement. **Le prochain déploiement les appliquera à la production.**
 - **Vérifié** : typecheck, lint, 380 tests, build, clés de traduction, protection des tables ; essai à deux comptes dans deux navigateurs sur le site compilé (27 vérifications sur 27, captures `docs/design/apres/notifications-*.webp`).
 - **Pas vérifié** : le push sur un vrai téléphone, la pastille de l'application, le guide iPhone, l'email des absences, le rappel des devoirs, le thème sombre.
-- **À faire par Nader** : poser `CRON_SECRET` dans Vercel (Settings → Environment Variables, Production), puis redéployer ; sans lui, aucun rappel de devoir ne part. Les clés VAPID et `RESEND_API_KEY` y sont déjà.
+- **`CRON_SECRET`** : posé dans Vercel (Production) par Nader le 11 octobre 2026 et pris en compte par le déploiement de `0729838`. Le rappel des devoirs n'a pas été déclenché à la main : à observer un soir où un devoir est à rendre le lendemain. Les clés VAPID et `RESEND_API_KEY` y sont déjà.
 - **Base de développement touchée pendant l'essai** : `npm run seed:dev` a remis le mot de passe des six comptes de développement ; l'obligation de changer de mot de passe du compte élève a été levée ; une discussion « TP de vendredi » et quelques notifications d'essai y restent.
 
 **Logo et accueil public refaits le 11 octobre 2026, à la demande de Nader — déployés le soir même avec le chantier des notifications.**
