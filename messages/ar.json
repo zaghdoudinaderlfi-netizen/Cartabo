@@ -198,7 +198,8 @@
     "emploiDuTemps": "جدول الأوقات",
     "appels": "المناداة",
     "amenagements": "التسهيلات",
-    "annonces": "الإعلانات"
+    "annonces": "الإعلانات",
+    "cantine": "المطعم المدرسي"
   },
   "notifications": {
     "titre": "الإشعارات",
@@ -3012,6 +3013,27 @@
       "texteVide": "النص إجباري.",
       "tropLong": "العنوان أو النص طويل جدًا.",
       "introuvable": "الإعلان أو القسم غير موجود."
+    }
+  },
+  "cantine": {
+    "titre": "المطعم المدرسي",
+    "semaineDu": "أسبوع من {debut} إلى {fin}",
+    "precedente": "الأسبوع السابق",
+    "suivante": "الأسبوع الموالي",
+    "cetteSemaine": "هذا الأسبوع",
+    "aujourdHui": "اليوم",
+    "pasDeMenu": "لا توجد قائمة طعام لهذا اليوم.",
+    "modifier": "تعديل قائمة طعام الأسبوع",
+    "aide": "طبق واحد في كل سطر. اليوم الذي يُترك فارغًا لا قائمة له.",
+    "enFrancais": "بالفرنسية",
+    "enArabe": "بالعربية",
+    "facultatif": "(اختياري)",
+    "enregistrer": "حفظ القائمة",
+    "enregistre": "تم حفظ القائمة.",
+    "erreurs": {
+      "acces": "عملية غير مسموح بها.",
+      "formulaire": "استمارة غير صالحة.",
+      "tropLong": "إحدى القوائم طويلة جدًا."
     }
   }
 }

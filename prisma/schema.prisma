@@ -178,6 +178,7 @@ model Etablissement {
   reponsesFiches    ReponseFiche[]
   travauxAFaire     TravailAFaire[]
   annonces          Annonce[]
+  menusCantine      MenuCantine[]
   evaluations       Evaluation[]
   notes             Note[]
   typesEvaluation   TypeEvaluation[]
@@ -790,6 +791,19 @@ model Annonce {
   createdAt DateTime @default(now())
 
   @@index([etablissementId, createdAt])
+}
+
+// Menu de la cantine pour un jour : un plat par ligne, en français et au besoin en arabe.
+model MenuCantine {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+  date            DateTime      @db.Date
+  plats           String
+  platsAr         String?
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([etablissementId, date])
 }
 
 // Pense-bête du tableau de bord, propre à chaque compte.

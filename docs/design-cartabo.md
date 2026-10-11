@@ -257,7 +257,7 @@ Le jeu de 30 icônes dessinées pour Cartabo remplace lucide partout où une cor
 
 Elles restent en lucide en attendant (`lucide-react` reste donc dans les dépendances).
 
-- **Menu** : comptes, matières, demandes et casier, journal, mise en route, oral, ressources, aménagements, mots de passe.
+- **Menu** : cantine, comptes, matières, demandes et casier, journal, mise en route, oral, ressources, aménagements, mots de passe.
 - **Espaces de la connexion** : enseignant, élève (cartable).
 - **Actions** : supprimer, télécharger, envoyer un fichier, lien externe, monter, descendre, retour (flèche), envoyer, joindre, signaler, nouvelle discussion, voir, masquer, enregistrer, mélanger, tirage au sort, verrou, lieu, langue, partager, téléphone.
 - **Cours en direct** : caméra, raccrocher, main levée, crayon, gomme, lecture, pause, image.

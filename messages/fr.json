@@ -198,7 +198,8 @@
     "emploiDuTemps": "Emploi du temps",
     "appels": "Appels",
     "amenagements": "Aménagements",
-    "annonces": "Annonces"
+    "annonces": "Annonces",
+    "cantine": "Cantine"
   },
   "notifications": {
     "titre": "Notifications",
@@ -3012,6 +3013,27 @@
       "texteVide": "Le texte est obligatoire.",
       "tropLong": "Le titre ou le texte est trop long.",
       "introuvable": "Annonce ou classe introuvable."
+    }
+  },
+  "cantine": {
+    "titre": "Cantine",
+    "semaineDu": "Semaine du {debut} au {fin}",
+    "precedente": "Semaine précédente",
+    "suivante": "Semaine suivante",
+    "cetteSemaine": "Cette semaine",
+    "aujourdHui": "Aujourd'hui",
+    "pasDeMenu": "Pas de menu pour ce jour.",
+    "modifier": "Modifier le menu de la semaine",
+    "aide": "Un plat par ligne. Un jour laissé vide n'a pas de menu.",
+    "enFrancais": "En français",
+    "enArabe": "En arabe",
+    "facultatif": "(facultatif)",
+    "enregistrer": "Enregistrer le menu",
+    "enregistre": "Menu enregistré.",
+    "erreurs": {
+      "acces": "Action non autorisée.",
+      "formulaire": "Formulaire invalide.",
+      "tropLong": "Un menu est trop long."
     }
   }
 }

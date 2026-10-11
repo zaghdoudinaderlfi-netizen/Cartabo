@@ -25,7 +25,9 @@ export const PAGE_MESSAGES = "/messages";
 export const PAGE_ACCES_SUSPENDU = "/acces-suspendu";
 // Annonces de l'établissement reçues par le compte (lib/annonces-regles.ts).
 export const PAGE_ANNONCES = "/annonces";
-const PAGES_COMMUNES = [PAGE_PROFIL, PAGE_NOTIFICATIONS, PAGE_MESSAGES, PAGE_ANNONCES];
+// Menu de la cantine, lu par tous les comptes d'un établissement (lib/cantine-regles.ts).
+export const PAGE_CANTINE = "/cantine";
+const PAGES_COMMUNES = [PAGE_PROFIL, PAGE_NOTIFICATIONS, PAGE_MESSAGES, PAGE_ANNONCES, PAGE_CANTINE];
 
 function sousChemin(pathname: string, prefixe: string) {
   return pathname === prefixe || pathname.startsWith(`${prefixe}/`);

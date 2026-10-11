@@ -618,6 +618,13 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Menu de la cantine — fait le 11 octobre 2026 au soir, commité en local, PAS déployé.**
+- Page `/cantine`, dans le menu de tous les comptes d'un établissement : le menu de la semaine, du lundi au samedi, jour courant mis en avant, semaines précédente et suivante. Le dimanche, la page montre la semaine qui vient.
+- La direction et la vie scolaire le saisissent sur la même page : un plat par ligne, en français et au besoin en arabe ; un jour vidé perd son menu. En arabe, le menu arabe s'affiche s'il existe, sinon le français.
+- Table `MenuCantine` (migration additive `20261011130000_cantine`, sécurité au niveau des lignes activée), appliquée à la base de développement.
+- **Vérifié** : typecheck, lint, tests, build ; à l'écran sur le site compilé : la direction saisit deux jours, l'élève les lit (ordinateur en français, téléphone en arabe) et n'a pas le formulaire ; menu d'essai retiré ensuite.
+- **Pas vérifié** : la saisie par la vie scolaire, la lecture par un parent et un enseignant (même page, même garde). Pas de notification quand le menu change, pas de bloc « menu du jour » sur le tableau de bord. L'icône « cantine » est à dessiner (lucide en attendant).
+
 **Discussions en bas d'écran, présence en ligne, appel depuis chaque créneau — faits et déployés le 11 octobre 2026 au soir (`0729838`, déploiement Vercel réussi ; routes vérifiées en ligne sans connexion, fonctions pas rejouées avec de vrais comptes en production).**
 - **Onglet « Discussions »** en bas de l'écran sur ordinateur (`components/messagerie/dock.tsx`) : discussions récentes et personnes connectées ; un clic ouvre une fenêtre de discussion posée en bas (deux au plus), relue toutes les dix secondes, qui se ferme d'une croix. Sur téléphone, la fenêtre s'ouvre en plein écran. Absent des pages `/messages`.
 - **Haut du tableau de bord** (tous les rôles qui ont la messagerie) : les messages non lus et les personnes connectées ; un clic ouvre la fenêtre.

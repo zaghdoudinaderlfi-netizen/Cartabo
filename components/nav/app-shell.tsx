@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Accessibility, ArrowLeft, BookOpen, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users } from "lucide-react";
+import { Utensils, Accessibility, ArrowLeft, BookOpen, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
@@ -24,7 +24,7 @@ import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/ui/logo";
 import { Monogramme } from "@/components/ui/monogramme";
 import { formaterNomComplet } from "@/lib/utilisateurs";
-import { accueilDuRole, PAGE_MESSAGES, PAGE_NOTIFICATIONS, PAGE_PROFIL, type RoleCartabo } from "@/lib/roles";
+import { accueilDuRole, PAGE_MESSAGES, PAGE_CANTINE, PAGE_NOTIFICATIONS, PAGE_PROFIL, type RoleCartabo } from "@/lib/roles";
 
 type ShellUser = {
   id: string;
@@ -49,7 +49,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage" | "annonces";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage" | "annonces" | "cantine";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -64,6 +64,7 @@ type Entree = {
 type Section = { cle: CleSection; entrees: Entree[] };
 
 const accueil = (role: RoleCartabo): Entree => ({ href: accueilDuRole(role), cle: "accueil", icone: "accueil", module: "reglages", barre: true });
+const CANTINE: Entree = { href: PAGE_CANTINE, cle: "cantine", icone: Utensils, module: "quiz" };
 const MESSAGES: Entree = { href: PAGE_MESSAGES, cle: "messages", icone: "messages", module: "messages" };
 const MOI: Section = {
   cle: "moi",
@@ -241,7 +242,8 @@ export function AppShell({
   }, [pathname]);
 
   const deconnexion = isDemo ? { action: "/api/demo/quitter", method: "post" as const } : { action: logout };
-  const propres = MENUS[role].map((s) => ({ ...s, entrees: s.entrees.filter((e) => !e.avance || outilsAvances) }));
+  // Le menu de la cantine suit les pages du quotidien, pour tous les comptes d'un établissement.
+  const propres = MENUS[role].map((s, i) => ({ ...s, entrees: [...s.entrees.filter((e) => !e.avance || outilsAvances), ...(i === 0 && role !== "SUPER_ADMIN" ? [CANTINE] : [])] }));
   // La messagerie est celle de l'établissement : l'administration de la plateforme n'en a pas.
   const sections = [...propres, role === "SUPER_ADMIN" ? MOI : { ...MOI, entrees: [MESSAGES, ...MOI.entrees] }];
   // Barre du bas : les pages de tous les jours, et la messagerie quand le compte en a une.
