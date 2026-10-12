@@ -59,7 +59,7 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6 sm:py-12">
+      <main className={`relative z-10 flex w-full flex-1 ${espace ? "mx-auto max-w-6xl items-center px-4 py-8 sm:px-6 sm:py-12" : "flex-col"}`}>
         {espace ? (
           <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
             <Link href="/connexion" className="w-fit rounded-lg bg-space-surface/80 px-3 py-1.5 text-sm font-bold text-ink-primary hover:bg-space-surface">
@@ -81,25 +81,20 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
             </div>
           </div>
         ) : (
-          <div className="grid w-full items-center gap-8 lg:grid-cols-[1fr_22rem] lg:gap-10">
-            <div className="order-2 flex min-w-0 animate-fade-in-up flex-col gap-4 lg:order-1">
-              {/* Affiches qui défilent : le dossier public/connexion/affiches/ (voir son LISEZ-MOI.md). */}
-              <Affiches affiches={affiches} />
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sauge px-5 py-4">
-                <p className="font-heading text-lg font-extrabold text-vert" style={{ letterSpacing: "-0.02em" }}>{ta("slogan")}</p>
-                <Link href="/demo" className="btn-secondary">{tc("voirDemo")}</Link>
+          // Comme à l'arrivée sur Pronote : les affiches occupent la scène, la fenêtre de connexion est posée dedans.
+          // Affiches : le dossier public/connexion/affiches/ (voir son LISEZ-MOI.md).
+          <Affiches affiches={affiches}>
+            <section className="w-full max-w-sm animate-fade-in-up overflow-hidden rounded-2xl bg-space-surface shadow-flottante" aria-labelledby="choix-espace">
+              <div className="px-5 pb-3 pt-5">
+                <h1 id="choix-espace" className="section-title">{t("choix.titre")}</h1>
+                <p className="mt-1 text-sm text-ink-secondary">{t("choix.intro")}</p>
               </div>
-            </div>
-
-            <section className="order-1 animate-fade-in-up lg:order-2" aria-labelledby="choix-espace">
-              <h1 id="choix-espace" className="section-title">{t("choix.titre")}</h1>
-              <p className="mb-4 mt-1 text-sm text-ink-secondary">{t("choix.intro")}</p>
-              <ul className="card divide-y divide-space-border overflow-hidden">
+              <ul className="divide-y divide-space-border border-y border-space-border">
                 {ESPACES.map((e) => (
                   <li key={e.cle}>
                     <Link
                       href={`/connexion?espace=${e.adresse}`}
-                      className="flex min-h-16 items-center gap-4 px-4 py-3 font-bold text-ink-primary transition-colors hover:bg-sauge/50"
+                      className="flex min-h-16 items-center gap-4 px-5 py-3 font-bold text-ink-primary transition-colors hover:bg-sauge/50"
                     >
                       <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${e.pastille}`}>
                         <IconeModule icone={e.icone} taille={24} />
@@ -110,8 +105,12 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
                   </li>
                 ))}
               </ul>
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-sauge px-5 py-3">
+                <p className="font-heading text-sm font-extrabold text-vert">{ta("slogan")}</p>
+                <Link href="/demo" className="btn-secondary">{tc("voirDemo")}</Link>
+              </div>
             </section>
-          </div>
+          </Affiches>
         )}
       </main>
 

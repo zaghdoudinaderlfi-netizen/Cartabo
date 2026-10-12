@@ -29,14 +29,16 @@ const ICONES: Record<string, LucideIcon> = {
 const DUREE_MS = 8000;
 
 /**
- * Affiches de la page de connexion : une bannière qui change toute seule, sans
- * bouton. Trois affiches tirées au sort par la page (lib/affiches.ts) se
- * succèdent en fondu ; la photo avance lentement, de fins traits disent où
- * l'on en est. Le défilement s'arrête tant que la souris ou le clavier est
- * dessus, et ne démarre pas si la personne a demandé moins d'animations.
+ * Affiches de la page de connexion : elles occupent toute la scène et changent
+ * toutes seules, sans bouton ni repère de progression. La fenêtre de connexion
+ * (`children`) est posée dans la scène : à côté du texte sur ordinateur, sous
+ * lui sur téléphone. Trois affiches tirées au sort par la page
+ * (lib/affiches.ts) se succèdent en fondu ; la photo avance lentement. Le
+ * défilement s'arrête tant que la souris est dessus, et ne démarre pas si la
+ * personne a demandé moins d'animations.
  * Les crédits des photos sont sur la page des mentions légales.
  */
-export function Affiches({ affiches }: { affiches: Affiche[] }) {
+export function Affiches({ affiches, children }: { affiches: Affiche[]; children: React.ReactNode }) {
   const t = useTranslations("connexion.affiches");
   const [rang, setRang] = useState(0);
   const [fige, setFige] = useState(false);
@@ -53,13 +55,11 @@ export function Affiches({ affiches }: { affiches: Affiche[] }) {
     return () => window.clearTimeout(minuteur);
   }, [rang, arrete, total]);
 
-  if (total === 0) return null;
-
   return (
     <section
       aria-roledescription="carousel"
       aria-label={t("titre")}
-      className="relative h-[24rem] overflow-hidden rounded-3xl bg-vert shadow-flottante sm:h-[30rem]"
+      className="relative isolate flex flex-1 overflow-hidden bg-vert"
       onMouseEnter={() => setSurvol(true)}
       onMouseLeave={() => setSurvol(false)}
     >
@@ -80,15 +80,15 @@ export function Affiches({ affiches }: { affiches: Affiche[] }) {
                     <span className="absolute -bottom-16 -start-16 h-56 w-56 rounded-full bg-white/10" aria-hidden />
                   </>
                 )}
-                <div className="affiche-contenu relative flex h-full flex-col justify-end gap-3 p-6 pb-10 text-white sm:p-10 sm:pb-12">
+                <div className="affiche-contenu relative mx-auto flex h-[18rem] w-full max-w-6xl flex-col justify-end gap-3 px-4 pb-6 text-white sm:px-6 lg:h-full lg:justify-center lg:pb-0 lg:pe-[28rem]">
                   <p className="flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/15 py-1.5 pe-4 ps-2 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
                     <span className={`flex h-7 w-7 items-center justify-center rounded-full affiche-${a.couleur}`}>
                       <Icone className="h-4 w-4" strokeWidth={2} aria-hidden />
                     </span>
                     {a.texte.surtitre}
                   </p>
-                  <p className="max-w-2xl font-heading text-3xl font-extrabold leading-[1.1] sm:text-[2.5rem]" style={{ letterSpacing: "-0.025em", textWrap: "balance" }} dir="auto">{a.texte.titre}</p>
-                  {a.texte.texte && <p className="max-w-xl text-sm leading-relaxed text-white/90 sm:text-base" dir="auto">{a.texte.texte}</p>}
+                  <p className="max-w-2xl font-heading text-2xl font-extrabold leading-[1.1] sm:text-3xl lg:text-[2.5rem]" style={{ letterSpacing: "-0.025em", textWrap: "balance" }} dir="auto">{a.texte.titre}</p>
+                  {a.texte.texte && <p className="line-clamp-3 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base lg:line-clamp-none" dir="auto">{a.texte.texte}</p>}
                 </div>
               </>
             )}
@@ -96,17 +96,8 @@ export function Affiches({ affiches }: { affiches: Affiche[] }) {
         );
       })}
 
-      {/* Où l'on en est : de simples traits, sans bouton. */}
-      {total > 1 && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex gap-1.5 px-6 pb-4 sm:px-10 sm:pb-5" aria-hidden>
-          {affiches.map((a, i) => (
-            <span key={a.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
-              {i < rang && <span className="block h-full w-full bg-white/90" />}
-              {i === rang && <span key={`${rang}-${arrete}`} className={`block h-full w-full bg-white/90 ${arrete ? "" : "affiche-barre"}`} style={{ animationDuration: `${DUREE_MS}ms` }} />}
-            </span>
-          ))}
-        </div>
-      )}
+      {/* La fenêtre de connexion, dans la scène. */}
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl items-end justify-center px-4 pb-6 pt-[18.5rem] sm:px-6 lg:items-center lg:justify-end lg:py-10">{children}</div>
     </section>
   );
 }
