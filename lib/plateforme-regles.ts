@@ -27,7 +27,10 @@ export type ErreurPlateforme =
   | "logoTaille"
   | "logoFormat"
   | "logoIndisponible"
-  | "logoEchec";
+  | "logoEchec"
+  | "adresseInvalide"
+  | "adresseReservee"
+  | "adresseUtilisee";
 
 // Actions inscrites au journal (messages « plateforme.journal.actions »).
 export const ACTIONS_JOURNAL = [

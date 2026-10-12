@@ -82,6 +82,8 @@ async function main() {
       nomAr: "إعدادية ومعهد الياسمين (عرض تجريبي)",
       type: "GROUPE_SCOLAIRE",
       ville: "Sousse",
+      // Sa page de connexion : /ecole/les-jasmins.
+      adresse: "les-jasmins",
       // Formule complète, pour que la démonstration montre aussi la classe à distance.
       formule: "GESTION_AVANCEE",
       estDemo: true,

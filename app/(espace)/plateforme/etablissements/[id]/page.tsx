@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { LONGUEUR_ADRESSE, PAGE_ECOLE } from "@/lib/adresse-regles";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { exigerRole } from "@/lib/acces";
@@ -14,6 +16,7 @@ import {
   modifierEtablissementAction,
   reactiverEtablissementAction,
   reglerAbonnementAction,
+  reglerAdresseAction,
   reinitialiserDirectionAction,
   statutDirectionAction,
   suspendreEtablissementAction,
@@ -32,6 +35,7 @@ export default async function EtablissementAdminPage({ params }: { params: Promi
   ]);
   const etablissement = await lireEtablissementPlateforme(acces.id, id);
   if (!etablissement) notFound();
+  const hote = (await headers()).get("host") ?? "";
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -96,6 +100,29 @@ export default async function EtablissementAdminPage({ params }: { params: Promi
             </div>
           </section>
         )}
+
+        {/* Page de connexion propre à l'établissement */}
+        <section className="card animate-fade-in-up p-6">
+          <h2 className="section-title mb-1">{tp("adresse.titre")}</h2>
+          <p className="mb-4 text-sm text-ink-secondary">{tp("adresse.intro")}</p>
+          <FormulaireAction action={reglerAdresseAction} className="flex flex-wrap items-end gap-3">
+            <input type="hidden" name="id" value={etablissement.id} />
+            <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+              <span className="field-label">{tp("adresse.champ")}</span>
+              <span className="flex items-center gap-1" dir="ltr">
+                <span className="shrink-0 text-sm text-ink-muted">{hote}{PAGE_ECOLE}/</span>
+                <input name="adresse" defaultValue={etablissement.adresse ?? ""} maxLength={LONGUEUR_ADRESSE.max} placeholder="lycee-les-jasmins" className="input min-w-0 flex-1" autoCapitalize="none" spellCheck={false} />
+              </span>
+            </label>
+            <button type="submit" className="btn-secondary">{tp("enregistrer")}</button>
+          </FormulaireAction>
+          <p className="mt-3 text-xs text-ink-muted">{tp("adresse.aide")}</p>
+          {etablissement.adresse && (
+            <p className="mt-3 text-sm">
+              <a href={`${PAGE_ECOLE}/${etablissement.adresse}`} target="_blank" rel="noopener noreferrer" className="font-bold text-vert hover:underline" dir="ltr">{hote}{PAGE_ECOLE}/{etablissement.adresse}</a>
+            </p>
+          )}
+        </section>
 
         {/* Fiche */}
         <section className="card animate-fade-in-up p-6">

@@ -185,6 +185,11 @@
     "affiches": {
       "titre": "À découvrir",
       "position": "Affiche {n} sur {total}"
+    },
+    "ecole": {
+      "sousTitre": "Connectez-vous avec les identifiants remis par votre établissement.",
+      "autre": "Ce n'est pas votre établissement ?",
+      "generale": "Page de connexion de Cartabo"
     }
   },
   "nav": {
@@ -1544,7 +1549,10 @@
       "logoTaille": "Logo trop lourd (2 Mo au plus).",
       "logoFormat": "Format de logo refusé : PNG, JPG ou WebP.",
       "logoIndisponible": "Le stockage de fichiers n'est pas configuré.",
-      "logoEchec": "L'envoi du logo a échoué."
+      "logoEchec": "L'envoi du logo a échoué.",
+      "adresseInvalide": "Adresse invalide : de 3 à 40 caractères, lettres sans accent, chiffres et tirets.",
+      "adresseReservee": "Cette adresse est réservée à Cartabo : choisissez-en une autre.",
+      "adresseUtilisee": "Cette adresse est déjà prise par un autre établissement."
     },
     "bord": {
       "titre": "Plateforme",
@@ -1677,6 +1685,12 @@
       "absences": "Absences",
       "fiche": "Ouvrir la fiche",
       "inactif": "Aucune connexion depuis 7 jours"
+    },
+    "adresse": {
+      "titre": "Page de connexion de l'établissement",
+      "intro": "Un lien à lui, avec son logo et son nom en tête de la page de connexion. À donner à la direction, qui le transmet aux enseignants et aux familles.",
+      "champ": "Adresse",
+      "aide": "Lettres sans accent, chiffres et tirets. Laissez vide pour retirer la page. Changer l'adresse casse les liens déjà distribués."
     }
   },
   "demarrage": {

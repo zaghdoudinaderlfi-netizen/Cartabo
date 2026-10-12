@@ -127,6 +127,9 @@ model Etablissement {
 
   logoUrl String?
 
+  // Adresse de sa page de connexion (/ecole/<adresse>), réglée par la plateforme. Voir lib/adresse-regles.ts.
+  adresse String? @unique
+
   // Langue des comptes créés dans l'établissement (chacun la change ensuite).
   langueDefaut Langue @default(FR)
 

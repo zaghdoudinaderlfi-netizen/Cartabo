@@ -124,6 +124,7 @@ export function lireEtablissementAdmin(id: string) {
       ville: true,
       pays: true,
       logoUrl: true,
+      adresse: true,
       langueDefaut: true,
       formule: true,
       abonnementStatut: true,

@@ -262,6 +262,18 @@ export async function modifierEtablissementPlateforme(acteurId: string, id: stri
   return OK;
 }
 
+/** Règle l'adresse de la page de connexion de l'établissement (/ecole/<adresse>) ; null la retire. */
+export async function reglerAdresseEtablissement(acteurId: string, id: string, adresse: string | null): Promise<Resultat> {
+  const acteur = await exigerAdminPlateforme(acteurId);
+  const etablissement = await etablissementCible(id);
+  if (!etablissement) return echec("introuvable");
+  if (adresse && (await prisma.etablissement.findFirst({ where: { adresse, NOT: { id } }, select: { id: true } }))) return echec("adresseUtilisee");
+
+  await prisma.etablissement.update({ where: { id }, data: { adresse } });
+  await journaliser(acteur, "ETABLISSEMENT_MODIFIE", { etablissement: { id, nom: etablissement.nom } });
+  return OK;
+}
+
 /**
  * Règle la formule et l'abonnement. Passer à « suspendu » ou « expiré » ferme
  * l'accès de tous les comptes de l'établissement à leur prochaine requête ;

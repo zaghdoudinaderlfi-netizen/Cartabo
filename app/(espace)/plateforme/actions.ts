@@ -15,6 +15,7 @@ import {
   modifierEtablissementPlateforme,
   reactiverEtablissement,
   reglerAbonnement,
+  reglerAdresseEtablissement,
   reinitialiserDirection,
   suspendreEtablissement,
   type Resultat,
@@ -22,6 +23,7 @@ import {
 import { lireAbonnement, lireIdentite, lireNotes, lireNouvelEtablissement, type ErreurPlateforme } from "@/lib/plateforme-regles";
 import { nettoyerEmail, type ErreurComptes } from "@/lib/comptes-regles";
 import { nettoyerNom } from "@/lib/structure-regles";
+import { lireAdresse } from "@/lib/adresse-regles";
 
 // Actions de la console de la plateforme. Chacune repasse par la garde (rôle
 // SUPER_ADMIN relu en base, compte non démo), puis par la seconde vérification
@@ -127,6 +129,16 @@ export async function modifierEtablissementAction(_p: EtatAction, formData: Form
       if (!envoi.ok) return envoi;
     }
     return resultat;
+  });
+}
+
+export async function reglerAdresseAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  return executer("enregistre", async (acteurId) => {
+    const id = texte(formData, "id");
+    if (!id) return { ok: false, erreur: "formulaire" };
+    const lecture = lireAdresse(formData.get("adresse"));
+    if (!lecture.ok) return lecture;
+    return reglerAdresseEtablissement(acteurId, id, lecture.adresse);
   });
 }
 
