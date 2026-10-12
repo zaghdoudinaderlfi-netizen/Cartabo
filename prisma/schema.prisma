@@ -170,6 +170,8 @@ model Etablissement {
   evaluationsOrales EvaluationOrale[]
   discussions       Discussion[]
   creneauxEdt       CreneauEdt[]
+  cadreEdt          CadreEdt?
+  indisponibilitesEdt IndisponibiliteEdt[]
   amenagements      AmenagementEleve[]
   fichiersDepots    FichierDepot[]
   quiz              Quiz[]
@@ -369,6 +371,11 @@ model Enseignement {
   // Classe à distance : adresse https de la salle de visioconférence (service
   // externe), réglée par l'enseignant. Vue par les élèves de la classe et leurs parents.
   lienVisio String?
+
+  // Générateur d'emploi du temps : heures par semaine (0 = non renseigné, le
+  // générateur l'ignore) et durée d'une séance, en heures (lib/edt-generateur.ts).
+  heuresHebdo Int @default(0)
+  seanceEdt   Int @default(1)
 
   coursEnDirect CoursEnDirect[]
   creneauxEdt   CreneauEdt[]
@@ -653,6 +660,7 @@ model User {
   notifications     Notification[]
   preferencesNotification NotificationPreference[]
   filSupport        FilSupport?
+  indisponibilitesEdt IndisponibiliteEdt[]
   annoncesEcrites   Annonce[] @relation("AnnoncesEcrites")
   tokensReinit      TokenReinitMdp[]
   pushSubscriptions PushSubscription[]
@@ -1578,11 +1586,46 @@ model CreneauEdt {
   heure Int
   duree Int    @default(1)
   salle String @default("")
+  // Placé par le générateur : il peut le remplacer. Un cours placé à la main reste où il est.
+  genere Boolean @default(false)
 
   createdAt DateTime @default(now())
 
   @@index([etablissementId, jour])
   @@index([enseignementId])
+}
+
+// Cadre de la semaine d'un établissement, pour le générateur d'emploi du temps
+// (lib/edt-generateur.ts). Sans ligne : le cadre par défaut.
+model CadreEdt {
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String        @id
+
+  // 1 = lundi … 6 = samedi.
+  jours            Int[]
+  debut            Int
+  fin              Int
+  // Pause de midi ; égales : journée continue.
+  pauseDebut       Int
+  pauseFin         Int
+  apresMidisLibres Int[]
+  // Maximum d'heures de cours par jour pour une classe.
+  maxParJour       Int
+}
+
+// Une heure de la semaine où un enseignant ne peut pas avoir cours.
+model IndisponibiliteEdt {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+  enseignant      User          @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  enseignantId    String
+
+  jour  Int
+  heure Int
+
+  @@unique([enseignantId, jour, heure])
+  @@index([etablissementId])
 }
 
 // ───────────────────────────────────────────────

@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { aujourdHui } from "@/lib/absences-regles";
 import { appelsDuJour, edtDeLEnseignant } from "@/lib/edt";
+import { lireCadreEdt } from "@/lib/edt-generation";
 import { jourDeLaSemaine } from "@/lib/edt-regles";
 import { dateIso } from "@/lib/structure-regles";
 import { enCase } from "@/components/edt/cases";
@@ -14,7 +15,7 @@ export default async function EmploiDuTempsEnseignantPage() {
   const acces = await exigerRole("ENSEIGNANT");
   const etablissementId = etablissementDe(acces);
   const jour = aujourdHui();
-  const [t, langue, creneaux, duJour] = await Promise.all([getTranslations("edt"), getLocale(), edtDeLEnseignant(etablissementId, acces.id), appelsDuJour(etablissementId, jour, { enseignantId: acces.id })]);
+  const [t, langue, creneaux, duJour, cadre] = await Promise.all([getTranslations("edt"), getLocale(), edtDeLEnseignant(etablissementId, acces.id), appelsDuJour(etablissementId, jour, { enseignantId: acces.id }), lireCadreEdt(etablissementId)]);
   const suivi = new Map(duJour.map((c) => [c.id, c.suivi]));
 
   return (
@@ -26,6 +27,8 @@ export default async function EmploiDuTempsEnseignantPage() {
       <GrilleEdt
         langue={langue}
         aujourdHui={jourDeLaSemaine(jour)}
+        date={jour}
+        cadre={cadre}
         vide={t("enseignant.vide")}
         cases={creneaux.map((c) => {
           const etat = suivi.get(c.id);

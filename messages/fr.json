@@ -712,7 +712,10 @@
           "texte": "Le cours est terminé depuis plus de 15 minutes : l'appel ne se modifie plus. En cas d'erreur, adressez-vous à la vie scolaire, qui peut le corriger."
         }
       },
-      "versEdt": "Mon emploi du temps"
+      "versEdt": "Mon emploi du temps",
+      "journee": "Mes cours de la journée",
+      "nEleves": "{n, plural, one {# élève} other {# élèves}}",
+      "presentsDansLaSalle": "{n, plural, =0 {Aucun élève présent dans la salle} one {# élève présent dans la salle} other {# élèves présents dans la salle}}"
     },
     "suivi": {
       "intro": "Absences et retards notés par les enseignants. Justifiez une absence en indiquant son motif.",
@@ -2934,6 +2937,112 @@
       "classeOccupee": "Cette classe a déjà un cours à cette heure.",
       "enseignantOccupe": "Cet enseignant a déjà un cours à cette heure, dans une autre classe.",
       "salleOccupee": "Cette salle est déjà prise à cette heure."
+    },
+    "generateur": {
+      "titre": "Générateur d'emploi du temps",
+      "intro": "Cartabo propose un emploi du temps complet à partir de vos règles : aucune classe ni aucun enseignant en double, le moins de trous possible. Vous relisez la proposition avant de l'appliquer ; les cours que vous avez placés à la main restent où ils sont.",
+      "retour": "← Emploi du temps",
+      "etapes": "Étapes",
+      "classes": "Classes",
+      "aucuneClasse": "Aucune classe pour l'année en cours.",
+      "enregistrer": "Enregistrer",
+      "suivant": "Étape suivante →",
+      "nHeures": "{n} h",
+      "etape": {
+        "cadre": "Cadre de la semaine",
+        "heures": "Heures par matière",
+        "enseignants": "Enseignants",
+        "proposition": "Proposition"
+      },
+      "cadre": {
+        "titre": "Cadre de la semaine",
+        "aide": "Les jours et les heures où l'établissement fait cours. Le générateur ne place rien en dehors.",
+        "jours": "Jours de classe",
+        "debut": "Début des cours",
+        "pauseDebut": "Début de la pause de midi",
+        "pauseFin": "Reprise",
+        "fin": "Fin des cours",
+        "maxParJour": "Heures max. par jour (classe)",
+        "aidePause": "Journée continue : mettez la même heure pour le début de la pause et la reprise. Cette heure marque alors le début de l'après-midi.",
+        "apresMidisLibres": "Après-midis sans cours",
+        "enregistre": "Cadre de la semaine enregistré."
+      },
+      "heures": {
+        "titre": "Heures par semaine — {classe}",
+        "aide": "Pour chaque cours, le nombre d'heures par semaine et la durée d'une séance. Un cours laissé à 0 n'est pas placé par le générateur.",
+        "aucunCours": "Aucun enseignant n'est affecté à cette classe.",
+        "affecter": "Affecter les enseignants",
+        "matiere": "Matière",
+        "enseignant": "Enseignant",
+        "parSemaine": "Heures par semaine",
+        "seance": "Durée d'une séance",
+        "dejaPlacees": "Déjà placées",
+        "total": "Total : {total} h par semaine, pour {capacite} h possibles dans le cadre.",
+        "totalTrop": "Total : {total} h par semaine, mais le cadre n'offre que {capacite} h. Tout ne pourra pas être placé.",
+        "enregistre": "Heures enregistrées.",
+        "copier": "Copier vers les classes du même niveau",
+        "copierAide": "Mêmes heures, matière par matière, pour les autres classes du niveau et de la section. Enregistrez d'abord.",
+        "copierConfirmation": "Remplacer les heures des autres classes du même niveau par celles de {classe} ?",
+        "copie": "{n, plural, =0 {Aucune autre classe à ce niveau.} one {Heures copiées dans # classe.} other {Heures copiées dans # classes.}}"
+      },
+      "enseignants": {
+        "aucun": "Aucun enseignant n'est affecté à une classe cette année.",
+        "titre": "Indisponibilités — {nom}",
+        "aide": "Cochez les heures où cet enseignant ne peut pas avoir cours. Le générateur ne lui placera rien à ces heures.",
+        "charge": "{heures} h par semaine · {indisponibles} h indisponibles",
+        "enregistre": "Indisponibilités enregistrées."
+      },
+      "proposition": {
+        "titre": "Proposition",
+        "aide": "Voici ce que le générateur propose pour les heures qui restent à placer. Rien n'est écrit dans l'emploi du temps tant que vous n'appliquez pas.",
+        "aideRefaire": "Proposition qui remplace les cours déjà générés. Les cours placés à la main restent où ils sont. Rien n'est écrit tant que vous n'appliquez pas.",
+        "avant": "À regarder avant d'appliquer",
+        "sansHeures": "{n, plural, one {# cours n'a pas d'heures par semaine : il ne sera pas placé.} other {# cours n'ont pas d'heures par semaine : ils ne seront pas placés.}}",
+        "alerte": {
+          "classe": "{nom} : {heures} h demandées, {capacite} h possibles dans la semaine.",
+          "enseignant": "{nom} : {heures} h de cours, {capacite} h où il est disponible."
+        },
+        "stat": {
+          "placees": "Heures placées",
+          "nonPlacees": "Heures non placées",
+          "trousClasses": "Heures creuses des classes",
+          "trousEnseignants": "Heures creuses des enseignants"
+        },
+        "nonPlaces": "Séances sans place",
+        "raison": {
+          "enseignantIndisponible": "l'enseignant n'est jamais disponible assez longtemps",
+          "classeComplete": "la semaine de la classe est pleine",
+          "enseignantComplet": "la semaine de l'enseignant est pleine",
+          "pasDeCreneauCommun": "aucune heure libre commune à la classe et à l'enseignant"
+        },
+        "propose": "Proposé",
+        "appliquer": "Appliquer cette proposition",
+        "autre": "Autre proposition",
+        "confirmer": "Placer {n} cours dans l'emploi du temps ? Les élèves, les parents et les enseignants les verront aussitôt.",
+        "confirmerRefaire": "Remplacer les cours déjà générés par ces {n} cours ? Les élèves, les parents et les enseignants les verront aussitôt.",
+        "applique": "{n, plural, one {# cours placé dans l'emploi du temps.} other {# cours placés dans l'emploi du temps.}}",
+        "toutPlace": "Toutes les heures renseignées sont placées.",
+        "rienAPlacer": "Rien à placer : indiquez d'abord les heures par semaine de chaque cours.",
+        "voir": "Voir l'emploi du temps",
+        "generes": "{n, plural, one {# cours a été placé par le générateur.} other {# cours ont été placés par le générateur.}}",
+        "modeRefaire": "Refaire les cours générés",
+        "modeCompleter": "Garder les cours générés",
+        "effacer": "Effacer les cours générés",
+        "effacerConfirmation": "Retirer de l'emploi du temps les {n} cours placés par le générateur ? Les cours placés à la main restent.",
+        "efface": "{n, plural, =0 {Aucun cours généré à retirer.} one {# cours retiré.} other {# cours retirés.}}",
+        "classeVide": "Aucun cours pour cette classe."
+      },
+      "erreurs": {
+        "acces": "Accès refusé.",
+        "formulaire": "Formulaire invalide.",
+        "joursVides": "Choisissez au moins un jour de classe.",
+        "horairesInvalides": "Horaires invalides : les cours commencent à 8 h au plus tôt et finissent à 19 h au plus tard.",
+        "pauseInvalide": "Pause invalide : elle doit être à l'intérieur de la journée.",
+        "maxInvalide": "Nombre d'heures par jour invalide.",
+        "volumeInvalide": "Heures invalides : 20 h par semaine au plus pour un cours."
+      },
+      "lien": "Générateur automatique",
+      "lienAide": "Laissez Cartabo proposer l'emploi du temps de toutes les classes."
     }
   },
   "amenagements": {

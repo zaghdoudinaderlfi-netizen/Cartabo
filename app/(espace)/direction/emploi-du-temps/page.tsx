@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { isoler, nomLocalise } from "@/i18n/config";
 import { coursDeLaClasse, edtDeLaClasse } from "@/lib/edt";
+import { lireCadreEdt } from "@/lib/edt-generation";
 import { DUREES_EDT, HEURE_DEBUT_MIN, HEURE_FIN_MAX, JOURS_EDT, SALLE_MAX, jourDeLaSemaine } from "@/lib/edt-regles";
 import { aujourdHui } from "@/lib/absences-regles";
 import { anneeCourante, listerClasses } from "@/lib/structure";
@@ -21,7 +22,7 @@ export default async function EmploiDuTempsDirectionPage({ searchParams }: { sea
   const classes = annee ? await listerClasses(etablissementId, annee.id) : [];
   // La classe vient de l'adresse : on ne retient qu'une classe de l'établissement.
   const classe = classes.find((c) => c.id === demandee) ?? classes[0];
-  const [creneaux, cours] = classe ? await Promise.all([edtDeLaClasse(etablissementId, classe.id), coursDeLaClasse(etablissementId, classe.id)]) : [[], []];
+  const [creneaux, cours, cadre] = await Promise.all([classe ? edtDeLaClasse(etablissementId, classe.id) : [], classe ? coursDeLaClasse(etablissementId, classe.id) : [], lireCadreEdt(etablissementId)]);
   const heures = Array.from({ length: HEURE_FIN_MAX - HEURE_DEBUT_MIN }, (_, i) => HEURE_DEBUT_MIN + i);
 
   return (
@@ -30,6 +31,13 @@ export default async function EmploiDuTempsDirectionPage({ searchParams }: { sea
         <h1 className="page-title">{t("titre")}</h1>
         <p className="mt-1 text-sm text-ink-secondary">{t("direction.intro")}</p>
       </div>
+
+      {classes.length > 0 && (
+        <section className="card flex animate-fade-in-up flex-wrap items-center gap-x-4 gap-y-2 p-4">
+          <p className="min-w-0 flex-1 text-sm text-ink-secondary">{t("generateur.lienAide")}</p>
+          <Link href="/direction/emploi-du-temps/generateur" className="btn-primary">{t("generateur.lien")}</Link>
+        </section>
+      )}
 
       {classes.length === 0 ? (
         <p className="card p-6 text-sm text-ink-muted">{t("direction.aucuneClasse")}</p>
@@ -98,6 +106,7 @@ export default async function EmploiDuTempsDirectionPage({ searchParams }: { sea
               <GrilleEdt
                 langue={langue}
                 aujourdHui={jourDeLaSemaine(aujourdHui())}
+                cadre={cadre}
                 vide={t("direction.vide")}
                 cases={creneaux.map((c) => ({
                   ...enCase(langue, c, "classe"),

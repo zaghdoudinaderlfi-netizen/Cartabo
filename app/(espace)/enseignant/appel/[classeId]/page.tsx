@@ -13,18 +13,26 @@ import {
   parserHeure,
   validerDateAppel,
 } from "@/lib/absences-regles";
-import { edtDeLEnseignant, regleDAppel } from "@/lib/edt";
-import { formaterPlage, jourDeLaSemaine } from "@/lib/edt-regles";
+import { appelsDuJour, edtDeLEnseignant, regleDAppel } from "@/lib/edt";
+import { formaterPlage, jourDeLaSemaine, teinteDe } from "@/lib/edt-regles";
 import { dateIso, parserDate } from "@/lib/structure-regles";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
+import { TableauAppel } from "@/components/absences/tableau-appel";
 import { enregistrerAppelAction } from "../../../absences-actions";
 
-const CHOIX = [
-  { valeur: "PRESENT", cle: "present", couleur: "peer-checked:border-emerald-500/60 peer-checked:bg-emerald-500/15 peer-checked:text-emerald-600 dark:peer-checked:text-emerald-300" },
-  { valeur: "ABSENCE", cle: "absent", couleur: "peer-checked:border-red-500/60 peer-checked:bg-red-500/15 peer-checked:text-red-600 dark:peer-checked:text-red-300" },
-  { valeur: "RETARD", cle: "retard", couleur: "peer-checked:border-amber-500/60 peer-checked:bg-amber-500/15 peer-checked:text-amber-600 dark:peer-checked:text-amber-300" },
-] as const;
+// Classes écrites en entier : Tailwind ne garde que celles qu'il lit dans le code.
+const TEINTES: Record<ReturnType<typeof teinteDe>, string> = {
+  cahier: "bg-mod-cahier-fond border-mod-cahier",
+  notes: "bg-mod-notes-fond border-mod-notes",
+  cours: "bg-mod-cours-fond border-mod-cours",
+  absences: "bg-mod-absences-fond border-mod-absences",
+  messages: "bg-mod-messages-fond border-mod-messages",
+  reglages: "bg-mod-reglages-fond border-mod-reglages",
+  quiz: "bg-mod-quiz-fond border-mod-quiz",
+  liens: "bg-mod-liens-fond border-mod-liens",
+};
+const TONS = { fait: "bg-succes-fond text-succes-texte", aFaire: "bg-attention-fond text-attention-texte", nonFait: "bg-erreur-fond text-erreur-texte", aVenir: "bg-white/70 text-ink-secondary" } as const;
 
 export default async function FeuilleAppelPage({
   params,
@@ -47,7 +55,7 @@ export default async function FeuilleAppelPage({
   const { classe, matieres, eleves, appel } = feuille;
 
   // Avec un emploi du temps, l'appel ne se fait que sur l'un de ses créneaux, pendant le cours.
-  const edt = await edtDeLEnseignant(etablissementId, acces.id);
+  const [edt, journee, te] = await Promise.all([edtDeLEnseignant(etablissementId, acces.id), appelsDuJour(etablissementId, date, { enseignantId: acces.id }), getTranslations("edt")]);
   const creneau = edt.find((c) => c.jour === jourDeLaSemaine(date) && c.heure === heure && c.enseignement.classe.id === classe.id);
   const blocage = edt.length === 0 ? null : !creneau ? ("horsEmploiDuTemps" as const) : await regleDAppel(etablissementId, acces.id, { classeId: classe.id, matiereId: creneau.enseignement.matiere.id, date, heure });
 
@@ -59,7 +67,7 @@ export default async function FeuilleAppelPage({
   const marque = new Map(appel?.absences.map((a) => [a.eleveId, a.type]));
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className={`mx-auto flex flex-col gap-6 ${journee.length > 0 ? "max-w-6xl" : "max-w-3xl"}`}>
       <div className="animate-fade-in-up">
         <Link href="/enseignant/appel" className="link-muted text-sm">← {t("appel.retourClasses")}</Link>
         <h1 className="page-title mt-1">
@@ -91,6 +99,29 @@ export default async function FeuilleAppelPage({
         <button type="submit" className="btn-secondary">{t("appel.afficher")}</button>
       </form>
 
+      <div className={journee.length > 0 ? "grid items-start gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]" : "contents"}>
+      {/* La journée de l'enseignant : ses cours de ce jour-là, celui de la feuille mis en avant, et où en est chaque appel. */}
+      {journee.length > 0 && (
+        <nav aria-label={t("appel.journee")} className="card animate-fade-in-up p-3">
+          <p className="mb-2 text-center text-xs font-bold uppercase tracking-wide text-ink-secondary">{formaterDate(langue, date)}</p>
+          <ol className="flex gap-px border border-space-border bg-space-border max-lg:overflow-x-auto lg:flex-col">
+            {journee.map((c) => {
+              const ici = c.id === creneau?.id;
+              return (
+                <li key={c.id} className="min-w-[9rem] flex-1 bg-space-surface lg:min-w-0">
+                  <Link href={`/enseignant/appel/${c.enseignement.classe.id}?date=${dateIso(date)}&heure=${c.heure}`} aria-current={ici ? "page" : undefined} className={`flex flex-col items-center gap-0.5 border-s-4 px-2 py-2 text-center hover:brightness-95 ${TEINTES[teinteDe(c.enseignement.matiere.id)]} ${ici ? "outline outline-2 -outline-offset-2 outline-vert" : ""}`}>
+                    <span className="text-[11px] font-semibold text-ink-secondary" dir="ltr">{formaterPlage(c)}</span>
+                    <span className="max-w-full truncate font-heading text-sm font-bold text-ink-primary" dir="auto">{nomLocalise(langue, c.enseignement.matiere)}</span>
+                    <span className="max-w-full truncate text-xs text-ink-primary/80">{isoler(c.enseignement.classe.nom)}</span>
+                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${TONS[c.suivi]}`}>{te(`appel.${c.suivi}`)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      )}
+      <div className="flex min-w-0 flex-col gap-6">
       {blocage ? (
         <div role="alert" className="card animate-fade-in-up flex flex-col gap-2 p-6">
           <p className="font-heading text-lg font-bold text-ink-primary">{t(`appel.blocage.${blocage}.titre`)}</p>
@@ -108,7 +139,7 @@ export default async function FeuilleAppelPage({
       ) : eleves.length === 0 ? (
         <p className="card animate-fade-in-up p-6 text-sm text-ink-muted">{t("appel.aucunEleve")}</p>
       ) : (
-        <section className="card animate-fade-in-up p-6 [animation-delay:60ms]">
+        <section className="card animate-fade-in-up p-4 [animation-delay:60ms] sm:p-6">
           <p className="mb-4 text-sm text-ink-secondary">{t(appel?.matiereId ? "appel.dejaFait" : appel ? "appel.signale" : "appel.nouveau")}</p>
           {/* La clé change avec le créneau : les boutons repartent de ce qui est enregistré. */}
           <FormulaireAction key={`${dateIso(date)}-${heure}`} action={enregistrerAppelAction} className="flex flex-col gap-4">
@@ -135,35 +166,7 @@ export default async function FeuilleAppelPage({
                 </label>
               )}
 
-              <ul className="flex flex-col divide-y divide-space-border">
-                {eleves.map((e) => {
-                  const nom = nomCompletLocalise(langue, e);
-                  const actuel = marque.get(e.id) ?? "PRESENT";
-                  return (
-                    <li key={e.id}>
-                      <div role="radiogroup" aria-label={nom} className="flex flex-wrap items-center gap-2 py-2">
-                        <span className="min-w-0 basis-full font-medium text-ink-primary sm:flex-1 sm:basis-40">{nom}</span>
-                        {CHOIX.map((c) => (
-                          <label key={c.valeur} className="cursor-pointer">
-                            <input
-                              type="radio"
-                              name={`eleve-${e.id}`}
-                              value={c.valeur}
-                              defaultChecked={actuel === c.valeur}
-                              className="peer sr-only"
-                            />
-                            <span
-                              className={`inline-flex rounded-lg border border-space-border px-3 py-1.5 text-sm text-ink-secondary transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-neon-cyan/40 ${c.couleur}`}
-                            >
-                              {t(c.cle)}
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              <TableauAppel eleves={eleves.map((e) => ({ id: e.id, nom: nomCompletLocalise(langue, e) }))} marques={Object.fromEntries(marque)} />
 
               <div className="flex flex-wrap items-center gap-3">
                 <button type="submit" className="btn-primary">{t("appel.enregistrer")}</button>
@@ -173,6 +176,8 @@ export default async function FeuilleAppelPage({
           </FormulaireAction>
         </section>
       )}
+      </div>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { HEURE_DEBUT_MIN, HEURE_FIN_MAX, JOURS_EDT, formaterPlage, type TEINTES_EDT } from "@/lib/edt-regles";
+import { heuresOuvertes, type CadreEdt } from "@/lib/edt-generateur";
 
 type Teinte = (typeof TEINTES_EDT)[number];
 export type Ton = "ok" | "alerte" | "attention" | "neutre";
@@ -48,27 +49,33 @@ function nomDuJour(langue: string, jour: number, format: "long" | "short" = "lon
 function Case({ c, compact = false }: { c: CaseEdt; compact?: boolean }) {
   const contenu = (
     <>
-      <span className="flex items-start justify-between gap-1">
+      <span className={`flex items-start gap-1 ${compact ? "justify-between" : "justify-center"}`}>
         <span className="min-w-0 truncate font-heading text-sm font-bold leading-tight" dir="auto">{c.titre}</span>
         {c.pastille && <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${TONS[c.pastille.ton]}`}>{c.pastille.texte}</span>}
       </span>
       <span className="truncate text-xs text-ink-primary/80" dir="auto">{c.sousTitre}</span>
-      <span className="mt-auto flex items-center gap-2 text-[11px] text-ink-primary/70">
-        <span dir="ltr">{formaterPlage(c)}</span>
-        {c.salle && (
-          <span className="flex min-w-0 items-center gap-0.5">
-            <MapPin className="h-3 w-3 shrink-0" aria-hidden />
-            <span className="truncate" dir="auto">{c.salle}</span>
-          </span>
-        )}
-      </span>
+      {/* Tableau : la colonne des heures dit déjà quand a lieu le cours. */}
+      {(compact || c.salle) && (
+        <span className={`flex items-center gap-2 text-[11px] text-ink-primary/70 ${compact ? "mt-auto" : "justify-center"}`}>
+          {compact && <span dir="ltr">{formaterPlage(c)}</span>}
+          {c.salle && (
+            <span className="flex min-w-0 items-center gap-0.5">
+              <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+              <span className="truncate" dir="auto">{c.salle}</span>
+            </span>
+          )}
+        </span>
+      )}
     </>
   );
-  const classes = `relative flex h-full min-w-0 flex-col gap-0.5 overflow-hidden rounded-xl border-s-4 px-2.5 py-2 ${TEINTES[c.teinte]} ${compact ? "min-h-[4.5rem]" : ""}`;
+  // Téléphone : une carte par cours. Tableau : le cours remplit sa cellule, texte centré.
+  const classes = compact
+    ? `relative flex h-full min-h-[4.5rem] min-w-0 flex-col gap-0.5 overflow-hidden rounded-xl border-s-4 px-2.5 py-2 ${TEINTES[c.teinte]}`
+    : `relative flex h-full min-w-0 flex-col justify-center gap-0.5 overflow-hidden border-s-4 px-1.5 py-1 text-center ${TEINTES[c.teinte]}`;
   return (
     <div className="group relative h-full">
       {c.href ? (
-        <Link href={c.href} className={`${classes} transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-flottante`}>{contenu}</Link>
+        <Link href={c.href} className={`${classes} transition-[filter,box-shadow] duration-150 hover:brightness-95 ${compact ? "hover:shadow-flottante" : ""}`}>{contenu}</Link>
       ) : (
         <div className={classes}>{contenu}</div>
       )}
@@ -77,37 +84,74 @@ function Case({ c, compact = false }: { c: CaseEdt; compact?: boolean }) {
   );
 }
 
+// Heure fermée (pause, après-midi libre, jour sans classe) : cellule hachurée.
+const HACHURES = { backgroundImage: "repeating-linear-gradient(135deg, transparent 0 5px, rgb(var(--space-border)) 5px 6px)" };
+
 /**
- * Emploi du temps d'une semaine : une grille (jours en colonnes, heures en
- * lignes) sur ordinateur, une liste jour par jour sur téléphone. Le jour
- * courant est mis en avant. `vide` s'affiche quand il n'y a aucun cours.
+ * Emploi du temps d'une semaine. Sur ordinateur, un tableau : les jours en
+ * colonnes, les heures en lignes, une cellule par heure — vide (tiret), fermée
+ * (hachurée) ou occupée par un cours, qui s'étend sur sa durée. Sur téléphone,
+ * une liste jour par jour. Le jour courant est mis en avant. `vide` s'affiche
+ * quand il n'y a aucun cours.
  */
-export function GrilleEdt({ cases, langue, aujourdHui, vide }: { cases: CaseEdt[]; langue: string; /** Jour courant (1 = lundi), pour le mettre en avant. */ aujourdHui?: number; vide: string }) {
+export function GrilleEdt({ cases, langue, aujourdHui, date, cadre, vide }: {
+  cases: CaseEdt[];
+  langue: string;
+  /** Jour courant (1 = lundi), pour le mettre en avant. */
+  aujourdHui?: number;
+  /** Date du jour (minuit UTC) : les colonnes portent alors les dates de la semaine en cours. */
+  date?: Date;
+  /** Cadre de la semaine : les lignes se limitent aux heures de cours, les heures fermées sont hachurées, un trait marque la pause de midi. */
+  cadre?: CadreEdt;
+  vide: string;
+}) {
   if (cases.length === 0) return <p className="card p-6 text-sm text-ink-muted">{vide}</p>;
+
+  const occupees = new Set(cases.flatMap((c) => Array.from({ length: c.duree }, (_, i) => `${c.jour}-${c.heure + i}`)));
+  const ouvertes = new Map(JOURS_EDT.map((j) => [j as number, new Set(cadre ? heuresOuvertes(cadre, j) : HEURES)]));
+  // Un jour ou une heure hors du cadre reste affiché s'il porte un cours placé à la main.
+  const jours = JOURS_EDT.filter((j) => ouvertes.get(j)!.size > 0 || cases.some((c) => c.jour === j));
+  const heures = HEURES.filter((h) => jours.some((j) => ouvertes.get(j)!.has(h) || occupees.has(`${j}-${h}`)));
+  const ligne = new Map(heures.map((h, i) => [h, i + 2]));
+  const colonne = new Map(jours.map((j, i) => [j as number, i + 2]));
+  const reprise = cadre && cadre.pauseFin > cadre.pauseDebut ? cadre.pauseFin : null;
+  // Lundi de la semaine en cours : la date de chaque colonne.
+  const dateDu = (jour: number) => {
+    if (!date) return null;
+    const d = new Date(date.getTime() + (jour - (date.getUTCDay() || 7)) * 86_400_000);
+    return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  };
 
   return (
     <>
-      {/* Ordinateur : la grille. */}
+      {/* Ordinateur : le tableau. */}
       <div className="card hidden overflow-hidden p-3 md:block">
-        <div className="grid gap-1" style={{ gridTemplateColumns: "3rem repeat(6, minmax(0, 1fr))", gridTemplateRows: `auto repeat(${HEURES.length}, 4.25rem)` }}>
-          {JOURS_EDT.map((j) => (
-            <p key={j} style={{ gridColumn: j + 1, gridRow: 1 }} className={`rounded-lg py-1.5 text-center text-xs font-bold uppercase tracking-wide ${j === aujourdHui ? "bg-vert text-accent-fg" : "bg-space-surface2 text-ink-secondary"}`}>
-              {nomDuJour(langue, j)}
+        <div className="grid gap-px border border-space-border bg-space-border" style={{ gridTemplateColumns: `3.25rem repeat(${jours.length}, minmax(0, 1fr))`, gridTemplateRows: `auto repeat(${heures.length}, 3.5rem)` }}>
+          <span aria-hidden style={{ gridColumn: 1, gridRow: 1 }} className="bg-space-surface" />
+          {jours.map((j) => (
+            <p key={j} style={{ gridColumn: colonne.get(j), gridRow: 1 }} className={`flex flex-col items-center py-1.5 text-xs font-bold ${j === aujourdHui ? "bg-vert text-accent-fg" : "bg-space-surface text-ink-secondary"}`}>
+              <span className="uppercase tracking-wide">{nomDuJour(langue, j, date ? "short" : "long")}</span>
+              {date && <span className={j === aujourdHui ? "underline underline-offset-2" : ""} dir="ltr">{dateDu(j)}</span>}
             </p>
           ))}
-          {HEURES.map((h, i) => (
-            <p key={h} style={{ gridColumn: 1, gridRow: i + 2 }} className="-mt-1.5 pe-1 text-end text-[11px] font-semibold text-ink-muted" dir="ltr">
+          {heures.map((h) => (
+            <p key={h} style={{ gridColumn: 1, gridRow: ligne.get(h) }} className={`bg-space-surface pe-1.5 pt-0.5 text-end text-[11px] font-semibold text-ink-muted ${h === reprise ? "border-t-2 border-succes" : ""}`} dir="ltr">
               {String(h).padStart(2, "0")}:00
             </p>
           ))}
-          {/* Fond : une case par heure et par jour, celle du jour courant teintée. */}
-          {JOURS_EDT.flatMap((j) =>
-            HEURES.map((h, i) => (
-              <span key={`${j}-${h}`} aria-hidden style={{ gridColumn: j + 1, gridRow: i + 2 }} className={`rounded-lg border border-dashed border-space-border/70 ${j === aujourdHui ? "bg-sauge/40" : ""}`} />
-            ))
+          {/* Fond : une cellule par heure et par jour — vide, ou fermée. */}
+          {jours.flatMap((j) =>
+            heures.map((h) => {
+              const fermee = !ouvertes.get(j)!.has(h);
+              return (
+                <span key={`${j}-${h}`} aria-hidden style={{ gridColumn: colonne.get(j), gridRow: ligne.get(h), ...(fermee ? HACHURES : {}) }} className={`flex items-center justify-center text-ink-muted/60 ${fermee ? "bg-space-surface2" : j === aujourdHui ? "bg-sauge/50" : "bg-space-surface2/60"} ${h === reprise ? "border-t-2 border-succes" : ""}`}>
+                  {!fermee && !occupees.has(`${j}-${h}`) && "—"}
+                </span>
+              );
+            })
           )}
           {cases.map((c) => (
-            <div key={c.id} style={{ gridColumn: c.jour + 1, gridRow: `${c.heure - HEURE_DEBUT_MIN + 2} / span ${c.duree}` }} className="z-10 min-w-0">
+            <div key={c.id} style={{ gridColumn: colonne.get(c.jour), gridRow: `${ligne.get(c.heure)} / span ${c.duree}` }} className="z-10 min-w-0 bg-space-surface">
               <Case c={c} />
             </div>
           ))}
@@ -118,7 +162,7 @@ export function GrilleEdt({ cases, langue, aujourdHui, vide }: { cases: CaseEdt[
       <div className="flex flex-col gap-4 md:hidden">
         {JOURS_EDT.filter((j) => cases.some((c) => c.jour === j)).map((j) => (
           <section key={j} className="card flex flex-col gap-2 p-3">
-            <h3 className={`w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${j === aujourdHui ? "bg-vert text-accent-fg" : "bg-space-surface2 text-ink-secondary"}`}>{nomDuJour(langue, j)}</h3>
+            <h3 className={`w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${j === aujourdHui ? "bg-vert text-accent-fg" : "bg-space-surface2 text-ink-secondary"}`}>{nomDuJour(langue, j)}{date && <span dir="ltr"> {dateDu(j)}</span>}</h3>
             {cases.filter((c) => c.jour === j).sort((a, b) => a.heure - b.heure).map((c) => (
               <Case key={c.id} c={c} compact />
             ))}

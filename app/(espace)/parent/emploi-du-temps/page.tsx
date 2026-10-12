@@ -5,6 +5,7 @@ import { isoler } from "@/i18n/config";
 import { listerEnfants } from "@/lib/absences";
 import { aujourdHui } from "@/lib/absences-regles";
 import { edtDeLEnfant } from "@/lib/edt";
+import { lireCadreEdt } from "@/lib/edt-generation";
 import { jourDeLaSemaine } from "@/lib/edt-regles";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { enCase } from "@/components/edt/cases";
@@ -16,7 +17,7 @@ export default async function EmploiDuTempsParentPage({ searchParams }: { search
   const [t, langue, enfants, { enfant: demande }] = await Promise.all([getTranslations("edt"), getLocale(), listerEnfants(etablissementId, acces.id), searchParams]);
   // L'enfant vient de l'adresse : on ne retient qu'un élève lié à ce parent.
   const enfant = enfants.find((e) => e.id === demande) ?? enfants[0];
-  const creneaux = enfant ? await edtDeLEnfant(etablissementId, acces.id, enfant.id) : null;
+  const [creneaux, cadre] = await Promise.all([enfant ? edtDeLEnfant(etablissementId, acces.id, enfant.id) : null, lireCadreEdt(etablissementId)]);
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
@@ -35,7 +36,7 @@ export default async function EmploiDuTempsParentPage({ searchParams }: { search
               ))}
             </nav>
           )}
-          <GrilleEdt langue={langue} aujourdHui={jourDeLaSemaine(aujourdHui())} vide={t("eleve.vide")} cases={creneaux.map((c) => enCase(langue, c, "classe"))} />
+          <GrilleEdt langue={langue} aujourdHui={jourDeLaSemaine(aujourdHui())} date={aujourdHui()} cadre={cadre} vide={t("eleve.vide")} cases={creneaux.map((c) => enCase(langue, c, "classe"))} />
         </>
       )}
     </div>

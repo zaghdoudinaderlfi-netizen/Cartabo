@@ -10,13 +10,8 @@ import { formaterPlage, jourDeLaSemaine } from "@/lib/edt-regles";
 import { dateIso, parserDate } from "@/lib/structure-regles";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
+import { TableauAppel } from "@/components/absences/tableau-appel";
 import { corrigerAppelAction } from "../../../absences-actions";
-
-const CHOIX = [
-  { valeur: "PRESENT", cle: "present", couleur: "peer-checked:border-emerald-500/60 peer-checked:bg-emerald-500/15 peer-checked:text-emerald-600 dark:peer-checked:text-emerald-300" },
-  { valeur: "ABSENCE", cle: "absent", couleur: "peer-checked:border-red-500/60 peer-checked:bg-red-500/15 peer-checked:text-red-600 dark:peer-checked:text-red-300" },
-  { valeur: "RETARD", cle: "retard", couleur: "peer-checked:border-amber-500/60 peer-checked:bg-amber-500/15 peer-checked:text-amber-600 dark:peer-checked:text-amber-300" },
-] as const;
 
 // Feuille d'appel d'un cours, côté vie scolaire : elle corrige un appel
 // verrouillé pour l'enseignant, ou fait celui qu'il n'a pas fait.
@@ -58,25 +53,7 @@ export default async function CorrigerAppelPage({ params, searchParams }: { para
             <fieldset disabled={acces.isDemo} className="contents">
               <input type="hidden" name="creneauId" value={creneau.id} />
               <input type="hidden" name="date" value={dateIso(date)} />
-              <ul className="flex flex-col divide-y divide-space-border">
-                {eleves.map((e) => {
-                  const nom = nomCompletLocalise(langue, e);
-                  const actuel = marque.get(e.id) ?? "PRESENT";
-                  return (
-                    <li key={e.id}>
-                      <div role="radiogroup" aria-label={nom} className="flex flex-wrap items-center gap-2 py-2">
-                        <span className="min-w-0 basis-full font-medium text-ink-primary sm:flex-1 sm:basis-40">{nom}</span>
-                        {CHOIX.map((c) => (
-                          <label key={c.valeur} className="cursor-pointer">
-                            <input type="radio" name={`eleve-${e.id}`} value={c.valeur} defaultChecked={actuel === c.valeur} className="peer sr-only" />
-                            <span className={`inline-flex rounded-lg border border-space-border px-3 py-1.5 text-sm text-ink-secondary transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-neon-cyan/40 ${c.couleur}`}>{ta(c.cle)}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              <TableauAppel eleves={eleves.map((e) => ({ id: e.id, nom: nomCompletLocalise(langue, e) }))} marques={Object.fromEntries(marque)} />
               <button type="submit" className="btn-primary w-fit">{ta("appel.enregistrer")}</button>
             </fieldset>
           </FormulaireAction>
