@@ -4,7 +4,9 @@ import { etatDesNotifications } from "@/lib/notifications";
 import { NotificationsProvider } from "@/components/notifications/notifications-provider";
 import { amenagementsDeLEleve } from "@/lib/amenagements";
 import { accesCalculatrice } from "@/lib/amenagements-regles";
+import { cookies } from "next/headers";
 import { AppShell } from "@/components/nav/app-shell";
+import { COOKIE_MENU } from "@/lib/menu-lateral";
 import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
 import { BandeauDemo } from "@/components/espace/bandeau-demo";
 import { PopupChangerMdpObligatoire } from "@/components/espace/popup-changer-mdp-obligatoire";
@@ -38,6 +40,9 @@ export default async function EspaceLayout({ children }: { children: React.React
     acces.role === "ELEVE" && acces.etablissementId ? amenagementsDeLEleve(acces.etablissementId, acces.id) : [],
   ]);
 
+  // Menu latéral : réduit aux icônes, sauf si la personne a choisi de le garder ouvert.
+  const menuEpingle = (await cookies()).get(COOKIE_MENU)?.value === "ouvert";
+
   // Confort de lecture : classes posées côté serveur, donc sans flash.
   const classesConfort = [
     user?.confortPoliceAdaptee && "lfi-confort-police",
@@ -60,6 +65,7 @@ export default async function EspaceLayout({ children }: { children: React.React
         <AppShell
           role={acces.role}
           isDemo={acces.isDemo}
+          menuEpingle={menuEpingle}
           user={user ?? { id: acces.id, nom: "" }}
           etablissement={user?.etablissement ?? null}
           outilsAvances={user?.etablissement?.formule === "GESTION_AVANCEE"}

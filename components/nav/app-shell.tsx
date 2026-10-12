@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users } from "lucide-react";
+import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
@@ -25,6 +25,7 @@ import { Logo } from "@/components/ui/logo";
 import { Monogramme } from "@/components/ui/monogramme";
 import { formaterNomComplet } from "@/lib/utilisateurs";
 import { accueilDuRole, PAGE_MESSAGES, PAGE_CANTINE, PAGE_SUPPORT, PAGE_NOTIFICATIONS, PAGE_PROFIL, type RoleCartabo } from "@/lib/roles";
+import { COOKIE_MENU } from "@/lib/menu-lateral";
 
 type ShellUser = {
   id: string;
@@ -213,6 +214,7 @@ export function AppShell({
   etablissement,
   outilsAvances = false,
   isDemo = false,
+  menuEpingle = false,
   children,
 }: {
   role: RoleCartabo;
@@ -223,6 +225,8 @@ export function AppShell({
   outilsAvances?: boolean;
   /** Compte de démonstration : il sort par une route API, les Server Actions lui sont refusées. */
   isDemo?: boolean;
+  /** Menu latéral gardé ouvert (choix de la personne, lu dans son cookie) ; sinon il se réduit aux icônes. */
+  menuEpingle?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -233,6 +237,13 @@ export function AppShell({
   const { etat } = useNotifications();
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [compteOuvert, setCompteOuvert] = useState(false);
+  // Menu latéral (ordinateur) : réduit aux icônes, il s'ouvre au survol ; épinglé, il reste ouvert.
+  const [epingle, setEpingle] = useState(menuEpingle);
+  const basculerMenu = () => {
+    const suivant = !epingle;
+    setEpingle(suivant);
+    document.cookie = `${COOKIE_MENU}=${suivant ? "ouvert" : "reduit"}; path=/; max-age=31536000; samesite=lax`;
+  };
   // Jour/nuit : proposé aux élèves et aux enseignants.
   const avecTheme = role === "ELEVE" || role === "ENSEIGNANT";
   const [sombre, basculerTheme] = useThemeNuit(avecTheme);
@@ -282,7 +293,7 @@ export function AppShell({
       ) : (
         <Monogramme nom={etablissement.nom} forme="etablissement" taille="md" />
       )}
-      <span className="line-clamp-2 min-w-0 text-sm font-bold leading-tight text-ink-primary">{nomEtablissement}</span>
+      <span className="menu-texte line-clamp-2 min-w-0 text-sm font-bold leading-tight text-ink-primary">{nomEtablissement}</span>
     </Link>
   ) : (
     <Link href={accueilHref} className="flex items-center">
@@ -297,7 +308,7 @@ export function AppShell({
     <nav aria-label={tn("principale")} className="flex flex-col gap-5">
       {sections.map((section) => (
         <div key={section.cle}>
-          <p className="eyebrow mb-1 px-3">{tn(`sections.${section.cle}`)}</p>
+          <p className="eyebrow menu-texte mb-1 px-3">{tn(`sections.${section.cle}`)}</p>
           <ul className="flex flex-col gap-0.5">
             {section.entrees.map((entree) => {
               const active = estActive(entree.href);
@@ -311,7 +322,7 @@ export function AppShell({
                     className={`nav-arcade-link ${active ? "nav-arcade-link-active" : "nav-arcade-link-inactive"}`}
                   >
                     <Pastille entree={entree} nombre={nombre(entree)} />
-                    <span className="min-w-0 flex-1 truncate">{tn(entree.cle)}</span>
+                    <span className="menu-texte min-w-0 flex-1 truncate">{tn(entree.cle)}</span>
                   </Link>
                 </li>
               );
@@ -345,8 +356,14 @@ export function AppShell({
       <InstallPromptPopup />
 
       {/* Menu latéral (ordinateur) */}
-      <aside className="glass-nav hidden print:!hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:self-start lg:border-y-0 lg:border-s-0">
-        <div className="glass-sep-b flex min-h-16 items-center px-4 py-3">{marque}</div>
+      <aside className={`hidden print:!hidden lg:sticky lg:top-0 lg:z-40 lg:block lg:h-screen lg:shrink-0 lg:self-start ${epingle ? "lg:w-64" : "menu-reduit"}`}>
+        <div className="menu-volet glass-nav flex h-full w-full flex-col lg:border-y-0 lg:border-s-0">
+        <div className="glass-sep-b flex min-h-16 items-center gap-1 px-4 py-3">
+          <div className="min-w-0 flex-1">{marque}</div>
+          <button type="button" onClick={basculerMenu} aria-pressed={epingle} aria-label={tc(epingle ? "reduireMenu" : "epinglerMenu")} title={tc(epingle ? "reduireMenu" : "epinglerMenu")} className="menu-texte flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-sauge hover:text-vert">
+            {epingle ? <PanelLeftClose className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden /> : <PanelLeftOpen className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />}
+          </button>
+        </div>
         <div className="flex-1 overflow-y-auto px-3 py-4">{navigation}</div>
         <div className="glass-sep-t relative px-3 py-2">
           <button
@@ -357,8 +374,8 @@ export function AppShell({
             aria-expanded={compteOuvert}
           >
             {portrait("sm")}
-            <span className="min-w-0 flex-1 truncate text-start font-bold">{nomUtilisateur}</span>
-            <Icon name="chevron" className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${compteOuvert ? "rotate-90" : "-rotate-90"}`} />
+            <span className="menu-texte min-w-0 flex-1 truncate text-start font-bold">{nomUtilisateur}</span>
+            <Icon name="chevron" className={`menu-texte h-4 w-4 shrink-0 text-ink-muted transition-transform ${compteOuvert ? "rotate-90" : "-rotate-90"}`} />
           </button>
           {compteOuvert && (
             <>
@@ -366,7 +383,7 @@ export function AppShell({
               <div className="absolute inset-x-3 bottom-full z-50 mb-1 rounded-xl border border-space-border bg-space-surface p-1 shadow-flottante">{compte}</div>
             </>
           )}
-          <div className="flex items-center justify-between gap-2 px-1">
+          <div className="menu-texte flex items-center justify-between gap-2 px-1">
             <SelecteurLangue />
             <div className="flex items-center gap-2">
               {avecTheme && <ThemeToggle sombre={sombre} onBasculer={basculerTheme} />}
@@ -374,9 +391,10 @@ export function AppShell({
             </div>
           </div>
         </div>
-        <div className="glass-sep-t flex flex-col gap-2 px-4 py-3">
+        <div className="menu-texte glass-sep-t flex flex-col gap-2 px-4 py-3">
           {etablissement && <Logo taille="sm" />}
           <LegalLinks className="text-[11px] text-ink-muted" />
+        </div>
         </div>
       </aside>
 
@@ -397,9 +415,15 @@ export function AppShell({
           <Cloche />
         </header>
 
-        {/* En-tête (ordinateur) : la cloche et son centre de notifications. */}
+        {/* En-tête (ordinateur) : la cloche et son centre de notifications, puis la sortie, toujours visible. */}
         <header className="sticky top-0 z-30 hidden h-14 items-center justify-end gap-2 border-b border-space-border bg-space-bg/90 px-8 backdrop-blur print:hidden lg:flex">
           <Cloche />
+          <form {...deconnexion}>
+            <button type="submit" className="flex h-10 items-center gap-2 rounded-lg border border-space-border bg-space-surface px-3 text-sm font-bold text-ink-primary transition-colors hover:border-erreur/40 hover:bg-erreur-fond hover:text-erreur-texte">
+              <Icon name="deconnexion" className="h-5 w-5 shrink-0" aria-hidden />
+              {tc("seDeconnecter")}
+            </button>
+          </form>
         </header>
 
         {/* id ciblé par la lecture à voix haute (components/espace/outils-accessibilite.tsx)

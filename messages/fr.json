@@ -21,7 +21,9 @@
     "voirDemo": "Voir la démonstration",
     "demanderDemo": "Demander une démo / un devis",
     "fermerMessage": "Fermer le message",
-    "avatar": "Avatar"
+    "avatar": "Avatar",
+    "reduireMenu": "Réduire le menu aux icônes",
+    "epinglerMenu": "Garder le menu ouvert"
   },
   "accueil": {
     "surtitre": "Gestion scolaire · primaire, collège, lycée",
