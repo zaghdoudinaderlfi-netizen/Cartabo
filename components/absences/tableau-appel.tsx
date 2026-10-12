@@ -31,7 +31,7 @@ export function TableauAppel({ eleves, marques }: { eleves: { id: string; nom: s
             <tr>
               <th scope="col" className="border-b border-e border-space-border bg-space-surface px-3 py-2 text-center font-bold">{t("appel.nEleves", { n: eleves.length })}</th>
               {COLONNES.map((c) => (
-                <th key={c.valeur} scope="col" className="w-24 border-b border-e border-space-border bg-space-surface px-2 py-2 text-center font-bold text-vert last:border-e-0">{t(c.cle)}</th>
+                <th key={c.valeur} scope="col" className="w-16 border-b border-e border-space-border bg-space-surface px-1 py-2 sm:w-24 sm:px-2 text-center font-bold text-vert last:border-e-0">{t(c.cle)}</th>
               ))}
             </tr>
           </thead>
