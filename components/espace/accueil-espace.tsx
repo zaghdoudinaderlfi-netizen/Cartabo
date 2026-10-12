@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { isoler, nomLocalise } from "@/i18n/config";
 import { prisma } from "@/lib/prisma";
 import type { Acces } from "@/lib/acces";
-import { AvatarDisplay } from "@/components/avatar/avatar-display";
+import { Portrait } from "@/components/avatar/portrait";
 import { PenseBete } from "@/components/pense-bete/pense-bete";
 import { listerRappels } from "@/lib/pense-bete";
 import { PushNotificationPrompt } from "@/components/push-notification-prompt";
@@ -45,7 +45,7 @@ export async function AccueilEspace({
   return (
     <div className={`mx-auto flex flex-col gap-6 ${large ? "max-w-6xl" : "max-w-3xl"}`}>
       <div className="flex items-center gap-4 animate-fade-in-up">
-        {user && <AvatarDisplay user={user} neutre={acces.role !== "ELEVE"} taille="lg" />}
+        {user && <Portrait user={user} role={acces.role} nom={[user.prenom, user.nom].filter(Boolean).join(" ")} taille="lg" />}
         <div>
           <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "rgb(var(--snt-txt))" }}>
             {t("bonjour")}

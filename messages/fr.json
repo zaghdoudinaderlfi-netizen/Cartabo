@@ -1196,15 +1196,15 @@
     },
     "photo": {
       "titre": "Photo de profil",
-      "intro": "Importez une photo à la place de l'avatar par défaut.",
+      "intro": "Importez votre photo. Sans photo, ce sont vos initiales qui s'affichent.",
       "alt": "Photo de profil",
       "aucune": "Aucune",
       "importer": "Importer",
       "envoi": "Envoi…",
-      "revenir": "Revenir à l'avatar dessiné",
-      "aide": "PNG, JPG, GIF ou WebP, 5 Mo maximum. Elle remplace l'avatar dessiné tant qu'elle est active.",
+      "revenir": "Retirer la photo",
+      "aide": "PNG, JPG, GIF ou WebP, 5 Mo maximum.",
       "maj": "Photo mise à jour.",
-      "supprimee": "Photo supprimée, avatar dessiné rétabli."
+      "supprimee": "Photo supprimée."
     },
     "identite": {
       "titre": "Prénom et nom",

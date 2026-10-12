@@ -4,7 +4,7 @@ import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { exigerConnexion } from "@/lib/acces";
 import { prisma } from "@/lib/prisma";
 import { configAvatarUtilisateur } from "@/lib/avatar";
-import { AvatarDisplay } from "@/components/avatar/avatar-display";
+import { Portrait } from "@/components/avatar/portrait";
 import { AvatarBuilder } from "@/components/avatar/avatar-builder";
 import { ChangerMdpForm } from "@/components/profil/changer-mdp-form";
 import { ProfilForm } from "./profil-form";
@@ -35,7 +35,7 @@ export default async function ProfilPage() {
       {/* Carte identité */}
       <section className="card animate-fade-in-up flex flex-col gap-4 p-6">
         <div className="flex items-center gap-4">
-          {user && <AvatarDisplay user={user} neutre={!estEleve} taille="xl" />}
+          {user && <Portrait user={user} role={acces.role} nom={[user.prenom, user.nom].filter(Boolean).join(" ")} taille="xl" />}
           <div>
             <p className="text-lg font-semibold text-ink-primary">
               {user && nomCompletLocalise(langue, user)}

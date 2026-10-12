@@ -8,7 +8,7 @@ import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, Inbox, Mic, Key
 import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
-import { AvatarDisplay } from "@/components/avatar/avatar-display";
+import { Portrait } from "@/components/avatar/portrait";
 import { Cloche } from "@/components/notifications/centre";
 import { Compteur, PointNouveau } from "@/components/notifications/compteur";
 import { useNotifications } from "@/components/notifications/notifications-provider";
@@ -256,8 +256,6 @@ export function AppShell({
   const avecMessagerie = role !== "SUPER_ADMIN";
   const nomUtilisateur = formaterNomComplet(user);
   const nomEtablissement = etablissement ? (langue === "ar" && etablissement.nomAr) || etablissement.nom : null;
-  // Les avatars dessinés sont réservés aux élèves et aux enseignants.
-  const avecAvatar = role === "ELEVE" || role === "ENSEIGNANT" || !!user.avatarPhotoUrl;
   // Sur téléphone, dans l'application installée, il n'y a pas de bouton
   // « précédent » : une page secondaire propose de remonter d'un niveau.
   const retourHref = pathname.startsWith(`${accueilHref}/`) ? pathname.slice(0, pathname.lastIndexOf("/")) : null;
@@ -293,7 +291,7 @@ export function AppShell({
   );
 
   const portrait = (taille: "xs" | "sm") =>
-    avecAvatar ? <AvatarDisplay user={user} neutre={role !== "ELEVE"} taille={taille} /> : <Monogramme nom={nomUtilisateur} taille={taille} />;
+    <Portrait user={user} role={role} nom={nomUtilisateur} taille={taille} />;
 
   const navigation = (
     <nav aria-label={tn("principale")} className="flex flex-col gap-5">

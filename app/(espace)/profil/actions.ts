@@ -153,7 +153,8 @@ export async function enregistrerAvatarAction(
 ): Promise<string> {
   const t = await getTranslations("profil.erreurs");
   const acces = await autoriserEcriture();
-  if (!acces) return t("acces");
+  // L'avatar dessiné est réservé aux élèves.
+  if (!acces || acces.role !== "ELEVE") return t("acces");
 
   if (!estStyleAvatar(style)) {
     return t("avatarInvalide");
