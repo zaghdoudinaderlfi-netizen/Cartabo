@@ -669,12 +669,14 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
 .affiche-active .affiche-icone { animation: affiche-flotte 6s ease-in-out infinite; }
 @keyframes affiche-flotte { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
 /* Photo : elle avance lentement tant que l'affiche est à l'écran ; un voile sombre sur toute la scène porte le texte, où qu'il soit. */
-/* Cadre de la photo : la partie de la scène que la fenêtre de connexion laisse libre — le haut sur
-   téléphone, le côté du texte sur ordinateur. Son bord se fond dans la couleur de l'affiche. */
-.affiche-cadre { position: absolute; top: 0; inset-inline: 0; height: 19.5rem; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent); }
+/* Cadre des affiches : la partie de la scène que la fenêtre de connexion laisse libre — le haut sur
+   téléphone, le côté du texte sur ordinateur. Le texte s'aligne sur la marge de la page. */
+.affiche-cadre { position: absolute; top: 0; inset-inline: 0; height: 18rem; overflow: hidden; }
+.affiche-texte { padding-inline: 1rem; }
+@media (min-width: 640px) { .affiche-texte { padding-inline: 1.5rem; } }
 @media (min-width: 1024px) {
-  .affiche-cadre { height: auto; bottom: 0; inset-inline-end: max(27rem, calc((100vw - 72rem) / 2 + 27rem)); -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
-  [dir="rtl"] .affiche-cadre { -webkit-mask-image: linear-gradient(to left, #000 88%, transparent); mask-image: linear-gradient(to left, #000 88%, transparent); }
+  .affiche-cadre { height: auto; bottom: 0; inset-inline-end: max(27.5rem, calc((100vw - 72rem) / 2 + 27.5rem)); }
+  .affiche-texte { padding-inline: max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem)) 2.5rem; }
 }
 .icone-espace svg { transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .group:hover .icone-espace svg { transform: scale(1.1) rotate(-4deg); }

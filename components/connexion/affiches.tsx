@@ -32,7 +32,7 @@ const DUREE_MS = 8000;
  * Affiches de la page de connexion : elles occupent toute la scène et changent
  * toutes seules, sans bouton ni repère de progression. La fenêtre de connexion
  * (`children`) est posée dans la scène : à côté du texte sur ordinateur, sous
- * lui sur téléphone ; la photo d'une affiche ne passe jamais derrière elle.
+ * lui sur téléphone ; les affiches ont leur cadre, rien ne passe derrière elle.
  * Trois affiches tirées au sort par la page
  * (lib/affiches.ts) se succèdent en fondu ; la photo avance lentement. Le
  * défilement s'arrête tant que la souris est dessus, et ne démarre pas si la
@@ -60,31 +60,30 @@ export function Affiches({ affiches, children }: { affiches: Affiche[]; children
     <section
       aria-roledescription="carousel"
       aria-label={t("titre")}
-      className="relative isolate flex flex-1 overflow-hidden bg-vert"
+      className="relative isolate flex flex-1 overflow-hidden"
       onMouseEnter={() => setSurvol(true)}
       onMouseLeave={() => setSurvol(false)}
     >
+      {/* Les affiches défilent dans leur cadre ; derrière la fenêtre de connexion, il n'y a que le fond de la page. */}
+      <div className="affiche-cadre bg-vert">
       {affiches.map((a, i) => {
         const Icone = ICONES[a.icone] ?? Star;
         const active = i === rang;
         return (
           <div key={a.id} role="group" aria-roledescription="slide" aria-label={t("position", { n: i + 1, total })} aria-hidden={!active} className={`affiche ${active ? "affiche-active" : ""} ${a.type === "texte" ? `affiche-${a.couleur}` : "bg-encre"}`}>
-            {/* La photo tient dans le cadre laissé libre par la fenêtre de connexion : rien n'est caché dessous. */}
-            {a.media && (
-              <div className="affiche-cadre">
-                {a.type === "video" ? active && <video src={a.media} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" /> : <img src={a.media} alt="" loading={i === 0 ? "eager" : "lazy"} className="affiche-photo absolute inset-0 h-full w-full object-cover" />}
-                {a.type === "texte" && <div className="affiche-voile absolute inset-0" />}
-              </div>
-            )}
+            {a.media && a.type === "video" && active && <video src={a.media} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />}
+            {a.media && a.type !== "video" && <img src={a.media} alt="" loading={i === 0 ? "eager" : "lazy"} className="affiche-photo absolute inset-0 h-full w-full object-cover" />}
             {a.type === "texte" && a.texte && (
               <>
-                {!a.media && (
+                {a.media ? (
+                  <div className="affiche-voile absolute inset-0" />
+                ) : (
                   <>
                     <Icone className="affiche-icone absolute -end-6 -top-6 h-56 w-56 text-white/10" strokeWidth={1} aria-hidden />
                     <span className="absolute -bottom-16 -start-16 h-56 w-56 rounded-full bg-white/10" aria-hidden />
                   </>
                 )}
-                <div className="affiche-contenu relative mx-auto flex h-[18rem] w-full max-w-6xl flex-col justify-end gap-3 px-4 pb-6 text-white sm:px-6 lg:h-full lg:justify-center lg:pb-0 lg:pe-[28rem]">
+                <div className="affiche-contenu affiche-texte relative flex h-full flex-col justify-end gap-3 pb-6 text-white lg:justify-center lg:pb-0">
                   <p className="flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/15 py-1.5 pe-4 ps-2 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
                     <span className={`flex h-7 w-7 items-center justify-center rounded-full affiche-${a.couleur}`}>
                       <Icone className="h-4 w-4" strokeWidth={2} aria-hidden />
@@ -100,7 +99,8 @@ export function Affiches({ affiches, children }: { affiches: Affiche[]; children
         );
       })}
 
-      {/* La fenêtre de connexion, dans la scène. */}
+      </div>
+      {/* La fenêtre de connexion, à côté des affiches. */}
       <div className="relative z-10 mx-auto flex w-full max-w-6xl items-end justify-center px-4 pb-6 pt-[18.5rem] sm:px-6 lg:items-center lg:justify-end lg:py-10">{children}</div>
     </section>
   );
