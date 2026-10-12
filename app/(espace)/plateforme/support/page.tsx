@@ -62,8 +62,8 @@ export default async function SupportPlateformePage({ searchParams }: { searchPa
             <div className="flex flex-1 flex-col">
               <FilSupportAffiche cote="support" vide={t("vide")} messages={ouvert.messages.map((m) => ({ id: m.id, texte: m.texte, duSupport: m.duSupport, quand: formaterDateHeure(langue, m.createdAt) }))} />
             </div>
-            {/* Un visiteur sans compte ne verra pas la réponse dans Cartabo : elle sert de trace, il faut le joindre par son contact. */}
-            {!ouvert.userId && <p className="border-t border-space-border bg-attention-fond px-4 py-2 text-sm text-attention-texte sm:px-6">{t("plateforme.visiteurAide", { contact: ouvert.contact ?? "" })}</p>}
+            {/* Un visiteur sans compte ne lit la réponse que dans la bulle de l'accueil, s'il y revient avec le même navigateur : son contact reste le moyen sûr. */}
+            {!ouvert.userId && <p className="border-t border-space-border bg-attention-fond px-4 py-2 text-sm text-attention-texte sm:px-6">{t(ouvert.jetonHash ? "plateforme.visiteurSuivi" : "plateforme.visiteurAide", { contact: ouvert.contact ?? "" })}</p>}
             <FormulaireAction key={ouvert.messages.length} action={repondreAuFilAction} className="flex items-end gap-2 border-t border-space-border p-4 sm:px-6">
               <input type="hidden" name="filId" value={ouvert.id} />
               <label htmlFor="reponse-support" className="sr-only">{t("plateforme.repondre")}</label>

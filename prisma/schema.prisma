@@ -815,6 +815,8 @@ model FilSupport {
   userId  String? @unique
   nom     String
   contact String?
+  // Visiteur : empreinte du jeton gardé dans son cookie, pour qu'il retrouve son fil dans la bulle de l'accueil.
+  jetonHash String? @unique
 
   // Messages que le support n'a pas encore lus, et réponses que le compte n'a pas encore lues.
   nonLusSupport Int @default(0)

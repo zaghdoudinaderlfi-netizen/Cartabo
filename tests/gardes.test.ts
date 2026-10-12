@@ -32,7 +32,8 @@ const ACTIONS_PUBLIQUES = new Set([
   "app/mot-de-passe-oublie/actions.ts", // vérifie le compte dans lib/reinitialisation-mdp.ts
 ]);
 // La tâche planifiée n'a pas de compte : elle présente le secret CRON_SECRET (vérifié plus bas).
-const ROUTES_PUBLIQUES = new Set(["app/api/auth/[...nextauth]/route.ts", "app/api/demo/quitter/route.ts", "app/api/cron/rappels-devoirs/route.ts"]);
+// Le visiteur de l'accueil n'a pas de compte non plus : il présente le jeton de son fil de support (cookie), et ne lit que ce fil.
+const ROUTES_PUBLIQUES = new Set(["app/api/auth/[...nextauth]/route.ts", "app/api/demo/quitter/route.ts", "app/api/cron/rappels-devoirs/route.ts", "app/api/support/visiteur/route.ts"]);
 
 describe("contrôle d'accès côté serveur, partout", () => {
   it("chaque page d'un espace appelle elle-même une garde de rôle ou de connexion", () => {

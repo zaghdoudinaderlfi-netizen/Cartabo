@@ -3084,12 +3084,18 @@
       "fermer": "Fermer"
     },
     "visiteur": {
-      "intro": "Décrivez votre question ou votre problème : nous vous répondons par email ou par téléphone.",
+      "intro": "Décrivez votre question ou votre problème. La discussion s'ouvre ici, et l'équipe de Cartabo vous y répond.",
       "nom": "Votre nom",
       "contact": "Email ou téléphone",
       "message": "Votre message",
-      "envoye": "Merci, votre message est bien arrivé. Nous vous répondons rapidement.",
-      "dejaCompte": "Vous avez déjà un compte ? Connectez-vous : le support est dans le menu, et la réponse arrive dans Cartabo."
+      "envoye": "Merci, votre message est bien arrivé. La discussion reste ouverte dans cette bulle.",
+      "dejaCompte": "Vous avez déjà un compte ? Connectez-vous : le support est dans le menu, et la réponse arrive dans Cartabo.",
+      "suivi": "L'équipe de Cartabo vous répond ici. Revenez sur cette page avec ce navigateur pour lire la réponse ; sinon nous vous joignons au contact que vous avez laissé.",
+      "ecrire": "Écrire un message…",
+      "envoi": "Envoi…",
+      "nonLus": "{n, plural, one {# réponse non lue} other {# réponses non lues}}",
+      "equipe": "Support Cartabo",
+      "messages": "Messages"
     },
     "plateforme": {
       "titre": "Support",
@@ -3099,7 +3105,8 @@
       "choisir": "Choisissez un fil pour le lire et y répondre.",
       "repondre": "Répondre…",
       "retour": "← Tous les fils",
-      "visiteurAide": "Ce visiteur n'a pas de compte : il ne verra pas votre réponse dans Cartabo. Joignez-le par son contact : {contact}"
+      "visiteurAide": "Ce visiteur n'a pas de compte : il ne verra pas votre réponse dans Cartabo. Joignez-le par son contact : {contact}",
+      "visiteurSuivi": "Ce visiteur n'a pas de compte : il lira votre réponse dans la bulle de l'accueil s'il y revient avec le même navigateur. Pour être sûr de le joindre, utilisez son contact : {contact}"
     },
     "erreurs": {
       "acces": "Action non autorisée.",
