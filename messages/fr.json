@@ -72,7 +72,7 @@
       },
       "edtAuto": {
         "titre": "Emploi du temps automatique",
-        "texte": "Cartabo proposera un emploi du temps complet à partir des classes, des enseignants et des salles."
+        "texte": "Cartabo propose un emploi du temps complet à partir des classes, des enseignants et de leurs indisponibilités. La direction le relit, puis l'applique."
       },
       "ia": {
         "titre": "Une IA qui accompagne les élèves",

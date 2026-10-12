@@ -23,7 +23,7 @@ const MODULES: { cle: "structure" | "absences" | "cahier" | "notes" | "edt" | "c
   { cle: "direct", icon: Video, pastille: "bg-mod-liens-fond text-mod-liens" },
   { cle: "messages", icon: "messages", pastille: "bg-mod-messages-fond text-mod-messages" },
   { cle: "vie", icon: "annonces", pastille: "bg-mod-messages-fond text-mod-messages" },
-  { cle: "edtAuto", icon: "emploi-du-temps", pastille: "bg-mod-cahier-fond text-mod-cahier", bientot: true },
+  { cle: "edtAuto", icon: "emploi-du-temps", pastille: "bg-mod-cahier-fond text-mod-cahier" },
   { cle: "ia", icon: Sparkles, pastille: "bg-mod-quiz-fond text-mod-quiz", bientot: true },
 ];
 
