@@ -2890,7 +2890,7 @@
       "retirer": "Retirer le cours de {cours}"
     },
     "enseignant": {
-      "intro": "Vos cours de la semaine. Cliquez sur un cours d'aujourd'hui pour faire l'appel : il s'ouvre 5 minutes avant le cours et se verrouille 15 minutes après la fin.",
+      "intro": "Vos cours de la semaine. Cliquez sur un cours pour faire l'appel, remplir le cahier de textes ou saisir des notes. L'appel s'ouvre 5 minutes avant le cours et se verrouille 15 minutes après la fin.",
       "vide": "La direction n'a pas encore placé vos cours dans l'emploi du temps."
     },
     "eleve": {
@@ -3043,6 +3043,17 @@
       },
       "lien": "Générateur automatique",
       "lienAide": "Laissez Cartabo proposer l'emploi du temps de toutes les classes."
+    },
+    "menu": {
+      "appel": "Faire l'appel",
+      "cahier": "Saisir le cahier de textes",
+      "notes": "Saisir des notes",
+      "matiere": "Ouvrir l'espace de la matière"
+    },
+    "accueil": {
+      "titre": "Emploi du temps de la semaine",
+      "toutVoir": "Tout voir",
+      "aucunAujourdHui": "Pas de cours aujourd'hui."
     }
   },
   "amenagements": {
