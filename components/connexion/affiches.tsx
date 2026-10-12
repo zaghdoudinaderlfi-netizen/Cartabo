@@ -32,7 +32,8 @@ const DUREE_MS = 8000;
  * Affiches de la page de connexion : elles occupent toute la scène et changent
  * toutes seules, sans bouton ni repère de progression. La fenêtre de connexion
  * (`children`) est posée dans la scène : à côté du texte sur ordinateur, sous
- * lui sur téléphone. Trois affiches tirées au sort par la page
+ * lui sur téléphone ; la photo d'une affiche ne passe jamais derrière elle.
+ * Trois affiches tirées au sort par la page
  * (lib/affiches.ts) se succèdent en fondu ; la photo avance lentement. Le
  * défilement s'arrête tant que la souris est dessus, et ne démarre pas si la
  * personne a demandé moins d'animations.
@@ -68,13 +69,16 @@ export function Affiches({ affiches, children }: { affiches: Affiche[]; children
         const active = i === rang;
         return (
           <div key={a.id} role="group" aria-roledescription="slide" aria-label={t("position", { n: i + 1, total })} aria-hidden={!active} className={`affiche ${active ? "affiche-active" : ""} ${a.type === "texte" ? `affiche-${a.couleur}` : "bg-encre"}`}>
-            {a.media && a.type === "video" && active && <video src={a.media} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />}
-            {a.media && a.type !== "video" && <img src={a.media} alt="" loading={i === 0 ? "eager" : "lazy"} className="affiche-photo absolute inset-0 h-full w-full object-cover" />}
+            {/* La photo tient dans le cadre laissé libre par la fenêtre de connexion : rien n'est caché dessous. */}
+            {a.media && (
+              <div className="affiche-cadre">
+                {a.type === "video" ? active && <video src={a.media} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" /> : <img src={a.media} alt="" loading={i === 0 ? "eager" : "lazy"} className="affiche-photo absolute inset-0 h-full w-full object-cover" />}
+                {a.type === "texte" && <div className="affiche-voile absolute inset-0" />}
+              </div>
+            )}
             {a.type === "texte" && a.texte && (
               <>
-                {a.media ? (
-                  <div className="affiche-voile absolute inset-0" />
-                ) : (
+                {!a.media && (
                   <>
                     <Icone className="affiche-icone absolute -end-6 -top-6 h-56 w-56 text-white/10" strokeWidth={1} aria-hidden />
                     <span className="absolute -bottom-16 -start-16 h-56 w-56 rounded-full bg-white/10" aria-hidden />
@@ -87,8 +91,8 @@ export function Affiches({ affiches, children }: { affiches: Affiche[]; children
                     </span>
                     {a.texte.surtitre}
                   </p>
-                  <p className="max-w-2xl font-heading text-2xl font-extrabold leading-[1.1] sm:text-3xl lg:text-[2.5rem]" style={{ letterSpacing: "-0.025em", textWrap: "balance" }} dir="auto">{a.texte.titre}</p>
-                  {a.texte.texte && <p className="line-clamp-3 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base lg:line-clamp-none" dir="auto">{a.texte.texte}</p>}
+                  <p className="ltr:text-left rtl:text-right max-w-2xl font-heading text-2xl font-extrabold leading-[1.1] sm:text-3xl lg:text-[2.5rem]" style={{ letterSpacing: "-0.025em", textWrap: "balance" }} dir="auto">{a.texte.titre}</p>
+                  {a.texte.texte && <p className="ltr:text-left rtl:text-right line-clamp-3 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base lg:line-clamp-none" dir="auto">{a.texte.texte}</p>}
                 </div>
               </>
             )}

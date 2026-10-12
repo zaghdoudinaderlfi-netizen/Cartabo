@@ -669,6 +669,15 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
 .affiche-active .affiche-icone { animation: affiche-flotte 6s ease-in-out infinite; }
 @keyframes affiche-flotte { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
 /* Photo : elle avance lentement tant que l'affiche est à l'écran ; un voile sombre sur toute la scène porte le texte, où qu'il soit. */
+/* Cadre de la photo : la partie de la scène que la fenêtre de connexion laisse libre — le haut sur
+   téléphone, le côté du texte sur ordinateur. Son bord se fond dans la couleur de l'affiche. */
+.affiche-cadre { position: absolute; top: 0; inset-inline: 0; height: 19.5rem; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent); }
+@media (min-width: 1024px) {
+  .affiche-cadre { height: auto; bottom: 0; inset-inline-end: max(27rem, calc((100vw - 72rem) / 2 + 27rem)); -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+  [dir="rtl"] .affiche-cadre { -webkit-mask-image: linear-gradient(to left, #000 88%, transparent); mask-image: linear-gradient(to left, #000 88%, transparent); }
+}
+.icone-espace svg { transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.group:hover .icone-espace svg { transform: scale(1.1) rotate(-4deg); }
 .affiche-photo { transform: scale(1.02); }
 .affiche-active .affiche-photo { animation: affiche-zoom 9s ease-out both; }
 @keyframes affiche-zoom { from { transform: scale(1.02); } to { transform: scale(1.1); } }
@@ -693,7 +702,8 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
   .theme-switch, .theme-switch * { animation: none !important; }
   .theme-switch-knob { transition-duration: 0.01s; }
   .connexion-scene-cycliste, .connexion-feuilles { display: none; }
-  .affiche, .revele { transition: none; }
+  .affiche, .revele, .icone-espace svg { transition: none; }
+  .group:hover .icone-espace svg { transform: none; }
   .revele { opacity: 1; transform: none; }
   .affiche-active .affiche-contenu > *, .affiche-active .affiche-icone, .affiche-active .affiche-photo, .flotte, .flotte-lent { animation: none; }
 }
