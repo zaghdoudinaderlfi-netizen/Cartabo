@@ -6,6 +6,7 @@ import { exigerRole, etablissementDe } from "@/lib/acces";
 import { isoler, nomLocalise } from "@/i18n/config";
 import { tableauDeBordEnseignant } from "@/lib/tableau-de-bord";
 import { adresseMatiere } from "@/components/tableau/tableau-enseignant";
+import { IconeModule } from "@/components/ui/icone-module";
 
 /** Les matières de l'enseignant : une carte par matière, vers son espace. */
 export default async function MesMatieresPage() {
@@ -30,7 +31,7 @@ export default async function MesMatieresPage() {
             <li key={g.matiere.id}>
               <Link href={adresseMatiere(g.matiere.id)} className="card-interactive flex items-center gap-4 p-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-mod-cours-fond text-mod-cours">
-                  <BookOpen className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+                  <IconeModule icone={BookOpen} taille={24} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-heading text-lg font-bold text-ink-primary">{nomLocalise(langue, g.matiere)}</span>

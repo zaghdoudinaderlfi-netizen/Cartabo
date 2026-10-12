@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Icon } from "@/components/ui/Icon";
+import { IconeModule } from "@/components/ui/icone-module";
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const CLE_STOCKAGE_MASQUE = "lfi-push-prompt-masque";
@@ -93,7 +93,7 @@ export function PushNotificationPrompt() {
   return (
     <section className="card animate-fade-in-up flex flex-col gap-3 p-5 sm:flex-row sm:items-center" aria-label={t("question")}>
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mod-messages-fond text-mod-messages">
-        <Icon name="notifications" size={24} />
+        <IconeModule icone="notifications" taille={24} />
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-bold text-ink-primary">{visible === "iphone" ? t("iphoneTitre") : t("question")}</p>

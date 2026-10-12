@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Monogramme } from "@/components/ui/monogramme";
 import { Compteur } from "@/components/notifications/compteur";
 import { useNotifications } from "@/components/notifications/notifications-provider";
+import { IconeModule } from "@/components/ui/icone-module";
 
 type DiscussionRecente = { id: string; titre: string; objet: string; apercu: string; nonLus: number; quand: string };
 type Connecte = { id: string; nom: string; role: string; classe: string | null };
@@ -100,7 +101,7 @@ export function BlocMessagesAccueil() {
         <div className={donnees.connectes.length === 0 ? "lg:col-span-2" : ""}>
           <h2 className="section-title mb-2 flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-mod-messages-fond text-mod-messages">
-              <Icon name="messages" size={20} />
+              <IconeModule icone="messages" />
             </span>
             {t("nouveaux")}
             <Compteur nombre={nonLues.reduce((somme, d) => somme + d.nonLus, 0)} className="!shadow-none" />
@@ -300,7 +301,7 @@ export function Dock({ demo }: { demo: boolean }) {
     <div className="print:hidden">
       <div className="fixed bottom-0 end-24 z-40 hidden w-72 flex-col rounded-t-xl border border-b-0 border-space-border bg-space-surface shadow-flottante lg:flex">
         <button type="button" onClick={() => setOuvert((v) => !v)} aria-expanded={ouvert} className="flex min-h-11 items-center gap-2 rounded-t-xl px-3 text-start hover:bg-sauge/60">
-          <Icon name="messages" size={20} />
+          <IconeModule icone="messages" />
           <span className="flex-1 text-sm font-bold text-ink-primary">{t("onglet")}</span>
           <Compteur nombre={etat.messages} className="!shadow-none" />
           {donnees.connectes.length > 0 && (
@@ -316,7 +317,7 @@ export function Dock({ demo }: { demo: boolean }) {
             {/* Le support de Cartabo, toujours en tête : problèmes techniques, questions sur la plateforme. */}
             <button type="button" onClick={() => ouvrir({ support: true, titre: ts("titre") })} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg bg-mod-cours-fond px-2 py-1.5 text-start text-mod-cours hover:brightness-95">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-space-surface">
-                <LifeBuoy className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+                <IconeModule icone={LifeBuoy} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold">{ts("titre")}</span>

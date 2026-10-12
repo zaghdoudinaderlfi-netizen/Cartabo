@@ -2,7 +2,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { exigerConnexion } from "@/lib/acces";
 import { listerAnnoncesRecues } from "@/lib/annonces";
 import { marquerNotificationsLues } from "@/lib/notifications";
-import { Icon } from "@/components/ui/Icon";
+import { IconeModule } from "@/components/ui/icone-module";
 
 const BADGE = { NORMALE: "", IMPORTANTE: "badge bg-attention-fond text-attention-texte", URGENTE: "badge bg-erreur-fond text-erreur-texte" } as const;
 
@@ -22,7 +22,7 @@ export default async function AnnoncesPage() {
           {annonces.map((a) => (
             <li key={a.id} className="card flex items-start gap-4 p-5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mod-messages-fond text-mod-messages">
-                <Icon name="annonces" size={22} />
+                <IconeModule icone="annonces" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 font-heading text-lg font-bold text-ink-primary">

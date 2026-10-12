@@ -11,6 +11,7 @@ import { PAGE_NOTIFICATIONS } from "@/lib/roles";
 import { Icon } from "@/components/ui/Icon";
 import { Compteur, PointNouveau } from "./compteur";
 import { useNotifications } from "./notifications-provider";
+import { IconeModule } from "@/components/ui/icone-module";
 
 const PASTILLES = {
   notes: "bg-mod-notes-fond text-mod-notes",
@@ -26,7 +27,7 @@ export function PastilleNotification({ type, taille = 36 }: { type: Notification
   const { icone, module } = HABILLAGE[type];
   return (
     <span className={`flex shrink-0 items-center justify-center rounded-lg ${PASTILLES[module]}`} style={{ width: taille, height: taille }}>
-      <Icon name={icone} size={Math.round(taille * 0.58)} />
+      <IconeModule icone={icone} taille={Math.round(taille * 0.58)} />
     </span>
   );
 }

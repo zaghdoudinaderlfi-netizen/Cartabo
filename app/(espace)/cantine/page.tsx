@@ -12,6 +12,7 @@ import { dateIso, parserDate } from "@/lib/structure-regles";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { Icon } from "@/components/ui/Icon";
 import { enregistrerMenusAction } from "./actions";
+import { IconeModule } from "@/components/ui/icone-module";
 
 const nomDuJour = (langue: string, date: Date) => new Intl.DateTimeFormat(langue === "ar" ? "ar-TN" : "fr-FR", { weekday: "long", timeZone: "UTC" }).format(date);
 
@@ -60,7 +61,7 @@ export default async function CantinePage({ searchParams }: { searchParams: Prom
             <li key={dateIso(date)} className={`card flex flex-col gap-3 p-5 ${duJour ? "border-vert" : ""}`}>
               <h2 className="flex items-center gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-mod-quiz-fond text-mod-quiz">
-                  <Utensils className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+                  <IconeModule icone={Utensils} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-heading text-lg font-bold capitalize text-ink-primary">{nomDuJour(langue, date)}</span>

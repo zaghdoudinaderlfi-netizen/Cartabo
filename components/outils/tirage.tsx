@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Dices, Users } from "lucide-react";
 import { faireGroupes, tirer, TAILLE_MAX_GROUPE, TAILLE_MIN_GROUPE } from "@/lib/tirage-regles";
+import { IconeModule } from "@/components/ui/icone-module";
 
 type Eleve = { id: string; nom: string };
 type Classe = { id: string; nom: string; eleves: Eleve[] };
@@ -98,7 +99,7 @@ export function Tirage({ classes }: { classes: Classe[] }) {
 
       <section className="card flex flex-col p-5">
         <h2 className="section-title mb-4 flex items-center gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-mod-absences-fond text-mod-absences"><Dices className="h-5 w-5" strokeWidth={1.75} aria-hidden /></span>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-mod-absences-fond text-mod-absences"><IconeModule icone={Dices} /></span>
           {t("tirage.titre")}
         </h2>
         <div className="flex min-h-32 flex-1 items-center justify-center rounded-lg bg-sauge/60 p-4 text-center" aria-live="assertive">
@@ -121,7 +122,7 @@ export function Tirage({ classes }: { classes: Classe[] }) {
 
       <section className="card flex flex-col p-5">
         <h2 className="section-title mb-4 flex items-center gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-mod-cours-fond text-mod-cours"><Users className="h-5 w-5" strokeWidth={1.75} aria-hidden /></span>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-mod-cours-fond text-mod-cours"><IconeModule icone={Users} /></span>
           {t("groupes.titre")}
         </h2>
         <div className="flex flex-wrap items-end gap-2">

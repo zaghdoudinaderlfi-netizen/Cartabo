@@ -6,6 +6,7 @@ import { etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { classeADistanceDeLEleve, classeADistanceDesEnfants } from "@/lib/tableau-de-bord";
+import { IconeModule } from "@/components/ui/icone-module";
 
 type Salles = Awaited<ReturnType<typeof classeADistanceDeLEleve>>;
 
@@ -28,7 +29,7 @@ export async function ClasseADistance({ acces }: { acces: Acces }) {
     <section className="card animate-fade-in-up p-5">
       <h2 className="section-title mb-1 flex items-center gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-mod-cours-fond text-mod-cours">
-          <Video className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+          <IconeModule icone={Video} />
         </span>
         {t("titre")}
       </h2>
