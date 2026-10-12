@@ -749,6 +749,8 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
 }
 /* Entrée de menu inactive : accent neutralisé. */
 .icon-mute { --cb-accent: currentColor; }
+/* Icônes dessinées (components/ui/icone-dessin.tsx) : éteintes quand l'entrée n'est pas active. Leur trait reste sombre dans les deux thèmes. */
+svg.icon-mute[viewBox="0 0 48 48"] { filter: grayscale(1); opacity: 0.6; }
 /* Thème sombre : les découpes prennent la couleur du fond. */
 .dark { --cb-accent: #F08A4E; --cb-paper: #16201B; --cb-cut: #16201B; --cb-on-accent: #16201B; }
 /* Arabe : seules `chevron` et `deconnexion` se retournent. `scale` s'ajoute aux rotations éventuelles. */
