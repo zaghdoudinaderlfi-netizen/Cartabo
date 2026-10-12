@@ -835,3 +835,13 @@ a:active > .pastille-barre > svg { transform: scale(0.85); }
 .bulle-contact { transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 150ms ease; }
 .bulle-contact:hover { transform: translateY(-3px) scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .bulle-contact { transition: none; } .bulle-contact:hover { transform: none; } }
+
+/* Chargement : le cartable sautille, son ombre se resserre quand il monte. */
+.chargement-cartable { display: inline-flex; animation: cartable-saut 0.9s cubic-bezier(0.3, 0, 0.3, 1) infinite alternate; }
+.chargement-ombre { height: 0.45rem; width: 2.75rem; border-radius: 9999px; background: rgb(var(--encre) / 0.16); animation: cartable-ombre 0.9s cubic-bezier(0.3, 0, 0.3, 1) infinite alternate; }
+@keyframes cartable-saut { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-1.1rem) rotate(4deg); } }
+@keyframes cartable-ombre { from { transform: scaleX(1); opacity: 1; } to { transform: scaleX(0.6); opacity: 0.5; } }
+/* Page introuvable : le cartable, penché, se balance doucement. */
+.introuvable-cartable { transform-origin: 50% 10%; animation: cartable-balance 2.6s ease-in-out infinite alternate; }
+@keyframes cartable-balance { from { transform: rotate(-12deg); } to { transform: rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) { .chargement-cartable, .chargement-ombre, .introuvable-cartable { animation: none; } }
