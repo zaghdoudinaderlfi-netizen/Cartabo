@@ -71,8 +71,8 @@ const MESSAGES: Entree = { href: PAGE_MESSAGES, cle: "messages", icone: "message
 const MOI: Section = {
   cle: "moi",
   entrees: [
+    // « Mon profil » est dans le menu du compte (en haut à droite ; dans le volet sur téléphone) : une seule fois.
     { href: PAGE_NOTIFICATIONS, cle: "notifications", icone: "notifications", module: "messages" },
-    { href: PAGE_PROFIL, cle: "profil", icone: "profil", module: "reglages" },
   ],
 };
 
@@ -214,7 +214,7 @@ export function AppShell({
   etablissement,
   outilsAvances = false,
   isDemo = false,
-  menuEpingle = false,
+  menuReduit = false,
   children,
 }: {
   role: RoleCartabo;
@@ -225,8 +225,8 @@ export function AppShell({
   outilsAvances?: boolean;
   /** Compte de démonstration : il sort par une route API, les Server Actions lui sont refusées. */
   isDemo?: boolean;
-  /** Menu latéral gardé ouvert (choix de la personne, lu dans son cookie) ; sinon il se réduit aux icônes. */
-  menuEpingle?: boolean;
+  /** Menu latéral réduit aux icônes (choix de la personne, lu dans son cookie) ; sinon il est ouvert en entier. */
+  menuReduit?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -237,12 +237,12 @@ export function AppShell({
   const { etat } = useNotifications();
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [compteOuvert, setCompteOuvert] = useState(false);
-  // Menu latéral (ordinateur) : réduit aux icônes, il s'ouvre au survol ; épinglé, il reste ouvert.
-  const [epingle, setEpingle] = useState(menuEpingle);
+  // Menu latéral (ordinateur) : ouvert en entier, ou réduit aux icônes d'un clic. Il ne bouge jamais au survol.
+  const [reduit, setReduit] = useState(menuReduit);
   const basculerMenu = () => {
-    const suivant = !epingle;
-    setEpingle(suivant);
-    document.cookie = `${COOKIE_MENU}=${suivant ? "ouvert" : "reduit"}; path=/; max-age=31536000; samesite=lax`;
+    const suivant = !reduit;
+    setReduit(suivant);
+    document.cookie = `${COOKIE_MENU}=${suivant ? "reduit" : "ouvert"}; path=/; max-age=31536000; samesite=lax`;
   };
   // Jour/nuit : proposé aux élèves et aux enseignants.
   const avecTheme = role === "ELEVE" || role === "ENSEIGNANT";
@@ -319,6 +319,8 @@ export function AppShell({
                     aria-current={active ? "page" : undefined}
                     // Le volet se referme dès le clic, sans attendre que la page suivante soit rendue.
                     onClick={() => setMenuOuvert(false)}
+                    // Menu réduit aux icônes : le nom de la page en info-bulle.
+                    title={tn(entree.cle)}
                     className={`nav-arcade-link ${active ? "nav-arcade-link-active" : "nav-arcade-link-inactive"}`}
                   >
                     <Pastille entree={entree} nombre={nombre(entree)} />
@@ -356,45 +358,18 @@ export function AppShell({
       <InstallPromptPopup />
 
       {/* Menu latéral (ordinateur) */}
-      <aside className={`hidden print:!hidden lg:sticky lg:top-0 lg:z-40 lg:block lg:h-screen lg:shrink-0 lg:self-start ${epingle ? "lg:w-64" : "menu-reduit"}`}>
-        <div className="menu-volet glass-nav flex h-full w-full flex-col lg:border-y-0 lg:border-s-0">
-        <div className="glass-sep-b flex min-h-16 items-center gap-1 px-4 py-3">
-          <div className="min-w-0 flex-1">{marque}</div>
-          <button type="button" onClick={basculerMenu} aria-pressed={epingle} aria-label={tc(epingle ? "reduireMenu" : "epinglerMenu")} title={tc(epingle ? "reduireMenu" : "epinglerMenu")} className="menu-texte flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-sauge hover:text-vert">
-            {epingle ? <PanelLeftClose className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden /> : <PanelLeftOpen className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />}
-          </button>
-        </div>
+      <aside className={`glass-nav hidden print:!hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 lg:flex-col lg:self-start lg:border-y-0 lg:border-s-0 ${reduit ? "menu-reduit" : "lg:w-64"}`}>
+        <div className="glass-sep-b flex min-h-16 items-center px-4 py-3">{marque}</div>
+        {/* Tout le reste de la hauteur est au menu : le compte est en haut à droite de la page. */}
         <div className="flex-1 overflow-y-auto px-3 py-4">{navigation}</div>
-        <div className="glass-sep-t relative px-3 py-2">
-          <button
-            type="button"
-            onClick={() => setCompteOuvert((o) => !o)}
-            className="nav-arcade-link nav-arcade-link-inactive w-full"
-            aria-label={tc("menuUtilisateur")}
-            aria-expanded={compteOuvert}
-          >
-            {portrait("sm")}
-            <span className="menu-texte min-w-0 flex-1 truncate text-start font-bold">{nomUtilisateur}</span>
-            <Icon name="chevron" className={`menu-texte h-4 w-4 shrink-0 text-ink-muted transition-transform ${compteOuvert ? "rotate-90" : "-rotate-90"}`} />
+        <div className="glass-sep-t flex items-center gap-2 px-3 py-2">
+          <button type="button" onClick={basculerMenu} aria-pressed={reduit} aria-label={tc(reduit ? "ouvrirMenuLateral" : "reduireMenu")} title={tc(reduit ? "ouvrirMenuLateral" : "reduireMenu")} className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-sauge hover:text-vert">
+            {reduit ? <PanelLeftOpen className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden /> : <PanelLeftClose className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />}
           </button>
-          {compteOuvert && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setCompteOuvert(false)} />
-              <div className="absolute inset-x-3 bottom-full z-50 mb-1 rounded-xl border border-space-border bg-space-surface p-1 shadow-flottante">{compte}</div>
-            </>
-          )}
-          <div className="menu-texte flex items-center justify-between gap-2 px-1">
-            <SelecteurLangue />
-            <div className="flex items-center gap-2">
-              {avecTheme && <ThemeToggle sombre={sombre} onBasculer={basculerTheme} />}
-              <InstallAppButton compact />
-            </div>
+          <div className="menu-texte flex min-w-0 flex-1 flex-col gap-1">
+            {etablissement && <Logo taille="sm" />}
+            <LegalLinks className="text-[11px] text-ink-muted" />
           </div>
-        </div>
-        <div className="menu-texte glass-sep-t flex flex-col gap-2 px-4 py-3">
-          {etablissement && <Logo taille="sm" />}
-          <LegalLinks className="text-[11px] text-ink-muted" />
-        </div>
         </div>
       </aside>
 
@@ -415,15 +390,38 @@ export function AppShell({
           <Cloche />
         </header>
 
-        {/* En-tête (ordinateur) : la cloche et son centre de notifications, puis la sortie, toujours visible. */}
+        {/* En-tête (ordinateur) : la cloche, puis le compte — profil, langue, thème et sortie, une seule fois. */}
         <header className="sticky top-0 z-30 hidden h-14 items-center justify-end gap-2 border-b border-space-border bg-space-bg/90 px-8 backdrop-blur print:hidden lg:flex">
           <Cloche />
-          <form {...deconnexion}>
-            <button type="submit" className="flex h-10 items-center gap-2 rounded-lg border border-space-border bg-space-surface px-3 text-sm font-bold text-ink-primary transition-colors hover:border-erreur/40 hover:bg-erreur-fond hover:text-erreur-texte">
-              <Icon name="deconnexion" className="h-5 w-5 shrink-0" aria-hidden />
-              {tc("seDeconnecter")}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setCompteOuvert((o) => !o)}
+              className="flex h-10 items-center gap-2 rounded-full border border-space-border bg-space-surface py-1 pe-3 ps-1 text-sm font-bold text-ink-primary hover:bg-sauge/60"
+              aria-label={tc("menuUtilisateur")}
+              aria-haspopup="menu"
+              aria-expanded={compteOuvert}
+            >
+              {portrait("sm")}
+              <span className="max-w-40 truncate">{nomUtilisateur}</span>
+              <Icon name="chevron" className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${compteOuvert ? "-rotate-90" : "rotate-90"}`} />
             </button>
-          </form>
+            {compteOuvert && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setCompteOuvert(false)} />
+                <div className="absolute end-0 top-full z-50 mt-2 w-64 rounded-xl border border-space-border bg-space-surface p-1.5 shadow-flottante">
+                  <div className="flex items-center justify-between gap-2 border-b border-space-border px-2 pb-2 pt-1">
+                    <SelecteurLangue />
+                    <div className="flex items-center gap-2">
+                      {avecTheme && <ThemeToggle sombre={sombre} onBasculer={basculerTheme} />}
+                      <InstallAppButton compact />
+                    </div>
+                  </div>
+                  <div className="pt-1.5">{compte}</div>
+                </div>
+              </>
+            )}
+          </div>
         </header>
 
         {/* id ciblé par la lecture à voix haute (components/espace/outils-accessibilite.tsx)

@@ -23,8 +23,8 @@
     "fermerMessage": "Fermer le message",
     "avatar": "Avatar",
     "reduireMenu": "Réduire le menu aux icônes",
-    "epinglerMenu": "Garder le menu ouvert",
-    "chargement": "Chargement…"
+    "chargement": "Chargement…",
+    "ouvrirMenuLateral": "Ouvrir le menu en entier"
   },
   "accueil": {
     "surtitre": "Gestion scolaire · primaire, collège, lycée",

@@ -23,8 +23,8 @@
     "fermerMessage": "إغلاق الرسالة",
     "avatar": "الصورة الرمزية",
     "reduireMenu": "تصغير القائمة إلى الأيقونات",
-    "epinglerMenu": "إبقاء القائمة مفتوحة",
-    "chargement": "جارٍ التحميل…"
+    "chargement": "جارٍ التحميل…",
+    "ouvrirMenuLateral": "فتح القائمة كاملة"
   },
   "accueil": {
     "surtitre": "تسيير مدرسي · ابتدائي، إعدادي، ثانوي",

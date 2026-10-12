@@ -40,8 +40,8 @@ export default async function EspaceLayout({ children }: { children: React.React
     acces.role === "ELEVE" && acces.etablissementId ? amenagementsDeLEleve(acces.etablissementId, acces.id) : [],
   ]);
 
-  // Menu latéral : réduit aux icônes, sauf si la personne a choisi de le garder ouvert.
-  const menuEpingle = (await cookies()).get(COOKIE_MENU)?.value === "ouvert";
+  // Menu latéral : ouvert en entier, sauf si la personne a choisi de le réduire aux icônes.
+  const menuReduit = (await cookies()).get(COOKIE_MENU)?.value === "reduit";
 
   // Confort de lecture : classes posées côté serveur, donc sans flash.
   const classesConfort = [
@@ -65,7 +65,7 @@ export default async function EspaceLayout({ children }: { children: React.React
         <AppShell
           role={acces.role}
           isDemo={acces.isDemo}
-          menuEpingle={menuEpingle}
+          menuReduit={menuReduit}
           user={user ?? { id: acces.id, nom: "" }}
           etablissement={user?.etablissement ?? null}
           outilsAvances={user?.etablissement?.formule === "GESTION_AVANCEE"}
