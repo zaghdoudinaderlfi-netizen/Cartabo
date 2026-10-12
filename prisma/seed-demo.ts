@@ -12,6 +12,7 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { ID_ETABLISSEMENT_DEMO, ROLES_DEMO, emailDemo } from "../lib/demo";
 import { MATIERES_COURANTES, SECTIONS_TUNISIE, niveauxDesCycles } from "../lib/referentiel-tunisie";
+import { genererEdt, type CadreEdt } from "../lib/edt-generateur";
 import { periodeDeLaDate } from "../lib/notes-regles";
 import { libelleAnnee, trimestresParDefaut } from "../lib/structure-regles";
 import { creerCoursDemo } from "./cours-demo";
@@ -176,6 +177,27 @@ async function main() {
       { classeId: classes[2].id, matiereId: matiere("FRANCAIS"), enseignantId: autresEnseignants[1].id },
     ],
   });
+
+  // Emploi du temps : les heures par semaine de chaque cours, le cadre de la semaine, puis la
+  // proposition du générateur, appliquée telle quelle (cours marqués « générés »). Les élèves, les
+  // parents et les enseignants y voient le tableau de la semaine ; la direction, le générateur réglé.
+  const HEURES_DEMO: Record<string, { heures: number; seance: number }> = { MATHS: { heures: 4, seance: 2 }, INFORMATIQUE: { heures: 2, seance: 1 }, ARABE: { heures: 5, seance: 1 }, FRANCAIS: { heures: 4, seance: 2 } };
+  const cadreDemo: CadreEdt = { jours: [1, 2, 3, 4, 5, 6], debut: 8, fin: 17, pauseDebut: 12, pauseFin: 14, apresMidisLibres: [3, 6], maxParJour: 7 };
+  await prisma.cadreEdt.create({ data: { etablissementId, ...cadreDemo } });
+  for (const [code, volume] of Object.entries(HEURES_DEMO)) {
+    await prisma.enseignement.updateMany({ where: { matiereId: matiere(code), classe: { etablissementId } }, data: { heuresHebdo: volume.heures, seanceEdt: volume.seance } });
+  }
+  const coursDemo = await prisma.enseignement.findMany({ where: { classe: { etablissementId } }, orderBy: { id: "asc" } });
+  const propositionDemo = genererEdt({
+    cadre: cadreDemo,
+    cours: coursDemo.map((c) => ({ id: c.id, classeId: c.classeId, enseignantId: c.enseignantId, matiereId: c.matiereId, heures: c.heuresHebdo, seance: c.seanceEdt })),
+    fixes: [],
+    // L'enseignante de démonstration n'a pas cours le samedi : l'écran des indisponibilités n'est pas vide.
+    indisponibilites: [8, 9, 10, 11].map((heure) => ({ enseignantId: ids.ENSEIGNANT, jour: 6, heure })),
+  });
+  await prisma.indisponibiliteEdt.createMany({ data: [8, 9, 10, 11].map((heure) => ({ etablissementId, enseignantId: ids.ENSEIGNANT, jour: 6, heure })) });
+  await prisma.creneauEdt.createMany({ data: propositionDemo.places.map((c) => ({ etablissementId, enseignementId: c.enseignementId, jour: c.jour, heure: c.heure, duree: c.duree, genere: true })) });
+  if (propositionDemo.nonPlaces.length > 0) console.warn(`Emploi du temps de démonstration : ${propositionDemo.nonPlaces.length} séance(s) sans place.`);
 
   // Quelques appels récents de la classe de Yassine, pour montrer les absences
   // aux cinq rôles. Les jours sont pris avant aujourd'hui, dans l'année scolaire.
