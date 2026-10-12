@@ -669,14 +669,14 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
 .affiche-active .affiche-icone { animation: affiche-flotte 6s ease-in-out infinite; }
 @keyframes affiche-flotte { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
 /* Photo : elle avance lentement tant que l'affiche est à l'écran ; un voile sombre sur toute la scène porte le texte, où qu'il soit. */
-/* Cadre des affiches : la partie de la scène que la fenêtre de connexion laisse libre — le haut sur
-   téléphone, le côté du texte sur ordinateur. Le texte s'aligne sur la marge de la page. */
-.affiche-cadre { position: absolute; top: 0; inset-inline: 0; height: 18rem; overflow: hidden; }
-.affiche-texte { padding-inline: 1rem; }
-@media (min-width: 640px) { .affiche-texte { padding-inline: 1.5rem; } }
+/* Fond d'une affiche à photo : la même photo, floutée et assombrie, sur toute la scène. */
+.affiche-fond { transform: scale(1.15); filter: blur(26px) brightness(0.55) saturate(1.1); }
+/* Cadre d'une affiche : la photo nette et son texte, dans la partie de la scène que la fenêtre de
+   connexion laisse libre — le haut sur téléphone, le côté du texte sur ordinateur, sur la marge de la page. */
+.affiche-cadre { position: absolute; top: 1rem; inset-inline: 1rem; height: 16.5rem; overflow: hidden; border-radius: 1.25rem; }
+@media (min-width: 640px) { .affiche-cadre { inset-inline: 1.5rem; } }
 @media (min-width: 1024px) {
-  .affiche-cadre { height: auto; bottom: 0; inset-inline-end: max(27.5rem, calc((100vw - 72rem) / 2 + 27.5rem)); }
-  .affiche-texte { padding-inline: max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem)) 2.5rem; }
+  .affiche-cadre { top: 2.5rem; bottom: 2.5rem; height: auto; border-radius: 1.75rem; inset-inline-start: max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem)); inset-inline-end: max(28rem, calc((100vw - 72rem) / 2 + 28rem)); }
 }
 .icone-espace svg { transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .group:hover .icone-espace svg { transform: scale(1.1) rotate(-4deg); }
