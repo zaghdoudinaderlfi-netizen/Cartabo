@@ -88,8 +88,14 @@ export function listerElevesDeLaClasse(etablissementId: string, classeId: string
   return prisma.user.findMany({
     where: { etablissementId, role: "ELEVE", classeId },
     orderBy: [{ nom: "asc" }, { prenom: "asc" }],
-    select: { id: true, nom: true, prenom: true, identifiant: true, email: true, statut: true, derniereConnexionLe: true },
+    select: { id: true, nom: true, prenom: true, identifiant: true, email: true, statut: true, derniereConnexionLe: true, delegue: true },
   });
+}
+
+/** Nomme un élève de l'établissement délégué de sa classe, ou lui retire ce rôle. Une classe peut en avoir plusieurs. */
+export async function definirDelegue(etablissementId: string, eleveId: string, delegue: boolean): Promise<Resultat> {
+  const { count } = await prisma.user.updateMany({ where: { id: eleveId, etablissementId, role: "ELEVE", classeId: { not: null } }, data: { delegue } });
+  return count ? OK : echec("introuvable");
 }
 
 export function compterComptes(etablissementId: string) {

@@ -10,7 +10,7 @@ import { MAX_LIGNES } from "@/lib/import-regles";
 import { EtatCompte } from "@/components/comptes/champs-identite";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { ajouterEnseignementAction, renommerClasseAction, retirerEnseignementAction } from "../../structure-actions";
-import { creerParentsManquantsAction } from "../../comptes-actions";
+import { creerParentsManquantsAction, definirDelegueAction } from "../../comptes-actions";
 import { importerElevesAction } from "../../import-actions";
 
 export default async function ClassePage({ params }: { params: Promise<{ id: string }> }) {
@@ -112,8 +112,14 @@ export default async function ClassePage({ params }: { params: Promise<{ id: str
                   <Link href={`/direction/comptes/${e.id}`} className="font-semibold text-ink-primary hover:text-neon-cyan">
                     {formaterNomComplet(e)}
                   </Link>
+                  {e.delegue && <span className="rounded bg-vert px-1.5 py-0.5 text-[11px] font-bold leading-none text-accent-fg">{tc("classe.delegue")}</span>}
                   <EtatCompte statut={e.statut} derniereConnexionLe={e.derniereConnexionLe} />
                   <code dir="ltr" className="ms-auto text-xs text-ink-muted">{e.email ?? e.identifiant}</code>
+                  <FormulaireAction action={definirDelegueAction}>
+                    <input type="hidden" name="id" value={e.id} />
+                    <input type="hidden" name="delegue" value={e.delegue ? "0" : "1"} />
+                    <button type="submit" className="link-muted text-xs">{tc(e.delegue ? "classe.retirerDelegue" : "classe.nommerDelegue")}</button>
+                  </FormulaireAction>
                 </li>
               ))}
             </ul>

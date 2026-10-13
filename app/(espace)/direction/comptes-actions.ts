@@ -11,6 +11,7 @@ import {
   creerParentDe,
   delierParent,
   creerParentsManquants,
+  definirDelegue,
   estCibleAcces,
   genererAccesEnMasse,
   lierParent,
@@ -160,6 +161,15 @@ export async function creerParentsManquantsAction(_p: EtatAction, formData: Form
     const classeId = texte(formData, "classeId");
     if (!classeId) return { erreur: "formulaire" };
     return creerParentsManquants(etablissementId, classeId);
+  });
+}
+
+/** Délégué de classe : champ « delegue » à 1 pour nommer, autre valeur pour retirer. */
+export async function definirDelegueAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  return executer("enregistre", async (etablissementId) => {
+    const id = texte(formData, "id");
+    if (!id) return { erreur: "formulaire" };
+    return definirDelegue(etablissementId, id, formData.get("delegue") === "1");
   });
 }
 

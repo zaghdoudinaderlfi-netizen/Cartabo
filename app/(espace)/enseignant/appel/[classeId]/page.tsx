@@ -16,9 +16,9 @@ import {
 import { appelsDuJour, edtDeLEnseignant, regleDAppel } from "@/lib/edt";
 import { formaterPlage, jourDeLaSemaine, teinteDe } from "@/lib/edt-regles";
 import { dateIso, parserDate } from "@/lib/structure-regles";
-import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { TableauAppel } from "@/components/absences/tableau-appel";
+import { enFeuille } from "@/components/absences/feuille";
 import { enregistrerAppelAction } from "../../../absences-actions";
 
 // Classes écrites en entier : Tailwind ne garde que celles qu'il lit dans le code.
@@ -64,10 +64,9 @@ export default async function FeuilleAppelPage({
   const prisParUnAutreCours = !!appel?.matiereId && !matieres.some((m) => m.id === appel.matiereId);
   // Matière imposée : celle de l'appel déjà fait, ou la seule que l'enseignant donne ici.
   const matiereFixee = appel?.matiere ? { id: appel.matiereId!, ...appel.matiere } : creneau ? creneau.enseignement.matiere : matieres.length === 1 ? matieres[0] : null;
-  const marque = new Map(appel?.absences.map((a) => [a.eleveId, a.type]));
 
   return (
-    <div className={`mx-auto flex flex-col gap-6 ${journee.length > 0 ? "max-w-6xl" : "max-w-3xl"}`}>
+    <div className={`mx-auto flex flex-col gap-6 max-w-6xl`}>
       <div className="animate-fade-in-up">
         <Link href="/enseignant/appel" className="link-muted text-sm">← {t("appel.retourClasses")}</Link>
         <h1 className="page-title mt-1">
@@ -166,7 +165,7 @@ export default async function FeuilleAppelPage({
                 </label>
               )}
 
-              <TableauAppel eleves={eleves.map((e) => ({ id: e.id, nom: nomCompletLocalise(langue, e) }))} marques={Object.fromEntries(marque)} />
+              <TableauAppel {...enFeuille(langue, date, eleves, appel)} />
 
               <div className="flex flex-wrap items-center gap-3">
                 <button type="submit" className="btn-primary">{t("appel.enregistrer")}</button>

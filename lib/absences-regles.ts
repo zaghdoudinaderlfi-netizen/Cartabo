@@ -20,7 +20,18 @@ export type ErreurAbsences =
   | "appelVerrouille";
 
 export type TypeMarque = "ABSENCE" | "RETARD";
-export type Marque = { eleveId: string; type: TypeMarque };
+/** `minutes` : durée d'un retard, si elle a été saisie. */
+export type Marque = { eleveId: string; type: TypeMarque; minutes?: number | null };
+
+// Ce qui se note en plus sur la feuille d'appel. Punition, exclusion et dispense
+// se cochent ; observation et encouragement s'écrivent.
+export const TYPES_REMARQUE = ["PUNITION", "EXCLUSION", "DISPENSE", "OBSERVATION", "ENCOURAGEMENT"] as const;
+export type TypeRemarque = (typeof TYPES_REMARQUE)[number];
+export const REMARQUES_ECRITES: readonly TypeRemarque[] = ["OBSERVATION", "ENCOURAGEMENT"];
+export type Remarque = { eleveId: string; type: TypeRemarque; texte: string };
+
+export const MINUTES_RETARD_MAX = 240;
+export const LONGUEUR_MAX_REMARQUE = 200;
 
 const JOUR_MS = 24 * 3600 * 1000;
 
@@ -78,21 +89,56 @@ export function validerDateAppel(
  */
 export function lireMarques(champs: Iterable<[string, unknown]>): Marque[] {
   const marques = new Map<string, TypeMarque>();
+  const minutes = new Map<string, number>();
   for (const [nom, valeur] of champs) {
+    if (nom.startsWith("minutes-")) {
+      // Champs « minutes-<id> » : un entier de 1 à 240, sinon ignoré.
+      const n = typeof valeur === "string" && /^\d{1,3}$/.test(valeur) ? Number(valeur) : 0;
+      if (n >= 1 && n <= MINUTES_RETARD_MAX) minutes.set(nom.slice("minutes-".length), n);
+      continue;
+    }
     if (!nom.startsWith("eleve-")) continue;
     const eleveId = nom.slice("eleve-".length);
     if (eleveId && (valeur === "ABSENCE" || valeur === "RETARD")) marques.set(eleveId, valeur);
   }
-  return [...marques].map(([eleveId, type]) => ({ eleveId, type }));
+  return [...marques].map(([eleveId, type]) => (type === "RETARD" && minutes.has(eleveId) ? { eleveId, type, minutes: minutes.get(eleveId) } : { eleveId, type }));
+}
+
+/**
+ * Remarques d'une feuille d'appel : champs « punition-<id> », « exclusion-<id> »
+ * et « dispense-<id> » cochés, « observation-<id> » et « encouragement-<id> »
+ * non vides (ramenés à 200 caractères).
+ */
+export function lireRemarques(champs: Iterable<[string, unknown]>): Remarque[] {
+  const remarques = new Map<string, Remarque>();
+  for (const [nom, valeur] of champs) {
+    const type = TYPES_REMARQUE.find((t) => nom.startsWith(`${t.toLowerCase()}-`));
+    if (!type || typeof valeur !== "string") continue;
+    const eleveId = nom.slice(type.length + 1);
+    const ecrite = REMARQUES_ECRITES.includes(type);
+    const texte = ecrite ? valeur.trim().replace(/\s+/g, " ").slice(0, LONGUEUR_MAX_REMARQUE) : "";
+    if (eleveId && (ecrite ? texte : valeur)) remarques.set(`${type}-${eleveId}`, { eleveId, type, texte });
+  }
+  return [...remarques.values()];
+}
+
+/** L'élève fête son anniversaire ce jour-là (un 29 février se fête le 28 les autres années). */
+export function estAnniversaire(naissance: Date | null | undefined, date: Date): boolean {
+  if (!naissance) return false;
+  const [mois, jour] = [naissance.getUTCMonth(), naissance.getUTCDate()];
+  if (mois === date.getUTCMonth() && jour === date.getUTCDate()) return true;
+  const bissextile = new Date(Date.UTC(date.getUTCFullYear(), 1, 29)).getUTCMonth() === 1;
+  return mois === 1 && jour === 29 && !bissextile && date.getUTCMonth() === 1 && date.getUTCDate() === 28;
 }
 
 /** Écart entre les absences enregistrées et la feuille envoyée. */
 export function comparerMarques(existantes: Marque[], voulues: Marque[]) {
-  const avant = new Map(existantes.map((m) => [m.eleveId, m.type]));
+  const avant = new Map(existantes.map((m) => [m.eleveId, m]));
   const apres = new Map(voulues.map((m) => [m.eleveId, m.type]));
+  const change = (a: Marque, b: Marque) => a.type !== b.type || (a.minutes ?? null) !== (b.minutes ?? null);
   return {
     aCreer: voulues.filter((m) => !avant.has(m.eleveId)),
-    aChanger: voulues.filter((m) => avant.has(m.eleveId) && avant.get(m.eleveId) !== m.type),
+    aChanger: voulues.filter((m) => avant.has(m.eleveId) && change(avant.get(m.eleveId)!, m)),
     aRetirer: existantes.filter((m) => !apres.has(m.eleveId)).map((m) => m.eleveId),
   };
 }

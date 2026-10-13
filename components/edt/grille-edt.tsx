@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { Check, MapPin } from "lucide-react";
 import { HEURE_DEBUT_MIN, HEURE_FIN_MAX, JOURS_EDT, formaterPlage, type TEINTES_EDT } from "@/lib/edt-regles";
 import { heuresOuvertes, type CadreEdt } from "@/lib/edt-generateur";
 import { MenuCreneau, type ActionCreneau } from "./menu-creneau";
@@ -21,6 +21,8 @@ export type CaseEdt = {
   menu?: ActionCreneau[];
   /** Petite étiquette d'état (« Appel fait », « À faire »…). */
   pastille?: { texte: string; ton: Ton };
+  /** Deux petites cases dans le coin du cours : l'appel (cochée en vert quand il est fait) et le cahier de textes (colorée quand il est rempli). */
+  temoins?: { appel: { fait: boolean; libelle: string }; cahier: { fait: boolean; libelle: string } };
   /** Bouton posé sur la case (la direction retire un créneau). */
   action?: React.ReactNode;
 };
@@ -49,9 +51,25 @@ function nomDuJour(langue: string, jour: number, format: "long" | "short" = "lon
   return new Intl.DateTimeFormat(langue === "ar" ? "ar-TN" : "fr-FR", { weekday: format, timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, jour)));
 }
 
+function Temoins({ t }: { t: NonNullable<CaseEdt["temoins"]> }) {
+  const CARRE = "flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border";
+  return (
+    <span className="absolute bottom-0.5 end-0.5 flex gap-0.5">
+      <span title={t.appel.libelle} className={`${CARRE} ${t.appel.fait ? "border-emerald-600 bg-emerald-600 text-white" : "border-ink-muted/60 bg-white/70"}`}>
+        {t.appel.fait && <Check className="h-3 w-3" strokeWidth={3.5} aria-hidden />}
+        <span className="sr-only">{t.appel.libelle}</span>
+      </span>
+      <span title={t.cahier.libelle} className={`${CARRE} ${t.cahier.fait ? "border-sky-600 bg-sky-600" : "border-ink-muted/60 bg-white/70"}`}>
+        <span className="sr-only">{t.cahier.libelle}</span>
+      </span>
+    </span>
+  );
+}
+
 function Case({ c, compact = false, petit = false }: { c: CaseEdt; compact?: boolean; petit?: boolean }) {
   const contenu = (
     <>
+      {c.temoins && <Temoins t={c.temoins} />}
       <span className={`flex items-start gap-1 ${compact ? "justify-between" : "justify-center"}`}>
         <span className={`min-w-0 truncate font-heading font-bold leading-tight ${petit ? "text-xs" : "text-sm"}`} dir="auto">{c.titre}</span>
         {c.pastille && <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${TONS[c.pastille.ton]}`}>{c.pastille.texte}</span>}

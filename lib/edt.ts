@@ -159,6 +159,24 @@ export async function appelsDuJour(etablissementId: string, date: Date, { enseig
   });
 }
 
+/**
+ * Ce que l'enseignant a déjà fait pour ses cours de la semaine qui commence ce
+ * lundi : les appels enregistrés et les séances du cahier de textes. Chaque clé
+ * dit le jour (1 = lundi), la classe et la matière ; celle d'un appel ajoute l'heure.
+ */
+export async function suiviDeLaSemaine(etablissementId: string, enseignantId: string, lundi: Date) {
+  const semaine = { gte: lundi, lt: new Date(lundi.getTime() + 7 * 86_400_000) };
+  const sesCours = { enseignements: { some: { enseignantId } } };
+  const [appels, seances] = await Promise.all([
+    prisma.appel.findMany({ where: { etablissementId, date: semaine, matiereId: { not: null }, classe: sesCours }, select: { classeId: true, matiereId: true, date: true, heure: true } }),
+    prisma.seance.findMany({ where: { etablissementId, date: semaine, classe: sesCours }, select: { classeId: true, matiereId: true, date: true } }),
+  ]);
+  return {
+    appels: new Set(appels.map((a) => `${jourDeLaSemaine(a.date)}-${a.heure}-${a.classeId}-${a.matiereId}`)),
+    cahiers: new Set(seances.map((s) => `${jourDeLaSemaine(s.date)}-${s.classeId}-${s.matiereId}`)),
+  };
+}
+
 /** Un créneau de l'établissement, pour la feuille d'appel de la vie scolaire. */
 export function lireCreneau(etablissementId: string, id: string) {
   return prisma.creneauEdt.findFirst({ where: { id, etablissementId, enseignement: { classe: anneeEnCours(etablissementId) } }, select: DETAIL });

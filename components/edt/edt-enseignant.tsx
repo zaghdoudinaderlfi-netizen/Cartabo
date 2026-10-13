@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { Acces } from "@/lib/acces";
 import { etablissementDe } from "@/lib/acces";
 import { aujourdHui } from "@/lib/absences-regles";
-import { appelsDuJour, edtDeLEnseignant } from "@/lib/edt";
+import { appelsDuJour, edtDeLEnseignant, suiviDeLaSemaine } from "@/lib/edt";
 import { lireCadreEdt } from "@/lib/edt-generation";
 import { jourDeLaSemaine } from "@/lib/edt-regles";
 import { dateIso } from "@/lib/structure-regles";
@@ -26,7 +26,8 @@ const TONS: Record<string, Ton> = { fait: "ok", aFaire: "attention", nonFait: "a
 export async function EdtEnseignant({ acces, accueil = false }: { acces: Acces; accueil?: boolean }) {
   const etablissementId = etablissementDe(acces);
   const jour = aujourdHui();
-  const [t, langue, creneaux, duJour, cadre] = await Promise.all([getTranslations("edt"), getLocale(), edtDeLEnseignant(etablissementId, acces.id), appelsDuJour(etablissementId, jour, { enseignantId: acces.id }), lireCadreEdt(etablissementId)]);
+  const lundi = new Date(jour.getTime() - (jourDeLaSemaine(jour) - 1) * 86_400_000);
+  const [t, langue, creneaux, duJour, cadre, semaine] = await Promise.all([getTranslations("edt"), getLocale(), edtDeLEnseignant(etablissementId, acces.id), appelsDuJour(etablissementId, jour, { enseignantId: acces.id }), lireCadreEdt(etablissementId), suiviDeLaSemaine(etablissementId, acces.id, lundi)]);
   if (accueil && creneaux.length === 0) return null;
   const suivi = new Map(duJour.map((c) => [c.id, c.suivi]));
 
@@ -45,6 +46,8 @@ export async function EdtEnseignant({ acces, accueil = false }: { acces: Acces; 
         // L'appel s'ouvre à la date de ce jour dans la semaine en cours : la feuille
         // dit elle-même s'il est ouvert, pas encore ouvert ou verrouillé.
         const date = new Date(jour.getTime() + (c.jour - jourDeLaSemaine(jour)) * 86_400_000);
+        const appelFait = semaine.appels.has(`${c.jour}-${c.heure}-${classe.id}-${matiere.id}`);
+        const cahierRempli = semaine.cahiers.has(`${c.jour}-${classe.id}-${matiere.id}`);
         return {
           ...enCase(langue, c, "enseignant"),
           menu: [
@@ -53,7 +56,9 @@ export async function EdtEnseignant({ acces, accueil = false }: { acces: Acces; 
             { cle: "notes" as const, libelle: t("menu.notes"), href: `/enseignant/notes/${classe.id}` },
             { cle: "matiere" as const, libelle: t("menu.matiere"), href: `/enseignant/matieres/${matiere.id}` },
           ],
-          ...(etat ? { pastille: { texte: t(`appel.${etat}`), ton: TONS[etat] } } : {}),
+          temoins: { appel: { fait: appelFait, libelle: t(appelFait ? "menu.appelFait" : "menu.appelPasFait") }, cahier: { fait: cahierRempli, libelle: t(cahierRempli ? "menu.cahierRempli" : "menu.cahierVide") } },
+          // Appel fait : la case cochée le dit déjà.
+          ...(etat && etat !== "fait" ? { pastille: { texte: t(`appel.${etat}`), ton: TONS[etat] } } : {}),
         };
       })}
     />

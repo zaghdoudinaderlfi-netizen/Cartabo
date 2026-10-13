@@ -136,6 +136,27 @@ describe.skipIf(!baseDisponible)("emploi du temps : conflits, lecture, appel pen
     // Elle corrige : l'élève n'était qu'en retard.
     expect(await a.enregistrerAppelParVieScolaire(A, { ...cours, marques: [{ eleveId: ids.eleve, type: "RETARD" }] })).toMatchObject({ ok: true });
     expect((await e.appelsDuJour(A, samedi, {}, aHeureDeTunis(17)))[0]).toMatchObject({ absents: 0, retards: 1 });
+    // Minutes de retard et remarques : enregistrées, puis remplacées par la feuille suivante.
+    const avecRemarques = { ...cours, marques: [{ eleveId: ids.eleve, type: "RETARD" as const, minutes: 10 }], remarques: [{ eleveId: ids.eleve, type: "PUNITION" as const, texte: "" }, { eleveId: ids.eleve, type: "OBSERVATION" as const, texte: "Sans cahier" }] };
+    expect(await a.enregistrerAppelParVieScolaire(A, avecRemarques)).toMatchObject({ ok: true });
+    const feuille = await a.lireFeuillePourVieScolaire(A, cours);
+    expect(feuille.appel?.absences).toEqual([{ eleveId: ids.eleve, type: "RETARD", minutes: 10 }]);
+    expect(feuille.appel?.remarques.map((r) => [r.type, r.texte]).sort()).toEqual([["OBSERVATION", "Sans cahier"], ["PUNITION", ""]]);
+    expect(await a.enregistrerAppelParVieScolaire(A, { ...cours, marques: [], remarques: [{ eleveId: ids.eleveAutreClasse, type: "EXCLUSION", texte: "" }] })).toEqual({ ok: false, erreur: "eleveHorsClasse" });
+    expect(await a.enregistrerAppelParVieScolaire(A, { ...cours, marques: [], remarques: [{ eleveId: ids.eleve, type: "ENCOURAGEMENT", texte: "Bravo" }] })).toMatchObject({ ok: true });
+    expect((await a.lireFeuillePourVieScolaire(A, cours)).appel?.remarques).toEqual([{ eleveId: ids.eleve, type: "ENCOURAGEMENT", texte: "Bravo" }]);
+
+    // Cases témoins de l'emploi du temps de l'enseignant : l'appel est fait, le cahier pas encore.
+    const lundi = new Date(samedi.getTime() - 5 * 86_400_000);
+    const cleAppel = `6-10-${ids.c1}-${ids.maths}`;
+    const cleCahier = `6-${ids.c1}-${ids.maths}`;
+    const avant = await e.suiviDeLaSemaine(A, ids.prof, lundi);
+    expect([avant.appels.has(cleAppel), avant.cahiers.has(cleCahier)]).toEqual([true, false]);
+    await prisma.seance.create({ data: { etablissementId: A, classeId: ids.c1, matiereId: ids.maths, enseignantId: ids.prof, date: samedi, contenu: "Fractions" } });
+    expect((await e.suiviDeLaSemaine(A, ids.prof, lundi)).cahiers.has(cleCahier)).toBe(true);
+    // Ni la semaine suivante, ni un autre établissement.
+    expect((await e.suiviDeLaSemaine(A, ids.prof, new Date(lundi.getTime() + 7 * 86_400_000))).appels.size).toBe(0);
+    expect((await e.suiviDeLaSemaine(B, ids.prof, lundi)).appels.size).toBe(0);
     // Ni un élève d'une autre classe, ni un cours qui n'existe pas, ni un autre établissement.
     expect(await a.enregistrerAppelParVieScolaire(A, { ...cours, marques: [{ eleveId: ids.eleveAutreClasse, type: "ABSENCE" }] })).toEqual({ ok: false, erreur: "eleveHorsClasse" });
     expect(await a.enregistrerAppelParVieScolaire(B, { ...cours, marques: [] })).toEqual({ ok: false, erreur: "introuvable" });

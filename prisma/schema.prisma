@@ -66,6 +66,15 @@ enum TypeAbsence {
   RETARD
 }
 
+// Ce que l'enseignant note sur un élève pendant l'appel, en plus de l'absence ou du retard.
+enum TypeRemarque {
+  PUNITION
+  EXCLUSION
+  DISPENSE
+  OBSERVATION
+  ENCOURAGEMENT
+}
+
 enum StatutJustification {
   NON_JUSTIFIEE
   JUSTIFIEE
@@ -160,6 +169,7 @@ model Etablissement {
   programmes        Programme[]
   appels            Appel[]
   absences          Absence[]
+  remarquesAppel    RemarqueAppel[]
   seances           Seance[]
   ressources        Ressource[]
   coursEnDirect     CoursEnDirect[]
@@ -415,7 +425,8 @@ model Appel {
   // Heure de début du cours (8 pour 8 h).
   heure Int
 
-  absences Absence[]
+  absences  Absence[]
+  remarques RemarqueAppel[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -437,6 +448,8 @@ model Absence {
   eleveId String
 
   type TypeAbsence
+  // Retard : nombre de minutes, s'il a été saisi.
+  minutes Int?
 
   // Justification, saisie par la vie scolaire ou la direction.
   statut         StatutJustification @default(NON_JUSTIFIEE)
@@ -450,6 +463,28 @@ model Absence {
   @@unique([appelId, eleveId])
   @@index([eleveId])
   @@index([etablissementId, statut])
+}
+
+// Punition, exclusion, dispense, observation ou encouragement noté pour un élève
+// à un appel. Le texte est libre pour l'observation et l'encouragement, vide pour les autres.
+model RemarqueAppel {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  appel   Appel  @relation(fields: [appelId], references: [id], onDelete: Cascade)
+  appelId String
+  eleve   User   @relation("RemarquesDeLEleve", fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String
+
+  type  TypeRemarque
+  texte String       @default("")
+
+  createdAt DateTime @default(now())
+
+  @@unique([appelId, eleveId, type])
+  @@index([eleveId])
+  @@index([etablissementId])
 }
 
 // ───────────────────────────────────────────────
@@ -631,6 +666,8 @@ model User {
   // Classe de l'élève (rôle ELEVE uniquement).
   classe   Classe? @relation(fields: [classeId], references: [id], onDelete: SetNull)
   classeId String?
+  // Délégué de sa classe (rôle ELEVE uniquement), désigné par la direction.
+  delegue  Boolean @default(false)
 
   // Compte de démonstration : toute écriture est refusée (auth.config.ts).
   isDemo Boolean @default(false)
@@ -673,6 +710,7 @@ model User {
   evaluationsCreees Evaluation[]
   notes             Note[]
   absences          Absence[]           @relation("AbsencesDeLEleve")
+  remarquesAppel    RemarqueAppel[]     @relation("RemarquesDeLEleve")
   justifications    Absence[]           @relation("JustificationsSaisies")
   actionsPlateforme JournalPlateforme[]
   ressources        Ressource[]

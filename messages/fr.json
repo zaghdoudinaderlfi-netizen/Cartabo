@@ -511,7 +511,10 @@
     },
     "classe": {
       "eleves": "{n, plural, =0 {Élèves} one {# élève} other {# élèves}}",
-      "aucunEleve": "Aucun élève dans cette classe."
+      "aucunEleve": "Aucun élève dans cette classe.",
+      "delegue": "Délégué",
+      "nommerDelegue": "Nommer délégué",
+      "retirerDelegue": "Retirer délégué"
     },
     "import": {
       "titre": "Importer une liste d'élèves",
@@ -723,7 +726,17 @@
       "versEdt": "Mon emploi du temps",
       "journee": "Mes cours de la journée",
       "nEleves": "{n, plural, one {# élève} other {# élèves}}",
-      "presentsDansLaSalle": "{n, plural, =0 {Aucun élève présent dans la salle} one {# élève présent dans la salle} other {# élèves présents dans la salle}}"
+      "presentsDansLaSalle": "{n, plural, =0 {Aucun élève présent dans la salle} one {# élève présent dans la salle} other {# élèves présents dans la salle}}",
+      "minutes": "Minutes de retard",
+      "min": "min",
+      "punition": "Punition",
+      "exclusion": "Exclusion",
+      "dispense": "Dispense",
+      "observation": "Observation",
+      "encouragement": "Encouragement",
+      "delegue": "Délégué de classe",
+      "delegueCourt": "Dél.",
+      "anniversaire": "C'est son anniversaire"
     },
     "suivi": {
       "intro": "Absences et retards notés par les enseignants. Justifiez une absence en indiquant son motif.",
@@ -3065,7 +3078,11 @@
       "appel": "Faire l'appel",
       "cahier": "Saisir le cahier de textes",
       "notes": "Saisir des notes",
-      "matiere": "Ouvrir l'espace de la matière"
+      "matiere": "Ouvrir l'espace de la matière",
+      "appelFait": "Appel fait",
+      "appelPasFait": "Appel pas encore fait",
+      "cahierRempli": "Cahier de textes rempli",
+      "cahierVide": "Cahier de textes pas encore rempli"
     },
     "accueil": {
       "titre": "Emploi du temps de la semaine",

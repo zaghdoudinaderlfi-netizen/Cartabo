@@ -7,6 +7,7 @@ import {
   validerDateAppel,
   type ErreurAbsences,
   type Marque,
+  type Remarque,
 } from "./absences-regles";
 
 // Absences et retards : appel par l'enseignant, justification par la vie
@@ -31,6 +32,31 @@ function estDoublon(e: unknown): boolean {
 }
 
 const NOM_ELEVE = { id: true, nom: true, prenom: true, nomAr: true, prenomAr: true } as const;
+// Sur la feuille d'appel : le délégué et l'anniversaire sont signalés devant le nom.
+const ELEVE_DE_LA_FEUILLE = { ...NOM_ELEVE, delegue: true, dateNaissance: true } as const;
+const DETAIL_FEUILLE = { absences: { select: { eleveId: true, type: true, minutes: true } }, remarques: { select: { eleveId: true, type: true, texte: true } } } as const;
+
+type Feuille = { marques: Marque[]; remarques?: Remarque[] };
+
+/** Les élèves cités sur la feuille (marques et remarques) sont-ils tous de cette classe ? */
+async function tousDeLaClasse(etablissementId: string, classeId: string, { marques, remarques = [] }: Feuille) {
+  const ids = [...new Set([...marques, ...remarques].map((m) => m.eleveId))];
+  const trouves = await prisma.user.count({ where: { classeId, etablissementId, role: "ELEVE", id: { in: ids } } });
+  return trouves === ids.length;
+}
+
+/** Écrit la feuille d'un appel : seul ce qui change est touché pour les absences, les remarques sont remplacées. */
+async function ecrireFeuille(tx: Prisma.TransactionClient, etablissementId: string, appelId: string, existantes: Marque[], { marques, remarques = [] }: Feuille) {
+  const { aCreer, aChanger, aRetirer } = comparerMarques(existantes, marques);
+  await tx.absence.deleteMany({ where: { appelId, eleveId: { in: aRetirer } } });
+  for (const m of aChanger) {
+    await tx.absence.updateMany({ where: { appelId, eleveId: m.eleveId }, data: { type: m.type, minutes: m.minutes ?? null } });
+  }
+  await tx.absence.createMany({ data: aCreer.map((m) => ({ etablissementId, appelId, eleveId: m.eleveId, type: m.type, minutes: m.minutes ?? null })) });
+  await tx.remarqueAppel.deleteMany({ where: { appelId } });
+  await tx.remarqueAppel.createMany({ data: remarques.map((r) => ({ etablissementId, appelId, eleveId: r.eleveId, type: r.type, texte: r.texte })) });
+  return aCreer;
+}
 
 const DETAIL_ABSENCE = {
   id: true,
@@ -106,7 +132,7 @@ export async function lireFeuilleAppel(
       eleves: {
         where: { role: "ELEVE", statut: "ACTIF" },
         orderBy: [{ nom: "asc" }, { prenom: "asc" }],
-        select: NOM_ELEVE,
+        select: ELEVE_DE_LA_FEUILLE,
       },
     },
   });
@@ -119,7 +145,7 @@ export async function lireFeuilleAppel(
       matiereId: true,
       enseignantId: true,
       matiere: { select: { nom: true, nomAr: true } },
-      absences: { select: { eleveId: true, type: true, statut: true } },
+      ...DETAIL_FEUILLE,
     },
   });
 
@@ -140,7 +166,7 @@ export type AppelEnregistre = {
 export async function enregistrerAppel(
   etablissementId: string,
   enseignantId: string,
-  { classeId, matiereId, date, heure, marques }: { classeId: string; matiereId: string; date: Date; heure: number; marques: Marque[] }
+  { classeId, matiereId, date, heure, ...feuille }: { classeId: string; matiereId: string; date: Date; heure: number } & Feuille
 ): Promise<Resultat<AppelEnregistre>> {
   // L'enseignement prouve à la fois la classe, la matière et le droit d'appel.
   const enseignement = await prisma.enseignement.findFirst({
@@ -155,17 +181,13 @@ export async function enregistrerAppel(
   const refus = await regleDAppel(etablissementId, enseignantId, { classeId, matiereId, date, heure });
   if (refus) return echec(refus);
 
-  const elevesDeLaClasse = await prisma.user.findMany({
-    where: { classeId, etablissementId, role: "ELEVE", id: { in: marques.map((m) => m.eleveId) } },
-    select: { id: true },
-  });
-  if (elevesDeLaClasse.length !== marques.length) return echec("eleveHorsClasse");
+  if (!(await tousDeLaClasse(etablissementId, classeId, feuille))) return echec("eleveHorsClasse");
 
   try {
     return await prisma.$transaction(async (tx) => {
       const existant = await tx.appel.findUnique({
         where: { classeId_date_heure: { classeId, date, heure } },
-        select: { id: true, matiereId: true, absences: { select: { eleveId: true, type: true } } },
+        select: { id: true, matiereId: true, absences: { select: { eleveId: true, type: true, minutes: true } } },
       });
       // Le créneau appartient au cours qui l'a pris : un autre cours ne l'écrase pas.
       // Un créneau ouvert par la vie scolaire (sans matière) est repris par ce cours.
@@ -175,15 +197,8 @@ export async function enregistrerAppel(
         ? await tx.appel.update({ where: { id: existant.id }, data: { enseignantId, matiereId }, select: { id: true } })
         : await tx.appel.create({ data: { etablissementId, classeId, matiereId, enseignantId, date, heure }, select: { id: true } });
 
-      const { aCreer, aChanger, aRetirer } = comparerMarques(existant?.absences ?? [], marques);
-      await tx.absence.deleteMany({ where: { appelId: appel.id, eleveId: { in: aRetirer } } });
-      for (const m of aChanger) {
-        await tx.absence.updateMany({ where: { appelId: appel.id, eleveId: m.eleveId }, data: { type: m.type } });
-      }
-      await tx.absence.createMany({
-        data: aCreer.map((m) => ({ etablissementId, appelId: appel.id, eleveId: m.eleveId, type: m.type })),
-      });
-      return reussi({ appelId: appel.id, nouvelles: aCreer });
+      const nouvelles = await ecrireFeuille(tx, etablissementId, appel.id, existant?.absences ?? [], feuille);
+      return reussi({ appelId: appel.id, nouvelles });
     });
   } catch (e) {
     // Deux enseignants ont pris le même créneau au même instant.
@@ -199,7 +214,7 @@ export async function enregistrerAppel(
  */
 export async function enregistrerAppelParVieScolaire(
   etablissementId: string,
-  { classeId, matiereId, date, heure, marques }: { classeId: string; matiereId: string; date: Date; heure: number; marques: Marque[] }
+  { classeId, matiereId, date, heure, ...feuille }: { classeId: string; matiereId: string; date: Date; heure: number } & Feuille
 ): Promise<Resultat<AppelEnregistre>> {
   const enseignement = await prisma.enseignement.findFirst({
     where: { classeId, matiereId, classe: { etablissementId } },
@@ -209,30 +224,21 @@ export async function enregistrerAppelParVieScolaire(
   const erreurDate = validerDateAppel(date, enseignement.classe.anneeScolaire, undefined, Infinity);
   if (erreurDate) return echec(erreurDate);
 
-  const elevesDeLaClasse = await prisma.user.findMany({
-    where: { classeId, etablissementId, role: "ELEVE", id: { in: marques.map((m) => m.eleveId) } },
-    select: { id: true },
-  });
-  if (elevesDeLaClasse.length !== marques.length) return echec("eleveHorsClasse");
+  if (!(await tousDeLaClasse(etablissementId, classeId, feuille))) return echec("eleveHorsClasse");
 
   try {
     return await prisma.$transaction(async (tx) => {
       const existant = await tx.appel.findUnique({
         where: { classeId_date_heure: { classeId, date, heure } },
-        select: { id: true, matiereId: true, absences: { select: { eleveId: true, type: true } } },
+        select: { id: true, matiereId: true, absences: { select: { eleveId: true, type: true, minutes: true } } },
       });
       if (existant?.matiereId && existant.matiereId !== matiereId) return echec("creneauPris");
       const appel = existant
         ? await tx.appel.update({ where: { id: existant.id }, data: { matiereId }, select: { id: true } })
         : await tx.appel.create({ data: { etablissementId, classeId, matiereId, date, heure }, select: { id: true } });
 
-      const { aCreer, aChanger, aRetirer } = comparerMarques(existant?.absences ?? [], marques);
-      await tx.absence.deleteMany({ where: { appelId: appel.id, eleveId: { in: aRetirer } } });
-      for (const m of aChanger) {
-        await tx.absence.updateMany({ where: { appelId: appel.id, eleveId: m.eleveId }, data: { type: m.type } });
-      }
-      await tx.absence.createMany({ data: aCreer.map((m) => ({ etablissementId, appelId: appel.id, eleveId: m.eleveId, type: m.type })) });
-      return reussi({ appelId: appel.id, nouvelles: aCreer });
+      const nouvelles = await ecrireFeuille(tx, etablissementId, appel.id, existant?.absences ?? [], feuille);
+      return reussi({ appelId: appel.id, nouvelles });
     });
   } catch (e) {
     if (estDoublon(e)) return echec("creneauPris");
@@ -243,8 +249,8 @@ export async function enregistrerAppelParVieScolaire(
 /** Feuille d'appel d'un cours, pour la vie scolaire : les élèves de la classe et ce qui est déjà noté. */
 export async function lireFeuillePourVieScolaire(etablissementId: string, { classeId, date, heure }: { classeId: string; date: Date; heure: number }) {
   const [eleves, appel] = await Promise.all([
-    prisma.user.findMany({ where: { classeId, etablissementId, role: "ELEVE", statut: "ACTIF" }, orderBy: [{ nom: "asc" }, { prenom: "asc" }], select: NOM_ELEVE }),
-    prisma.appel.findFirst({ where: { etablissementId, classeId, date, heure }, select: { matiereId: true, enseignant: { select: { nom: true, prenom: true, nomAr: true, prenomAr: true } }, absences: { select: { eleveId: true, type: true } } } }),
+    prisma.user.findMany({ where: { classeId, etablissementId, role: "ELEVE", statut: "ACTIF" }, orderBy: [{ nom: "asc" }, { prenom: "asc" }], select: ELEVE_DE_LA_FEUILLE }),
+    prisma.appel.findFirst({ where: { etablissementId, classeId, date, heure }, select: { matiereId: true, enseignant: { select: { nom: true, prenom: true, nomAr: true, prenomAr: true } }, ...DETAIL_FEUILLE } }),
   ]);
   return { eleves, appel };
 }

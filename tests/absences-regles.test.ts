@@ -3,8 +3,10 @@ import {
   aujourdHui,
   comparerMarques,
   compterAbsences,
+  estAnniversaire,
   heureDeCoursCourante,
   lireMarques,
+  lireRemarques,
   nettoyerMotif,
   parserHeure,
   validerDateAppel,
@@ -91,5 +93,57 @@ describe("absences : règles", () => {
         { type: "RETARD", statut: "NON_JUSTIFIEE" },
       ])
     ).toEqual({ absences: 2, retards: 1, nonJustifiees: 1 });
+  });
+
+  it("un retard garde ses minutes, de 1 à 240 ; une absence n'en a pas", () => {
+    const marques = lireMarques([
+      ["eleve-a", "RETARD"], ["minutes-a", "10"],
+      ["eleve-b", "RETARD"], ["minutes-b", "0"],
+      ["eleve-c", "RETARD"], ["minutes-c", "999"],
+      ["eleve-d", "ABSENCE"], ["minutes-d", "15"],
+      ["minutes-e", "5"],
+    ]);
+    expect(marques).toEqual([
+      { eleveId: "a", type: "RETARD", minutes: 10 },
+      { eleveId: "b", type: "RETARD" },
+      { eleveId: "c", type: "RETARD" },
+      { eleveId: "d", type: "ABSENCE" },
+    ]);
+    // Changer les minutes d'un retard est une correction ; ne rien changer n'en est pas une.
+    const avant = [{ eleveId: "a", type: "RETARD" as const, minutes: 10 }, { eleveId: "b", type: "RETARD" as const, minutes: null }];
+    expect(comparerMarques(avant, [{ eleveId: "a", type: "RETARD", minutes: 20 }, { eleveId: "b", type: "RETARD" }])).toEqual({
+      aCreer: [],
+      aChanger: [{ eleveId: "a", type: "RETARD", minutes: 20 }],
+      aRetirer: [],
+    });
+  });
+
+  it("punition, exclusion et dispense se cochent ; observation et encouragement s'écrivent", () => {
+    const remarques = lireRemarques([
+      ["eleve-a", "ABSENCE"],
+      ["punition-a", "1"],
+      ["exclusion-b", "1"],
+      ["dispense-c", ""],
+      ["observation-a", "  Bavarde   beaucoup "],
+      ["observation-b", "   "],
+      ["encouragement-c", "x".repeat(250)],
+      ["punition-", "1"],
+    ]);
+    expect(remarques).toEqual([
+      { eleveId: "a", type: "PUNITION", texte: "" },
+      { eleveId: "b", type: "EXCLUSION", texte: "" },
+      { eleveId: "a", type: "OBSERVATION", texte: "Bavarde beaucoup" },
+      { eleveId: "c", type: "ENCOURAGEMENT", texte: "x".repeat(200) },
+    ]);
+  });
+
+  it("l'anniversaire tombe le jour et le mois de la naissance", () => {
+    expect(estAnniversaire(d("2012-10-13"), d("2026-10-13"))).toBe(true);
+    expect(estAnniversaire(d("2012-10-14"), d("2026-10-13"))).toBe(false);
+    expect(estAnniversaire(null, d("2026-10-13"))).toBe(false);
+    // Né un 29 février : fêté le 28 les années ordinaires, le 29 les années bissextiles.
+    expect(estAnniversaire(d("2012-02-29"), d("2027-02-28"))).toBe(true);
+    expect(estAnniversaire(d("2012-02-29"), d("2028-02-28"))).toBe(false);
+    expect(estAnniversaire(d("2012-02-29"), d("2028-02-29"))).toBe(true);
   });
 });

@@ -11,6 +11,7 @@ import { dateIso, parserDate } from "@/lib/structure-regles";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { TableauAppel } from "@/components/absences/tableau-appel";
+import { enFeuille } from "@/components/absences/feuille";
 import { corrigerAppelAction } from "../../../absences-actions";
 
 // Feuille d'appel d'un cours, côté vie scolaire : elle corrige un appel
@@ -27,11 +28,10 @@ export default async function CorrigerAppelPage({ params, searchParams }: { para
 
   const { classe, matiere, enseignant } = creneau.enseignement;
   const { eleves, appel } = await lireFeuillePourVieScolaire(etablissementId, { classeId: classe.id, date, heure: creneau.heure });
-  const marque = new Map(appel?.absences.map((a) => [a.eleveId, a.type]));
   const prisParUnAutreCours = !!appel?.matiereId && appel.matiereId !== matiere.id;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <div className="animate-fade-in-up">
         <Link href={`/vie-scolaire/appels?date=${dateIso(date)}`} className="link-muted text-sm">← {t("suivi.titre")}</Link>
         <h1 className="page-title mt-1">{ta("appel.feuille")} · {isoler(classe.nom)}</h1>
@@ -53,7 +53,7 @@ export default async function CorrigerAppelPage({ params, searchParams }: { para
             <fieldset disabled={acces.isDemo} className="contents">
               <input type="hidden" name="creneauId" value={creneau.id} />
               <input type="hidden" name="date" value={dateIso(date)} />
-              <TableauAppel eleves={eleves.map((e) => ({ id: e.id, nom: nomCompletLocalise(langue, e) }))} marques={Object.fromEntries(marque)} />
+              <TableauAppel {...enFeuille(langue, date, eleves, appel)} />
               <button type="submit" className="btn-primary w-fit">{ta("appel.enregistrer")}</button>
             </fieldset>
           </FormulaireAction>

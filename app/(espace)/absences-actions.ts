@@ -12,6 +12,7 @@ import {
   JOURS_DE_CORRECTION,
   formaterHeure,
   lireMarques,
+  lireRemarques,
   nettoyerMotif,
   parserHeure,
   type Marque,
@@ -80,6 +81,7 @@ export async function enregistrerAppelAction(_p: EtatAction, formData: FormData)
     date,
     heure,
     marques: lireMarques(formData.entries()),
+    remarques: lireRemarques(formData.entries()),
   });
   if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`, { jours: JOURS_DE_CORRECTION }) };
 
@@ -104,7 +106,7 @@ export async function corrigerAppelAction(_p: EtatAction, formData: FormData): P
   if (!creneau || creneau.jour !== jourDeLaSemaine(date)) return { ok: false, message: t("erreurs.introuvable") };
 
   const cours = { classeId: creneau.enseignement.classe.id, matiereId: creneau.enseignement.matiere.id, date, heure: creneau.heure };
-  const resultat = await enregistrerAppelParVieScolaire(etablissementId, { ...cours, marques: lireMarques(formData.entries()) });
+  const resultat = await enregistrerAppelParVieScolaire(etablissementId, { ...cours, marques: lireMarques(formData.entries()), remarques: lireRemarques(formData.entries()) });
   if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`, { jours: JOURS_DE_CORRECTION }) };
 
   await prevenirLesParents(etablissementId, resultat.valeur.nouvelles, cours);

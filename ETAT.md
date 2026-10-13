@@ -617,6 +617,18 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Feuille d'appel complète (modèle Pronote) et cases témoins sur l'emploi du temps — codés le 13 octobre 2026, PAS en ligne (ni commités ni poussés) ; migration appliquée à la base par Nader.**
+- **Demande de Nader** : sur la feuille d'appel, minutes de retard, punition, exclusion, dispense, observation, encouragement, nombre total d'élèves, repère devant les délégués, logo d'anniversaire ; sur l'emploi du temps de l'enseignant, une case cochée en vert quand l'appel est fait et une seconde case colorée quand le cahier de textes est rempli.
+- **Feuille d'appel** (`components/absences/tableau-appel.tsx`, enseignant et vie scolaire) : présent / absent / en retard (champ minutes, 1 à 240, quand « en retard » est choisi) ; punition, exclusion, dispense à cocher ; observation et encouragement à écrire (200 caractères). Étiquette « Dél. » et gâteau devant le nom. Le total d'élèves est en tête et en pied.
+- **Délégué** : la direction le nomme ou le retire sur la page de la classe (liste des élèves). Plusieurs délégués possibles par classe.
+- **Emploi du temps de l'enseignant** : deux petites cases dans le coin de chaque cours, pour la semaine en cours — appel (verte et cochée s'il est fait), cahier de textes (bleue si une séance existe ce jour-là pour cette classe et cette matière ; la séance n'a pas d'heure, donc deux cours de la même matière le même jour se colorent ensemble). L'étiquette « Appel fait » disparaît, la case cochée la remplace.
+- **Appel pendant la séance** : rien changé, c'était déjà le cas — ouvert de 5 minutes avant le cours à 15 minutes après sa fin.
+- **Base** : migration additive `20261013100000_feuille_appel_complete` (colonnes `Absence.minutes` et `User.delegue`, table `RemarqueAppel`, RLS activée), appliquée par Nader le 13 octobre (`npx prisma migrate deploy`). 66 tables protégées.
+- **Vérifié** : typecheck, lint, `i18n:verifier`, `base:verifier`, compilation (`next build`), tests des règles (3 nouveaux) et tests en base de l'appel, de l'emploi du temps et des comptes (minutes, remarques enregistrées puis remplacées, élève d'une autre classe refusé, cases témoins de la semaine). À l'écran, sur le site compilé et dans la démonstration : la feuille d'appel de l'enseignante avec ses nouvelles colonnes et le champ minutes ; la page d'une classe avec « Nommer délégué ».
+- **Pas vérifié à l'écran** : l'enregistrement d'une feuille (la démonstration est en lecture seule) ; l'étiquette « Dél. » et le gâteau (aucun délégué ni date de naissance dans la démonstration) ; les deux cases sur l'emploi du temps (l'enseignante de démonstration n'a pas d'emploi du temps) ; l'arabe ; le téléphone.
+- **Captures Pronote du 13 octobre** (vrais noms d'élèves) : déplacées de `components/` vers `_prive/captures/`, hors du dépôt.
+- **Pas fait** : les parents et l'élève ne voient pas les punitions, exclusions, observations ni encouragements, et ne sont pas prévenus ; la vie scolaire les voit seulement en ouvrant la feuille du cours.
+
 **Point de reprise du 12 octobre 2026 en soirée.**
 - **En ligne** : générateur d'emploi du temps, tableau sur le modèle Pronote, feuille d'appel en tableau — poussés à la demande de Nader (« pousse ») le 12 octobre vers 19 h 45, heure de Tunis (`e144603`, déploiement Vercel « Ready »). Le journal de build dit « No pending migrations » : la production et le développement partagent la même base, la migration `20261012100000_generateur_edt` y était déjà.
 - **Rejoué en ligne par la démonstration** (lecture seule), 28 écrans : emploi du temps de l'élève, du parent, de l'enseignant et de la direction, feuille d'appel de l'enseignant, liste des appels de la vie scolaire, générateur — chacun en français et en arabe, sur ordinateur et sur téléphone. Tous répondent, aucune erreur de console, aucun débordement horizontal, sens d'écriture correct.
@@ -641,7 +653,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 **Point de reprise du 11 octobre 2026 en fin de soirée.**
 - **Tout est en ligne** (dernier déploiement : `ed2ac9f`, le 11 octobre 2026 en fin de soirée, à la demande de Nader) : logo, accueil et ses douze options, icônes Cartabo animées, notifications, annonces, messagerie, discussions en bas d'écran, présence, appel par créneau, cantine, support. `CRON_SECRET` est posé dans Vercel. Vérifié en ligne sans connexion seulement (pages publiques, bulle de contact, routes protégées).
-- **À décider par Nader** : garder ou non « Emploi du temps automatique » et « IA » en « Bientôt » sur l'accueil ; notification à la publication du menu de la cantine ; bloc « menu du jour » sur le tableau de bord ; WhatsApp pour les absences (compte WhatsApp Business à ouvrir d'abord).
+- **À décider par Nader** : garder ou non « Emploi du temps automatique » et « IA » en « Bientôt » sur l'accueil ; notification à la publication du menu de la cantine ; bloc « menu du jour » sur le tableau de bord.
 - **Essais que seul Nader peut faire** : le push sur un vrai téléphone avec l'application installée ; les nouveautés avec de vrais comptes en production (rien n'y a été rejoué après déploiement).
 - **Pour pousser depuis ce codespace** : le jeton du codespace est celui du dépôt LFI et n'a pas accès à Cartabo ; passer par la connexion `gh` enregistrée (`env -u GITHUB_TOKEN git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin main`).
 
@@ -673,7 +685,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 - **Vérifié** : typecheck, lint, tests, build ; à l'écran sur le site compilé : message d'un visiteur depuis la bulle, onglet devis, élève qui écrit depuis la fenêtre, réponse de l'administration, réponse qui arrive seule chez l'élève, page de l'équipe refusée à l'élève.
 - **Pas vérifié** : l'arabe ; la bulle sur un vrai téléphone ; la limite par adresse IP ; l'envoi réel du devis depuis la bulle.
 - **Base de développement** : deux fils d'essai y restent (« Visiteur Essai » et l'élève de développement).
-- **WhatsApp pour les absences** : demandé par Nader, pas fait — il faut un compte WhatsApp Business (Meta) ou un prestataire, des modèles de message approuvés, le numéro et l'accord de chaque parent ; chaque message est payant.
+- **WhatsApp pour les absences** : abandonné le 13 octobre 2026 à la demande de Nader. Rien n'avait été codé ; ne pas le reproposer.
 
 **Accueil : toutes les options de la plateforme, et icônes animées au survol — faits et déployés le 11 octobre 2026 au soir.**
 - La section « Fonctionnalités » de l'accueil public passe de quatre à douze cartes : structure, absences, cahier de textes, notes et bulletins, emploi du temps, cours interactifs, quiz et révisions, cours en direct, messages et notifications, annonces et cantine.
