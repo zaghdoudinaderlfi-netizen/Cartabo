@@ -5,6 +5,7 @@ import { compterAbsences, formaterHeure } from "@/lib/absences-regles";
 type Ligne = {
   id: string;
   type: "ABSENCE" | "RETARD";
+  minutes?: number | null;
   statut: "NON_JUSTIFIEE" | "JUSTIFIEE";
   motif: string | null;
   // Sans matière : absence signalée par la vie scolaire, hors appel d'un enseignant.
@@ -47,7 +48,7 @@ export async function ListeAbsences({ lignes }: { lignes: Ligne[] }) {
           <ul className="flex flex-col divide-y divide-space-border">
             {lignes.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
-                <EtiquetteType type={l.type} libelle={t(`types.${l.type}`)} />
+                <EtiquetteType type={l.type} libelle={l.type === "RETARD" && l.minutes ? `${t(`types.${l.type}`)} · ${l.minutes} ${t("appel.min")}` : t(`types.${l.type}`)} />
                 <span className="text-sm text-ink-primary">
                   {formaterDate(langue, l.appel.date)} · <span dir="ltr">{formaterHeure(l.appel.heure)}</span> · {l.appel.matiere ? nomLocalise(langue, l.appel.matiere) : t("sansMatiere")}
                 </span>

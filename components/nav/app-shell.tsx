@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
@@ -50,7 +50,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage" | "annonces" | "cantine" | "support";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage" | "annonces" | "cantine" | "support";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -100,6 +100,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       cle: "vieScolaire",
       entrees: [
         { href: "/direction/absences", cle: "absences", icone: "absences", module: "absences", barre: true },
+        { href: "/direction/remarques", cle: "remarques", icone: ClipboardList, module: "absences" },
         { href: "/direction/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier" },
         { href: "/direction/notes", cle: "notes", icone: "notes", module: "notes", barre: true },
         { href: "/direction/bulletins", cle: "bulletins", icone: "bulletins", module: "notes" },
@@ -124,6 +125,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         accueil("VIE_SCOLAIRE"),
         { href: "/vie-scolaire/appels", cle: "appels", icone: "appel", module: "cahier", barre: true },
         { href: "/vie-scolaire/absences", cle: "absences", icone: "absences", module: "absences", barre: true },
+        { href: "/vie-scolaire/remarques", cle: "remarques", icone: ClipboardList, module: "absences" },
         { href: "/vie-scolaire/comptes", cle: "comptes", icone: Users, module: "reglages", barre: true },
       ],
     },

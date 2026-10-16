@@ -3,12 +3,14 @@ import {
   aujourdHui,
   comparerMarques,
   compterAbsences,
+  compterRemarques,
   estAnniversaire,
   heureDeCoursCourante,
   lireMarques,
   lireRemarques,
   nettoyerMotif,
   parserHeure,
+  remarquesANotifier,
   validerDateAppel,
 } from "../lib/absences-regles";
 
@@ -135,6 +137,25 @@ describe("absences : règles", () => {
       { eleveId: "a", type: "OBSERVATION", texte: "Bavarde beaucoup" },
       { eleveId: "c", type: "ENCOURAGEMENT", texte: "x".repeat(200) },
     ]);
+  });
+
+  it("les parents sont prévenus des punitions, exclusions et encouragements nouveaux seulement", () => {
+    const feuille = [
+      { eleveId: "a", type: "PUNITION" as const, texte: "" },
+      { eleveId: "a", type: "OBSERVATION" as const, texte: "Bavarde" },
+      { eleveId: "b", type: "DISPENSE" as const, texte: "" },
+      { eleveId: "b", type: "EXCLUSION" as const, texte: "" },
+      { eleveId: "c", type: "ENCOURAGEMENT" as const, texte: "Bravo" },
+    ];
+    // Premier enregistrement : ni l'observation ni la dispense ne préviennent.
+    expect(remarquesANotifier([], feuille).map((r) => `${r.type}-${r.eleveId}`)).toEqual(["PUNITION-a", "EXCLUSION-b", "ENCOURAGEMENT-c"]);
+    // Feuille corrigée : ce qui était déjà noté ne repart pas ; une punition pour un autre élève, si.
+    const avant = [{ eleveId: "a", type: "PUNITION" as const }, { eleveId: "b", type: "EXCLUSION" as const }, { eleveId: "c", type: "ENCOURAGEMENT" as const }];
+    expect(remarquesANotifier(avant, [...feuille, { eleveId: "c", type: "PUNITION", texte: "" }])).toEqual([{ eleveId: "c", type: "PUNITION", texte: "" }]);
+  });
+
+  it("le décompte des remarques donne chaque type, même absent", () => {
+    expect(compterRemarques([{ type: "PUNITION" }, { type: "PUNITION" }, { type: "ENCOURAGEMENT" }])).toEqual({ PUNITION: 2, EXCLUSION: 0, DISPENSE: 0, OBSERVATION: 0, ENCOURAGEMENT: 1 });
   });
 
   it("l'anniversaire tombe le jour et le mois de la naissance", () => {

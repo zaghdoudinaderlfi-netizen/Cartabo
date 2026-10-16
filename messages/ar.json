@@ -203,6 +203,7 @@
     "comptes": "الحسابات",
     "appel": "المناداة",
     "absences": "الغيابات",
+    "remarques": "العقوبات والملاحظات",
     "cahier": "كرّاس النصوص",
     "notes": "الأعداد",
     "bulletins": "بطاقات الأعداد",
@@ -796,6 +797,22 @@
       "eleve": "التلميذ",
       "type": "النوع",
       "bouton": "تسجيل"
+    },
+    "remarques": {
+      "titre": "العقوبات والملاحظات",
+      "intro": "العقوبات والإقصاءات والإعفاءات والملاحظات والتشجيعات التي سجّلها المدرّسون عند المناداة.",
+      "suiviIntro": "ما سجّله المدرّسون على أوراق المناداة، دون فتح كل ورقة. تُصحَّح الملاحظة على ورقة المناداة الخاصة بالحصّة.",
+      "aucune": "لم يُسجَّل شيء عند المناداة.",
+      "aucuneSuivi": "لا توجد ملاحظة تطابق هذه التصفية.",
+      "decompte": "العدد حسب النوع",
+      "tousTypes": "كل الأنواع",
+      "types": {
+        "PUNITION": "عقوبة",
+        "EXCLUSION": "إقصاء",
+        "DISPENSE": "إعفاء",
+        "OBSERVATION": "ملاحظة",
+        "ENCOURAGEMENT": "تشجيع"
+      }
     }
   },
   "cahier": {
@@ -3144,6 +3161,15 @@
     "absence": {
       "ABSENCE": "غياب {eleve}",
       "RETARD": "تأخّر {eleve}"
+    },
+    "remarque": {
+      "titre": {
+        "PUNITION": "عقوبة لـ{eleve}",
+        "EXCLUSION": "إقصاء من الحصّة لـ{eleve}",
+        "ENCOURAGEMENT": "تشجيع لـ{eleve}"
+      },
+      "corps": "يوم {date} على الساعة {heure} ({matiere}).",
+      "corpsTexte": "يوم {date} على الساعة {heure} ({matiere}): {texte}"
     },
     "devoir": {
       "titre": "عمل جديد في {matiere}",

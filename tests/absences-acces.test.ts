@@ -241,4 +241,33 @@ describe.skipIf(!baseDisponible)("absences : isolement et périmètre des rôles
     expect(repris).toMatchObject({ ok: true, valeur: { nouvelles: [{ eleveId: a.e1, type: "ABSENCE" }] } });
     expect(await prisma.appel.findUniqueOrThrow({ where: { id: creneau.id } })).toMatchObject({ matiereId: a.m1, enseignantId: a.t1 });
   });
+
+  it("les remarques de l'appel : un élève lit les siennes, un parent celles de ses enfants, la vie scolaire celles de son établissement", async () => {
+    const feuille = {
+      ...appelDe(a.classe1, a.m1, 11, []),
+      remarques: [
+        { eleveId: a.e1, type: "PUNITION" as const, texte: "" },
+        { eleveId: a.e2, type: "OBSERVATION" as const, texte: "Sans cahier" },
+      ],
+    };
+    const premier = await ab.enregistrerAppel(A, a.t1, feuille);
+    expect(premier).toMatchObject({ ok: true, valeur: { remarquesNouvelles: [{ eleveId: a.e1, type: "PUNITION" }] } });
+    // La même feuille renvoyée ne prévient plus personne.
+    expect(await ab.enregistrerAppel(A, a.t1, feuille)).toMatchObject({ ok: true, valeur: { remarquesNouvelles: [] } });
+    const enB = await ab.enregistrerAppel(B, b.t, { ...appelDe(b.classe, b.m, 11, []), remarques: [{ eleveId: b.e, type: "EXCLUSION", texte: "" }] });
+    expect(enB).toMatchObject({ ok: true });
+
+    expect((await ab.listerRemarquesDeLEleve(A, a.e1)).map((r) => r.type)).toEqual(["PUNITION"]);
+    expect(await ab.listerRemarquesDeLEleve(A, a.e3)).toEqual([]);
+    expect(await ab.listerRemarquesDeLEleve(A, b.e)).toEqual([]);
+
+    expect(await ab.listerRemarquesDeLEnfant(A, a.p1, a.e1)).toHaveLength(1);
+    for (const autre of [a.e2, a.e3, b.e]) expect(await ab.listerRemarquesDeLEnfant(A, a.p1, autre)).toBeNull();
+    expect(await ab.listerRemarquesDeLEnfant(A, b.p, b.e)).toBeNull();
+
+    const suivi = await ab.listerRemarques(A);
+    expect(suivi.map((r) => r.eleve.id).sort()).toEqual([a.e1, a.e2].sort());
+    expect(await ab.listerRemarques(A, { classeId: b.classe })).toEqual([]);
+    expect((await ab.listerRemarques(A, { type: "OBSERVATION" })).map((r) => r.texte)).toEqual(["Sans cahier"]);
+  });
 });

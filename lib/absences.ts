@@ -6,8 +6,10 @@ import {
   comparerMarques,
   validerDateAppel,
   type ErreurAbsences,
+  remarquesANotifier,
   type Marque,
   type Remarque,
+  type TypeRemarque,
 } from "./absences-regles";
 
 // Absences et retards : appel par l'enseignant, justification par la vie
@@ -45,7 +47,11 @@ async function tousDeLaClasse(etablissementId: string, classeId: string, { marqu
   return trouves === ids.length;
 }
 
-/** Écrit la feuille d'un appel : seul ce qui change est touché pour les absences, les remarques sont remplacées. */
+/**
+ * Écrit la feuille d'un appel : seul ce qui change est touché pour les absences,
+ * les remarques sont remplacées. Renvoie les absences nouvelles et les remarques
+ * nouvelles dont les parents sont à prévenir.
+ */
 async function ecrireFeuille(tx: Prisma.TransactionClient, etablissementId: string, appelId: string, existantes: Marque[], { marques, remarques = [] }: Feuille) {
   const { aCreer, aChanger, aRetirer } = comparerMarques(existantes, marques);
   await tx.absence.deleteMany({ where: { appelId, eleveId: { in: aRetirer } } });
@@ -53,14 +59,16 @@ async function ecrireFeuille(tx: Prisma.TransactionClient, etablissementId: stri
     await tx.absence.updateMany({ where: { appelId, eleveId: m.eleveId }, data: { type: m.type, minutes: m.minutes ?? null } });
   }
   await tx.absence.createMany({ data: aCreer.map((m) => ({ etablissementId, appelId, eleveId: m.eleveId, type: m.type, minutes: m.minutes ?? null })) });
+  const remarquesAvant = await tx.remarqueAppel.findMany({ where: { appelId }, select: { eleveId: true, type: true } });
   await tx.remarqueAppel.deleteMany({ where: { appelId } });
   await tx.remarqueAppel.createMany({ data: remarques.map((r) => ({ etablissementId, appelId, eleveId: r.eleveId, type: r.type, texte: r.texte })) });
-  return aCreer;
+  return { nouvelles: aCreer, remarquesNouvelles: remarquesANotifier(remarquesAvant, remarques) };
 }
 
 const DETAIL_ABSENCE = {
   id: true,
   type: true,
+  minutes: true,
   statut: true,
   motif: true,
   appel: {
@@ -156,6 +164,8 @@ export type AppelEnregistre = {
   appelId: string;
   /** Élèves nouvellement notés absents ou en retard : leurs parents sont à prévenir. */
   nouvelles: Marque[];
+  /** Punitions, exclusions et encouragements nouvellement notés : les parents sont à prévenir aussi. */
+  remarquesNouvelles: Remarque[];
 };
 
 /**
@@ -197,8 +207,8 @@ export async function enregistrerAppel(
         ? await tx.appel.update({ where: { id: existant.id }, data: { enseignantId, matiereId }, select: { id: true } })
         : await tx.appel.create({ data: { etablissementId, classeId, matiereId, enseignantId, date, heure }, select: { id: true } });
 
-      const nouvelles = await ecrireFeuille(tx, etablissementId, appel.id, existant?.absences ?? [], feuille);
-      return reussi({ appelId: appel.id, nouvelles });
+      const ecrit = await ecrireFeuille(tx, etablissementId, appel.id, existant?.absences ?? [], feuille);
+      return reussi({ appelId: appel.id, ...ecrit });
     });
   } catch (e) {
     // Deux enseignants ont pris le même créneau au même instant.
@@ -237,8 +247,8 @@ export async function enregistrerAppelParVieScolaire(
         ? await tx.appel.update({ where: { id: existant.id }, data: { matiereId }, select: { id: true } })
         : await tx.appel.create({ data: { etablissementId, classeId, matiereId, date, heure }, select: { id: true } });
 
-      const nouvelles = await ecrireFeuille(tx, etablissementId, appel.id, existant?.absences ?? [], feuille);
-      return reussi({ appelId: appel.id, nouvelles });
+      const ecrit = await ecrireFeuille(tx, etablissementId, appel.id, existant?.absences ?? [], feuille);
+      return reussi({ appelId: appel.id, ...ecrit });
     });
   } catch (e) {
     if (estDoublon(e)) return echec("creneauPris");
@@ -393,12 +403,66 @@ export async function listerEnfants(etablissementId: string, parentId: string) {
   return liens.map((l) => l.eleve);
 }
 
-/** Absences d'un enfant ; null si cet élève n'est pas lié à ce parent. */
-export async function listerAbsencesDeLEnfant(etablissementId: string, parentId: string, eleveId: string) {
+/** Cet élève est-il lié à ce parent, dans cet établissement ? */
+async function estParentDe(etablissementId: string, parentId: string, eleveId: string) {
   const lien = await prisma.lienParentEleve.findFirst({
     where: { parentId, eleveId, parent: { etablissementId }, eleve: { etablissementId } },
     select: { id: true },
   });
-  if (!lien) return null;
+  return Boolean(lien);
+}
+
+/** Absences d'un enfant ; null si cet élève n'est pas lié à ce parent. */
+export async function listerAbsencesDeLEnfant(etablissementId: string, parentId: string, eleveId: string) {
+  if (!(await estParentDe(etablissementId, parentId, eleveId))) return null;
   return listerAbsencesDeLEleve(etablissementId, eleveId);
+}
+
+// ───────────────────────────────────────────────
+//  Remarques de l'appel : punitions, exclusions, dispenses, observations, encouragements
+// ───────────────────────────────────────────────
+
+const DETAIL_REMARQUE = {
+  id: true,
+  type: true,
+  texte: true,
+  appel: {
+    select: {
+      date: true,
+      heure: true,
+      matiere: { select: { nom: true, nomAr: true } },
+    },
+  },
+} as const;
+
+/** Remarques notées pour l'élève lui-même aux appels. */
+export function listerRemarquesDeLEleve(etablissementId: string, eleveId: string) {
+  return prisma.remarqueAppel.findMany({
+    where: { etablissementId, eleveId },
+    orderBy: [...PLUS_RECENTES_D_ABORD, { type: "asc" }],
+    take: LIMITE_SUIVI,
+    select: DETAIL_REMARQUE,
+  });
+}
+
+/** Remarques d'un enfant ; null si cet élève n'est pas lié à ce parent. */
+export async function listerRemarquesDeLEnfant(etablissementId: string, parentId: string, eleveId: string) {
+  if (!(await estParentDe(etablissementId, parentId, eleveId))) return null;
+  return listerRemarquesDeLEleve(etablissementId, eleveId);
+}
+
+export type FiltreRemarques = { type?: TypeRemarque; classeId?: string };
+
+/** Remarques de l'établissement, les plus récentes d'abord (200 au plus), pour la vie scolaire et la direction. */
+export function listerRemarques(etablissementId: string, { type, classeId }: FiltreRemarques = {}) {
+  return prisma.remarqueAppel.findMany({
+    where: { etablissementId, type, appel: classeId ? { classeId } : undefined },
+    orderBy: [...PLUS_RECENTES_D_ABORD, { eleve: { nom: "asc" } }],
+    take: LIMITE_SUIVI,
+    select: {
+      ...DETAIL_REMARQUE,
+      eleve: { select: NOM_ELEVE },
+      appel: { select: { ...DETAIL_REMARQUE.appel.select, classe: { select: { id: true, nom: true } } } },
+    },
+  });
 }

@@ -622,6 +622,13 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Punitions et remarques visibles par les parents et l'élève — fait le 16 octobre 2026, fusionné dans `main` (sans migration).**
+- **Parent et élève** : la page « Absences » montre, sous les absences, une section « Punitions et remarques » (punition, exclusion, dispense, observation, encouragement), avec la date, l'heure, la matière, le texte de l'enseignant et un décompte par type. Les retards affichent leurs minutes (« Retard · 10 min »).
+- **Notification au parent** : à l'enregistrement d'un appel (par l'enseignant ou la vie scolaire), une punition, une exclusion ou un encouragement nouveau prévient chaque parent lié, dans sa langue. Punition et exclusion : priorité « importante » ; encouragement : normale. Dispense et observation ne préviennent pas. Corriger une feuille ne renvoie pas ce qui était déjà noté. Lien `/parent/absences?enfant=…#remarques`, distinct de celui des absences pour que les deux ne se regroupent pas.
+- **Vie scolaire et direction** : nouvelle page « Punitions et remarques » (`/vie-scolaire/remarques`, `/direction/remarques`), filtres par type et par classe, lecture seule (une remarque se corrige sur la feuille d'appel).
+- **Code** : `lib/absences.ts` (`listerRemarquesDeLEleve`, `listerRemarquesDeLEnfant`, `listerRemarques`, remarques nouvelles renvoyées par l'enregistrement), `lib/absences-regles.ts` (`remarquesANotifier`, `compterRemarques`), `components/absences/liste-remarques.tsx` et `suivi-remarques.tsx`. `package-lock.json` remis à jour (`npm ci` refusait de s'installer).
+- **Vérifié** : typecheck, lint, `i18n:verifier`, `npm run build`, `npm test` (2 nouveaux tests des règles). **Pas lancé** : le nouveau test en base (isolement des remarques entre établissements, parent non lié refusé), sauté faute de base — la seule base est la production. **Pas vu à l'écran** : aucune des trois pages, ni la notification ; l'arabe n'a été relu par personne dont c'est la langue.
+
 **Feuille d'appel complète (modèle Pronote) et cases témoins sur l'emploi du temps — codés le 13 octobre 2026, en ligne (commit `50d5206` sur `main`, déployé avec les suivants) ; migration appliquée à la base par Nader. Pas rejoués sur le site en ligne.**
 - **Demande de Nader** : sur la feuille d'appel, minutes de retard, punition, exclusion, dispense, observation, encouragement, nombre total d'élèves, repère devant les délégués, logo d'anniversaire ; sur l'emploi du temps de l'enseignant, une case cochée en vert quand l'appel est fait et une seconde case colorée quand le cahier de textes est rempli.
 - **Feuille d'appel** (`components/absences/tableau-appel.tsx`, enseignant et vie scolaire) : présent / absent / en retard (champ minutes, 1 à 240, quand « en retard » est choisi) ; punition, exclusion, dispense à cocher ; observation et encouragement à écrire (200 caractères). Étiquette « Dél. » et gâteau devant le nom. Le total d'élèves est en tête et en pied.
@@ -632,7 +639,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 - **Vérifié** : typecheck, lint, `i18n:verifier`, `base:verifier`, compilation (`next build`), tests des règles (3 nouveaux) et tests en base de l'appel, de l'emploi du temps et des comptes (minutes, remarques enregistrées puis remplacées, élève d'une autre classe refusé, cases témoins de la semaine). À l'écran, sur le site compilé et dans la démonstration : la feuille d'appel de l'enseignante avec ses nouvelles colonnes et le champ minutes ; la page d'une classe avec « Nommer délégué ».
 - **Pas vérifié à l'écran** : l'enregistrement d'une feuille (la démonstration est en lecture seule) ; l'étiquette « Dél. » et le gâteau (aucun délégué ni date de naissance dans la démonstration) ; les deux cases sur l'emploi du temps (l'enseignante de démonstration n'a pas d'emploi du temps) ; l'arabe ; le téléphone.
 - **Captures Pronote du 13 octobre** (vrais noms d'élèves) : déplacées de `components/` vers `_prive/captures/`, hors du dépôt.
-- **Pas fait** : les parents et l'élève ne voient pas les punitions, exclusions, observations ni encouragements, et ne sont pas prévenus ; la vie scolaire les voit seulement en ouvrant la feuille du cours.
+- **Fait le 16 octobre 2026** : les parents et l'élève voient les punitions, exclusions, observations et encouragements (voir ci-dessous).
 
 **Point de reprise du 12 octobre 2026 en soirée.**
 - **En ligne** : générateur d'emploi du temps, tableau sur le modèle Pronote, feuille d'appel en tableau — poussés à la demande de Nader (« pousse ») le 12 octobre vers 19 h 45, heure de Tunis (`e144603`, déploiement Vercel « Ready »). Le journal de build dit « No pending migrations » : la production et le développement partagent la même base, la migration `20261012100000_generateur_edt` y était déjà.
@@ -860,7 +867,7 @@ Toujours en attente de Nader : domaine vérifié chez Resend (`EMAIL_EXPEDITEUR`
 - **Mot de passe de la base** : il a été transmis dans la conversation et il est simple. À changer dans Supabase avant toute mise en production (puis mettre à jour `.env` et Vercel).
 - **Hôte de la base** : le projet est en `eu-west-1` ; l'adresse du pooler est `aws-0-eu-west-1.pooler.supabase.com` (pas `aws-1`).
 - **Restes internes** : classes CSS et clés de stockage préfixées `lfi-` (confort de lecture, accessibilité). Sans effet visible ; à renommer à l'occasion.
-- **Pages légales** : seul le titre a changé ; le texte décrit encore Nadtech. À réécrire avant toute mise en ligne.
+- **Pages légales** : le texte ne parle plus de Nadtech (vérifié le 16 octobre 2026) ; reste à le faire relire par un juriste.
 - **`Failed to load native binding` au build** après l'ajout de `next-intl` : son module SWC refusait le dossier `~/.cache` du Codespace, modifiable par le groupe. Corrigé par `chmod g-w ~/.cache` (réglage de la machine, à refaire si le Codespace est recréé ; noté dans le README). À surveiller au premier déploiement Vercel.
 - **Création du dépôt GitHub impossible depuis le Codespace LFI** : son jeton est limité au dépôt LFI (`Resource not accessible by integration`).
 - **Dépendances** : `three` retiré puis remis le 10 octobre 2026 pour la galaxie de l'accueil. `tiptap`, `mammoth`, `cheerio` ne servent plus qu'au code de `_reserve/` ; conservés pour la phase 2.

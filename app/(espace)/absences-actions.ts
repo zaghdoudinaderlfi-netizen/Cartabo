@@ -16,6 +16,7 @@ import {
   nettoyerMotif,
   parserHeure,
   type Marque,
+  type Remarque,
 } from "@/lib/absences-regles";
 import { notify } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
@@ -61,6 +62,44 @@ async function prevenirLesParents(
   }
 }
 
+/**
+ * Prévient les parents des punitions, exclusions et encouragements notés, dans
+ * leur langue. Un échec d'envoi n'annule pas l'appel.
+ */
+async function prevenirDesRemarques(
+  etablissementId: string,
+  remarques: Remarque[],
+  { matiereId, date, heure }: { matiereId: string; date: Date; heure: number }
+) {
+  if (remarques.length === 0) return;
+  try {
+    const [liens, matiere] = await Promise.all([
+      parentsAPrevenir(etablissementId, [...new Set(remarques.map((r) => r.eleveId))]),
+      prisma.matiere.findFirst({ where: { id: matiereId, etablissementId }, select: { nom: true, nomAr: true } }),
+    ]);
+
+    for (const lien of liens) {
+      const langue = lien.parent.langue === "AR" ? "ar" : "fr";
+      const t = await getTranslations({ locale: langue, namespace: "notif.remarque" });
+      const eleve = nomCompletLocalise(langue, lien.eleve);
+      const commun = { date: formaterDate(langue, date), heure: formaterHeure(heure), matiere: matiere ? nomLocalise(langue, matiere) : "" };
+      for (const r of remarques.filter((x) => x.eleveId === lien.eleveId)) {
+        await notify([lien.parent.id], {
+          type: "ABSENCE",
+          // Encouragement : bonne nouvelle, sans bandeau. Punition et exclusion restent en tête de la liste.
+          priorite: r.type === "ENCOURAGEMENT" ? "NORMALE" : "IMPORTANTE",
+          titre: t(`titre.${r.type}`, { eleve }),
+          corps: r.texte ? t("corpsTexte", { ...commun, texte: r.texte }) : t("corps", commun),
+          // Un lien distinct de celui des absences : les deux ne se regroupent pas en une ligne.
+          lien: `/parent/absences?enfant=${lien.eleveId}#remarques`,
+        });
+      }
+    }
+  } catch (e) {
+    console.error("Notification de remarque non envoyée :", e);
+  }
+}
+
 export async function enregistrerAppelAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
   const t = await getTranslations("absences");
   const acces = await autoriserEcriture("ENSEIGNANT");
@@ -86,6 +125,7 @@ export async function enregistrerAppelAction(_p: EtatAction, formData: FormData)
   if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`, { jours: JOURS_DE_CORRECTION }) };
 
   await prevenirLesParents(etablissementId, resultat.valeur.nouvelles, { matiereId, date, heure });
+  await prevenirDesRemarques(etablissementId, resultat.valeur.remarquesNouvelles, { matiereId, date, heure });
   revalidatePath("/enseignant", "layout");
   return { ok: true, message: t("succes.appel") };
 }
@@ -110,6 +150,7 @@ export async function corrigerAppelAction(_p: EtatAction, formData: FormData): P
   if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`, { jours: JOURS_DE_CORRECTION }) };
 
   await prevenirLesParents(etablissementId, resultat.valeur.nouvelles, cours);
+  await prevenirDesRemarques(etablissementId, resultat.valeur.remarquesNouvelles, cours);
   revalidatePath("/vie-scolaire", "layout");
   revalidatePath("/direction", "layout");
   revalidatePath("/enseignant", "layout");

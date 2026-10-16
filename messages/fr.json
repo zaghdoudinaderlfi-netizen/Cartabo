@@ -203,6 +203,7 @@
     "comptes": "Comptes",
     "appel": "Appel",
     "absences": "Absences",
+    "remarques": "Punitions et remarques",
     "cahier": "Cahier de textes",
     "notes": "Notes",
     "bulletins": "Bulletins",
@@ -796,6 +797,22 @@
       "eleve": "Élève",
       "type": "Type",
       "bouton": "Signaler"
+    },
+    "remarques": {
+      "titre": "Punitions et remarques",
+      "intro": "Punitions, exclusions, dispenses, observations et encouragements notés par les enseignants à l'appel.",
+      "suiviIntro": "Ce que les enseignants ont noté sur les feuilles d'appel, sans ouvrir chaque feuille. Une remarque se corrige sur la feuille d'appel du cours.",
+      "aucune": "Rien n'a été noté à l'appel.",
+      "aucuneSuivi": "Aucune remarque ne correspond à ces filtres.",
+      "decompte": "Décompte par type",
+      "tousTypes": "Tous les types",
+      "types": {
+        "PUNITION": "Punition",
+        "EXCLUSION": "Exclusion",
+        "DISPENSE": "Dispense",
+        "OBSERVATION": "Observation",
+        "ENCOURAGEMENT": "Encouragement"
+      }
     }
   },
   "cahier": {
@@ -3144,6 +3161,15 @@
     "absence": {
       "ABSENCE": "Absence de {eleve}",
       "RETARD": "Retard de {eleve}"
+    },
+    "remarque": {
+      "titre": {
+        "PUNITION": "Punition pour {eleve}",
+        "EXCLUSION": "Exclusion de cours pour {eleve}",
+        "ENCOURAGEMENT": "Encouragement pour {eleve}"
+      },
+      "corps": "Le {date} à {heure} ({matiere}).",
+      "corpsTexte": "Le {date} à {heure} ({matiere}) : {texte}"
     },
     "devoir": {
       "titre": "Nouveau devoir en {matiere}",

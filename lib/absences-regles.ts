@@ -29,6 +29,8 @@ export const TYPES_REMARQUE = ["PUNITION", "EXCLUSION", "DISPENSE", "OBSERVATION
 export type TypeRemarque = (typeof TYPES_REMARQUE)[number];
 export const REMARQUES_ECRITES: readonly TypeRemarque[] = ["OBSERVATION", "ENCOURAGEMENT"];
 export type Remarque = { eleveId: string; type: TypeRemarque; texte: string };
+// Remarques dont les parents sont prévenus à l'enregistrement de l'appel.
+export const REMARQUES_NOTIFIEES: readonly TypeRemarque[] = ["PUNITION", "EXCLUSION", "ENCOURAGEMENT"];
 
 export const MINUTES_RETARD_MAX = 240;
 export const LONGUEUR_MAX_REMARQUE = 200;
@@ -143,11 +145,28 @@ export function comparerMarques(existantes: Marque[], voulues: Marque[]) {
   };
 }
 
+/**
+ * Remarques de la feuille qui préviennent les parents et n'étaient pas déjà
+ * notées pour cet élève à cet appel : corriger une feuille ne renvoie rien de ce
+ * qui a déjà été annoncé.
+ */
+export function remarquesANotifier(existantes: Pick<Remarque, "eleveId" | "type">[], voulues: Remarque[]): Remarque[] {
+  const deja = new Set(existantes.map((r) => `${r.type}-${r.eleveId}`));
+  return voulues.filter((r) => REMARQUES_NOTIFIEES.includes(r.type) && !deja.has(`${r.type}-${r.eleveId}`));
+}
+
 /** Motif d'une justification : facultatif, sans espaces superflus. */
 export function nettoyerMotif(valeur: unknown): { motif: string | null } | { erreur: ErreurAbsences } {
   const motif = typeof valeur === "string" ? valeur.trim().replace(/\s+/g, " ") : "";
   if (motif.length > LONGUEUR_MAX_MOTIF) return { erreur: "motifTropLong" };
   return { motif: motif || null };
+}
+
+/** Décompte des remarques d'un élève par type, pour la page élève et parent. */
+export function compterRemarques(lignes: { type: TypeRemarque }[]): Record<TypeRemarque, number> {
+  const compte = Object.fromEntries(TYPES_REMARQUE.map((t) => [t, 0])) as Record<TypeRemarque, number>;
+  for (const l of lignes) compte[l.type]++;
+  return compte;
 }
 
 /** Décompte d'une liste d'absences, pour les en-têtes des pages élève et parent. */
