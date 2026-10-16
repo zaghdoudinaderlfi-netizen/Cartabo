@@ -833,12 +833,32 @@ a:active > .pastille-barre > svg { transform: scale(0.85); }
 .bulle-contact:hover { transform: translateY(-3px) scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .bulle-contact { transition: none; } .bulle-contact:hover { transform: none; } }
 
-/* Chargement : le cartable sautille, son ombre se resserre quand il monte. */
-.chargement-cartable { display: inline-flex; animation: cartable-saut 0.9s cubic-bezier(0.3, 0, 0.3, 1) infinite alternate; }
-.chargement-ombre { height: 0.45rem; width: 2.75rem; border-radius: 9999px; background: rgb(var(--encre) / 0.16); animation: cartable-ombre 0.9s cubic-bezier(0.3, 0, 0.3, 1) infinite alternate; }
-@keyframes cartable-saut { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-1.1rem) rotate(4deg); } }
-@keyframes cartable-ombre { from { transform: scaleX(1); opacity: 1; } to { transform: scaleX(0.6); opacity: 0.5; } }
 /* Page introuvable : le cartable, penché, se balance doucement. */
 .introuvable-cartable { transform-origin: 50% 10%; animation: cartable-balance 2.6s ease-in-out infinite alternate; }
 @keyframes cartable-balance { from { transform: rotate(-12deg); } to { transform: rotate(9deg); } }
-@media (prefers-reduced-motion: reduce) { .chargement-cartable, .chargement-ombre, .introuvable-cartable { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .introuvable-cartable { animation: none; } }
+/* Logo animé du chargement (components/ui/logo-anime.tsx).
+   Montage une fois (0 – 1,1 s), puis boucle de 1,8 s tant que la page charge. */
+.logo-anime { overflow: visible; }
+.logo-anime-sac { transform-box: fill-box; transform-origin: 50% 100%; animation: logo-sac-saut 1.8s cubic-bezier(0.3, 0, 0.3, 1) 1.1s infinite; }
+.logo-anime-anse { stroke-dasharray: 1; stroke-dashoffset: 1; animation: logo-anse-trace 0.45s ease-out 0.05s forwards; }
+.logo-anime-bas { transform-box: fill-box; transform-origin: 50% 100%; animation: logo-bas-pose 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.logo-anime-rabat { transform-box: fill-box; transform-origin: 50% 0%; animation: logo-rabat-ferme 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.35s both; }
+.logo-anime-fermoir { transform-box: fill-box; transform-origin: 50% 50%; animation: logo-fermoir-clic 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.6) 0.75s both, logo-fermoir-pouls 1.8s ease-in-out 1.1s infinite; }
+.logo-anime-reflet { opacity: 0.28; animation: logo-reflet 1.8s ease-in-out 1.1s infinite; }
+@keyframes logo-anse-trace { to { stroke-dashoffset: 0; } }
+@keyframes logo-bas-pose { from { transform: translateY(18%) scaleY(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes logo-rabat-ferme { from { transform: scaleY(0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes logo-fermoir-clic { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes logo-fermoir-pouls { 0%, 55%, 100% { transform: scale(1); } 70% { transform: scale(1.18); } 85% { transform: scale(0.96); } }
+@keyframes logo-sac-saut { 0%, 100% { transform: translateY(0) scale(1, 1); } 12% { transform: translateY(0) scale(1.06, 0.94); } 40% { transform: translateY(-9%) scale(0.97, 1.03); } 62% { transform: translateY(0) scale(1.04, 0.96); } 75% { transform: translateY(0) scale(1, 1); } }
+@keyframes logo-reflet { 0%, 35% { transform: skewX(-20deg) translateX(0); } 75%, 100% { transform: skewX(-20deg) translateX(170px); } }
+.logo-anime-ombre { height: 0.45rem; width: 3rem; border-radius: 9999px; background: rgb(var(--encre) / 0.16); animation: logo-nom 0.4s ease-out 0.3s both, logo-ombre 1.8s cubic-bezier(0.3, 0, 0.3, 1) 1.1s infinite; }
+@keyframes logo-ombre { 0%, 12%, 62%, 100% { transform: scaleX(1); opacity: 1; } 40% { transform: scaleX(0.6); opacity: 0.5; } }
+.chargement-nom { animation: logo-nom 0.5s ease-out 0.9s both; }
+@keyframes logo-nom { from { opacity: 0; transform: translateY(0.4rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .logo-anime-sac, .logo-anime-anse, .logo-anime-bas, .logo-anime-rabat, .logo-anime-fermoir, .logo-anime-reflet, .logo-anime-ombre, .chargement-nom { animation: none; }
+  .logo-anime-anse { stroke-dashoffset: 0; }
+  .logo-anime-reflet { opacity: 0; }
+}
