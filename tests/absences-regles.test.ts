@@ -8,6 +8,7 @@ import {
   heureDeCoursCourante,
   lireMarques,
   lireRemarques,
+  lireRemarquesNotifiees,
   nettoyerMotif,
   parserHeure,
   remarquesANotifier,
@@ -152,6 +153,16 @@ describe("absences : règles", () => {
     // Feuille corrigée : ce qui était déjà noté ne repart pas ; une punition pour un autre élève, si.
     const avant = [{ eleveId: "a", type: "PUNITION" as const }, { eleveId: "b", type: "EXCLUSION" as const }, { eleveId: "c", type: "ENCOURAGEMENT" as const }];
     expect(remarquesANotifier(avant, [...feuille, { eleveId: "c", type: "PUNITION", texte: "" }])).toEqual([{ eleveId: "c", type: "PUNITION", texte: "" }]);
+  });
+
+  it("la direction choisit les remarques qui préviennent les parents", () => {
+    const feuille = [
+      { eleveId: "a", type: "PUNITION" as const, texte: "" },
+      { eleveId: "a", type: "OBSERVATION" as const, texte: "Bavarde" },
+    ];
+    expect(remarquesANotifier([], feuille, ["OBSERVATION"]).map((r) => r.type)).toEqual(["OBSERVATION"]);
+    expect(remarquesANotifier([], feuille, [])).toEqual([]);
+    expect(lireRemarquesNotifiees([["notifier-ENCOURAGEMENT", "1"], ["notifier-PUNITION", "1"], ["notifier-INCONNU", "1"], ["notifier-DISPENSE", ""], ["autre", "1"]])).toEqual(["PUNITION", "ENCOURAGEMENT"]);
   });
 
   it("le décompte des remarques donne chaque type, même absent", () => {

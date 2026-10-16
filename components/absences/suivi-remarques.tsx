@@ -3,7 +3,9 @@ import type { Acces } from "@/lib/acces";
 import { etablissementDe } from "@/lib/acces";
 import { formaterDate, isoler, nomLocalise } from "@/i18n/config";
 import { listerClassesDuSuivi, listerRemarques, type FiltreRemarques } from "@/lib/absences";
-import { TYPES_REMARQUE, formaterHeure } from "@/lib/absences-regles";
+import { TYPES_REMARQUE, formaterHeure, type TypeRemarque } from "@/lib/absences-regles";
+import { FormulaireAction } from "@/components/structure/formulaire-action";
+import { reglerRemarquesNotifieesAction } from "@/app/(espace)/absences-actions";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { EtiquetteRemarque } from "./liste-remarques";
 
@@ -16,9 +18,10 @@ export type RechercheRemarques = { type?: string; classe?: string };
  * appels de l'établissement, sans ouvrir chaque feuille. Commun à la vie
  * scolaire et à la direction : la page appelle sa garde de rôle AVANT de rendre
  * ce composant, et lui passe l'accès obtenu. Lecture seule : une remarque se
- * corrige sur la feuille d'appel.
+ * corrige sur la feuille d'appel. Pour la direction seulement, `notifiees`
+ * ajoute le réglage des remarques dont les parents sont prévenus.
  */
-export async function SuiviRemarques({ acces, recherche }: { acces: Acces; recherche: RechercheRemarques }) {
+export async function SuiviRemarques({ acces, recherche, notifiees }: { acces: Acces; recherche: RechercheRemarques; notifiees?: TypeRemarque[] }) {
   const etablissementId = etablissementDe(acces);
   const [t, langue, classes] = await Promise.all([getTranslations("absences"), getLocale(), listerClassesDuSuivi(etablissementId)]);
 
@@ -35,6 +38,29 @@ export async function SuiviRemarques({ acces, recherche }: { acces: Acces; reche
         <h1 className="page-title">{t("remarques.titre")}</h1>
         <p className="mt-1 text-sm text-ink-secondary">{t("remarques.suiviIntro")}</p>
       </div>
+
+      {notifiees && (
+        <section className="card animate-fade-in-up p-6">
+          <h2 className="section-title mb-1">{t("remarques.reglage.titre")}</h2>
+          <p className="mb-4 text-sm text-ink-secondary">{t("remarques.reglage.intro")}</p>
+          <fieldset disabled={acces.isDemo} className="contents">
+            <FormulaireAction action={reglerRemarquesNotifieesAction} className="flex flex-col gap-3">
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                {TYPES_REMARQUE.map((type) => (
+                  <label key={type} className="flex min-h-11 items-center gap-2 text-sm text-ink-primary sm:min-h-0">
+                    <input type="checkbox" name={`notifier-${type}`} value="1" defaultChecked={notifiees.includes(type)} className="h-4 w-4" />
+                    {t(`remarques.types.${type}`)}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-ink-muted">{t("remarques.reglage.aide")}</p>
+              <div>
+                <button type="submit" className="btn-primary">{t("remarques.reglage.enregistrer")}</button>
+              </div>
+            </FormulaireAction>
+          </fieldset>
+        </section>
+      )}
 
       <form method="get" className="card grid gap-3 p-4 animate-fade-in-up sm:grid-cols-3" aria-label={t("suivi.filtres")}>
         <select name="type" defaultValue={filtre.type ?? ""} className="input" aria-label={t("remarques.tousTypes")}>

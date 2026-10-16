@@ -771,7 +771,8 @@
       "appel": "Appel enregistré.",
       "justifiee": "Absence justifiée.",
       "retiree": "Justification retirée.",
-      "signalee": "Absence signalée."
+      "signalee": "Absence signalée.",
+      "reglage": "Réglage enregistré."
     },
     "erreurs": {
       "acces": "Accès refusé.",
@@ -812,6 +813,12 @@
         "DISPENSE": "Dispense",
         "OBSERVATION": "Observation",
         "ENCOURAGEMENT": "Encouragement"
+      },
+      "reglage": {
+        "titre": "Prévenir les parents",
+        "intro": "Cochez les remarques dont les parents sont prévenus quand un enseignant les note à l'appel : dans Cartabo, en notification sur le téléphone et par email selon leurs réglages.",
+        "aide": "Une remarque déjà notée ne renvoie pas de notification si la feuille d'appel est corrigée.",
+        "enregistrer": "Enregistrer"
       }
     }
   },
@@ -3166,6 +3173,8 @@
       "titre": {
         "PUNITION": "Punition pour {eleve}",
         "EXCLUSION": "Exclusion de cours pour {eleve}",
+        "DISPENSE": "Dispense pour {eleve}",
+        "OBSERVATION": "Observation pour {eleve}",
         "ENCOURAGEMENT": "Encouragement pour {eleve}"
       },
       "corps": "Le {date} à {heure} ({matiere}).",

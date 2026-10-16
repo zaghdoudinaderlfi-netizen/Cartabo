@@ -59,10 +59,13 @@ async function ecrireFeuille(tx: Prisma.TransactionClient, etablissementId: stri
     await tx.absence.updateMany({ where: { appelId, eleveId: m.eleveId }, data: { type: m.type, minutes: m.minutes ?? null } });
   }
   await tx.absence.createMany({ data: aCreer.map((m) => ({ etablissementId, appelId, eleveId: m.eleveId, type: m.type, minutes: m.minutes ?? null })) });
-  const remarquesAvant = await tx.remarqueAppel.findMany({ where: { appelId }, select: { eleveId: true, type: true } });
+  const [remarquesAvant, etablissement] = await Promise.all([
+    tx.remarqueAppel.findMany({ where: { appelId }, select: { eleveId: true, type: true } }),
+    tx.etablissement.findUnique({ where: { id: etablissementId }, select: { remarquesNotifiees: true } }),
+  ]);
   await tx.remarqueAppel.deleteMany({ where: { appelId } });
   await tx.remarqueAppel.createMany({ data: remarques.map((r) => ({ etablissementId, appelId, eleveId: r.eleveId, type: r.type, texte: r.texte })) });
-  return { nouvelles: aCreer, remarquesNouvelles: remarquesANotifier(remarquesAvant, remarques) };
+  return { nouvelles: aCreer, remarquesNouvelles: remarquesANotifier(remarquesAvant, remarques, etablissement?.remarquesNotifiees ?? []) };
 }
 
 const DETAIL_ABSENCE = {
@@ -164,7 +167,7 @@ export type AppelEnregistre = {
   appelId: string;
   /** Élèves nouvellement notés absents ou en retard : leurs parents sont à prévenir. */
   nouvelles: Marque[];
-  /** Punitions, exclusions et encouragements nouvellement notés : les parents sont à prévenir aussi. */
+  /** Remarques nouvellement notées, des types que la direction a choisi de notifier : les parents sont à prévenir aussi. */
   remarquesNouvelles: Remarque[];
 };
 
@@ -465,4 +468,15 @@ export function listerRemarques(etablissementId: string, { type, classeId }: Fil
       appel: { select: { ...DETAIL_REMARQUE.appel.select, classe: { select: { id: true, nom: true } } } },
     },
   });
+}
+
+/** Types de remarque dont les parents sont prévenus, réglés par la direction. */
+export async function remarquesNotifieesDe(etablissementId: string): Promise<TypeRemarque[]> {
+  const etablissement = await prisma.etablissement.findUnique({ where: { id: etablissementId }, select: { remarquesNotifiees: true } });
+  return etablissement?.remarquesNotifiees ?? [];
+}
+
+/** Règle les types de remarque dont les parents sont prévenus (direction). */
+export async function definirRemarquesNotifiees(etablissementId: string, types: TypeRemarque[]) {
+  await prisma.etablissement.update({ where: { id: etablissementId }, data: { remarquesNotifiees: types } });
 }

@@ -269,5 +269,12 @@ describe.skipIf(!baseDisponible)("absences : isolement et périmètre des rôles
     expect(suivi.map((r) => r.eleve.id).sort()).toEqual([a.e1, a.e2].sort());
     expect(await ab.listerRemarques(A, { classeId: b.classe })).toEqual([]);
     expect((await ab.listerRemarques(A, { type: "OBSERVATION" })).map((r) => r.texte)).toEqual(["Sans cahier"]);
+
+    // Réglage de la direction : par défaut punition, exclusion, encouragement ; propre à chaque établissement.
+    expect(await ab.remarquesNotifieesDe(A)).toEqual(["PUNITION", "EXCLUSION", "ENCOURAGEMENT"]);
+    await ab.definirRemarquesNotifiees(A, ["OBSERVATION"]);
+    const regle = await ab.enregistrerAppel(A, a.t1, { ...appelDe(a.classe1, a.m1, 12, []), remarques: [{ eleveId: a.e1, type: "PUNITION", texte: "" }, { eleveId: a.e1, type: "OBSERVATION", texte: "Oubli" }] });
+    expect(regle).toMatchObject({ ok: true, valeur: { remarquesNouvelles: [{ eleveId: a.e1, type: "OBSERVATION" }] } });
+    expect(await ab.remarquesNotifieesDe(B)).toEqual(["PUNITION", "EXCLUSION", "ENCOURAGEMENT"]);
   });
 });

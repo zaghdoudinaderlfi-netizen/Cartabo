@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import { formaterDate, nomLocalise } from "@/i18n/config";
 import type { EtatAction } from "@/components/structure/formulaire-action";
-import { definirJustification, enregistrerAppel, enregistrerAppelParVieScolaire, parentsAPrevenir, signalerAbsence } from "@/lib/absences";
+import { definirJustification, definirRemarquesNotifiees, enregistrerAppel, enregistrerAppelParVieScolaire, parentsAPrevenir, signalerAbsence } from "@/lib/absences";
 import { lireCreneau } from "@/lib/edt";
 import { jourDeLaSemaine } from "@/lib/edt-regles";
 import {
@@ -13,6 +13,7 @@ import {
   formaterHeure,
   lireMarques,
   lireRemarques,
+  lireRemarquesNotifiees,
   nettoyerMotif,
   parserHeure,
   type Marque,
@@ -63,7 +64,7 @@ async function prevenirLesParents(
 }
 
 /**
- * Prévient les parents des punitions, exclusions et encouragements notés, dans
+ * Prévient les parents des remarques notées (types réglés par la direction), dans
  * leur langue. Un échec d'envoi n'annule pas l'appel.
  */
 async function prevenirDesRemarques(
@@ -86,8 +87,8 @@ async function prevenirDesRemarques(
       for (const r of remarques.filter((x) => x.eleveId === lien.eleveId)) {
         await notify([lien.parent.id], {
           type: "ABSENCE",
-          // Encouragement : bonne nouvelle, sans bandeau. Punition et exclusion restent en tête de la liste.
-          priorite: r.type === "ENCOURAGEMENT" ? "NORMALE" : "IMPORTANTE",
+          // Punition et exclusion restent en tête de la liste ; le reste est une information.
+          priorite: r.type === "PUNITION" || r.type === "EXCLUSION" ? "IMPORTANTE" : "NORMALE",
           titre: t(`titre.${r.type}`, { eleve }),
           corps: r.texte ? t("corpsTexte", { ...commun, texte: r.texte }) : t("corps", commun),
           // Un lien distinct de celui des absences : les deux ne se regroupent pas en une ligne.
@@ -199,4 +200,15 @@ export async function signalerAbsenceAction(_p: EtatAction, formData: FormData):
   revalidatePath("/vie-scolaire", "layout");
   revalidatePath("/direction", "layout");
   return { ok: true, message: t("succes.signalee") };
+}
+
+/** Types de remarque de l'appel dont les parents sont prévenus : réglage de la direction. */
+export async function reglerRemarquesNotifieesAction(_p: EtatAction, formData: FormData): Promise<EtatAction> {
+  const t = await getTranslations("absences");
+  const acces = await autoriserEcriture("DIRECTION");
+  if (!acces) return { ok: false, message: t("erreurs.acces") };
+
+  await definirRemarquesNotifiees(etablissementDe(acces), lireRemarquesNotifiees(formData.entries()));
+  revalidatePath("/direction", "layout");
+  return { ok: true, message: t("succes.reglage") };
 }

@@ -160,6 +160,9 @@ model Etablissement {
   // Réglage du bulletin : le rang de l'élève dans sa classe y figure ou non.
   bulletinAvecRang Boolean @default(false)
 
+  // Remarques de l'appel dont les parents sont prévenus, réglées par la direction.
+  remarquesNotifiees TypeRemarque[] @default([PUNITION, EXCLUSION, ENCOURAGEMENT])
+
   utilisateurs      User[]
   anneesScolaires   AnneeScolaire[]
   niveaux           Niveau[]
