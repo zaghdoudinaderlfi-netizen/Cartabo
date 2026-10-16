@@ -622,6 +622,10 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**En attente (16 octobre 2026)**
+- **Emails aux parents** : ils ne partent vers aucun vrai parent tant qu'aucun domaine n'est vérifié chez Resend (le compte Resend n'en a aucun ; sans `EMAIL_EXPEDITEUR`, Resend ne livre qu'au titulaire du compte). Nader achètera un nom de domaine plus tard (`.tn` ou `.com`, le même pour le site et les emails). Ensuite : Claude ajoute le domaine dans Resend et donne les DNS ; Nader pose les DNS chez le registraire, puis `EMAIL_EXPEDITEUR` dans Vercel (production) et redéploie. Les notifications dans l'application et en push marchent sans cela.
+- **Choix par la direction des remarques qui préviennent les parents** : proposé, pas commencé. Demande une migration additive (une colonne sur `Etablissement`, liste des types de remarque notifiés, par défaut punition, exclusion, encouragement) : attend le « ok » de Nader.
+
 **Punitions et remarques visibles par les parents et l'élève — fait le 16 octobre 2026, fusionné dans `main` (sans migration).**
 - **Parent et élève** : la page « Absences » montre, sous les absences, une section « Punitions et remarques » (punition, exclusion, dispense, observation, encouragement), avec la date, l'heure, la matière, le texte de l'enseignant et un décompte par type. Les retards affichent leurs minutes (« Retard · 10 min »).
 - **Notification au parent** : à l'enregistrement d'un appel (par l'enseignant ou la vie scolaire), une punition, une exclusion ou un encouragement nouveau prévient chaque parent lié, dans sa langue. Punition et exclusion : priorité « importante » ; encouragement : normale. Dispense et observation ne préviennent pas. Corriger une feuille ne renvoie pas ce qui était déjà noté. Lien `/parent/absences?enfant=…#remarques`, distinct de celui des absences pour que les deux ne se regroupent pas.
