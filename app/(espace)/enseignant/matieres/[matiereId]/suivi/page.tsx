@@ -23,7 +23,7 @@ function Case({ faits, total, detail }: { faits: number; total: number; detail?:
 }
 
 /**
- * Suivi d'une classe dans une matière : pour chaque élève, les quiz faits et
+ * Suivi d'une classe dans une matière : pour chaque élève, les leçons ouvertes, les quiz faits et
  * leur moyenne, les documents interactifs rendus, les dépôts dans le casier et
  * la présence aux cours en direct. Hors formule, ou pour une matière que
  * l'enseignant n'enseigne pas : introuvable.
@@ -59,9 +59,10 @@ export default async function SuiviClassePage({ params, searchParams }: { params
         </nav>
       )}
 
-      <dl className="grid grid-cols-3 gap-3 animate-fade-in-up sm:grid-cols-5">
+      <dl className="grid grid-cols-3 gap-3 animate-fade-in-up sm:grid-cols-6">
         {([
           ["eleves", eleves.length],
+          ["lecons", totaux.lecons],
           ["quiz", totaux.quiz],
           ["fiches", totaux.fiches],
           ["casiers", totaux.casiers],
@@ -83,10 +84,11 @@ export default async function SuiviClassePage({ params, searchParams }: { params
           <p className="p-5 text-sm text-ink-muted">{t("aucunEleve")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-sm">
+            <table className="w-full min-w-[46rem] text-sm">
               <thead>
                 <tr className="text-start text-xs uppercase tracking-wider text-ink-secondary">
                   <th scope="col" className="p-3 ps-5 text-start font-semibold">{t("colonnes.eleve")}</th>
+                  <th scope="col" className="p-3 text-start font-semibold">{t("colonnes.lecons")}</th>
                   <th scope="col" className="p-3 text-start font-semibold">{t("colonnes.quiz")}</th>
                   <th scope="col" className="p-3 text-start font-semibold">{t("colonnes.fiches")}</th>
                   <th scope="col" className="p-3 text-start font-semibold">{t("colonnes.casier")}</th>
@@ -102,6 +104,9 @@ export default async function SuiviClassePage({ params, searchParams }: { params
                         {e.suivi.aRelancer && <span className="rounded-full border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-red-700 dark:text-red-300">{t("relancer")}</span>}
                       </span>
                     </th>
+                    <td className="p-3">
+                      <Case faits={e.suivi.lecons.lues} total={e.suivi.lecons.total} />
+                    </td>
                     <td className="p-3">
                       <Case faits={e.suivi.quiz.faits} total={e.suivi.quiz.total} detail={e.suivi.quiz.moyenne !== null ? t("moyenne", { n: e.suivi.quiz.moyenne }) : null} />
                     </td>

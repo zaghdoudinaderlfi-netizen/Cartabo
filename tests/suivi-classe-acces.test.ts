@@ -9,6 +9,7 @@ const baseDisponible = !!process.env.DATABASE_URL && !process.env.VERCEL && proc
 
 describe.skipIf(!baseDisponible)("suivi de la classe : formule, isolement et périmètre", () => {
   let s: typeof import("../lib/suivi-classe");
+  let cours: typeof import("../lib/cours");
   let prisma: (typeof import("../lib/prisma"))["prisma"];
 
   const suffixe = `${Date.now()}${Math.floor(Math.random() * 1e4)}`;
@@ -18,7 +19,7 @@ describe.skipIf(!baseDisponible)("suivi de la classe : formule, isolement et pé
   const dans = (jours: number) => new Date(jour.getTime() + jours * 24 * 3600 * 1000);
 
   // A : T1 enseigne M1 aux classes 1 et 2 ; T2 enseigne M2 à la classe 1. e1 et e2 en classe 1, e3 en classe 2.
-  const a = { classe1: "", classe2: "", m1: "", m2: "", t1: "", t2: "", e1: "", e2: "", e3: "" };
+  const a = { classe1: "", classe2: "", m1: "", m2: "", t1: "", t2: "", e1: "", e2: "", e3: "", lecon: "" };
   const b = { classe: "", m: "", t: "", e: "" };
 
   async function compte(etablissementId: string, role: "ENSEIGNANT" | "ELEVE", nom: string, classeId: string | null = null) {
@@ -41,6 +42,7 @@ describe.skipIf(!baseDisponible)("suivi de la classe : formule, isolement et pé
 
   beforeAll(async () => {
     s = await import("../lib/suivi-classe");
+    cours = await import("../lib/cours");
     prisma = (await import("../lib/prisma")).prisma;
 
     const sa = await structure(A);
@@ -74,6 +76,12 @@ describe.skipIf(!baseDisponible)("suivi de la classe : formule, isolement et pé
       ],
     });
 
+    // Un chapitre de T1 proposé à la classe 1 : une leçon publiée, lue par e1, et un brouillon.
+    const chapitre = await prisma.chapitre.create({ data: { etablissementId: A, enseignantId: a.t1, matiereId: a.m1, titre: "C", ordre: 1, classes: { create: [{ classeId: a.classe1 }] } } });
+    const lue = await prisma.lecon.create({ data: { etablissementId: A, chapitreId: chapitre.id, titre: "L", publiee: true, ordre: 1 } });
+    await prisma.lecon.create({ data: { etablissementId: A, chapitreId: chapitre.id, titre: "Brouillon", publiee: false, ordre: 2 } });
+    a.lecon = lue.id;
+
     const sb = await structure(B);
     b.classe = await sb.classe("7 B 1");
     b.m = await sb.matiere("M1");
@@ -101,6 +109,18 @@ describe.skipIf(!baseDisponible)("suivi de la classe : formule, isolement et pé
     const classe2 = await s.lireSuiviDeLaClasse(A, a.t1, a.m1, a.classe2);
     expect(classe2?.eleves.map((e) => e.id)).toEqual([a.e3]);
     expect(classe2?.eleves[0].suivi.quiz.moyenne).toBe(25);
+  });
+
+  it("une leçon ouverte par l'élève compte dans le suivi, une seule fois par élève", async () => {
+    await cours.noterLecture(A, a.e1, a.lecon);
+    await cours.noterLecture(A, a.e1, a.lecon);
+    expect(await prisma.lectureLecon.findUniqueOrThrow({ where: { leconId_eleveId: { leconId: a.lecon, eleveId: a.e1 } } })).toMatchObject({ nombre: 2, etablissementId: A });
+    const suivi = await s.lireSuiviDeLaClasse(A, a.t1, a.m1, a.classe1);
+    expect(suivi?.totaux.lecons).toBe(1);
+    expect(suivi?.eleves.find((e) => e.id === a.e1)?.suivi.lecons).toEqual({ lues: 1, total: 1 });
+    expect(suivi?.eleves.find((e) => e.id === a.e2)?.suivi.lecons).toEqual({ lues: 0, total: 1 });
+    // La classe 2 n'a pas ce chapitre.
+    expect((await s.lireSuiviDeLaClasse(A, a.t1, a.m1, a.classe2))?.totaux.lecons).toBe(0);
   });
 
   it("hors de son périmètre, rien : autre matière, autre établissement, classe d'un autre", async () => {

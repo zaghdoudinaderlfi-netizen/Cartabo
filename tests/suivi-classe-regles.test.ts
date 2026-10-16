@@ -5,6 +5,7 @@ const d = (iso: string) => new Date(iso);
 
 describe("suivi de la classe : règles", () => {
   const activites = {
+    lecons: [{ id: "l1" }, { id: "l2" }],
     quiz: [{ id: "q1" }, { id: "q2" }],
     fiches: [{ id: "f1" }],
     casiers: [{ id: "c1", pourLe: d("2026-10-10T00:00:00.000Z") }],
@@ -13,6 +14,11 @@ describe("suivi de la classe : règles", () => {
 
   it("compte ce que chaque élève a fait, avec la moyenne de son meilleur passage", () => {
     const suivi = suiviParEleve(["a", "b"], activites, {
+      lectures: [
+        { leconId: "l1", eleveId: "a" },
+        // Leçon d'un autre chapitre : ignorée.
+        { leconId: "autre", eleveId: "b" },
+      ],
       tentatives: [
         { quizId: "q1", eleveId: "a", score: 2, total: 4 },
         { quizId: "q1", eleveId: "a", score: 4, total: 4 },
@@ -33,6 +39,7 @@ describe("suivi de la classe : règles", () => {
       ],
     });
     expect(suivi.get("a")).toEqual({
+      lecons: { lues: 1, total: 2 },
       quiz: { faits: 2, total: 2, moyenne: 75 },
       fiches: { rendues: 1, total: 1 },
       casier: { deposes: 1, total: 1, enRetard: 1 },
@@ -40,11 +47,11 @@ describe("suivi de la classe : règles", () => {
       taux: 1,
       aRelancer: false,
     });
-    expect(suivi.get("b")).toMatchObject({ quiz: { faits: 0, moyenne: null }, fiches: { rendues: 0 }, direct: { presents: 1 }, taux: 0, aRelancer: true });
+    expect(suivi.get("b")).toMatchObject({ lecons: { lues: 0, total: 2 }, quiz: { faits: 0, moyenne: null }, fiches: { rendues: 0 }, direct: { presents: 1 }, taux: 0, aRelancer: true });
   });
 
   it("sans travail proposé, personne n'est à relancer", () => {
-    expect(suiviParEleve(["a"], { quiz: [], fiches: [], casiers: [], directs: [] }, { tentatives: [], rendus: [], depots: [], presences: [] }).get("a")).toMatchObject({ taux: null, aRelancer: false });
+    expect(suiviParEleve(["a"], { lecons: [], quiz: [], fiches: [], casiers: [], directs: [] }, { lectures: [], tentatives: [], rendus: [], depots: [], presences: [] }).get("a")).toMatchObject({ taux: null, aRelancer: false });
   });
 
   it("un dépôt est en retard après la fin du jour annoncé", () => {

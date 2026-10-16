@@ -173,6 +173,7 @@ model Etablissement {
   appels            Appel[]
   absences          Absence[]
   remarquesAppel    RemarqueAppel[]
+  lecturesLecons    LectureLecon[]
   seances           Seance[]
   ressources        Ressource[]
   coursEnDirect     CoursEnDirect[]
@@ -714,6 +715,7 @@ model User {
   notes             Note[]
   absences          Absence[]           @relation("AbsencesDeLEleve")
   remarquesAppel    RemarqueAppel[]     @relation("RemarquesDeLEleve")
+  lecturesLecons    LectureLecon[]      @relation("LecturesDeLEleve")
   justifications    Absence[]           @relation("JustificationsSaisies")
   actionsPlateforme JournalPlateforme[]
   ressources        Ressource[]
@@ -1117,12 +1119,32 @@ model Lecon {
   ordre       Int
 
   fichiers FichierLecon[]
+  lectures LectureLecon[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([etablissementId])
   @@index([chapitreId])
+}
+
+// Un élève a ouvert une leçon : la première et la dernière fois, et combien de
+// fois. Sert au suivi de la classe par l'enseignant.
+model LectureLecon {
+  lecon           Lecon         @relation(fields: [leconId], references: [id], onDelete: Cascade)
+  leconId         String
+  eleve           User          @relation("LecturesDeLEleve", fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId         String
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  premiereLe DateTime @default(now())
+  derniereLe DateTime @default(now())
+  nombre     Int      @default(1)
+
+  @@id([leconId, eleveId])
+  @@index([etablissementId])
+  @@index([eleveId])
 }
 
 // Fichier joint à une leçon (PDF, Word, PowerPoint, image), rangé dans le

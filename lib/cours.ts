@@ -286,6 +286,23 @@ export async function coursDeLEleve(etablissementId: string, eleveId: string) {
 }
 
 /** Une leçon publiée pour la classe de l'élève. Null sinon. */
+/**
+ * Note qu'un élève a ouvert une leçon (suivi de la classe). À n'appeler
+ * qu'après leconPourLEleve, qui a vérifié qu'il peut la lire. Un échec
+ * n'empêche pas l'élève de lire sa leçon.
+ */
+export async function noterLecture(etablissementId: string, eleveId: string, leconId: string) {
+  try {
+    await prisma.lectureLecon.upsert({
+      where: { leconId_eleveId: { leconId, eleveId } },
+      create: { etablissementId, leconId, eleveId },
+      update: { derniereLe: new Date(), nombre: { increment: 1 } },
+    });
+  } catch (e) {
+    console.error("Lecture de leçon non notée :", e instanceof Error ? e.message : e);
+  }
+}
+
 export async function leconPourLEleve(etablissementId: string, eleveId: string, leconId: string) {
   const classeId = await classeDeLEleve(etablissementId, eleveId);
   if (!classeId) return null;
