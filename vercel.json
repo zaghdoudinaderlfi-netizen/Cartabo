@@ -1,3 +1,6 @@
 {
+  "git": {
+    "deploymentEnabled": { "main": true, "**": false }
+  },
   "crons": [{ "path": "/api/cron/rappels-devoirs", "schedule": "0 16 * * *" }]
 }

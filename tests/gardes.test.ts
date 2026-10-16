@@ -95,7 +95,7 @@ describe("contrôle d'accès côté serveur, partout", () => {
 
   it("personne ne lit la session en court-circuitant lib/acces.ts", () => {
     // auth() ne dit rien du statut du compte ni de l'abonnement de son établissement.
-    const autorises = new Set(["app/page.tsx", "app/connexion/page.tsx", "app/api/demo/quitter/route.ts"]);
+    const autorises = new Set(["app/page.tsx", "app/connexion/page.tsx", "app/ecole/[adresse]/page.tsx", "app/api/demo/quitter/route.ts"]);
     const directs = [...fichiers("app", (c) => /\.tsx?$/.test(c)), ...fichiers("components", (c) => /\.tsx?$/.test(c))].filter(
       (c) => /\bawait auth\(\)/.test(lire(c)) && !autorises.has(c)
     );

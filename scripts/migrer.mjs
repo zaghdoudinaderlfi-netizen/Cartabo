@@ -10,7 +10,7 @@ const surVercel = Boolean(process.env.VERCEL);
 const environnement = process.env.VERCEL_ENV;
 
 if (surVercel && environnement !== "production") {
-  console.log(`[migrations] ignorées : déploiement Vercel « ${environnement ?? "inconnu"} », pas la production.`);
+  console.log(`Migrations ignorées (déploiement Vercel « ${environnement ?? "inconnu"} », pas la production).`);
 } else {
   execSync("prisma migrate deploy", { stdio: "inherit" });
 }
