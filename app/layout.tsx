@@ -7,6 +7,7 @@ import Script from "next/script";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 import { AuthSessionProvider } from "@/components/session-provider";
+import { BandeauVersionTest } from "@/components/bandeau-version-test";
 
 // Charte Cartabo (docs/design-cartabo.md, 2.6) : Bricolage Grotesque pour les
 // titres et le logo, Atkinson Hyperlegible pour le texte et l'interface.
@@ -98,6 +99,7 @@ export default async function RootLayout({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
       <body className="font-sans antialiased">
+        <BandeauVersionTest />
         <Script id="pwa-install-capture" strategy="beforeInteractive">
           {PWA_INSTALL_CAPTURE_SCRIPT}
         </Script>

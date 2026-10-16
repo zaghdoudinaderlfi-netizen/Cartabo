@@ -7,7 +7,7 @@
     "predev": "rm -rf .next && node scripts/generer-affiches.mjs && node scripts/copier-pdf-worker.mjs",
     "postinstall": "prisma generate",
     "dev": "next dev",
-    "build": "node scripts/generer-affiches.mjs && node scripts/copier-pdf-worker.mjs && prisma migrate deploy && next build",
+    "build": "node scripts/generer-affiches.mjs && node scripts/copier-pdf-worker.mjs && node scripts/migrer-si-production.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
     "i18n:verifier": "node scripts/verifier-messages.mjs",
