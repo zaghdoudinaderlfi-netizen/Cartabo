@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CalendarClock, Dices, Inbox, Hand, Link2, Mic, Video, Wrench } from "lucide-react";
+import { CalendarClock, ChartColumn, Dices, Inbox, Hand, Link2, Mic, Video, Wrench } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import type { Acces } from "@/lib/acces";
 import { etablissementDe } from "@/lib/acces";
@@ -39,6 +39,7 @@ const OUTILS = [
   { cle: "direct", chemin: "/direct", icone: Hand, module: "messages" },
   { cle: "ressources", chemin: "/ressources", icone: Link2, module: "liens" },
   { cle: "tirage", chemin: "/tirage", icone: Dices, module: "absences" },
+  { cle: "suivi", chemin: "/suivi", icone: ChartColumn, module: "notes" },
 ] as const;
 
 function BlocClasses({ cours, jour, avecMatiere, t, langue, className = "" }: Contexte & { cours: Cours; jour: Date; avecMatiere: boolean; className?: string }) {

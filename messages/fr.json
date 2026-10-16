@@ -2034,8 +2034,37 @@
         "oral": {
           "titre": "Suivi de l'oral",
           "texte": "Une grille de critères, et la note de chaque élève."
+        },
+        "suivi": {
+          "titre": "Suivi de la classe",
+          "texte": "Qui a fait quoi : quiz, documents, casier, cours en direct"
         }
       }
+    },
+    "suiviClasse": {
+      "titre": "Suivi de la classe",
+      "intro": "Pour chaque élève : les quiz faits et leur moyenne, les documents interactifs rendus, les dépôts dans le casier et la présence aux cours en direct. Seuls vos quiz et documents publiés, et vos casiers, de cette matière et de cette classe sont comptés.",
+      "classes": "Classes",
+      "totaux": {
+        "eleves": "élèves",
+        "quiz": "quiz publiés",
+        "fiches": "documents publiés",
+        "casiers": "casiers",
+        "directs": "cours en direct"
+      },
+      "aRelancer": "{n, plural, =0 {Aucun élève à relancer} one {# élève à relancer} other {# élèves à relancer}}",
+      "aucunEleve": "Cette classe n'a aucun élève.",
+      "colonnes": {
+        "eleve": "Élève",
+        "quiz": "Quiz faits",
+        "fiches": "Documents rendus",
+        "casier": "Casier",
+        "direct": "Cours en direct"
+      },
+      "moyenne": "moyenne {n} %",
+      "enRetard": "{n, plural, one {# en retard} other {# en retard}}",
+      "relancer": "À relancer",
+      "legende": "« À relancer » : moins de la moitié des quiz, documents et casiers faits. La moyenne des quiz retient le meilleur passage de chacun. La présence compte les 20 derniers cours en direct. Ces chiffres ne comptent dans aucune moyenne du bulletin."
     }
   },
   "ressources": {
