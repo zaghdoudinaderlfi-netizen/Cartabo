@@ -622,6 +622,8 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Logo animé au chargement — fait le 16 octobre 2026, fusionné dans `main` (sans migration).** Le cartable se monte (anse tracée, corps posé, rabat fermé, fermoir enclenché, ~1 s), puis sautille au-dessus de son ombre avec un reflet tant que la page charge ; le nom « cartabo » apparaît dessous sur le chargement plein écran. SVG et CSS (`components/ui/logo-anime.tsx`, `app/globals.css`), immobile si l'appareil demande moins d'animations. Vérifié : captures image par image dans un navigateur (montage, saut, reflet), typecheck, lint, build, tests. Pas vu : sur le site en ligne, en thème sombre.
+
 **En attente (16 octobre 2026)**
 - **Emails aux parents** : ils ne partent vers aucun vrai parent tant qu'aucun domaine n'est vérifié chez Resend (le compte Resend n'en a aucun ; sans `EMAIL_EXPEDITEUR`, Resend ne livre qu'au titulaire du compte). Nader achètera un nom de domaine plus tard (`.tn` ou `.com`, le même pour le site et les emails). Ensuite : Claude ajoute le domaine dans Resend et donne les DNS ; Nader pose les DNS chez le registraire, puis `EMAIL_EXPEDITEUR` dans Vercel (production) et redéploie. Les notifications dans l'application et en push marchent sans cela.
 - **Choix par la direction des remarques qui préviennent les parents** : proposé, pas commencé. Demande une migration additive (une colonne sur `Etablissement`, liste des types de remarque notifiés, par défaut punition, exclusion, encouragement) : attend le « ok » de Nader.
