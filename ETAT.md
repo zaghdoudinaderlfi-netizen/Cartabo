@@ -1,4 +1,4 @@
-# ÉTAT DES LIEUX — Cartabo (10 octobre 2026, fin d'après-midi)
+# ÉTAT DES LIEUX — Cartabo (16 octobre 2026)
 
 > L'espace du super-admin s'appelle maintenant `/plateforme` : les sections anciennes qui citent `/admin` décrivent le même espace.
 
@@ -622,7 +622,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
-**Feuille d'appel complète (modèle Pronote) et cases témoins sur l'emploi du temps — codés le 13 octobre 2026, PAS en ligne (ni commités ni poussés) ; migration appliquée à la base par Nader.**
+**Feuille d'appel complète (modèle Pronote) et cases témoins sur l'emploi du temps — codés le 13 octobre 2026, en ligne (commit `50d5206` sur `main`, déployé avec les suivants) ; migration appliquée à la base par Nader. Pas rejoués sur le site en ligne.**
 - **Demande de Nader** : sur la feuille d'appel, minutes de retard, punition, exclusion, dispense, observation, encouragement, nombre total d'élèves, repère devant les délégués, logo d'anniversaire ; sur l'emploi du temps de l'enseignant, une case cochée en vert quand l'appel est fait et une seconde case colorée quand le cahier de textes est rempli.
 - **Feuille d'appel** (`components/absences/tableau-appel.tsx`, enseignant et vie scolaire) : présent / absent / en retard (champ minutes, 1 à 240, quand « en retard » est choisi) ; punition, exclusion, dispense à cocher ; observation et encouragement à écrire (200 caractères). Étiquette « Dél. » et gâteau devant le nom. Le total d'élèves est en tête et en pied.
 - **Délégué** : la direction le nomme ou le retire sur la page de la classe (liste des élèves). Plusieurs délégués possibles par classe.
