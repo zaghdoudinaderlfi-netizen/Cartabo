@@ -880,7 +880,24 @@
       "texteTropLong": "Le texte est trop long (2000 caractères au plus).",
       "travailSansDate": "Indiquez pour quel jour le travail est à faire.",
       "echeanceAvantSeance": "Le travail ne peut pas être à faire avant la séance.",
-      "echeanceHorsAnnee": "La date du travail dépasse la fin de l'année scolaire."
+      "echeanceHorsAnnee": "La date du travail dépasse la fin de l'année scolaire.",
+      "exerciceSansTravail": "Pour joindre un exercice, écrivez aussi le travail à faire.",
+      "exerciceIntrouvable": "Cet exercice n'est plus disponible pour cette classe : il doit être publié, de cette matière, et proposé à la classe."
+    },
+    "exercice": {
+      "joindre": "Exercice à faire en ligne",
+      "aucun": "Aucun",
+      "aide": "Une de vos leçons, quiz ou documents publiés pour cette classe : l'élève l'ouvre depuis son cahier de textes.",
+      "types": {
+        "lecon": "Leçon",
+        "quiz": "Quiz",
+        "fiche": "Document interactif"
+      },
+      "ouvrir": {
+        "lecon": "Lire la leçon",
+        "quiz": "Faire le quiz",
+        "fiche": "Remplir le document"
+      }
     }
   },
   "notes": {

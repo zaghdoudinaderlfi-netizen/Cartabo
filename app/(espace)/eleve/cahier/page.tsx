@@ -15,7 +15,7 @@ export default async function CahierElevePage() {
         <p className="mt-1 text-sm text-ink-secondary">{t("eleve.intro")}</p>
       </div>
       {cahier ? (
-        <CahierDeTextes seances={cahier.seances} travaux={cahier.travaux} />
+        <CahierDeTextes seances={cahier.seances} travaux={cahier.travaux} lecteur="eleve" />
       ) : (
         <p className="card animate-fade-in-up p-6 text-sm text-ink-secondary">{t("eleve.sansClasse")}</p>
       )}

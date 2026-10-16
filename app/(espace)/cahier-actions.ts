@@ -8,7 +8,7 @@ import type { EtatAction } from "@/components/structure/formulaire-action";
 import { enregistrerSeance, supprimerSeance } from "@/lib/cahier";
 import { enregistrerFichierSeance, preparerEnvoiSeance, supprimerFichierSeance } from "@/lib/cahier-fichiers";
 import { lireFichier } from "@/lib/cours-regles";
-import { lireTravail, nettoyerTexte, type ErreurCahier } from "@/lib/cahier-regles";
+import { lireExercice, lireTravail, nettoyerTexte, type ErreurCahier } from "@/lib/cahier-regles";
 import { parserDate } from "@/lib/structure-regles";
 
 // Actions du cahier de textes, réservées à l'enseignant. Chacune repasse par la
@@ -41,7 +41,7 @@ export async function enregistrerSeanceAction(_p: EtatAction, formData: FormData
   // Une date de travail présente mais illisible est une erreur, pas une absence de date.
   const pourLe = parserDate(formData.get("pourLe"));
   if (texte(formData, "pourLe") && !pourLe) return refus("dateInvalide");
-  const travail = lireTravail(description.texte, pourLe);
+  const travail = lireTravail(description.texte, pourLe, lireExercice(formData.get("exercice")));
   if ("erreur" in travail) return refus(travail.erreur);
 
   const resultat = await enregistrerSeance(
@@ -54,7 +54,7 @@ export async function enregistrerSeanceAction(_p: EtatAction, formData: FormData
 
   // Devoir donné avec une nouvelle séance : les élèves de la classe sont prévenus.
   // Une séance corrigée ne prévient pas de nouveau.
-  if (!id && travail.travail) await notifierDevoir(etablissementDe(acces), { classeId, matiereId, ...travail.travail });
+  if (!id && travail.travail) await notifierDevoir(etablissementDe(acces), { classeId, matiereId, pourLe: travail.travail.pourLe, description: travail.travail.description });
 
   revalidatePath("/enseignant", "layout");
   return { ok: true, message: t(id ? "succes.enregistree" : "succes.ajoutee") };

@@ -11,6 +11,7 @@ import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { EnvoiFichier } from "@/components/cours/envoi-fichier";
 import { ListeFichiers, adressePieceJointe } from "@/components/cours/liste-fichiers";
 import { FICHIERS_MAX_SEANCE } from "@/lib/cahier-fichiers";
+import { ExerciceJoint } from "@/components/cahier/cahier-de-textes";
 import { enregistrerSeanceAction, supprimerPieceJointeAction, supprimerSeanceAction } from "../../../cahier-actions";
 
 export default async function CahierDUneClassePage({ params }: { params: Promise<{ classeId: string }> }) {
@@ -20,7 +21,7 @@ export default async function CahierDUneClassePage({ params }: { params: Promise
   // La classe vient de l'adresse : elle n'est lue que si l'enseignant y enseigne.
   const cahier = await lireCahierDeLEnseignant(etablissementDe(acces), acces.id, classeId);
   if (!cahier) notFound();
-  const { classe, matieres, seances } = cahier;
+  const { classe, matieres, seances, exercices } = cahier;
 
   const jour = aujourdHui();
   const bornes = { min: dateIso(classe.anneeScolaire.dateDebut), max: dateIso(classe.anneeScolaire.dateFin) };
@@ -30,6 +31,10 @@ export default async function CahierDUneClassePage({ params }: { params: Promise
   /** Champs communs à l'ajout et à la modification d'une séance. */
   function Champs({ seance }: { seance?: (typeof seances)[number] }) {
     const travail = seance?.travaux[0];
+    const exerciceJoint = travail?.lecon ? `lecon:${travail.lecon.id}` : travail?.quiz ? `quiz:${travail.quiz.id}` : travail?.fiche ? `fiche:${travail.fiche.id}` : "";
+    // Exercices de la matière de la séance (ou de toutes ses matières pour une nouvelle séance).
+    const proposes = exercices.filter((x) => !seance || x.matiereId === seance.matiere.id);
+    const nomMatiere = (id: string) => nomLocalise(langue, matieres.find((m) => m.id === id) ?? { nom: "", nomAr: "" });
     return (
       <>
         <input type="hidden" name="classeId" value={classe.id} />
@@ -83,6 +88,27 @@ export default async function CahierDUneClassePage({ params }: { params: Promise
           <input type="date" name="pourLe" defaultValue={travail ? dateIso(travail.pourLe) : ""} {...bornes} className="input" />
           {!seance && <span className="text-xs text-ink-muted">{t("enseignant.travailAide")}</span>}
         </label>
+        {proposes.length > 0 && (
+          <label className="flex flex-col gap-1">
+            <span className="field-label">{t("exercice.joindre")}</span>
+            <select name="exercice" defaultValue={exerciceJoint} className="input">
+              <option value="">{t("exercice.aucun")}</option>
+              {(["lecon", "quiz", "fiche"] as const).map((type) => {
+                const liste = proposes.filter((x) => x.type === type);
+                return liste.length === 0 ? null : (
+                  <optgroup key={type} label={t(`exercice.types.${type}`)}>
+                    {liste.map((x) => (
+                      <option key={x.id} value={`${type}:${x.id}`}>
+                        {matieres.length > 1 && !seance ? `${nomMatiere(x.matiereId)} · ${x.titre}` : x.titre}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
+            </select>
+            <span className="text-xs text-ink-muted">{t("exercice.aide")}</span>
+          </label>
+        )}
       </>
     );
   }
@@ -127,6 +153,7 @@ export default async function CahierDUneClassePage({ params }: { params: Promise
                         {t("travail")} · {t("pourLeDate", { date: formaterDate(langue, x.pourLe) })}
                       </span>
                       <span className="mt-1 block whitespace-pre-line" dir="auto">{x.description}</span>
+                      <ExerciceJoint travail={x} />
                     </p>
                   ))}
                   {/* Pièces jointes : documents du cours, énoncé du travail à faire. */}

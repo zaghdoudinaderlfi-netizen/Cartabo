@@ -48,7 +48,7 @@ export default async function CahierParentPage({ searchParams }: { searchParams:
             ))}
           </nav>
           {cahier ? (
-            <CahierDeTextes seances={cahier.seances} travaux={cahier.travaux} />
+            <CahierDeTextes seances={cahier.seances} travaux={cahier.travaux} lecteur="parent" />
           ) : (
             <p className="card animate-fade-in-up p-6 text-sm text-ink-secondary">{t("parent.sansClasse")}</p>
           )}

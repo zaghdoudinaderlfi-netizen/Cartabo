@@ -45,7 +45,7 @@ describe.skipIf(!baseDisponible)("cahier de textes : isolement et périmètre de
     return { classe, matiere };
   }
 
-  const saisie = (classeId: string, matiereId: string, contenu: string, travail: { description: string; pourLe: Date } | null = null, date = jour) => ({
+  const saisie = (classeId: string, matiereId: string, contenu: string, travail: { description: string; pourLe: Date; exercice?: { type: "lecon" | "quiz" | "fiche"; id: string } } | null = null, date = jour) => ({
     classeId,
     matiereId,
     date,
@@ -182,5 +182,33 @@ describe.skipIf(!baseDisponible)("cahier de textes : isolement et périmètre de
     expect(await c.supprimerSeance(A, a.t1, a.seanceT1)).toEqual(OK);
     expect(await prisma.travailAFaire.count({ where: { seanceId: a.seanceT1 } })).toBe(0);
     expect(await prisma.seance.count({ where: { etablissementId: A } })).toBe(1);
+  });
+
+  it("un exercice joint au travail : seulement le sien, publié, de la matière, proposé à la classe, en formule avancée", async () => {
+    const quiz = (enseignantId: string, matiereId: string, classeId: string, publie = true) =>
+      prisma.quiz.create({ data: { etablissementId: A, enseignantId, matiereId, titre: "Q", publie, classes: { create: [{ classeId }] } } }).then((q) => q.id);
+    const sien = await quiz(a.t1, a.m1, a.classe1);
+    const brouillon = await quiz(a.t1, a.m1, a.classe1, false);
+    const autreClasse = await quiz(a.t2, a.m1, a.classe2);
+    const collegue = await quiz(a.t2, a.m2, a.classe1);
+    const avec = (id: string) => saisie(a.classe1, a.m1, "Quiz", { description: "Faire le quiz", pourLe: dans(2), exercice: { type: "quiz", id } });
+    const refuse = { ok: false, erreur: "exerciceIntrouvable" };
+
+    // Formule « gestion » : aucun exercice ne se joint.
+    expect(await c.enregistrerSeance(A, a.t1, avec(sien))).toEqual(refuse);
+    await prisma.etablissement.update({ where: { id: A }, data: { formule: "GESTION_AVANCEE" } });
+    for (const id of [brouillon, autreClasse, collegue, "inexistant"]) expect(await c.enregistrerSeance(A, a.t1, avec(id))).toEqual(refuse);
+    expect(await c.enregistrerSeance(A, a.t1, avec(sien))).toEqual(OK);
+
+    const travail = await prisma.travailAFaire.findFirstOrThrow({ where: { quizId: sien } });
+    expect(travail).toMatchObject({ leconId: null, ficheId: null, description: "Faire le quiz" });
+    // L'élève le voit dans son cahier, avec le quiz ; l'enseignant le retrouve dans sa liste d'exercices.
+    const cahier = await c.lireCahierDeLEleve(A, a.e1);
+    expect(cahier?.travaux.find((x) => x.id === travail.id)?.quiz).toMatchObject({ id: sien, publie: true });
+    expect((await c.lireCahierDeLEnseignant(A, a.t1, a.classe1))?.exercices.map((x) => x.id)).toEqual([sien]);
+    // Quiz supprimé : le travail reste, sans exercice.
+    await prisma.quiz.delete({ where: { id: sien } });
+    expect(await prisma.travailAFaire.findUniqueOrThrow({ where: { id: travail.id } })).toMatchObject({ quizId: null });
+    await prisma.etablissement.update({ where: { id: A }, data: { formule: "GESTION" } });
   });
 });

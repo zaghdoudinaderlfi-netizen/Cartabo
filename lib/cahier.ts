@@ -1,7 +1,8 @@
 import "server-only";
 import { prisma } from "./prisma";
 import { aujourdHui } from "./absences-regles";
-import { validerSeance, type ErreurCahier, type Travail } from "./cahier-regles";
+import { colonnesExercice, validerSeance, type ErreurCahier, type Exercice, type Travail } from "./cahier-regles";
+import { outilsAvancesOuverts } from "./tableau-de-bord";
 import { cheminsDeLaSeance } from "./cahier-fichiers";
 import { retirerDuStockage } from "./cours-stockage";
 
@@ -22,13 +23,21 @@ const echec = (erreur: ErreurCahier): Resultat => ({ ok: false, erreur });
 
 const LIMITE_SEANCES = 60;
 
+// Exercice joint à un travail, avec son état de publication : un exercice
+// repassé en brouillon n'est plus montré aux élèves.
+const EXERCICE = {
+  lecon: { select: { id: true, titre: true, publiee: true } },
+  quiz: { select: { id: true, titre: true, publie: true } },
+  fiche: { select: { id: true, titre: true, publie: true } },
+} as const;
+
 const DETAIL_SEANCE = {
   id: true,
   date: true,
   contenu: true,
   matiere: { select: { id: true, nom: true, nomAr: true } },
   enseignant: { select: { nom: true, prenom: true, nomAr: true, prenomAr: true } },
-  travaux: { orderBy: { pourLe: "asc" }, select: { id: true, pourLe: true, description: true } },
+  travaux: { orderBy: { pourLe: "asc" }, select: { id: true, pourLe: true, description: true, ...EXERCICE } },
   fichiers: { orderBy: { createdAt: "asc" }, select: { id: true, nom: true, type: true, taille: true } },
 } as const;
 
@@ -36,6 +45,7 @@ const DETAIL_TRAVAIL = {
   id: true,
   pourLe: true,
   description: true,
+  ...EXERCICE,
   seance: { select: { date: true, matiere: { select: { nom: true, nomAr: true } } } },
 } as const;
 
@@ -83,7 +93,44 @@ export async function lireCahierDeLEnseignant(etablissementId: string, enseignan
   if (!classe) return null;
 
   const matieres = classe.enseignements.map((e) => e.matiere);
-  return { classe, matieres, ...(await cahierDeLaClasse(etablissementId, classe.id, matieres.map((m) => m.id))) };
+  const [cahier, exercices] = await Promise.all([
+    cahierDeLaClasse(etablissementId, classe.id, matieres.map((m) => m.id)),
+    exercicesDeLaClasse(etablissementId, enseignantId, classe.id),
+  ]);
+  return { classe, matieres, exercices, ...cahier };
+}
+
+/**
+ * Ce que l'enseignant peut joindre à un travail pour cette classe : ses leçons,
+ * quiz et documents interactifs publiés et proposés à la classe. Vide hors
+ * formule « gestion + outils avancés ».
+ */
+async function exercicesDeLaClasse(etablissementId: string, enseignantId: string, classeId: string) {
+  if (!(await outilsAvancesOuverts(etablissementId))) return [];
+  const proposeA = { etablissementId, enseignantId, classes: { some: { classeId } } };
+  const [lecons, quiz, fiches] = await Promise.all([
+    prisma.lecon.findMany({ where: { etablissementId, publiee: true, chapitre: proposeA }, orderBy: [{ chapitre: { ordre: "asc" } }, { ordre: "asc" }], select: { id: true, titre: true, chapitre: { select: { matiereId: true } } } }),
+    prisma.quiz.findMany({ where: { ...proposeA, publie: true }, orderBy: { createdAt: "desc" }, select: { id: true, titre: true, matiereId: true } }),
+    prisma.fiche.findMany({ where: { ...proposeA, publie: true }, orderBy: { createdAt: "desc" }, select: { id: true, titre: true, matiereId: true } }),
+  ]);
+  return [
+    ...lecons.map((l) => ({ type: "lecon" as const, id: l.id, titre: l.titre, matiereId: l.chapitre.matiereId })),
+    ...quiz.map((q) => ({ type: "quiz" as const, id: q.id, titre: q.titre, matiereId: q.matiereId })),
+    ...fiches.map((f) => ({ type: "fiche" as const, id: f.id, titre: f.titre, matiereId: f.matiereId })),
+  ];
+}
+
+/** L'exercice est-il à cet enseignant, de cette matière, publié et proposé à cette classe ? */
+async function exerciceValide(etablissementId: string, enseignantId: string, classeId: string, matiereId: string, { type, id }: Exercice) {
+  if (!(await outilsAvancesOuverts(etablissementId))) return false;
+  const proposeA = { etablissementId, enseignantId, matiereId, classes: { some: { classeId } } };
+  const trouve =
+    type === "lecon"
+      ? await prisma.lecon.count({ where: { id, etablissementId, publiee: true, chapitre: proposeA } })
+      : type === "quiz"
+        ? await prisma.quiz.count({ where: { id, ...proposeA, publie: true } })
+        : await prisma.fiche.count({ where: { id, ...proposeA, publie: true } });
+  return trouve === 1;
 }
 
 export type SeanceSaisie = { classeId: string; matiereId: string; date: Date; contenu: string; travail: Travail | null };
@@ -107,8 +154,9 @@ export async function enregistrerSeance(
 
   const erreur = validerSeance({ date, contenu, travail }, enseignement.classe.anneeScolaire);
   if (erreur) return echec(erreur);
+  if (travail?.exercice && !(await exerciceValide(etablissementId, enseignantId, classeId, matiereId, travail.exercice))) return echec("exerciceIntrouvable");
 
-  const travaux = travail ? [{ etablissementId, ...travail }] : [];
+  const travaux = travail ? [{ etablissementId, description: travail.description, pourLe: travail.pourLe, ...colonnesExercice(travail.exercice) }] : [];
   if (!seanceId) {
     await prisma.seance.create({
       data: { etablissementId, classeId, matiereId, enseignantId, date, contenu, travaux: { create: travaux } },

@@ -1,19 +1,53 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { formaterDate, nomLocalise } from "@/i18n/config";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { ListeFichiers, adressePieceJointe } from "@/components/cours/liste-fichiers";
 
 type Noms = { nom: string; nomAr: string };
+type Exercices = {
+  lecon?: { id: string; titre: string; publiee: boolean } | null;
+  quiz?: { id: string; titre: string; publie: boolean } | null;
+  fiche?: { id: string; titre: string; publie: boolean } | null;
+};
+/** Qui lit le cahier : l'élève ouvre l'exercice ; le parent ouvre une leçon (il n'a pas les pages des quiz ni des documents) ; les autres voient le titre. */
+export type LecteurCahier = "eleve" | "parent" | null;
 type Seance = {
   id: string;
   date: Date;
   contenu: string;
   matiere: Noms;
   enseignant: { nom: string; prenom: string | null; nomAr: string | null; prenomAr: string | null } | null;
-  travaux: { id: string; pourLe: Date; description: string }[];
+  travaux: ({ id: string; pourLe: Date; description: string } & Exercices)[];
   fichiers: { id: string; nom: string; type: string; taille: number }[];
 };
-type Travail = { id: string; pourLe: Date; description: string; seance: { date: Date; matiere: Noms } };
+type Travail = { id: string; pourLe: Date; description: string; seance: { date: Date; matiere: Noms } } & Exercices;
+
+/** L'exercice publié joint à un travail : un bouton pour l'ouvrir, ou son titre. Rien s'il a été retiré ou repassé en brouillon. */
+export async function ExerciceJoint({ travail, lecteur = null }: { travail: Exercices; lecteur?: LecteurCahier }) {
+  const t = await getTranslations("cahier.exercice");
+  const joint =
+    travail.lecon?.publiee ? { type: "lecon" as const, ...travail.lecon }
+    : travail.quiz?.publie ? { type: "quiz" as const, ...travail.quiz }
+    : travail.fiche?.publie ? { type: "fiche" as const, ...travail.fiche }
+    : null;
+  if (!joint) return null;
+  const adresse =
+    lecteur === "eleve" ? { lecon: `/eleve/cours/${joint.id}`, quiz: `/eleve/quiz/${joint.id}`, fiche: `/eleve/fiches/${joint.id}` }[joint.type]
+    : lecteur === "parent" && joint.type === "lecon" ? `/parent/cours/${joint.id}`
+    : null;
+  const libelle = `${t(`types.${joint.type}`)} · ${joint.titre}`;
+  return (
+    <span className="mt-2 flex flex-wrap items-center gap-2">
+      {adresse ? (
+        <Link href={adresse} className="btn-primary !py-1.5 text-sm">
+          {t(`ouvrir.${joint.type}`)}
+        </Link>
+      ) : null}
+      <span className="text-sm font-semibold text-ink-primary" dir="auto">{libelle}</span>
+    </span>
+  );
+}
 
 const LIMITE = 60;
 
@@ -21,7 +55,7 @@ const LIMITE = 60;
  * Cahier de textes d'UNE classe, en lecture seule (élève, parent, direction).
  * Les séances sont déjà filtrées par la page, selon le compte connecté.
  */
-export async function CahierDeTextes({ seances, travaux }: { seances: Seance[]; travaux: Travail[] }) {
+export async function CahierDeTextes({ seances, travaux, lecteur = null }: { seances: Seance[]; travaux: Travail[]; lecteur?: LecteurCahier }) {
   const [t, langue] = await Promise.all([getTranslations("cahier"), getLocale()]);
 
   return (
@@ -40,6 +74,7 @@ export async function CahierDeTextes({ seances, travaux }: { seances: Seance[]; 
                   <span className="ms-auto text-xs text-ink-muted">{t("donneLe", { date: formaterDate(langue, x.seance.date) })}</span>
                 </p>
                 <p className="mt-1 whitespace-pre-line text-sm text-ink-primary" dir="auto">{x.description}</p>
+                <ExerciceJoint travail={x} lecteur={lecteur} />
               </li>
             ))}
           </ul>
@@ -66,6 +101,7 @@ export async function CahierDeTextes({ seances, travaux }: { seances: Seance[]; 
                       {t("travail")} · {t("pourLeDate", { date: formaterDate(langue, x.pourLe) })}
                     </span>
                     <span className="mt-1 block whitespace-pre-line" dir="auto">{x.description}</span>
+                    <ExerciceJoint travail={x} lecteur={lecteur} />
                   </p>
                 ))}
                 {s.fichiers.length > 0 && (

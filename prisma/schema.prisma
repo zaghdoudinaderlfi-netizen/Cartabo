@@ -538,8 +538,21 @@ model TravailAFaire {
   // Rappel de la veille envoyé aux élèves (app/api/cron/rappels-devoirs).
   rappelLe    DateTime?
 
+  // Exercice joint au travail (formule « gestion + outils avancés ») : une
+  // leçon, un quiz ou un document interactif de l'enseignant, publié pour la
+  // classe. Au plus un des trois ; s'il est supprimé, le travail reste.
+  lecon   Lecon? @relation(fields: [leconId], references: [id], onDelete: SetNull)
+  leconId String?
+  quiz    Quiz?  @relation(fields: [quizId], references: [id], onDelete: SetNull)
+  quizId  String?
+  fiche   Fiche? @relation(fields: [ficheId], references: [id], onDelete: SetNull)
+  ficheId String?
+
   @@index([seanceId])
   @@index([etablissementId, pourLe])
+  @@index([leconId])
+  @@index([quizId])
+  @@index([ficheId])
 }
 
 // ───────────────────────────────────────────────
@@ -1120,6 +1133,7 @@ model Lecon {
 
   fichiers FichierLecon[]
   lectures LectureLecon[]
+  travaux  TravailAFaire[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1214,6 +1228,7 @@ model Quiz {
   classes    QuizClasse[]
   questions  QuestionQuiz[]
   tentatives TentativeQuiz[]
+  travaux    TravailAFaire[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1324,6 +1339,7 @@ model Fiche {
   classes  FicheClasse[]
   reponses ReponseFiche[]
   directs  CoursEnDirect[]
+  travaux  TravailAFaire[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
