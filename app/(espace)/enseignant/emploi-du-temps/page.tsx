@@ -3,7 +3,7 @@ import { exigerRole } from "@/lib/acces";
 import { EdtEnseignant } from "@/components/edt/edt-enseignant";
 
 // Emploi du temps de l'enseignant, en grand. Le même tableau, réduit, est sur son accueil.
-export default async function EmploiDuTempsEnseignantPage() {
+export default async function EmploiDuTempsEnseignantPage({ searchParams }: { searchParams: Promise<{ semaine?: string }> }) {
   const acces = await exigerRole("ENSEIGNANT");
   const t = await getTranslations("edt");
 
@@ -13,7 +13,7 @@ export default async function EmploiDuTempsEnseignantPage() {
         <h1 className="page-title">{t("titre")}</h1>
         <p className="mt-1 text-sm text-ink-secondary">{t("enseignant.intro")}</p>
       </div>
-      <EdtEnseignant acces={acces} />
+      <EdtEnseignant acces={acces} semaine={(await searchParams).semaine} />
     </div>
   );
 }

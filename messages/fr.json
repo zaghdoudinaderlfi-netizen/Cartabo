@@ -237,6 +237,7 @@
     "statistiques": "Statistiques",
     "messages": "Messages",
     "emploiDuTemps": "Emploi du temps",
+    "calendrier": "Calendrier scolaire",
     "appels": "Appels",
     "amenagements": "Aménagements",
     "annonces": "Annonces",
@@ -3362,5 +3363,71 @@
     "accueil": "Revenir à l'accueil",
     "texteEspace": "Cette page n'existe pas, ou vous n'y avez pas accès.",
     "accueilEspace": "Revenir à mon accueil"
+  },
+  "calendrier": {
+    "titre": "Calendrier scolaire",
+    "intro": "Jours fériés et vacances de l'année {annee}. Ils s'affichent dans tous les emplois du temps : les cours de ces jours-là n'y figurent plus.",
+    "pasDAnnee": "Aucune année scolaire n'est marquée « en cours ».",
+    "versAnnees": "Régler les années scolaires",
+    "feriesTitre": "Jours fériés de Tunisie",
+    "feriesIntro": "Les fériés civils (15 octobre, 17 décembre, 1er janvier, 20 mars, 9 avril, 1er mai…) et les fêtes religieuses (Aïd el-Fitr, Aïd el-Idha, Ras el Am el Hejri, Mouled) de l'année sont ajoutés d'un clic. Les fêtes religieuses sont calculées : leur date est à confirmer quand elle est annoncée. À refaire chaque année, après avoir créé la nouvelle année scolaire ; recliquer n'ajoute rien en double.",
+    "charger": "Charger les jours fériés de l'année",
+    "aConfirmer": "{n, plural, one {# date estimée à confirmer} other {# dates estimées à confirmer}}",
+    "ajouterTitre": "Ajouter des vacances ou un jour férié",
+    "ajouterIntro": "Les vacances scolaires sont fixées chaque année par le ministère de l'Éducation : saisissez-les ici depuis le calendrier officiel.",
+    "type": "Type",
+    "types": {
+      "VACANCES": "Vacances",
+      "FERIE": "Férié"
+    },
+    "mots": {
+      "VACANCES": "Vacances",
+      "FERIE": "Férié"
+    },
+    "libelle": "Nom",
+    "libelleExemple": "Ex. : vacances d'hiver",
+    "du": "Du",
+    "au": "Au",
+    "auAide": "Vide pour un seul jour.",
+    "ajouter": "Ajouter",
+    "listeTitre": "{n, plural, =0 {Aucun jour sans cours} one {# jour ou période sans cours} other {# jours ou périodes sans cours}}",
+    "vide": "Rien pour l'instant : chargez les jours fériés, puis ajoutez les vacances.",
+    "duAu": "du {du} au {au}",
+    "estime": "Date estimée",
+    "premierJour": "Premier jour annoncé",
+    "confirmer": "Confirmer la date",
+    "supprimer": "Retirer",
+    "confirmerSuppression": "Retirer « {nom} » du calendrier ?",
+    "feries": {
+      "nouvel-an": "Jour de l'An",
+      "independance": "Fête de l'Indépendance",
+      "martyrs": "Journée des Martyrs",
+      "fete-travail": "Fête du Travail",
+      "republique": "Fête de la République",
+      "fete-femme": "Fête de la Femme",
+      "evacuation": "Fête de l'Évacuation",
+      "revolution": "Fête de la Révolution",
+      "ras-am-hejri": "Ras el Am el Hejri",
+      "mouled": "Mouled",
+      "aid-fitr": "Aïd el-Fitr",
+      "aid-idha": "Aïd el-Idha"
+    },
+    "succes": {
+      "charges": "{n, plural, =0 {Les jours fériés étaient déjà au calendrier.} one {# jour férié ajouté.} other {# jours fériés ajoutés.}}",
+      "ajoute": "Ajouté au calendrier.",
+      "supprime": "Retiré du calendrier.",
+      "confirme": "Date confirmée."
+    },
+    "erreurs": {
+      "acces": "Réservé à la direction.",
+      "formulaire": "Formulaire incomplet.",
+      "introuvable": "Introuvable.",
+      "pasDAnnee": "Aucune année scolaire n'est en cours.",
+      "dateInvalide": "Date invalide.",
+      "ordreDates": "La fin doit venir après le début.",
+      "horsAnnee": "Ces dates sont en dehors de l'année scolaire.",
+      "libelleObligatoire": "Donnez un nom.",
+      "libelleTropLong": "Nom trop long (80 caractères au plus)."
+    }
   }
 }

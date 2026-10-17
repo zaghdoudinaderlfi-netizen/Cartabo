@@ -118,7 +118,7 @@ const HACHURES = { backgroundImage: "repeating-linear-gradient(135deg, transpare
  * quand il n'y a aucun cours. `petit` : la version de l'accueil — lignes
  * basses, et sur téléphone les seuls cours du jour.
  */
-export function GrilleEdt({ cases, langue, aujourdHui, date, cadre, vide, petit = false, videAujourdHui }: {
+export function GrilleEdt({ cases, langue, aujourdHui, date, cadre, vide, petit = false, videAujourdHui, sansCours, jourFerme }: {
   cases: CaseEdt[];
   langue: string;
   /** Jour courant (1 = lundi), pour le mettre en avant. */
@@ -131,14 +131,23 @@ export function GrilleEdt({ cases, langue, aujourdHui, date, cadre, vide, petit 
   petit?: boolean;
   /** Version de l'accueil, sur téléphone : ce qui s'affiche un jour sans cours. */
   videAujourdHui?: string;
+  /** Jours de cette semaine sans cours (1 = lundi) et ce qui s'affiche dessus (« Férié », « Vacances ») : la colonne est hachurée, ses cours ne s'affichent pas. */
+  sansCours?: Record<number, string>;
+  /** Semaine complète : un jour sans aucune heure de cours (samedi après-midi fermé, etc.) reste affiché, hachuré, avec ce mot. */
+  jourFerme?: string;
 }) {
   if (cases.length === 0) return <p className="card p-6 text-sm text-ink-muted">{vide}</p>;
+  // Les cours d'un jour férié ou de vacances n'ont pas lieu.
+  const marque = (j: number) => sansCours?.[j] ?? null;
+  cases = cases.filter((c) => !marque(c.jour));
 
   const occupees = new Set(cases.flatMap((c) => Array.from({ length: c.duree }, (_, i) => `${c.jour}-${c.heure + i}`)));
   const ouvertes = new Map(JOURS_EDT.map((j) => [j as number, new Set(cadre ? heuresOuvertes(cadre, j) : HEURES)]));
   // Un jour ou une heure hors du cadre reste affiché s'il porte un cours placé à la main.
-  const jours = JOURS_EDT.filter((j) => ouvertes.get(j)!.size > 0 || cases.some((c) => c.jour === j));
+  const jours = JOURS_EDT.filter((j) => jourFerme || marque(j) || ouvertes.get(j)!.size > 0 || cases.some((c) => c.jour === j));
   const heures = HEURES.filter((h) => jours.some((j) => ouvertes.get(j)!.has(h) || occupees.has(`${j}-${h}`)));
+  // Mot posé en travers d'une colonne sans cours : férié, vacances, ou jour fermé de la semaine.
+  const motDuJour = (j: number) => marque(j) ?? (jourFerme && ouvertes.get(j)!.size === 0 && !cases.some((c) => c.jour === j) ? jourFerme : null);
   const ligne = new Map(heures.map((h, i) => [h, i + 2]));
   const colonne = new Map(jours.map((j, i) => [j as number, i + 2]));
   const reprise = cadre && cadre.pauseFin > cadre.pauseDebut ? cadre.pauseFin : null;
@@ -169,7 +178,7 @@ export function GrilleEdt({ cases, langue, aujourdHui, date, cadre, vide, petit 
           {/* Fond : une cellule par heure et par jour — vide, ou fermée. */}
           {jours.flatMap((j) =>
             heures.map((h) => {
-              const fermee = !ouvertes.get(j)!.has(h);
+              const fermee = !ouvertes.get(j)!.has(h) || !!motDuJour(j);
               return (
                 <span key={`${j}-${h}`} aria-hidden style={{ gridColumn: colonne.get(j), gridRow: ligne.get(h), ...(fermee ? HACHURES : {}) }} className={`flex items-center justify-center text-ink-muted/60 ${fermee ? "bg-space-surface2" : j === aujourdHui ? "bg-sauge/50" : "bg-space-surface2/60"} ${h === reprise ? "border-t-2 border-succes" : ""}`}>
                   {!fermee && !occupees.has(`${j}-${h}`) && "—"}
@@ -177,6 +186,11 @@ export function GrilleEdt({ cases, langue, aujourdHui, date, cadre, vide, petit 
               );
             })
           )}
+          {jours.filter((j) => motDuJour(j) && heures.length > 0).map((j) => (
+            <p key={`mot-${j}`} style={{ gridColumn: colonne.get(j), gridRow: `2 / span ${heures.length}` }} className="pointer-events-none z-10 flex items-center justify-center overflow-hidden">
+              <span className={`-rotate-45 whitespace-nowrap font-heading font-extrabold uppercase tracking-wider text-ink-muted/70 ${petit ? "text-sm" : "text-2xl"}`}>{motDuJour(j)}</span>
+            </p>
+          ))}
           {cases.map((c) => (
             <div key={c.id} style={{ gridColumn: colonne.get(c.jour), gridRow: `${ligne.get(c.heure)} / span ${c.duree}` }} className="z-10 min-w-0 bg-space-surface">
               <Case c={c} petit={petit} />
@@ -188,9 +202,10 @@ export function GrilleEdt({ cases, langue, aujourdHui, date, cadre, vide, petit 
       {/* Téléphone : jour par jour. */}
       <div className="flex flex-col gap-4 md:hidden">
         {petit && !cases.some((c) => c.jour === aujourdHui) && <p className="text-sm text-ink-secondary">{videAujourdHui}</p>}
-        {JOURS_EDT.filter((j) => (petit ? j === aujourdHui : true) && cases.some((c) => c.jour === j)).map((j) => (
+        {JOURS_EDT.filter((j) => (petit ? j === aujourdHui : true) && (cases.some((c) => c.jour === j) || marque(j))).map((j) => (
           <section key={j} className={`flex flex-col gap-2 ${petit ? "" : "card p-3"}`}>
             <h3 className={`w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${j === aujourdHui ? "bg-vert text-accent-fg" : "bg-space-surface2 text-ink-secondary"}`}>{nomDuJour(langue, j)}{date && <span dir="ltr" className="ms-1.5">{dateDu(j)}</span>}</h3>
+            {marque(j) && <p className="rounded-xl border border-dashed border-space-border p-3 text-center text-sm font-bold uppercase tracking-wider text-ink-muted" style={HACHURES}>{marque(j)}</p>}
             {cases.filter((c) => c.jour === j).sort((a, b) => a.heure - b.heure).map((c) => (
               <Case key={c.id} c={c} compact />
             ))}

@@ -67,6 +67,11 @@ enum TypeAbsence {
 }
 
 // Ce que l'enseignant note sur un élève pendant l'appel, en plus de l'absence ou du retard.
+enum TypeJourSansCours {
+  FERIE
+  VACANCES
+}
+
 enum TypeRemarque {
   PUNITION
   EXCLUSION
@@ -174,6 +179,7 @@ model Etablissement {
   absences          Absence[]
   remarquesAppel    RemarqueAppel[]
   lecturesLecons    LectureLecon[]
+  joursSansCours    JourSansCours[]
   seances           Seance[]
   ressources        Ressource[]
   coursEnDirect     CoursEnDirect[]
@@ -221,13 +227,39 @@ model AnneeScolaire {
   // Une seule année courante par établissement (garanti par lib/structure.ts).
   courante Boolean @default(false)
 
-  periodes Periode[]
-  classes  Classe[]
+  periodes       Periode[]
+  classes        Classe[]
+  joursSansCours JourSansCours[]
 
   createdAt DateTime @default(now())
 
   @@unique([etablissementId, libelle])
   @@index([etablissementId])
+}
+
+// Jours sans cours d'une année scolaire : jours fériés (chargés d'office pour
+// la Tunisie, voir lib/calendrier-regles.ts) et vacances (saisies par la
+// direction). Un seul jour : debut = fin.
+model JourSansCours {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+  anneeScolaire   AnneeScolaire @relation(fields: [anneeScolaireId], references: [id], onDelete: Cascade)
+  anneeScolaireId String
+
+  type    TypeJourSansCours
+  debut   DateTime          @db.Date
+  fin     DateTime          @db.Date
+  libelle String
+  // Férié chargé d'office : son code (« fete-travail »…), traduit à l'affichage. Nul : saisi par la direction.
+  cle     String?
+  // Date calculée (fête religieuse) : à confirmer par la direction.
+  estime  Boolean           @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([etablissementId])
+  @@index([anneeScolaireId, debut])
 }
 
 // Trimestre (ou semestre) d'une année scolaire : unité des bulletins.
