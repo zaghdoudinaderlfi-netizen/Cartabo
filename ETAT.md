@@ -622,7 +622,11 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
-**Reprise prévue (18 octobre 2026) : moteur de cours HTML, phase 3.** Nader a validé jusqu'à la phase 2 (fusionnée, migration appliquée). Phase 3, selon `_import/nadtech-moteur-cours/PROMPT-CLAUDE-CODE.md` et les réponses de `docs/moteur-cours/AUDIT.md` § 7 :
+**Reprise prévue (18 octobre 2026) — priorité de Nader : le studio d'abord, avant la phase 3 du moteur.**
+1. **Taille d'ouverture d'un cours / plein écran** : optimiser l'espace quand on ouvre un cours (studio et lecture élève), avec un vrai mode plein écran.
+2. **Python ne s'exécute pas** (Nader : « pas connecté internet ») : à reproduire en ligne. Pistes : chargement de Skulpt (`public/vendor/skulpt/`, chargé à la demande) bloqué ou mis en cache par le service worker (PWA), ou message d'erreur réseau trompeur ; vérifier aussi hors connexion.
+
+Ensuite seulement : **moteur de cours HTML, phase 3.** Nader a validé jusqu'à la phase 2 (fusionnée, migration appliquée). Phase 3, selon `_import/nadtech-moteur-cours/PROMPT-CLAUDE-CODE.md` et les réponses de `docs/moteur-cours/AUDIT.md` § 7 :
 - sauvegarde des réponses de la page (cellules de code, `[data-reponse]`) dans `CopieEleve.reponses`, par `postMessage` du cadre isolé vers le lecteur (le lecteur vérifie `event.source`, valide avec Zod, appelle une Server Action) ;
 - dépôt de compte rendu : fichier direct vers Supabase par URL signée (bucket privé `cours-fichiers`, chemins `copies/…`), rendu visible dans « Rendus des élèves » ; travail de groupe activable par l'enseignant (coéquipiers de la classe, note par membre) : demandera une migration additive, SQL à montrer à Nader ;
 - avis « pas compris » par exercice ou partie, avec le nom de l'élève dans une rubrique « Difficultés » des statistiques ;
