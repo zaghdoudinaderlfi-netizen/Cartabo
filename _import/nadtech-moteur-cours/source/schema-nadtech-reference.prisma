@@ -1,0 +1,918 @@
+// schema.prisma — Plateforme pédagogique Technologie / SNT (collège-lycée)
+// Stack : Next.js + Prisma + PostgreSQL (Supabase)
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────────────────────────
+//  ÉNUMÉRATIONS
+// ───────────────────────────────────────────────
+
+enum Role {
+  PROF
+  ELEVE
+  // Collègue : accès limité aux classes qui lui sont confiées (Classe.collegues).
+  // Ne passe AUCUN test `role === "PROF"` : chaque page/action qu'il peut
+  // utiliser l'autorise explicitement (voir lib/acces-prof.ts).
+  COLLEGUE
+}
+
+// Validation des inscriptions par le prof : un élève qui s'inscrit lui-même
+// avec le code de classe est EN_ATTENTE jusqu'à validation. VALIDE par défaut
+// en base pour que les comptes existants, importés en masse ou créés par le
+// prof ne changent pas ; seule lib/inscription.ts pose EN_ATTENTE.
+enum StatutCompte {
+  EN_ATTENTE
+  VALIDE
+}
+
+enum Niveau {
+  TROISIEME
+  SECONDE
+  PREMIERE
+}
+
+enum Matiere {
+  TECHNOLOGIE
+  SNT
+  NSI
+}
+
+enum TypeContenuCours {
+  HTML
+  PDF
+}
+
+// Type choisi dans le formulaire de création simplifié (5 boutons). Null pour
+// les cours composés via l'éditeur avancé existant (blocs, page interactive,
+// import Word/PDF classique) — ce champ ne remplace pas ce système, il
+// s'ajoute comme un mode de création alternatif et plus rapide.
+enum TypeCoursSimple {
+  HTML
+  PDF
+  WORD
+  VIDEO
+  QCM
+}
+
+// Trimestre scolaire — déterminé automatiquement à partir de la date de
+// l'entrée de suivi (voir trimestreDeDate() dans lib/suivi-oral.ts), pas
+// saisi manuellement : T1 = sept-déc, T2 = janv-mars, T3 = avril-août.
+enum Trimestre {
+  T1
+  T2
+  T3
+}
+
+// Catégorie d'une notification — permet au client de jouer un son différent
+// selon le type (une note reçue est plus "importante" qu'une notification
+// générale) sans avoir à interpréter le texte du message.
+enum TypeNotification {
+  GENERALE
+  NOTE
+}
+
+// Avis rapide laissé par un élève en fin de cours (voir CoursFeedback).
+enum AvisFeedback {
+  POSITIF
+  NEGATIF
+}
+
+// Cycle de trimestre côté "clôture des notes" — distinct de l'enum Trimestre
+// (T1/T2/T3, calculé automatiquement depuis une date, voir trimestreDeDate()
+// dans lib/suivi-oral-constants.ts) qui continue de classer les entrées de
+// suivi par période. Ce modèle sert uniquement à savoir si le trimestre en
+// cours est ouvert ou clôturé : tant qu'il ne l'est pas, la note orale /20
+// reste masquée aux élèves (voir lib/trimestre.ts). Le trimestre "actif" est
+// la ligne la plus récente (créée en premier lieu par le prof, ou recréée via
+// "Ouvrir un nouveau trimestre") ; les lignes précédentes restent en base
+// comme historique, jamais supprimées. Nommé "CycleTrimestre" (et non
+// "Trimestre") car ce nom est déjà pris par l'enum ci-dessus.
+model CycleTrimestre {
+  id          String    @id @default(cuid())
+  nom         String
+  cloture     Boolean   @default(false)
+  dateCloture DateTime?
+
+  createdAt DateTime @default(now())
+}
+
+// ───────────────────────────────────────────────
+//  UTILISATEURS & CLASSES
+// ───────────────────────────────────────────────
+
+model User {
+  id          String  @id @default(cuid())
+  // Optionnel : les élèves importés en masse (voir lib/import-eleves.ts) se
+  // connectent par `identifiant`, pas par email. Un compte a toujours l'un
+  // des deux (email ou identifiant), jamais aucun — imposé en code, pas en
+  // base (Postgres autorise plusieurs NULL sous une contrainte @unique).
+  email       String? @unique
+  // Identifiant de connexion pour les élèves importés en masse : 1ère lettre
+  // du prénom + nom, suffixe numérique en cas de doublon (voir
+  // genererIdentifiantsUniques dans lib/import-eleves.ts).
+  identifiant String? @unique
+  nom         String
+  prenom      String?
+  motDePasse  String
+  role        Role    @default(ELEVE)
+
+  // Sécurité : force le changement de mdp après réinitialisation admin.
+  doitChangerMdp Boolean @default(false)
+
+  // Compte de démonstration publique (bouton "Voir la démo" sur l'accueil,
+  // sans connexion). Accès strictement en lecture seule côté serveur (voir
+  // middleware.ts) : toute Server Action est bloquée pour ce compte. Un seul
+  // compte élève et un seul compte prof sont marqués ainsi, recréés/réinitialisés
+  // par prisma/seed-demo.ts.
+  isDemo Boolean @default(false)
+
+  statut StatutCompte @default(VALIDE)
+
+  // « Déconnecter tous les élèves de la classe » (page de la classe) : toute
+  // session ouverte avant cette date est refusée (voir auth.ts, callback jwt).
+  sessionsRevoqueesLe DateTime?
+
+  // Optionnel pour compatibilité avec les comptes créés avant ce champ —
+  // obligatoire pour toute nouvelle inscription. Sert à vérifier l'identité
+  // lors d'une réinitialisation de mot de passe en libre-service (voir
+  // /mot-de-passe-oublie) : ce n'est pas un secret fort, mais suffisant pour
+  // un usage scolaire interne.
+  dateNaissance DateTime? @db.Date
+
+  // Avatar (constructeur façon Kahoot, élèves uniquement). Null = avatar
+  // par défaut généré à partir de l'identifiant (lib/avatar.ts).
+  avatarStyle   String?
+  avatarOptions Json?
+
+  // Photo importée par l'utilisateur (URL publique complète, bucket
+  // avatars-photos-lfi) — élève ou prof. Prioritaire sur avatarStyle/
+  // avatarOptions dans AvatarDisplay quand renseignée : l'utilisateur choisit
+  // soit l'avatar dessiné, soit une vraie photo, jamais les deux à la fois.
+  avatarPhotoUrl String?
+
+  classe   Classe? @relation(fields: [classeId], references: [id])
+  classeId String?
+
+  // Classes confiées à un COLLEGUE (relation n-n distincte de `classe`, qui
+  // est la classe d'un élève).
+  classesConfiees Classe[] @relation("ClasseCollegues")
+
+  // Confort de lecture — réglages d'affichage ordinaires ouverts à TOUS les
+  // élèves (aucune information sensible), exactement comme le thème clair/
+  // sombre déjà en place, mais liés au compte pour suivre l'élève d'un
+  // appareil à l'autre (voir lib/confort-lecture.ts). Ne jamais présenter
+  // comme des "aménagements PAP" dans l'UI élève — ce sont des préférences
+  // de confort classiques, comme le zoom ou le contraste élevé.
+  confortPoliceAdaptee      Boolean @default(false)
+  confortInterlignage       Boolean @default(false)
+  confortFondTeinte         Boolean @default(false)
+  confortAnimationsReduites Boolean @default(false)
+
+  // ────────────────────────────────────────────────────────────────────
+  // DONNÉES SENSIBLES — Aménagements PAP (besoins éducatifs particuliers)
+  // ────────────────────────────────────────────────────────────────────
+  // Visibles et modifiables UNIQUEMENT par le prof, depuis la section
+  // "Aménagements" de la page de gestion de l'élève (jamais par l'élève
+  // lui-même, jamais affiché en clair ailleurs — voir app/prof/admin/).
+  // Le modèle applicatif actuel n'a qu'un seul compte PROF réel : la
+  // restriction "prof responsable de la classe" n'est donc pas verrouillée
+  // techniquement (pas de lien Classe→prof en base). Si un second compte
+  // PROF existe un jour, il faudra ajouter ce lien avant d'exposer cette
+  // section à plus d'un prof.
+  //
+  // Multiplicateur de temps supplémentaire aux quiz minutés (1.0 = pas de
+  // majoration ; 1.25/1.5/1.75/2.0 = temps majoré). Le quiz minute chaque
+  // QUESTION individuellement (QuestionQuiz.tempsLimiteSec), pas le quiz
+  // dans son ensemble — le multiplicateur s'applique donc par question.
+  tempsMajoreMultiplicateur   Float?  @default(1.0)
+  // Affiche la consigne d'un exercice étape par étape plutôt qu'en un seul
+  // bloc (réutilise l'affichage progressif des indices déjà en place).
+  consignesDecoupees          Boolean @default(false)
+  // Le tuteur IA (et une future correction de réponses rédigées) ne
+  // commente jamais l'orthographe de cet élève, seulement le fond.
+  pasDeSignalementOrthographe Boolean @default(false)
+
+  // Présence en ligne (élèves) : mise à jour par un battement de coeur
+  // client toutes les ~20s (voir components/eleve/presence-heartbeat.tsx).
+  // Null = jamais connecté depuis l'ajout de cette fonctionnalité.
+  derniereActivite DateTime?
+
+  quizCrees              Quiz[]                @relation("AuteurQuiz")
+  tentativesQuiz         TentativeQuiz[]
+  notifications          Notification[]
+  tokensReinit           TokenReinitMdp[]
+  entreesSuivi           EntreeSuivi[]
+  comptesRendus          CompteRendu[]         @relation("AuteurCompteRendu")
+  comptesRendusMembre    MembreCompteRendu[]
+  annoncesCreees         Annonce[]
+  mainLevee              MainLevee?
+  progressionsExercices  ProgressionExercice[]
+  pushSubscriptions      PushSubscription[]
+  documentsCasier        DocumentCasier[]      @relation("DocumentsCasierEleve")
+  documentsCasierEnvoyes DocumentCasier[]      @relation("DocumentsCasierAuteur")
+  dossiersCasier         DossierCasier[]       @relation("DossiersCasierEleve")
+  dossiersCasierCrees    DossierCasier[]       @relation("DossiersCasierAuteur")
+  coursFeedbacks         CoursFeedback[]
+  penseBetes             PenseBete[]
+  tempsEcran             TempsEcran[]
+  evaluationsOrales      EvaluationOrale[]     @relation("EvaluationsOralesEleve")
+
+  // Lien d'intégration (iframe) du Google Agenda du prof, affiché sur son
+  // tableau de bord — voir normaliserLienAgendaGoogle (lib/pense-bete-constants.ts).
+  googleAgendaEmbed String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Pense-bête (note autocollante) du tableau de bord, propre à chaque compte
+// élève ou prof : un rappel, avec une date (et une heure) facultatives pour
+// signaler les échéances proches. Supprimé une fois fait.
+model PenseBete {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  texte     String
+  date      DateTime? @db.Date
+  // "HH:MM", seulement si une date est donnée.
+  heure     String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// Abonnement push d'un appareil (navigateur) d'un utilisateur — un même
+// compte peut être connecté sur plusieurs appareils, chacun avec son propre
+// abonnement. `endpoint` identifie l'appareil de façon unique auprès du
+// service de push du navigateur (Chrome, Firefox...).
+// Temps passé sur le site par un élève, cumulé par jour (heure de Paris).
+// Alimenté par le battement de présence (app/api/presence/heartbeat) : chaque
+// battement ajoute le temps écoulé depuis le précédent s'il est récent, donc
+// plusieurs onglets ouverts ne comptent pas double. Sert aux statistiques
+// d'investissement (lib/investissement.ts).
+model TempsEcran {
+  id       String   @id @default(cuid())
+  eleve    User     @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId  String
+  jour     DateTime @db.Date
+  secondes Int      @default(0)
+
+  @@unique([eleveId, jour])
+  @@index([jour])
+}
+
+// Évaluation d'un oral sur une grille commune (voir lib/grilles-oral.ts : la
+// grille est définie dans le code, seul `grille` — son id — est stocké). Une
+// évaluation par élève et par grille : noter à nouveau remplace la
+// précédente. Visible par l'élève dans « Mes notes » dès l'enregistrement.
+model EvaluationOrale {
+  id      String @id @default(cuid())
+  grille  String
+  eleve   User   @relation("EvaluationsOralesEleve", fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String
+
+  // Classe de l'élève au moment de l'oral (comme CompteRendu).
+  classe   Classe? @relation(fields: [classeId], references: [id], onDelete: SetNull)
+  classeId String?
+
+  // Critère id → niveau atteint (0 = Insuffisant … 4 = Excellent).
+  // Brouillon (note null) : grille éventuellement incomplète, invisible pour
+  // l'élève. La note n'est calculée qu'à la publication.
+  niveaux     Json
+  note        Float?
+  commentaire String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([grille, eleveId])
+  @@index([classeId])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// Token à usage unique pour la réinitialisation du mot de passe par email.
+// Expire après 1 heure ; marqué utilisé dès qu'il a servi.
+model TokenReinitMdp {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  utilise   Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Classe {
+  id              String @id @default(cuid())
+  nom             String
+  niveau          Niveau
+  codeInscription String @unique
+  anneeScolaire   String
+
+  // Contrôle du code par le prof : date d'expiration optionnelle (passée
+  // cette date, le code ne permet plus de s'inscrire) et interrupteur
+  // "inscriptions ouvertes / fermées", vérifiés dans lib/inscription.ts.
+  codeExpireLe         DateTime?
+  inscriptionsOuvertes Boolean   @default(true)
+
+  // Classe dédiée au compte démo prof (voir prisma/seed-demo.ts) : permet de
+  // filtrer les pages prof en mode démo pour qu'un visiteur anonyme ne voie
+  // jamais les vraies classes ni les vrais élèves (voir middleware.ts et les
+  // pages sous app/prof qui appellent listerClasses).
+  estDemo Boolean @default(false)
+
+  eleves            User[]
+  collegues         User[]            @relation("ClasseCollegues")
+  comptesRendus     CompteRendu[]
+  entreesSuivi      EntreeSuivi[]
+  mainsLevees       MainLevee[]
+  evaluationsOrales EvaluationOrale[]
+
+  createdAt DateTime @default(now())
+}
+
+// ───────────────────────────────────────────────
+//  COURS & EXERCICES
+// ───────────────────────────────────────────────
+
+model Cours {
+  id          String           @id @default(cuid())
+  titre       String
+  slug        String           @unique
+  typeContenu TypeContenuCours @default(HTML)
+  contenu     String           @db.Text
+  niveau      Niveau
+  matiere     Matiere
+  ordre       Int              @default(0)
+  publie      Boolean          @default(false)
+
+  pdfNom      String?
+  pdfChemin   String?
+  pdfTaille   Int?
+  pdfTypeMime String?
+
+  // Fichier HTML interactif dans public/cours/ (ex: "nsi-ch1.html")
+  pageInteractive String?
+
+  // Titre affiché sur la carte de couverture (optionnel, prioritaire sur `titre`)
+  titreInteractif String?
+
+  // Image de couverture (chemin dans le bucket public images-cours-lfi)
+  imageCouvertureChemin String?
+
+  // Numéro de chapitre (optionnel) — permet de regrouper les cours par chapitre.
+  chapitre Int?
+
+  // Quand false, le cours n'apparaît pas côté élève (même s'il est publié).
+  visibleEleves Boolean @default(true)
+
+  // Quand true, le lien élève inclut ?corrige=1 (corrections affichées dans la page HTML)
+  correctionVisible Boolean @default(false)
+
+  // Quand true, le copier-coller est autorisé dans les zones de code du cours.
+  // Il l'est aussi automatiquement dès que correctionVisible est actif (voir
+  // collageAutorise dans lib/cours-interactif.ts).
+  collageAutorise Boolean @default(false)
+
+  // Calculé automatiquement au rattachement/dépôt du fichier HTML (scan de
+  // class="correction") : dit si le toggle correctionVisible a un effet
+  // réel sur ce cours. Certains cours HTML (ex: quiz à révélation directe
+  // via data-quiz) n'ont aucun bloc de correction masquable — le toggle est
+  // alors simplement absent du dashboard plutôt que présent et inactif.
+  aCorrectionsMasquables Boolean @default(false)
+
+  // Quand true, le cours est accessible sans connexion via /decouvrir/[id].
+  estPublic Boolean @default(false)
+
+  // Quand true (cours "page interactive" uniquement), la route qui sert le
+  // HTML (voir app/cours/[fichier]/route.ts) injecte automatiquement le
+  // widget de dépôt de compte-rendu juste avant </body> — plus besoin de le
+  // coller à la main dans le fichier (voir lib/depot-compte-rendu.ts).
+  depotActive Boolean @default(false)
+
+  // Délai optionnel du dépôt : au-delà de cette date, la route affiche un
+  // message "délai dépassé" à la place du widget plutôt que de bloquer
+  // silencieusement. Null = pas de délai, dépôt toujours ouvert tant que
+  // depotActive est vrai.
+  dateLimiteDepot DateTime?
+
+  // Un seul cours à la fois peut être mis en avant sur la page d'accueil
+  // publique (unicité gérée côté serveur, pas de contrainte DB : voir la
+  // route qui bascule ce champ).
+  enVitrine Boolean @default(false)
+
+  // ── Mode de création simplifié (5 boutons : HTML / PDF / WORD / VIDEO / QCM) ──
+  // Null si le cours a été composé via l'éditeur avancé existant (page
+  // interactive, import classique). Voir TypeCoursSimple ci-dessus.
+  typeSimple TypeCoursSimple?
+
+  // HTML / PDF / WORD (mode simplifié) : URL publique du fichier déposé
+  // dans Supabase Storage (bucket "cours").
+  fichierUrl String?
+
+  // VIDEO (mode simplifié) : URL YouTube ou Vimeo brute collée par le prof.
+  // L'ID d'embed est extrait à l'affichage, pas stocké.
+  videoUrl String?
+
+  // QCM (mode simplifié) : quiz existant du système Quiz/Question/Tentative,
+  // réutilisé tel quel (pas de duplication). Lien libre : le quiz garde son
+  // propre niveau/matière/visibleEleves indépendamment de ce cours.
+  quiz   Quiz?   @relation(fields: [quizId], references: [id], onDelete: SetNull)
+  quizId String?
+
+  piecesJointes         PieceJointe[]
+  comptesRendus         CompteRendu[]
+  progressionsExercices ProgressionExercice[]
+  feedbacks             CoursFeedback[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([quizId])
+}
+
+// Sauvegarde automatique du code tapé par un élève dans une cellule
+// d'exercice d'une page interactive (voir app/cours/[fichier]/route.ts et le
+// script injecté par lib/cours-interactif.ts). `exerciceId` est l'id HTML du
+// conteneur de l'exercice (ex: "ex1", "s1e1") — stable par convention dans
+// les fichiers de contenu/cours, jamais généré ni choisi par l'élève.
+// N'enregistre jamais les cellules situées dans un bloc `.correction` (ce
+// n'est pas le travail de l'élève).
+model ProgressionExercice {
+  id             String   @id @default(cuid())
+  eleve          User     @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId        String
+  cours          Cours    @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  coursId        String
+  exerciceId     String
+  codeSauvegarde String   @db.Text
+  dateMaj        DateTime @updatedAt
+
+  @@unique([eleveId, coursId, exerciceId])
+}
+
+// Avis rapide ("😊 J'ai aimé" / "😕 Pas compris") laissé par un élève en fin
+// d'un cours HTML — widget injecté automatiquement, voir
+// injecterWidgetFeedback dans lib/cours-interactif.ts. Un élève ne peut
+// laisser qu'un seul avis par cours (contrainte d'unicité ci-dessous) : une
+// fois cliqué, le choix est définitif, pas un sondage qu'on peut refaire.
+model CoursFeedback {
+  id      String       @id @default(cuid())
+  eleve   User         @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String
+  cours   Cours        @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  coursId String
+  avis    AvisFeedback
+  date    DateTime     @default(now())
+
+  @@unique([eleveId, coursId])
+  @@index([coursId])
+}
+
+// Compte-rendu déposé par un élève (ou un groupe) directement depuis la page
+// HTML statique d'un cours interactif — voir le widget de dépôt dans
+// public/cours/*.html. Pas de compte élève requis : la page est ouverte
+// hors session, `noms` est donc une simple chaîne saisie librement (ex:
+// "Ali Ben Salem, Sami Trabelsi" pour un groupe).
+model CompteRendu {
+  id        String   @id @default(cuid())
+  cours     Cours    @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  coursId   String
+  noms      String
+  dateDepot DateTime @default(now())
+
+  // Instantané du travail de l'élève sur ce cours, figé au moment du dépôt :
+  // JSON [{ exercice, code }], fusion du code des cellules d'exercice (lu
+  // depuis ProgressionExercice à l'instant du dépôt) et des réponses libres
+  // envoyées par le widget (`[data-reponse]`, pages sans cellules de code).
+  // Null pour les dépôts antérieurs à cette fonctionnalité, ou si l'élève
+  // n'avait aucun travail sauvegardé sur ce cours. Les cellules de
+  // correction ne sont pas capturées.
+  travail String? @db.Text
+
+  // Classe de l'élève connecté au moment du dépôt, relevée côté serveur
+  // (l'élève ne la saisit pas). Null s'il a déposé sans être connecté.
+  classe   Classe? @relation(fields: [classeId], references: [id], onDelete: SetNull)
+  classeId String?
+
+  // Auteur du dépôt — relevé côté serveur depuis la session (jamais saisi).
+  // Null pour un dépôt fait hors connexion (widget ouvert sans compte,
+  // `noms` reste alors la seule trace de qui a déposé).
+  eleve   User?   @relation("AuteurCompteRendu", fields: [eleveId], references: [id], onDelete: SetNull)
+  eleveId String?
+
+  // Coéquipiers choisis par l'auteur parmi les élèves de sa classe (widget
+  // de recherche côté élève) — même schéma que Soumission/MembreGroupe.
+  membres MembreCompteRendu[]
+
+  // Note en étoiles (0-5) donnée par le prof à l'auteur du dépôt — chaque
+  // coéquipier (voir MembreCompteRendu.etoiles) a la sienne, indépendante :
+  // deux élèves qui déposent ensemble peuvent recevoir des notes
+  // différentes. Moyennée par trimestre pour former le critère
+  // "comptes-rendus" de la note orale (voir lib/suivi-oral.ts). Null tant
+  // que le prof n'a pas noté.
+  noteEtoiles Int?
+
+  // Fichier joint optionnel (ex: document de recherche), stocké comme les
+  // autres fichiers de la plateforme (voir lib/supabase.ts).
+  fichierUrl String?
+
+  @@index([coursId])
+  @@index([classeId])
+  @@index([eleveId])
+}
+
+// Coéquipier d'un dépôt de compte-rendu, choisi par l'auteur parmi les
+// élèves de sa classe (recherche dans le widget de dépôt).
+model MembreCompteRendu {
+  id            String      @id @default(cuid())
+  compteRendu   CompteRendu @relation(fields: [compteRenduId], references: [id], onDelete: Cascade)
+  compteRenduId String
+  eleve         User        @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId       String
+
+  // Note en étoiles (0-5) donnée par le prof à CE coéquipier précisément,
+  // indépendante de CompteRendu.noteEtoiles (la note de l'auteur) et de
+  // celle des autres coéquipiers. Null tant que le prof n'a pas noté.
+  etoiles Int?
+
+  createdAt DateTime @default(now())
+
+  @@unique([compteRenduId, eleveId])
+  @@index([eleveId])
+}
+
+// Point de suivi "vie de classe" saisi ponctuellement par le prof pendant le
+// trimestre (une entrée = une observation à une date donnée, pas un cumul) :
+// travail fait et assiduité. Le troisième critère de la note orale, "comptes-
+// rendus", n'est pas saisi ici — il est calculé depuis CompteRendu.noteEtoiles
+// (la note que le prof donne à chaque dépôt réel). La moyenne des trois donne
+// le score ludique (étoiles, tableau de bord élève) et se convertit en note
+// orale /20 une fois le trimestre terminé — voir lib/suivi-oral.ts.
+model EntreeSuivi {
+  id      String @id @default(cuid())
+  eleve   User   @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String
+
+  // Classe de l'élève au moment de la saisie (relevée côté serveur, comme
+  // pour CompteRendu — reste correcte même si l'élève change de classe).
+  classe   Classe @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId String
+
+  date DateTime @default(now())
+
+  // Chaque critère noté de 0 à 5 étoiles.
+  travailFait Int
+  assiduite   Int
+
+  // Ajouté après coup : nullable pour ne pas fausser la moyenne des entrées
+  // saisies avant l'existence de ce critère (voir moyenneListe côté lib).
+  comportement Int?
+
+  commentaire String?
+
+  createdAt DateTime @default(now())
+
+  @@index([eleveId])
+  @@index([classeId])
+}
+
+model PieceJointe {
+  id       String @id @default(cuid())
+  cours    Cours  @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  coursId  String
+  nom      String
+  chemin   String
+  taille   Int
+  typeMime String
+  ordre    Int    @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([coursId])
+}
+
+// Casier numérique : documents partagés par le prof pour toute une matière
+// (eleveId null) ou fichiers personnels déposés par un élève (eleveId
+// renseigné, visible par lui + les profs). Voir lib/casier.ts.
+model DocumentCasier {
+  id       String  @id @default(cuid())
+  nom      String
+  chemin   String
+  taille   Int
+  typeMime String
+  matiere  Matiere
+
+  eleve   User?   @relation("DocumentsCasierEleve", fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String?
+
+  auteur   User   @relation("DocumentsCasierAuteur", fields: [auteurId], references: [id], onDelete: Cascade)
+  auteurId String
+
+  // Dossier de rangement (voir DossierCasier) — null = fichier "en vrac", à
+  // la racine du casier. SetNull (pas Cascade) : supprimer un dossier ne
+  // doit jamais supprimer les documents qu'il contient, juste les remettre
+  // en vrac à la racine, comme dans un vrai casier qu'on viderait d'un
+  // classeur sans jeter les feuilles à l'intérieur.
+  dossier   DossierCasier? @relation(fields: [dossierId], references: [id], onDelete: SetNull)
+  dossierId String?
+
+  createdAt DateTime @default(now())
+
+  @@index([matiere])
+  @@index([eleveId])
+  @@index([dossierId])
+}
+
+// Dossier de rangement du casier numérique — même dualité que DocumentCasier
+// (eleveId null = dossier partagé par le prof pour toute la matière, rempli
+// = dossier personnel de cet élève). Un seul niveau (pas de sous-dossiers) :
+// suffisant pour un casier scolaire, plus simple à naviguer qu'une arborescence.
+model DossierCasier {
+  id      String  @id @default(cuid())
+  nom     String
+  matiere Matiere
+
+  eleve   User?   @relation("DossiersCasierEleve", fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String?
+
+  auteur   User   @relation("DossiersCasierAuteur", fields: [auteurId], references: [id], onDelete: Cascade)
+  auteurId String
+
+  // Un dossier partagé par le prof (eleveId null) peut être mis en privé :
+  // le prof continue de le voir et de le gérer, mais il disparaît côté
+  // élève (dossier et documents qu'il contient) — utile pour préparer un
+  // rangement sans l'exposer tout de suite. Sans effet sur les dossiers
+  // personnels d'élève (déjà privés par nature, jamais partagés entre eux).
+  visibleEleves Boolean @default(true)
+
+  documents DocumentCasier[]
+
+  createdAt DateTime @default(now())
+
+  @@index([matiere])
+  @@index([eleveId])
+}
+
+// ───────────────────────────────────────────────
+//  PROGRESSION
+// ───────────────────────────────────────────────
+
+model Progression {
+  id          String   @id @default(cuid())
+  niveau      Niveau
+  matiere     Matiere
+  date        DateTime
+  titre       String
+  description String   @db.Text
+  ordre       Int      @default(0)
+
+  createdAt DateTime @default(now())
+}
+
+// ───────────────────────────────────────────────
+//  QUIZ LUDIQUES
+// ───────────────────────────────────────────────
+
+// Quiz ludique en mode SOLO façon Kahoot : chaque élève joue quand il veut
+// (pas de session en direct, pas de code PIN, pas d'hôte).
+model Quiz {
+  id      String  @id @default(cuid())
+  titre   String
+  niveau  Niveau
+  matiere Matiere
+
+  // Numéro de chapitre (optionnel) — regroupe les quiz comme les cours.
+  chapitre Int?
+
+  // Quand false, le quiz n'apparaît pas côté élève.
+  visibleEleves Boolean @default(false)
+
+  auteur   User   @relation("AuteurQuiz", fields: [auteurId], references: [id])
+  auteurId String
+
+  questions  QuestionQuiz[]
+  tentatives TentativeQuiz[]
+
+  // Cours (mode simplifié QCM) qui pointent vers ce quiz — lien libre,
+  // un même quiz peut être réutilisé par plusieurs cours ou aucun.
+  coursSimplifies Cours[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Question à 4 choix fixes (A/B/C/D), une seule bonne réponse.
+model QuestionQuiz {
+  id     String @id @default(cuid())
+  quiz   Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId String
+
+  enonce String @db.Text
+  choixA String
+  choixB String
+  choixC String
+  choixD String
+
+  // Index de la bonne réponse : 0 = A, 1 = B, 2 = C, 3 = D.
+  bonneReponse Int
+
+  tempsLimiteSec Int @default(20)
+  ordre          Int @default(0)
+
+  reponses ReponseTentative[]
+
+  @@index([quizId])
+}
+
+// Une tentative = une partie jouée en solo par un élève sur un quiz.
+// L'élève peut rejouer ; on garde toutes les tentatives et on calcule le
+// meilleur score à la volée pour le classement (pas de dénormalisation).
+model TentativeQuiz {
+  id     String @id @default(cuid())
+  quiz   Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId String
+
+  eleve   User   @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String
+
+  score          Int @default(0)
+  bonnesReponses Int @default(0)
+
+  // Série de bonnes réponses consécutives : compteur courant (remis à 0 sur
+  // erreur/temps écoulé) et record atteint pendant la partie (pour les stats
+  // prof et pour déverrouiller définitivement les power-ups de l'étape B).
+  serieActuelle Int @default(0)
+  serieMax      Int @default(0)
+
+  reponses ReponseTentative[]
+
+  createdAt DateTime @default(now())
+
+  @@index([quizId])
+  @@index([eleveId])
+}
+
+model ReponseTentative {
+  id          String        @id @default(cuid())
+  tentative   TentativeQuiz @relation(fields: [tentativeId], references: [id], onDelete: Cascade)
+  tentativeId String
+  question    QuestionQuiz  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionId  String
+
+  // Index choisi par l'élève (0-3), null si le temps est écoulé sans réponse.
+  reponseDonnee Int?
+  correct       Boolean @default(false)
+  tempsMs       Int
+  pointsObtenus Int     @default(0)
+
+  // Multiplicateur de série appliqué à cette réponse (1, 1.2, 1.5 ou 2),
+  // gardé pour audit/stats — le calcul fait foi côté serveur dans repondre().
+  multiplicateurSerie Float @default(1)
+
+  // Empêche de répondre deux fois à la même question dans une tentative.
+  @@unique([tentativeId, questionId])
+  @@index([tentativeId])
+}
+
+// ───────────────────────────────────────────────
+//  LOGICIELS À TÉLÉCHARGER
+// ───────────────────────────────────────────────
+
+model Logiciel {
+  id          String @id @default(cuid())
+  titre       String
+  description String @db.Text
+
+  // Téléchargement : soit un lien externe, soit un fichier stocké dans
+  // Supabase Storage (pas forcément les deux à la fois).
+  lien String?
+
+  fichierNom      String?
+  fichierChemin   String?
+  fichierTaille   Int?
+  fichierTypeMime String?
+
+  ordre Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ───────────────────────────────────────────────
+//  NOTIFICATIONS
+// ───────────────────────────────────────────────
+
+model Notification {
+  id             String  @id @default(cuid())
+  destinataire   User    @relation(fields: [destinataireId], references: [id], onDelete: Cascade)
+  destinataireId String
+  message        String
+  lien           String?
+  lu             Boolean @default(false)
+
+  // Matière d'origine (cours, devoir, correction...), pour permettre le
+  // filtrage côté prof/élève. Null si la notification n'est pas rattachée
+  // à une matière précise.
+  matiere Matiere?
+
+  // GENERALE par défaut ; NOTE pour une note reçue (devoir corrigé, compte-
+  // rendu noté) — son de notification différent côté client.
+  type TypeNotification @default(GENERALE)
+
+  createdAt DateTime @default(now())
+
+  @@index([destinataireId])
+}
+
+// Bulle d'annonce diffusée à tous les élèves depuis le dashboard prof
+// (consigne, message du jour, document à télécharger). Une seule annonce
+// est "actif" à la fois — en publier une nouvelle désactive l'ancienne.
+// Historique conservé (pas de suppression automatique) pour pouvoir la
+// republier ou revenir en arrière.
+model Annonce {
+  id      String  @id @default(cuid())
+  message String  @db.Text
+  actif   Boolean @default(true)
+
+  fichierNom      String?
+  fichierChemin   String?
+  fichierTaille   Int?
+  fichierTypeMime String?
+
+  auteur   User   @relation(fields: [auteurId], references: [id])
+  auteurId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([actif])
+}
+
+// Main levée par un élève pour participer à l'oral — une seule ligne par
+// élève (réutilisée à chaque levée/baisse, pas d'historique). `actif` piloté
+// par l'élève (bouton "Lever la main") ou par le prof (popup, bouton
+// "Baisser" / "Tout baisser"). `updatedAt` sert de date de levée pour trier
+// la liste côté prof (premier levé, premier interrogé) puisqu'on ne garde
+// qu'une ligne par élève.
+model MainLevee {
+  id      String @id @default(cuid())
+  eleve   User   @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String @unique
+
+  // Classe de l'élève au moment de la levée (relevée côté serveur, comme
+  // pour EntreeSuivi/CompteRendu) — affichée dans la liste côté prof.
+  classe   Classe? @relation(fields: [classeId], references: [id], onDelete: SetNull)
+  classeId String?
+
+  actif Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([actif])
+}
+
+// Compteur générique à fenêtre glissante, partagé par les différents
+// limiteurs de fréquence (dépôt de compte-rendu, tentatives de connexion).
+// Nécessaire car les fonctions serverless (Vercel) n'ont pas de mémoire
+// partagée entre invocations — voir lib/limite-acces.ts. `cle` encode à la
+// fois l'usage et l'identifiant limité, ex: "cr:ip:1.2.3.4" ou
+// "connexion-echec:email:a@b.com".
+model LimiteAcces {
+  cle      String   @id
+  compteur Int      @default(1)
+  expireA  DateTime
+
+  @@index([expireA])
+}
+
+// Liste de blocage MANUELLE des noms à l'inscription : démarre vide, remplie
+// par le prof selon ce qu'il rencontre (aucune liste par défaut, pour ne
+// jamais bloquer de vrais noms de famille). Voir lib/mots-bloques.ts.
+model MotBloque {
+  id        String   @id @default(cuid())
+  mot       String   @unique
+  createdAt DateTime @default(now())
+}
