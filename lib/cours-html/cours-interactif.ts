@@ -54,7 +54,26 @@ export async function obtenirPageTraitee(fichier: string, corrigeAutorise: boole
 function injecterAvantFermeture(html: string, balise: "</head>" | "</body>", contenu: string): string {
   const index = balise === "</head>" ? html.indexOf(balise) : html.lastIndexOf(balise);
   if (index === -1) return html;
-  return html.slice(0, index) + contenu + html.slice(index);
+  return html.slice(0, index) + habiller(contenu) + html.slice(index);
+}
+
+// Cartabo : habillage (couleurs, icônes, langue) de tout ce que les widgets
+// injectent, fixé le temps d'un appel synchrone (voir lib/cours-html/habillage.ts).
+let habillageCourant: ((contenu: string) => string) | null = null;
+
+function habiller(contenu: string): string {
+  return habillageCourant ? habillageCourant(contenu) : contenu;
+}
+
+/** Exécute `fn` (synchrone) en habillant tout ce que les widgets injectent. */
+export function avecHabillage<T>(habillage: (contenu: string) => string, fn: () => T): T {
+  const precedent = habillageCourant;
+  habillageCourant = habillage;
+  try {
+    return fn();
+  } finally {
+    habillageCourant = precedent;
+  }
 }
 
 /**
@@ -87,7 +106,7 @@ export function retirerCorrections(html: string): string {
     $quiz.removeAttr("data-why");
     $quiz.find(".opt, .feedback").remove();
     $quiz.append(
-      '<p class="quiz-verrouille" style="opacity:.7;font-style:italic">🔒 Réponse masquée par le professeur.</p>'
+      habiller('<p class="quiz-verrouille" style="opacity:.7;font-style:italic">🔒 Réponse masquée par le professeur.</p>')
     );
   });
   return $.html();
@@ -1208,7 +1227,8 @@ export function injecterBoutonAccueil(html: string, href: string): string {
  * « Accueil » (voir injecterCalculatrice et injecterBoutonAccueil) sont
  * décalés d'un cran vers la droite, seulement sur les pages qui ont ce bouton.
  */
-export function injecterBoutonPdf(html: string, coursId: string): string {
+// Cartabo : reçoit l'adresse de la version imprimable (Nadtech : l'identifiant du cours).
+export function injecterBoutonPdf(html: string, href: string): string {
   const style = `
 <style id="lfi-pdf-style">
   #lfi-pdf-bouton {
@@ -1227,7 +1247,7 @@ export function injecterBoutonPdf(html: string, coursId: string): string {
 `;
 
   const bouton = `
-<a id="lfi-pdf-bouton" href="/api/cours/${encodeURIComponent(coursId)}/telecharger-html?apercu=1" target="_blank" rel="noopener" title="Télécharger en PDF" aria-label="Télécharger en PDF">PDF</a>
+<a id="lfi-pdf-bouton" href="${href.replace(/"/g, "&quot;")}" target="_blank" rel="noopener" title="Télécharger en PDF" aria-label="Télécharger en PDF">PDF</a>
 `;
 
   let resultat = injecterAvantFermeture(html, "</head>", style);

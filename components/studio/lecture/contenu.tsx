@@ -6,6 +6,7 @@ import { Square, Volume2 } from "lucide-react";
 import { COMPOSANTS } from "@/lib/studio/blocs/composants";
 import { FournisseurMedias, type Medias } from "@/lib/studio/blocs/medias-contexte";
 import type { ContenuCours, BlocCours } from "@/lib/studio/types";
+import { adresseDePage } from "@/lib/cours-html/catalogue-regles";
 import { arreterLecture, parler, syntheseDisponible, texteALire, type ResultatLecture } from "@/lib/studio/voix";
 
 /** Blocs qui ont un bouton « Écouter » : les textes et les questions. */
@@ -16,7 +17,7 @@ const BLOCS_A_LIRE = new Set(["titre", "texte", "encadre", "qcm", "trous", "vrai
  * chaque bloc par l'affichage de son outil. `onReponse` absent : lecture seule.
  * `apres(bloc)` : ce qui s'affiche sous un bloc (fichiers déposés, points…).
  */
-export function ContenuLecture({ contenu, langue, medias, outils, reponses, onReponse, corrige, graine, tiersTemps, apres, visibles }: {
+export function ContenuLecture({ contenu, langue, medias, outils, reponses, onReponse, corrige, graine, tiersTemps, apres, visibles, contextePage }: {
   contenu: ContenuCours;
   langue: "fr" | "ar";
   medias: Record<string, string>;
@@ -30,6 +31,8 @@ export function ContenuLecture({ contenu, langue, medias, outils, reponses, onRe
   apres?: (bloc: BlocCours) => ReactNode;
   /** Blocs à montrer (consignes découpées) ; tous par défaut. */
   visibles?: Set<string>;
+  /** Pages de la bibliothèque : servies dans le contexte de ce devoir ou de ce cours. */
+  contextePage?: { devoir: string } | { cours: string };
 }) {
   const t = useTranslations("studio.amenagements");
   const [enLecture, setEnLecture] = useState<string | null>(null);
@@ -61,7 +64,7 @@ export function ContenuLecture({ contenu, langue, medias, outils, reponses, onRe
   const libelles = { rien: "blocVide", sansVoixFr: "aucuneVoixFr", sansVoixAr: "aucuneVoixAr" } as const;
 
   return (
-    <FournisseurMedias value={{ ...outils, adresse: (chemin) => medias[chemin] ?? null }}>
+    <FournisseurMedias value={{ ...outils, adresse: (chemin) => medias[chemin] ?? null, ...(contextePage ? { pageBibliotheque: (page: string, l: "fr" | "ar") => adresseDePage(page, l, contextePage) } : {}) }}>
       {contenu.map((b) => {
         const C = COMPOSANTS[b.type];
         if (!C || (visibles && !visibles.has(b.id))) return null;

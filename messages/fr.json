@@ -254,7 +254,8 @@
     "support": "Support",
     "studio": "Studio de cours",
     "outilsStudio": "Outils du studio",
-    "travauxEnLigne": "Travaux en ligne"
+    "travauxEnLigne": "Travaux en ligne",
+    "bibliothequeOfficielle": "Bibliothèque officielle"
   },
   "notifications": {
     "titre": "Notifications",
@@ -1764,6 +1765,18 @@
       "intro": "Un lien à lui, avec son logo et son nom en tête de la page de connexion. À donner à la direction, qui le transmet aux enseignants et aux familles.",
       "champ": "Adresse",
       "aide": "Lettres sans accent, chiffres et tirets. Laissez vide pour retirer la page. Changer l'adresse casse les liens déjà distribués."
+    },
+    "bibliotheque": {
+      "titre": "Bibliothèque officielle",
+      "intro": "Les cours HTML du dossier contenu/cours/ du code. Choisissez les établissements qui voient chaque page : leurs enseignants pourront la donner à leurs classes.",
+      "vide": "Aucune page pour l'instant. Ajoutez les fichiers HTML dans contenu/cours/ du code (guide : docs/moteur-cours/creer-un-cours.md), puis déployez.",
+      "ouverteA": "Ouverte à {n} établissement(s) sur {total}",
+      "apercuFr": "Aperçu français",
+      "apercuAr": "Aperçu arabe",
+      "etablissements": "Établissements",
+      "tous": "Tous",
+      "aucun": "Aucun",
+      "erreur": "Le changement n'a pas été enregistré. Réessayez."
     }
   },
   "demarrage": {
@@ -3769,6 +3782,38 @@
         },
         "champDescription": "Description (facultative)"
       },
+      "bibliotheque": {
+        "nom": "Page de la bibliothèque",
+        "description": "Un cours interactif de la bibliothèque officielle, avec ses outils d'aide.",
+        "chargement": "Chargement des pages…",
+        "aucunePage": "Aucune page de la bibliothèque n'est ouverte à votre établissement pour le moment.",
+        "page": "Page",
+        "choisir": "Choisir une page",
+        "bilingue": "français et arabe",
+        "plusDisponible": "Page plus disponible",
+        "plusDisponibleAide": "Cette page n'est plus ouverte à votre établissement : choisissez-en une autre.",
+        "aide": "Le corrigé de la page reste caché aux élèves. Vous le montrez depuis la page « Rendus des élèves » du devoir.",
+        "langue": "Langue de la page",
+        "langues": {
+          "auto": "Celle du cours",
+          "fr": "Français",
+          "ar": "Arabe"
+        },
+        "hauteur": "Hauteur du cadre",
+        "hauteurs": {
+          "480": "Petite",
+          "720": "Moyenne",
+          "960": "Grande",
+          "1200": "Très grande"
+        },
+        "absente": "Page pas encore choisie",
+        "ailleurs": "La page s'affiche quand le cours est ouvert dans le studio ou donné à une classe.",
+        "cadre": "Page de la bibliothèque",
+        "pleinEcran": "Ouvrir en plein écran",
+        "problemes": {
+          "page": "choisissez la page de la bibliothèque"
+        }
+      },
       "document": {
         "nom": "Document à compléter",
         "description": "Un PDF ou une photo, avec des zones à remplir.",
@@ -4237,6 +4282,14 @@
         "fichierNombre": "Action impossible.",
         "stockage": "Action impossible.",
         "classe": "Action impossible."
+      },
+      "page": {
+        "titre": "Page de la bibliothèque",
+        "corrigeVisible": "Corrigé visible",
+        "corrigeVisibleAide": "Les élèves voient les corrections de la page. Sinon, elles ne leur sont jamais envoyées.",
+        "collageAutorise": "Copier-coller autorisé",
+        "collageAutoriseAide": "Sinon, les élèves ne peuvent pas coller de texte dans la page (toujours permis quand le corrigé est visible).",
+        "erreur": "Le réglage n'a pas été enregistré. Réessayez."
       }
     },
     "correction": {

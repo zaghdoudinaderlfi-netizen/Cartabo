@@ -26,6 +26,7 @@ export default async function CopiePage({ params }: { params: Promise<{ devoir: 
         </p>
       </div>
       <CorrectionCopie
+        devoirId={devoir.id}
         copieId={copie.id}
         langue={devoir.cours.langue === "AR" ? "ar" : "fr"}
         contenu={contenu}

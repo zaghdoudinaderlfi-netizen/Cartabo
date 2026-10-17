@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import withPWAInit from "@ducanh2912/next-pwa";
 import createNextIntlPlugin from "next-intl/plugin";
+import { CSP_PAGE } from "./lib/cours-html/catalogue-regles";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
@@ -68,6 +69,12 @@ async function headersSecurite() {
         },
       ],
     },
+    // Pages de la bibliothèque : document isolé (voir CSP_PAGE). Placé après la
+    // règle générale, dont il remplace l'en-tête CSP pour ces adresses.
+    {
+      source: "/bibliotheque/:page*",
+      headers: [{ key: "Content-Security-Policy", value: CSP_PAGE }],
+    },
   ];
 }
 
@@ -77,6 +84,13 @@ const nextConfig: NextConfig = {
   // reste faite par `npm run typecheck`, et par le build de Vercel (variable absente).
   typescript: { ignoreBuildErrors: process.env.BUILD_SANS_TYPES === "1" },
   headers: headersSecurite,
+  // Pages de la bibliothèque officielle (contenu/cours/) : lues sur le disque par
+  // la route qui les sert, l'écran de la plateforme et le studio (choix de la page).
+  outputFileTracingIncludes: {
+    "/bibliotheque/[page]": ["./contenu/cours/**/*.html"],
+    "/plateforme/bibliotheque": ["./contenu/cours/**/*.html"],
+    "/enseignant/studio/**": ["./contenu/cours/**/*.html"],
+  },
   // L'espace de l'administrateur de la plateforme s'appelait /admin.
   redirects: async () => [
     { source: "/admin", destination: "/plateforme", permanent: true },

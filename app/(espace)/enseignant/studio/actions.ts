@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
-import { autoriserEcriture, etablissementDe } from "@/lib/acces";
+import { autoriserEcriture, etablissementDe, exigerRole } from "@/lib/acces";
+import { pagesDeLEtablissement } from "@/lib/cours-html/bibliotheque";
 import type { EtatAction } from "@/components/structure/formulaire-action";
 import type { ProblemePublication } from "@/lib/studio/blocs/registre";
 import { archiverCours, creerCours, dupliquerCours, enregistrerCours, publierCours, reglerCoEditeur, reglerPartage, restaurerVersion } from "@/lib/studio/cours";
@@ -161,4 +162,11 @@ export async function reglerCoEditeurAction(donnees: unknown): Promise<{ ok: tru
   const { coursId, collegueId, inviter } = lecture.data;
   const resultat = await reglerCoEditeur(etablissementDe(acces), acces.id, coursId, collegueId, inviter);
   return resultat.ok ? { ok: true } : resultat;
+}
+
+/** Pages de la bibliothèque officielle ouvertes à l'établissement (choix dans le bloc « Page de la bibliothèque »). */
+export async function pagesBibliothequeAction(): Promise<{ id: string; titreFr: string | null; titreAr: string | null; fr: boolean; ar: boolean }[]> {
+  const acces = await exigerRole("ENSEIGNANT");
+  const pages = await pagesDeLEtablissement(etablissementDe(acces));
+  return pages.map((p) => ({ id: p.id, titreFr: p.titreFr, titreAr: p.titreAr, fr: !!p.fr, ar: !!p.ar }));
 }

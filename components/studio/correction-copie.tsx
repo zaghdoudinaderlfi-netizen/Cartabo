@@ -18,7 +18,9 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).repla
  * chaque bloc ; puis la note (préremplie, modifiable), le commentaire, et
  * « Rendre à l'élève ».
  */
-export function CorrectionCopie({ copieId, langue, contenu, reponses, medias, fichiers, auto, statut, note, noteMax, commentaire, corrigeable }: {
+export function CorrectionCopie({ copieId, devoirId, langue, contenu, reponses, medias, fichiers, auto, statut, note, noteMax, commentaire, corrigeable }: {
+  /** Devoir de la copie : sert les pages de la bibliothèque. */
+  devoirId: string;
   copieId: string;
   langue: "fr" | "ar";
   contenu: ContenuCours;
@@ -64,6 +66,7 @@ export function CorrectionCopie({ copieId, langue, contenu, reponses, medias, fi
       <article className="card flex flex-col gap-5 p-5 sm:p-6" dir={langue === "ar" ? "rtl" : "ltr"} lang={langue}>
           <ContenuLecture
             outils={{ adresseFichier: (id) => fichiers[id] ?? null }}
+            contextePage={{ devoir: devoirId }}
             contenu={contenu}
             langue={langue}
             medias={medias}

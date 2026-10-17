@@ -185,6 +185,7 @@ model Etablissement {
   joursSansCours    JourSansCours[]
   coursStudio       Cours[]
   devoirsCours      DevoirCours[]
+  pagesBibliotheque AccesBibliotheque[]
   copiesEleves      CopieEleve[]
   fichiersCopies    FichierCopie[]
   seances           Seance[]
@@ -1959,3 +1960,16 @@ model FichierCopie {
   @@index([copieId])
 }
 
+// Bibliothèque officielle (cours HTML de Nadtech, dans contenu/cours/ du dépôt) :
+// pages ouvertes à un établissement par l'administrateur de la plateforme.
+// `page` est le nom du fichier sans « .html » ni « -ar » (voir lib/cours-html/catalogue.ts).
+model AccesBibliotheque {
+  page            String
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  createdAt DateTime @default(now())
+
+  @@id([page, etablissementId])
+  @@index([etablissementId])
+}
