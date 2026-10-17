@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { RoleCartabo } from "@/lib/roles";
+import { marquerGuideVuAction } from "@/app/(espace)/guide-actions";
 
-/** Clé locale : le guide déjà vu (ou passé) par ce compte, sur cet appareil. */
+/** Clé locale : le guide déjà vu (ou passé) par ce compte, sur cet appareil (sert aussi aux comptes de démonstration, qui n'écrivent rien en base). */
 const CLE_VU = (userId: string) => `cartabo-guide-vu:${userId}`;
 /** Événement qui relance le guide (menu du compte, « Revoir le guide »). */
 export const EVENEMENT_GUIDE = "cartabo-guide";
@@ -31,30 +32,33 @@ function trouver(cible: string): HTMLElement | null {
  * Guide pas à pas de la première connexion : chaque étape éclaire une zone de
  * l'écran (menu, disposition du menu, notifications, compte) et l'explique
  * dans une bulle, puis une étape propre au rôle. Une étape dont la zone
- * n'existe pas (téléphone, menu latéral…) est sautée. Il s'ouvre une fois par
- * compte et par appareil ; « Revoir le guide » le relance.
+ * n'existe pas (téléphone, menu latéral…) est sautée. Il s'ouvre une seule
+ * fois par compte, tous appareils confondus (`dejaVu`, lu en base) ;
+ * « Revoir le guide » le relance.
  */
-export function GuideDemarrage({ userId, role, prenom }: { userId: string; role: RoleCartabo; prenom: string }) {
+export function GuideDemarrage({ userId, role, prenom, dejaVu }: { userId: string; role: RoleCartabo; prenom: string; dejaVu: boolean }) {
   const t = useTranslations("guide");
   const [rang, setRang] = useState<number | null>(null);
   const [cadre, setCadre] = useState<DOMRect | null>(null);
 
   // Première connexion sur cet appareil : le guide s'ouvre une fois la page posée.
   useEffect(() => {
-    let vu = true;
+    let vuIci = false;
     try {
-      vu = !!localStorage.getItem(CLE_VU(userId));
+      vuIci = !!localStorage.getItem(CLE_VU(userId));
     } catch {
-      // Stockage indisponible (navigation privée) : on ne montre rien d'office.
+      // Stockage indisponible (navigation privée) : seule la base décide.
     }
-    const minuteur = vu ? null : window.setTimeout(() => setRang(0), 900);
+    // Vu sur cet appareil avant que la base ne s'en souvienne : on l'y note, sans rouvrir le guide.
+    if (vuIci && !dejaVu) void marquerGuideVuAction().catch(() => {});
+    const minuteur = vuIci || dejaVu ? null : window.setTimeout(() => setRang(0), 900);
     const relancer = () => setRang(0);
     window.addEventListener(EVENEMENT_GUIDE, relancer);
     return () => {
       if (minuteur) window.clearTimeout(minuteur);
       window.removeEventListener(EVENEMENT_GUIDE, relancer);
     };
-  }, [userId]);
+  }, [userId, dejaVu]);
 
   // Étapes disponibles sur cet écran : celles sans cible, et celles dont la zone est visible.
   const disponibles = useCallback(() => ETAPES.filter((e) => !e.cible || trouver(e.cible)), []);
@@ -64,8 +68,9 @@ export function GuideDemarrage({ userId, role, prenom }: { userId: string; role:
     try {
       localStorage.setItem(CLE_VU(userId), new Date().toISOString());
     } catch {
-      // Sans stockage, le guide se rouvrira : sans gravité.
+      // Sans stockage, la base s'en souvient quand même.
     }
+    void marquerGuideVuAction().catch(() => {});
   }, [userId]);
 
   const etapes = rang === null ? [] : disponibles();

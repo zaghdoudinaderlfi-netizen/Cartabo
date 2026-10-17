@@ -741,6 +741,9 @@ model User {
   confortFondTeinte         Boolean @default(false)
   confortAnimationsReduites Boolean @default(false)
 
+  // Guide pas à pas de la première connexion vu (ou passé) : il ne s'ouvre plus d'office, sur aucun appareil.
+  guideVuLe DateTime?
+
   googleAgendaEmbed String?
 
   enseignements     Enseignement[]

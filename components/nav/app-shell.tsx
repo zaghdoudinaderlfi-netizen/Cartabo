@@ -219,6 +219,7 @@ export function AppShell({
   outilsAvances = false,
   isDemo = false,
   dispositionMenu = "haut",
+  guideVu = false,
   children,
 }: {
   role: RoleCartabo;
@@ -231,6 +232,8 @@ export function AppShell({
   isDemo?: boolean;
   /** Disposition du menu sur ordinateur (choix de la personne, lu dans son cookie) : en haut, sur le côté, ou sur le côté réduit aux icônes. */
   dispositionMenu?: DispositionMenu;
+  /** Guide pas à pas déjà vu par ce compte (en base) : il ne s'ouvre plus d'office. */
+  guideVu?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -429,7 +432,7 @@ export function AppShell({
     <DockProvider>
     <div className="min-h-screen lg:flex">
       <ToastNotification />
-      <GuideDemarrage userId={user.id} role={role} prenom={user.prenom?.trim() || nomUtilisateur} />
+      <GuideDemarrage userId={user.id} role={role} prenom={user.prenom?.trim() || nomUtilisateur} dejaVu={guideVu} />
       {avecMessagerie && <Dock demo={isDemo} />}
       <InstallPromptPopup />
 

@@ -32,6 +32,7 @@ export default async function EspaceLayout({ children }: { children: React.React
         confortInterlignage: true,
         confortFondTeinte: true,
         confortAnimationsReduites: true,
+        guideVuLe: true,
         etablissement: { select: { nom: true, nomAr: true, logoUrl: true, formule: true } },
       },
     }),
@@ -66,6 +67,7 @@ export default async function EspaceLayout({ children }: { children: React.React
           role={acces.role}
           isDemo={acces.isDemo}
           dispositionMenu={dispositionMenu}
+          guideVu={!!user?.guideVuLe}
           user={user ?? { id: acces.id, nom: "" }}
           etablissement={user?.etablissement ?? null}
           outilsAvances={user?.etablissement?.formule === "GESTION_AVANCEE"}
