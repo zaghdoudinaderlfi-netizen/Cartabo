@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { useTranslations } from "next-intl";
 import { ALargeSmall, Calculator, ChevronDown, ChevronUp, Contrast, Footprints, Mic, MicOff, Ruler, SlidersHorizontal, Square, Type, Volume2 } from "lucide-react";
 import type { PreferencesLecture } from "@/lib/studio/types";
+import { texteALire, voix } from "@/lib/studio/voix";
 
 /** Les quatre tailles de texte (zoom de l'article). */
 export const TAILLES = [1, 1.15, 1.3, 1.5] as const;
@@ -21,17 +22,6 @@ function reconnaissanceVocale(): ConstructeurReconnaissance | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as { SpeechRecognition?: ConstructeurReconnaissance; webkitSpeechRecognition?: ConstructeurReconnaissance };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
-
-/** Voix de synthèse disponibles ; attend l'événement « voiceschanged » si la liste n'est pas encore chargée. */
-function voix(): Promise<SpeechSynthesisVoice[]> {
-  const liste = window.speechSynthesis.getVoices();
-  if (liste.length) return Promise.resolve(liste);
-  return new Promise((resoudre) => {
-    const fin = () => resoudre(window.speechSynthesis.getVoices());
-    window.speechSynthesis.addEventListener("voiceschanged", fin, { once: true });
-    window.setTimeout(fin, 2000);
-  });
 }
 
 /** Écrit dans un champ contrôlé par React (la valeur passe par l'événement « input »). */
@@ -122,7 +112,8 @@ export function BarreAmenagements({ preferences, onChange, langue, article, calc
       return setLecture(false);
     }
     const selection = window.getSelection()?.toString().trim();
-    const texte = (selection || blocCourant()?.innerText || "").trim().slice(0, 4000);
+    const bloc = blocCourant();
+    const texte = (selection || (bloc ? texteALire(bloc) : "")).trim().slice(0, 4000);
     if (!texte) return setMessage(t("rienALire"));
     const langueTexte = /[؀-ۿ]/.test(texte) ? "ar" : langue;
     const choisie = (await voix()).find((v) => v.lang.toLowerCase().startsWith(langueTexte));

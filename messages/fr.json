@@ -4348,6 +4348,8 @@
       "regle": "Règle de lecture",
       "contraste": "Contraste élevé",
       "lire": "Lire à voix haute",
+      "ecouter": "Écouter",
+      "blocVide": "Ce bloc n'a pas de texte à lire.",
       "arreter": "Arrêter",
       "calculatrice": "Calculatrice",
       "pasAPas": "Une étape à la fois",

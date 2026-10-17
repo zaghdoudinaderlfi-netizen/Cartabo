@@ -622,11 +622,18 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Lecture à voix haute des textes et des questions — fait le 17 octobre 2026, fusionné dans `main` (sans migration), à la demande de Nader.**
+- Dans le lecteur des devoirs (élève), la page de correction et la lecture d'un cours de collègue : un bouton rond « Écouter » (haut-parleur, 44 px) sur chaque texte, titre, encadré et question (QCM, texte à trous, vrai/faux, association, ordre, image légendée, réponse libre, dépôt). Un second appui arrête. Voix du navigateur (rien ne part sur le réseau), française ou arabe selon le texte.
+- Ce qui est lu : l'énoncé et les choix, avec une pause entre chaque choix ; les boutons (« Vérifier »…) et les réponses déjà tapées sont sautés, un trou est lu comme un silence. Code commun : `lib/studio/voix.ts` (aussi utilisé par « Lire à voix haute » de la barre d'aménagements).
+- **Vérifié** dans Chromium (voix simulée) : 3 boutons, textes lus en français et en arabe, clavier (Entrée). Typecheck, lint, traductions. **Pas vu en ligne.**
+
+**Moteur de cours HTML de Nadtech — phase 0 (audit) faite le 17 octobre 2026.** L'archive est dans `_import/nadtech-moteur-cours/` (exclue de la compilation) ; l'audit et les réponses de Nader sont dans `docs/moteur-cours/AUDIT.md`. En attente du « VALIDÉ » de Nader et de sa réponse à la question 2 (qui voit la bibliothèque officielle) pour la phase 1.
+
 **Studio — phase 7, première partie, faite le 17 octobre 2026, fusionnée dans `main` (sans migration).**
 - **Tableau de bord d'un devoir** (en tête de la page « Rendus ») : taux de rendu, moyenne des copies notées ramenée sur 20, élèves en retard (pas rendu après la date limite, ou rendu après), réussite par question corrigée automatiquement (barres d'une teinte, pourcentage écrit), les 5 questions les plus échouées, **export CSV** (`/api/studio/devoirs/<devoir>/csv` : séparateur « ; », accents conservés, cellules commençant par = + - @ protégées). Calculs purs dans `lib/studio/statistiques.ts` ; les réponses des élèves ne partent jamais vers la page, seulement les chiffres.
 - **Versions** : panneau « Le cours » du studio → « Versions publiées », bouton « Restaurer » (après confirmation) : la version revient dans le brouillon ; les devoirs déjà donnés gardent leur version.
 - **Vérifié** : 3 tests sur des données de test (taux 50 %, moyenne 15/20, réussite 50 % et 75 %, retards, lignes du CSV) ; build, typecheck, lint, traductions. **Pas vu en ligne.**
-- **Reste de la phase 7** (modèles par matière, partage entre collègues avec co-édition) : demande une migration, proposée à Nader, en attente de son « ok ».
+- **Phase 7, deuxième partie : faite et fusionnée le 17 octobre 2026 après l'« ok migration » de Nader.** Migration `20261017400000_studio_partage` (ajouts seulement) : colonnes `Cours.estModele` (faux par défaut) et `Cours.partage` (`PRIVE` par défaut), table `CoEditeurCours` (RLS activée). Bibliothèque à trois onglets (Mes cours / Partagés avec moi / Cours des collègues), panneau « Partage » du studio (partager avec l'établissement, marquer comme modèle, ajouter des co-éditeurs), lecture seule d'un cours de collègue (`/enseignant/studio/voir/<id>`), « Dupliquer », modèles proposés dans « Nouveau cours ». Un co-éditeur modifie le brouillon ; seul l'auteur publie et donne à une classe.
 
 **Menu, studio plus simple, palette du document à compléter — fait le 17 octobre 2026, fusionné dans `main` (sans migration), à la demande de Nader.**
 - **Menu (ordinateur)** : le choix de disposition n'est plus en bas du menu latéral. Un sélecteur à trois boutons (En haut / Sur le côté / Icônes) est toujours en haut à droite, à côté de la cloche, quelle que soit la disposition ; il pulse jusqu'au premier clic. Texte du guide mis à jour.
