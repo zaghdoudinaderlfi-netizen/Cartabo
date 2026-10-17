@@ -23,6 +23,20 @@ import { meta as metaQcm } from "./qcm/meta";
 import * as trous from "./trous/schema";
 import { grade as gradeTrous } from "./trous/grade";
 import { meta as metaTrous } from "./trous/meta";
+import * as vraiFaux from "./vrai-faux/schema";
+import { grade as gradeVraiFaux } from "./vrai-faux/grade";
+import { meta as metaVraiFaux } from "./vrai-faux/meta";
+import * as association from "./association/schema";
+import { grade as gradeAssociation } from "./association/grade";
+import { meta as metaAssociation } from "./association/meta";
+import * as ordre from "./ordre/schema";
+import { grade as gradeOrdre } from "./ordre/grade";
+import { meta as metaOrdre } from "./ordre/meta";
+import * as imageLegendee from "./image-legendee/schema";
+import { grade as gradeImageLegendee } from "./image-legendee/grade";
+import { meta as metaImageLegendee } from "./image-legendee/meta";
+import * as minuteur from "./minuteur/schema";
+import { meta as metaMinuteur } from "./minuteur/meta";
 import * as reponseLibre from "./reponse-libre/schema";
 import { meta as metaReponseLibre } from "./reponse-libre/meta";
 import * as depot from "./depot/schema";
@@ -41,10 +55,15 @@ export const DEFINITIONS: DefinitionBloc<never>[] = [
   { meta: metaVideo, schema: video.schema, defaut: video.defaut, verifier: video.verifier, medias: video.medias },
   { meta: metaQcm, schema: qcm.schema, defaut: qcm.defaut, schemaReponse: qcm.schemaReponse, grade: gradeQcm, verifier: qcm.verifier, masquer: qcm.masquer },
   { meta: metaTrous, schema: trous.schema, defaut: trous.defaut, schemaReponse: trous.schemaReponse, grade: gradeTrous, verifier: trous.verifier, masquer: trous.masquer },
+  { meta: metaVraiFaux, schema: vraiFaux.schema, defaut: vraiFaux.defaut, schemaReponse: vraiFaux.schemaReponse, grade: gradeVraiFaux, verifier: vraiFaux.verifier, masquer: vraiFaux.masquer },
+  { meta: metaAssociation, schema: association.schema, defaut: association.defaut, schemaReponse: association.schemaReponse, grade: gradeAssociation, verifier: association.verifier, masquer: association.masquer },
+  { meta: metaOrdre, schema: ordre.schema, defaut: ordre.defaut, schemaReponse: ordre.schemaReponse, grade: gradeOrdre, verifier: ordre.verifier, masquer: ordre.masquer },
+  { meta: metaImageLegendee, schema: imageLegendee.schema, defaut: imageLegendee.defaut, schemaReponse: imageLegendee.schemaReponse, grade: gradeImageLegendee, verifier: imageLegendee.verifier, masquer: imageLegendee.masquer, medias: imageLegendee.medias },
   { meta: metaReponseLibre, schema: reponseLibre.schema, defaut: reponseLibre.defaut, schemaReponse: reponseLibre.schemaReponse, verifier: reponseLibre.verifier },
   { meta: metaDepot, schema: depot.schema, defaut: depot.defaut, schemaReponse: depot.schemaReponse, verifier: depot.verifier },
   { meta: metaDocument, schema: document.schema, defaut: document.defaut, schemaReponse: document.schemaReponse, grade: gradeDocument, verifier: document.verifier, masquer: document.masquer, medias: document.medias },
   { meta: metaLien, schema: lien.schema, defaut: lien.defaut, verifier: lien.verifier },
+  { meta: metaMinuteur, schema: minuteur.schema, defaut: minuteur.defaut },
   { meta: metaSeparateur, schema: separateur.schema, defaut: separateur.defaut },
 ] as unknown as DefinitionBloc<never>[];
 

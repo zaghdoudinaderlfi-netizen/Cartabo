@@ -10,7 +10,7 @@ import type { ContenuCours, BlocCours } from "@/lib/studio/types";
  * chaque bloc par l'affichage de son outil. `onReponse` absent : lecture seule.
  * `apres(bloc)` : ce qui s'affiche sous un bloc (fichiers déposés, points…).
  */
-export function ContenuLecture({ contenu, langue, medias, outils, reponses, onReponse, corrige, graine, apres, visibles }: {
+export function ContenuLecture({ contenu, langue, medias, outils, reponses, onReponse, corrige, graine, tiersTemps, apres, visibles }: {
   contenu: ContenuCours;
   langue: "fr" | "ar";
   medias: Record<string, string>;
@@ -20,6 +20,7 @@ export function ContenuLecture({ contenu, langue, medias, outils, reponses, onRe
   onReponse?: (blocId: string, reponse: unknown) => void;
   corrige: boolean;
   graine?: string;
+  tiersTemps?: boolean;
   apres?: (bloc: BlocCours) => ReactNode;
   /** Blocs à montrer (consignes découpées) ; tous par défaut. */
   visibles?: Set<string>;
@@ -31,7 +32,7 @@ export function ContenuLecture({ contenu, langue, medias, outils, reponses, onRe
         if (!C || (visibles && !visibles.has(b.id))) return null;
         return (
           <div key={b.id} id={`bloc-${b.id}`} data-bloc={b.id} className="bloc-lecture flex scroll-mt-28 flex-col gap-2">
-            <C.Viewer props={b.props} langue={langue} blocId={b.id} graine={graine} reponse={reponses[b.id]} onReponse={onReponse ? (r: unknown) => onReponse(b.id, r) : undefined} corrige={corrige} />
+            <C.Viewer props={b.props} langue={langue} blocId={b.id} graine={graine} tiersTemps={tiersTemps} reponse={reponses[b.id]} onReponse={onReponse ? (r: unknown) => onReponse(b.id, r) : undefined} corrige={corrige} />
             {apres?.(b)}
           </div>
         );

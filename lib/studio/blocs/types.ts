@@ -72,6 +72,8 @@ export type ViewerProps<P, R = unknown> = {
   blocId: string;
   /** Graine du mélange des choix (l'élève, en phase 4), pour un ordre stable. */
   graine?: string;
+  /** L'élève a l'aménagement « temps majoré » (minuteur : un tiers de temps en plus). */
+  tiersTemps?: boolean;
   reponse?: R;
   onReponse?: (reponse: R) => void;
   corrige?: boolean;

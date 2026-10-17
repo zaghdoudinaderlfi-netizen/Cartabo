@@ -81,6 +81,9 @@ export function reponseDonnee(r: unknown): boolean {
   if (Array.isArray(v.trous)) return v.trous.some((t) => typeof t === "string" && t.trim() !== "");
   if (typeof v.texte === "string") return v.texte.trim() !== "";
   if (Array.isArray(v.fichiers)) return v.fichiers.length > 0;
+  if (typeof v.valeur === "boolean") return true;
+  if (Array.isArray(v.ordre)) return v.ordre.length > 0;
+  for (const cle of ["liens", "etiquettes"]) if (v[cle] && typeof v[cle] === "object" && Object.values(v[cle] as object).some((x) => typeof x === "string" && x !== "")) return true;
   if (v.champs && typeof v.champs === "object") return Object.values(v.champs as Record<string, unknown>).some((x) => x === true || (typeof x === "string" && x.trim() !== ""));
   return false;
 }
@@ -114,7 +117,7 @@ export function noteAutomatique(contenu: ContenuCours, reponses: Reponses): { po
 
 /** Réponse vide d'un outil corrigé automatiquement (un bloc sans réponse vaut 0). */
 function vide(type: string): unknown {
-  return type === "qcm" ? { choisis: [] } : type === "trous" ? { trous: [] } : type === "document" ? { champs: {} } : {};
+  return type === "qcm" ? { choisis: [] } : type === "trous" ? { trous: [] } : type === "document" ? { champs: {} } : type === "vrai-faux" ? { valeur: null, justification: "" } : type === "association" ? { liens: {} } : type === "ordre" ? { ordre: [] } : type === "image-legendee" ? { etiquettes: {} } : {};
 }
 
 // Correction par l'enseignant.

@@ -3791,6 +3791,102 @@
           "documentManquant": "استورد المستند للإكمال",
           "aucuneZone": "أضف خانة واحدة على الأقل إلى المستند للإكمال"
         }
+      },
+      "vraiFaux": {
+        "nom": "صواب / خطأ",
+        "description": "جملة: صحيحة أم خاطئة؟",
+        "affirmation": "الجملة",
+        "exemple": "اكتب الجملة…",
+        "bonneReponse": "الإجابة الصحيحة:",
+        "vrai": "صواب",
+        "faux": "خطأ",
+        "choix": "صواب أم خطأ",
+        "justifier": "علّل إجابتك",
+        "explication": "شرح",
+        "explicationAide": "يظهر للتلميذ بعد إجابته (اختياري).",
+        "demanderJustification": "طلب تعليل من التلميذ",
+        "problemes": {
+          "affirmation": "اكتب جملة الصواب / الخطأ"
+        }
+      },
+      "association": {
+        "nom": "ربط",
+        "description": "ربط عناصر عمودين.",
+        "consigne": "التعليمة",
+        "consigneExemple": "اربط كل بلد بعاصمته…",
+        "aidePaires": "اكتب كل زوج: العنصر على اليمين وما يقابله على اليسار. يتلقّى التلميذ العمود الثاني مخلوطًا.",
+        "gaucheN": "العنصر {n}",
+        "droiteN": "يقابل {n}",
+        "intrusN": "دخيل {n}",
+        "retirerPaire": "حذف الزوج {n}",
+        "retirerIntrus": "حذف الدخيل {n}",
+        "ajouterPaire": "إضافة زوج",
+        "ajouterIntrus": "إضافة دخيل",
+        "colonneDroite": "العمود الثاني",
+        "juste": "صحيح",
+        "attendu": "الإجابة: {lettre}",
+        "score": "{points} من {sur}",
+        "problemes": {
+          "vide": "املأ كل خانات الربط",
+          "sansCible": "يجب أن يكون لكل عنصر في الربط ما يقابله"
+        }
+      },
+      "ordre": {
+        "nom": "إعادة الترتيب",
+        "description": "مراحل، تسلسل زمني، خوارزمية.",
+        "consigne": "التعليمة",
+        "consigneExemple": "رتّب المراحل…",
+        "aide": "اكتب العناصر بالترتيب الصحيح: سيتلقّاها التلميذ مخلوطة.",
+        "elementN": "العنصر {n}",
+        "monter": "رفع «{texte}»",
+        "descendre": "إنزال «{texte}»",
+        "retirer": "حذف العنصر {n}",
+        "ajouter": "إضافة عنصر",
+        "liste": "عناصر للترتيب",
+        "score": "{points} من {sur} في مكانها الصحيح",
+        "problemes": {
+          "vide": "املأ كل العناصر المطلوب ترتيبها"
+        }
+      },
+      "imageLegendee": {
+        "nom": "صورة معنونة",
+        "description": "وضع البطاقات الصحيحة على صورة.",
+        "consigne": "التعليمة",
+        "consigneExemple": "ضع أسماء الأعضاء…",
+        "envoyer": "إرسال الصورة",
+        "remplacer": "تغيير الصورة",
+        "aidePlacer": "المس الصورة لوضع علامة، ثم اكتب بطاقتها.",
+        "etiquetteN": "بطاقة العلامة {n}",
+        "retirerRepere": "حذف العلامة {n}",
+        "alt": "النص البديل (إجباري)",
+        "altAide": "صِف الصورة في جملة.",
+        "intrus": "بطاقات دخيلة (اختياري)",
+        "intrusAide": "افصل بينها بفواصل.",
+        "etiquettes": "البطاقات",
+        "toucherRepere": "المس الآن العلامة التي تضع عليها البطاقة.",
+        "repereN": "العلامة {n}",
+        "absente": "لم تُرسل الصورة بعد",
+        "score": "{points} من {sur}",
+        "problemes": {
+          "imageManquante": "أرسل الصورة المعنونة",
+          "altManquant": "اكتب النص البديل للصورة المعنونة",
+          "aucuneZone": "ضع علامة واحدة على الأقل على الصورة المعنونة",
+          "etiquetteVide": "اكتب بطاقة كل علامة"
+        }
+      },
+      "minuteur": {
+        "nom": "مؤقّت",
+        "description": "عدّ تنازلي لنشاط.",
+        "titre": "العنوان (اختياري)",
+        "titreExemple": "التمرين 2",
+        "minutes": "المدّة (دقائق)",
+        "aide": "ثلث وقت إضافي للتلاميذ المنتفعين بالوقت الإضافي.",
+        "demarrer": "ابدأ",
+        "pause": "إيقاف مؤقت",
+        "reprendre": "استئناف",
+        "recommencer": "إعادة",
+        "fini": "انتهى الوقت!",
+        "tiersTemps": "مع الوقت الإضافي"
       }
     },
     "erreurs": {

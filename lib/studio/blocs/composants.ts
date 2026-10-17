@@ -18,6 +18,16 @@ import * as qcm from "./qcm/Editor";
 import { Viewer as ViewerQcm } from "./qcm/Viewer";
 import * as trous from "./trous/Editor";
 import { Viewer as ViewerTrous } from "./trous/Viewer";
+import * as vraiFaux from "./vrai-faux/Editor";
+import { Viewer as ViewerVraiFaux } from "./vrai-faux/Viewer";
+import { Editor as EditorAssociation } from "./association/Editor";
+import { Viewer as ViewerAssociation } from "./association/Viewer";
+import { Editor as EditorOrdre } from "./ordre/Editor";
+import { Viewer as ViewerOrdre } from "./ordre/Viewer";
+import { Editor as EditorImageLegendee } from "./image-legendee/Editor";
+import { Viewer as ViewerImageLegendee } from "./image-legendee/Viewer";
+import { Editor as EditorMinuteur } from "./minuteur/Editor";
+import { Viewer as ViewerMinuteur } from "./minuteur/Viewer";
 import * as reponseLibre from "./reponse-libre/Editor";
 import { Viewer as ViewerReponseLibre } from "./reponse-libre/Viewer";
 import * as depot from "./depot/Editor";
@@ -46,6 +56,11 @@ export const COMPOSANTS: Record<string, ComposantsBloc> = {
   video: { Editor: EditorVideo, Viewer: ViewerVideo },
   qcm: { Editor: qcm.Editor, Viewer: ViewerQcm, Reglages: qcm.Reglages },
   trous: { Editor: trous.Editor, Viewer: ViewerTrous, Reglages: trous.Reglages },
+  "vrai-faux": { Editor: vraiFaux.Editor, Viewer: ViewerVraiFaux, Reglages: vraiFaux.Reglages },
+  association: { Editor: EditorAssociation, Viewer: ViewerAssociation },
+  ordre: { Editor: EditorOrdre, Viewer: ViewerOrdre },
+  "image-legendee": { Editor: EditorImageLegendee, Viewer: ViewerImageLegendee },
+  minuteur: { Editor: EditorMinuteur, Viewer: ViewerMinuteur },
   "reponse-libre": { Editor: reponseLibre.Editor, Viewer: ViewerReponseLibre, Reglages: reponseLibre.Reglages },
   depot: { Editor: depot.Editor, Viewer: ViewerDepot, Reglages: depot.Reglages },
   document: { Editor: documentACompleter.Editor, Viewer: ViewerDocument, Reglages: documentACompleter.Reglages },

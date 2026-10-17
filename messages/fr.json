@@ -3791,6 +3791,102 @@
           "documentManquant": "importez le document à compléter",
           "aucuneZone": "ajoutez au moins une zone au document à compléter"
         }
+      },
+      "vraiFaux": {
+        "nom": "Vrai / Faux",
+        "description": "Une affirmation : vraie ou fausse ?",
+        "affirmation": "Affirmation",
+        "exemple": "Écrivez l'affirmation…",
+        "bonneReponse": "Bonne réponse :",
+        "vrai": "Vrai",
+        "faux": "Faux",
+        "choix": "Vrai ou faux",
+        "justifier": "Justifiez votre réponse",
+        "explication": "Explication",
+        "explicationAide": "Montrée à l'élève après sa réponse (facultative).",
+        "demanderJustification": "Demander une justification à l'élève",
+        "problemes": {
+          "affirmation": "écrivez l'affirmation du vrai / faux"
+        }
+      },
+      "association": {
+        "nom": "Association",
+        "description": "Relier les éléments de deux colonnes.",
+        "consigne": "Consigne",
+        "consigneExemple": "Reliez chaque pays à sa capitale…",
+        "aidePaires": "Écrivez chaque paire : à gauche l'élément, à droite ce qui lui correspond. L'élève reçoit la colonne de droite mélangée.",
+        "gaucheN": "Élément {n}",
+        "droiteN": "Correspond à {n}",
+        "intrusN": "Intrus {n}",
+        "retirerPaire": "Retirer la paire {n}",
+        "retirerIntrus": "Retirer l'intrus {n}",
+        "ajouterPaire": "Ajouter une paire",
+        "ajouterIntrus": "Ajouter un intrus",
+        "colonneDroite": "Colonne de droite",
+        "juste": "Juste",
+        "attendu": "Réponse : {lettre}",
+        "score": "{points} sur {sur}",
+        "problemes": {
+          "vide": "remplissez toutes les cases de l'association",
+          "sansCible": "chaque élément de l'association doit avoir sa correspondance"
+        }
+      },
+      "ordre": {
+        "nom": "Remettre dans l'ordre",
+        "description": "Étapes, chronologie, algorithme.",
+        "consigne": "Consigne",
+        "consigneExemple": "Remettez les étapes dans l'ordre…",
+        "aide": "Écrivez les éléments dans le BON ordre : l'élève les recevra mélangés.",
+        "elementN": "Élément {n}",
+        "monter": "Monter « {texte} »",
+        "descendre": "Descendre « {texte} »",
+        "retirer": "Retirer l'élément {n}",
+        "ajouter": "Ajouter un élément",
+        "liste": "Éléments à ordonner",
+        "score": "{points} sur {sur} à la bonne place",
+        "problemes": {
+          "vide": "remplissez tous les éléments à remettre dans l'ordre"
+        }
+      },
+      "imageLegendee": {
+        "nom": "Image légendée",
+        "description": "Placer les bonnes étiquettes sur une image.",
+        "consigne": "Consigne",
+        "consigneExemple": "Placez les noms des organes…",
+        "envoyer": "Envoyer l'image",
+        "remplacer": "Remplacer l'image",
+        "aidePlacer": "Touchez l'image pour placer un repère, puis écrivez son étiquette.",
+        "etiquetteN": "Étiquette du repère {n}",
+        "retirerRepere": "Retirer le repère {n}",
+        "alt": "Texte alternatif (obligatoire)",
+        "altAide": "Décrivez l'image en une phrase.",
+        "intrus": "Étiquettes intruses (facultatif)",
+        "intrusAide": "Séparées par des virgules.",
+        "etiquettes": "Étiquettes",
+        "toucherRepere": "Touchez maintenant le repère où poser l'étiquette.",
+        "repereN": "Repère {n}",
+        "absente": "Image pas encore envoyée",
+        "score": "{points} sur {sur}",
+        "problemes": {
+          "imageManquante": "envoyez l'image légendée",
+          "altManquant": "écrivez le texte alternatif de l'image légendée",
+          "aucuneZone": "placez au moins un repère sur l'image légendée",
+          "etiquetteVide": "écrivez l'étiquette de chaque repère"
+        }
+      },
+      "minuteur": {
+        "nom": "Minuteur",
+        "description": "Un compte à rebours pour une activité.",
+        "titre": "Titre (facultatif)",
+        "titreExemple": "Exercice 2",
+        "minutes": "Durée (minutes)",
+        "aide": "Un tiers de temps en plus pour les élèves en tiers-temps.",
+        "demarrer": "Démarrer",
+        "pause": "Pause",
+        "reprendre": "Reprendre",
+        "recommencer": "Recommencer",
+        "fini": "Temps écoulé !",
+        "tiersTemps": "Tiers-temps compris"
       }
     },
     "erreurs": {

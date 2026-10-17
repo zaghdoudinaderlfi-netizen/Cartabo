@@ -223,6 +223,7 @@ export function LecteurDevoir({ devoir, preferences: preferencesInitiales }: { d
           onReponse={modifiable ? repondre : undefined}
           corrige={devoir.correctionVisible}
           graine={devoir.graine}
+          tiersTemps={devoir.tiersTemps}
           visibles={visibles}
         />
         {preferences.pasAPas && ids.length > 1 && (

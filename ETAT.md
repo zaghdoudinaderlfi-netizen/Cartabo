@@ -622,6 +622,15 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Studio de création de cours — phase 5 faite le 17 octobre 2026, fusionnée dans `main` (sans migration).** Cinq outils de plus, chacun dans son dossier de `lib/studio/blocs/` :
+- **Vrai / Faux** (`vrai-faux`) : deux grands boutons, justification demandée ou non, explication après la réponse ; 1 point.
+- **Association** (`association`) : paires gauche ↔ droite et intrus ; l'élève choisit la lettre de la colonne de droite dans une liste (doigt et clavier) ; un point par bon lien.
+- **Remettre dans l'ordre** (`ordre`) : l'enseignant écrit dans le bon ordre ; l'élève reçoit les éléments mélangés (jamais déjà justes) et les déplace par ↑ ↓ ; un point par élément à sa place.
+- **Image légendée** (`image-legendee`) : repères posés en touchant l'image, étiquette de chacun, intrus facultatifs ; l'élève glisse une étiquette sur un repère, ou la touche puis touche le repère, ou la choisit dans la liste sous l'image ; un point par repère juste.
+- **Minuteur** (`minuteur`) : compte à rebours (démarrer, pause, recommencer), ×4/3 pour un élève en tiers-temps (le contrat d'affichage reçoit `tiersTemps`).
+- Bonnes réponses cachées à l'élève avant correction pour les quatre outils corrigés ; note préremplie et progression les comptent.
+- **Vérifié** : 9 nouveaux tests (corrections, réponses cachées, ordre de départ jamais juste, tiers-temps, validation) ; les cinq outils pilotés dans Chromium au clavier et au toucher (V/F, association « 1 sur 2 », ordre remis par ↑, image légendée « 2 sur 2 », minuteur qui décompte), arabe sur tablette. **Pas vu en ligne.**
+
 **Documents intégrés au studio ; conversion d'un cours par l'IA — fait le 17 octobre 2026, fusionné dans `main` (sans migration), à la demande de Nader (« enlever Documents du menu, l'intégrer dans les outils ; un prof convertit directement son cours en interactif »).**
 - **Menu** : « Documents » retiré des menus de l'enseignant et de l'élève. Rien n'est effacé : les documents déjà donnés restent ouverts (cahier de textes, cours en direct, et lien « Voir mes anciens documents interactifs » en bas de « Travaux en ligne » pour l'élève qui en a) ; l'enseignant les retrouve dans ses pages de matière.
 - **Nouvel outil du studio « Document à compléter »** (`lib/studio/blocs/document/`) : un PDF (20 pages au plus) ou des photos, rendus en images dans le navigateur (`lib/pages-de-document.ts`, partagé avec les documents interactifs) et envoyés directement vers le stockage ; l'enseignant pose des zones « mot à compléter », « texte à écrire », « case à cocher » (au doigt, ou au clavier : flèches, Maj + flèches, Suppr), avec une réponse attendue facultative (variantes « | », tolérances majuscules/accents ; case : à cocher / à laisser vide). Correction automatique d'un point par zone ; réponses attendues cachées à l'élève avant correction. Un Word passe par la conversion IA (ou par un enregistrement en PDF).
