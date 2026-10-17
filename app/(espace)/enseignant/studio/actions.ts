@@ -104,7 +104,7 @@ export async function preparerMediaAction(donnees: unknown): Promise<{ ok: true;
 export async function confirmerMediaAction(coursId: unknown, sorte: unknown, chemin: unknown): Promise<{ ok: true; chemin: string; adresse: string } | { ok: false; erreur: ErreurEnvoi }> {
   const acces = await autoriserEcriture("ENSEIGNANT");
   if (!acces) return { ok: false, erreur: "acces" };
-  if (typeof coursId !== "string" || (sorte !== "image" && sorte !== "video")) return { ok: false, erreur: "formulaire" };
+  if (typeof coursId !== "string" || (sorte !== "image" && sorte !== "video" && sorte !== "html")) return { ok: false, erreur: "formulaire" };
   return confirmerMedia(etablissementDe(acces), acces.id, coursId, sorte, chemin);
 }
 

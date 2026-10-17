@@ -26,6 +26,10 @@ import { Editor as EditorOrdre } from "./ordre/Editor";
 import { Viewer as ViewerOrdre } from "./ordre/Viewer";
 import { Editor as EditorImageLegendee } from "./image-legendee/Editor";
 import { Viewer as ViewerImageLegendee } from "./image-legendee/Viewer";
+import * as python from "./python/Editor";
+import { Viewer as ViewerPython } from "./python/Viewer";
+import * as html from "./html/Editor";
+import { Viewer as ViewerHtml } from "./html/Viewer";
 import { Editor as EditorMinuteur } from "./minuteur/Editor";
 import { Viewer as ViewerMinuteur } from "./minuteur/Viewer";
 import * as reponseLibre from "./reponse-libre/Editor";
@@ -60,6 +64,8 @@ export const COMPOSANTS: Record<string, ComposantsBloc> = {
   association: { Editor: EditorAssociation, Viewer: ViewerAssociation },
   ordre: { Editor: EditorOrdre, Viewer: ViewerOrdre },
   "image-legendee": { Editor: EditorImageLegendee, Viewer: ViewerImageLegendee },
+  python: { Editor: python.Editor, Viewer: ViewerPython, Reglages: python.Reglages },
+  html: { Editor: html.Editor, Viewer: ViewerHtml, Reglages: html.Reglages },
   minuteur: { Editor: EditorMinuteur, Viewer: ViewerMinuteur },
   "reponse-libre": { Editor: reponseLibre.Editor, Viewer: ViewerReponseLibre, Reglages: reponseLibre.Reglages },
   depot: { Editor: depot.Editor, Viewer: ViewerDepot, Reglages: depot.Reglages },

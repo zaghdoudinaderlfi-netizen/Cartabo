@@ -14,6 +14,8 @@ import { z } from "zod";
 export const SORTES_MEDIA = {
   image: { extensions: { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" } as Record<string, string>, tailleMax: 10 * 1024 * 1024 },
   video: { extensions: { mp4: "video/mp4", webm: "video/webm" } as Record<string, string>, tailleMax: 50 * 1024 * 1024 },
+  /** Page HTML interactive : affichée dans un cadre isolé (bloc « HTML interactif »). */
+  html: { extensions: { html: "text/html", htm: "text/html" } as Record<string, string>, tailleMax: 2 * 1024 * 1024 },
 } as const;
 export type SorteMedia = keyof typeof SORTES_MEDIA;
 
@@ -25,7 +27,7 @@ export const schemaChemin = z.union([z.literal(""), z.string().max(240).regex(MO
 
 export const schemaEnvoiMedia = z.object({
   coursId: z.string().min(1).max(64),
-  sorte: z.enum(["image", "video"]),
+  sorte: z.enum(["image", "video", "html"]),
   nom: z.string().min(1).max(200),
   taille: z.number().int().min(1),
 });

@@ -3887,6 +3887,71 @@
         "recommencer": "Recommencer",
         "fini": "Temps écoulé !",
         "tiersTemps": "Tiers-temps compris"
+      },
+      "python": {
+        "nom": "Python",
+        "description": "Programme à écrire et exécuter, avec tests automatiques.",
+        "consigne": "Consigne",
+        "consigneExemple": "Écrivez un programme qui…",
+        "code": "Code Python",
+        "codeDepart": "Code de départ (essayez-le ici)",
+        "executer": "Exécuter",
+        "arreter": "Arrêter",
+        "reinitialiser": "Réinitialiser",
+        "confirmerReinitialiser": "Revenir au code de départ ? Vos modifications seront perdues.",
+        "lancerTests": "Lancer les tests",
+        "enCours": "Démarrage de Python…",
+        "testsReussis": "{reussis} / {total} tests réussis",
+        "console": "Console",
+        "consoleVide": "La sortie du programme s'affichera ici.",
+        "dessin": "Dessin de la tortue",
+        "dureeDepassee": "Programme arrêté : il a dépassé {s} secondes (boucle infinie ?).",
+        "arrete": "Programme arrêté.",
+        "chargementImpossible": "Python n'a pas pu démarrer. Vérifiez la connexion et réessayez.",
+        "testN": "Test {n}",
+        "attendu": "Attendu : {attendu}",
+        "tests": "Tests automatiques",
+        "testsAide": "L'élève voit « 3 / 4 tests réussis » ; son score part dans sa copie. Les entrées et sorties attendues lui sont visibles.",
+        "sorteTest": "Sorte de test",
+        "sortes": {
+          "sortie": "Entrée → sortie",
+          "assertion": "Assertion"
+        },
+        "retirerTest": "Retirer le test {n}",
+        "entree": "Entrée (une ligne par input())",
+        "entreeAide": "Vide si le programme ne demande rien.",
+        "sortieAttendue": "Sortie attendue",
+        "assertion": "Expression qui doit être vraie",
+        "assertionAide": "Par exemple : carre(3) == 9",
+        "ajouterTest": "Ajouter un test",
+        "dureeMax": "Durée maximale d'exécution (secondes)",
+        "dureeMaxAide": "Au-delà, le programme est arrêté (boucle infinie).",
+        "turtle": "Zone de dessin turtle",
+        "problemes": {
+          "vide": "écrivez la consigne ou le code du bloc Python"
+        }
+      },
+      "html": {
+        "nom": "HTML interactif",
+        "description": "Une page HTML (exercice Nadtech…) dans un cadre sécurisé.",
+        "titre": "Titre (facultatif)",
+        "envoyer": "Envoyer un fichier .html",
+        "remplacer": "Remplacer la page",
+        "coller": "… ou collez le code de la page",
+        "collerAide": "2 Mo au plus. La page tourne dans un cadre isolé : elle ne peut pas lire Cartabo.",
+        "utiliserCode": "Utiliser ce code",
+        "tropGros": "La page dépasse 2 Mo.",
+        "echec": "L'envoi a échoué. Réessayez.",
+        "absente": "Page pas encore ajoutée",
+        "illisible": "La page n'a pas pu être chargée.",
+        "chargement": "Chargement de la page",
+        "score": "Score envoyé par la page : {score} / {total}",
+        "hauteur": "Hauteur du cadre (pixels)",
+        "noter": "Noter le score envoyé par la page",
+        "noterAide": "La page envoie : parent.postMessage({ type: \"cartabo-score\", score: 3, total: 4 }, \"*\").",
+        "problemes": {
+          "pageManquante": "ajoutez la page du bloc HTML interactif"
+        }
       }
     },
     "erreurs": {
@@ -3985,7 +4050,8 @@
       "envoiEnCours": "Envoi en cours…",
       "formats": {
         "image": "JPG, PNG, WEBP ou GIF · {max} Mo au plus.",
-        "video": "MP4 ou WEBM · {max} Mo au plus."
+        "video": "MP4 ou WEBM · {max} Mo au plus.",
+        "html": "Page HTML · {max} Mo au plus."
       },
       "erreurs": {
         "mediaFormat": "Ce format n'est pas permis.",

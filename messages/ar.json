@@ -3887,6 +3887,71 @@
         "recommencer": "إعادة",
         "fini": "انتهى الوقت!",
         "tiersTemps": "مع الوقت الإضافي"
+      },
+      "python": {
+        "nom": "بايثون",
+        "description": "برنامج يُكتب ويُنفَّذ، مع اختبارات آلية.",
+        "consigne": "التعليمة",
+        "consigneExemple": "اكتب برنامجًا…",
+        "code": "شفرة بايثون",
+        "codeDepart": "شفرة البداية (جرّبها هنا)",
+        "executer": "تنفيذ",
+        "arreter": "إيقاف",
+        "reinitialiser": "إعادة الضبط",
+        "confirmerReinitialiser": "العودة إلى شفرة البداية؟ ستضيع تعديلاتك.",
+        "lancerTests": "تشغيل الاختبارات",
+        "enCours": "تشغيل بايثون…",
+        "testsReussis": "{reussis} / {total} اختبارات ناجحة",
+        "console": "وحدة الإخراج",
+        "consoleVide": "سيظهر إخراج البرنامج هنا.",
+        "dessin": "رسم السلحفاة",
+        "dureeDepassee": "أُوقف البرنامج: تجاوز {s} ثانية (حلقة لا نهائية؟).",
+        "arrete": "أُوقف البرنامج.",
+        "chargementImpossible": "تعذّر تشغيل بايثون. تحقّق من الاتصال وأعد المحاولة.",
+        "testN": "الاختبار {n}",
+        "attendu": "المنتظر: {attendu}",
+        "tests": "اختبارات آلية",
+        "testsAide": "يرى التلميذ «3 / 4 اختبارات ناجحة» ويُسجَّل عدده في ورقته. المدخلات والمخرجات المنتظرة ظاهرة له.",
+        "sorteTest": "نوع الاختبار",
+        "sortes": {
+          "sortie": "مدخل ← مخرج",
+          "assertion": "تأكيد"
+        },
+        "retirerTest": "حذف الاختبار {n}",
+        "entree": "المدخل (سطر لكل input())",
+        "entreeAide": "فارغ إن لم يطلب البرنامج شيئًا.",
+        "sortieAttendue": "المخرج المنتظر",
+        "assertion": "عبارة يجب أن تكون صحيحة",
+        "assertionAide": "مثال: carre(3) == 9",
+        "ajouterTest": "إضافة اختبار",
+        "dureeMax": "المدّة القصوى للتنفيذ (ثوانٍ)",
+        "dureeMaxAide": "بعدها يُوقف البرنامج (حلقة لا نهائية).",
+        "turtle": "منطقة رسم turtle",
+        "problemes": {
+          "vide": "اكتب تعليمة أو شفرة كتلة بايثون"
+        }
+      },
+      "html": {
+        "nom": "HTML تفاعلي",
+        "description": "صفحة HTML (تمرين نادتك…) في إطار آمن.",
+        "titre": "العنوان (اختياري)",
+        "envoyer": "إرسال ملف .html",
+        "remplacer": "تغيير الصفحة",
+        "coller": "… أو الصق شفرة الصفحة",
+        "collerAide": "2 م.ب على الأكثر. تعمل الصفحة في إطار معزول: لا يمكنها قراءة كارتابو.",
+        "utiliserCode": "استعمال هذه الشفرة",
+        "tropGros": "الصفحة تتجاوز 2 م.ب.",
+        "echec": "فشل الإرسال. أعد المحاولة.",
+        "absente": "لم تُضف الصفحة بعد",
+        "illisible": "تعذّر تحميل الصفحة.",
+        "chargement": "تحميل الصفحة",
+        "score": "العدد الذي أرسلته الصفحة: {score} / {total}",
+        "hauteur": "ارتفاع الإطار (بكسل)",
+        "noter": "احتساب العدد الذي ترسله الصفحة",
+        "noterAide": "ترسل الصفحة: parent.postMessage({ type: \"cartabo-score\", score: 3, total: 4 }, \"*\").",
+        "problemes": {
+          "pageManquante": "أضف صفحة كتلة HTML التفاعلي"
+        }
       }
     },
     "erreurs": {
@@ -3985,7 +4050,8 @@
       "envoiEnCours": "جارٍ الإرسال…",
       "formats": {
         "image": "JPG أو PNG أو WEBP أو GIF · {max} م.ب على الأكثر.",
-        "video": "MP4 أو WEBM · {max} م.ب على الأكثر."
+        "video": "MP4 أو WEBM · {max} م.ب على الأكثر.",
+        "html": "صفحة HTML · {max} م.ب على الأكثر."
       },
       "erreurs": {
         "mediaFormat": "هذه الصيغة غير مسموح بها.",
