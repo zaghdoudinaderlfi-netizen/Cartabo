@@ -144,12 +144,17 @@ export async function rendusDuDevoir(etablissementId: string, enseignantId: stri
   const eleves = await prisma.user.findMany({
     where: { etablissementId, classeId: devoir.classeId, role: "ELEVE", statut: "ACTIF" },
     orderBy: [{ nom: "asc" }, { prenom: "asc" }],
-    select: { ...PERSONNE, copiesStudio: { where: { devoirId }, select: { id: true, statut: true, note: true, noteMax: true, renduLe: true, updatedAt: true } } },
+    select: { ...PERSONNE, copiesStudio: { where: { devoirId }, select: { id: true, statut: true, note: true, noteMax: true, renduLe: true, updatedAt: true, reponses: true } } },
   });
   const { version, reglages, ...reste } = devoir;
+  const contenu = lireContenu(version.contenu);
+  const avecCopie = eleves.map(({ copiesStudio, ...e }) => ({ ...e, copie: copiesStudio[0] ?? null }));
   return {
     devoir: { ...reste, reglages: lireReglagesDevoir(reglages), version: { numero: version.numero, titre: version.titre, titreAr: version.titreAr } },
-    eleves: eleves.map(({ copiesStudio, ...e }) => ({ ...e, copie: copiesStudio[0] ?? null })),
+    contenu,
+    // Les réponses ne sortent pas d'ici : seuls les chiffres du tableau de bord partent vers la page.
+    eleves: avecCopie.map(({ copie, ...e }) => ({ ...e, copie: copie ? { id: copie.id, statut: copie.statut, note: copie.note, noteMax: copie.noteMax, renduLe: copie.renduLe } : null })),
+    pourStats: avecCopie.map((e) => ({ id: e.id, nom: [e.prenom, e.nom].filter(Boolean).join(" "), nomAr: [e.prenomAr, e.nomAr].filter(Boolean).join(" "), copie: e.copie })),
   };
 }
 

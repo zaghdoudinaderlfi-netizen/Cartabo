@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import type { EtatAction } from "@/components/structure/formulaire-action";
 import type { ProblemePublication } from "@/lib/studio/blocs/registre";
-import { archiverCours, creerCours, dupliquerCours, enregistrerCours, publierCours } from "@/lib/studio/cours";
+import { archiverCours, creerCours, dupliquerCours, enregistrerCours, publierCours, restaurerVersion } from "@/lib/studio/cours";
 import { MODELES } from "@/lib/studio/modeles";
 import { schemaEnregistrement, schemaNouveauCours, type ErreurStudio } from "@/lib/studio/regles";
 import { confirmerMedia, preparerEnvoiMedia, type ErreurMedia } from "@/lib/studio/medias-serveur";
@@ -129,4 +129,13 @@ export async function convertirCoursAction(donnees: unknown): Promise<{ ok: true
   const resultat = await convertirEnCours(etablissementDe(acces), acces.id, lecture.data);
   if (resultat.ok) revalidatePath("/enseignant/studio");
   return resultat;
+}
+
+/** Restaure une version publiée dans le brouillon du cours. */
+export async function restaurerVersionAction(coursId: unknown, versionId: unknown): Promise<{ ok: true } | { ok: false; erreur: ErreurStudio }> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, erreur: "acces" };
+  if (typeof coursId !== "string" || typeof versionId !== "string" || !coursId || !versionId) return { ok: false, erreur: "formulaire" };
+  const resultat = await restaurerVersion(etablissementDe(acces), acces.id, coursId, versionId);
+  return resultat.ok ? { ok: true } : resultat;
 }

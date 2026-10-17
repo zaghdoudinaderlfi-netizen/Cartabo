@@ -13,7 +13,7 @@ import { idDeBloc, TITRE_MAX } from "@/lib/studio/regles";
 import type { BlocCours, ContenuCours } from "@/lib/studio/types";
 import { FournisseurMedias, type Medias } from "@/lib/studio/blocs/medias-contexte";
 import type { SorteMedia } from "@/lib/studio/medias";
-import { confirmerMediaAction, enregistrerCoursAction, preparerMediaAction, publierCoursAction } from "@/app/(espace)/enseignant/studio/actions";
+import { confirmerMediaAction, enregistrerCoursAction, preparerMediaAction, publierCoursAction, restaurerVersionAction } from "@/app/(espace)/enseignant/studio/actions";
 import { useToast } from "@/components/ui/toast";
 import { BlocStudio } from "./bloc-studio";
 import { MenuInsertion } from "./menu-insertion";
@@ -51,7 +51,7 @@ type Etat = "enregistre" | "modifie" | "enregistrement" | "horsLigne" | "conflit
  * après la dernière modification, avec une copie sur l'appareil en cas de
  * coupure du réseau.
  */
-export function Studio({ cours, outils, medias: mediasInitiaux, classes }: { cours: CoursStudio; outils: string[]; /** Adresses de lecture des fichiers du cours, par chemin. */ medias: Record<string, string>; /** Classes où donner le cours. */ classes: { id: string; nom: string }[] }) {
+export function Studio({ cours, outils, medias: mediasInitiaux, classes, versionsPubliees = [] }: { cours: CoursStudio; outils: string[]; /** Adresses de lecture des fichiers du cours, par chemin. */ medias: Record<string, string>; /** Classes où donner le cours. */ classes: { id: string; nom: string }[]; /** Versions publiées, la plus récente d'abord. */ versionsPubliees?: { id: string; numero: number; publieLe: string }[] }) {
   const t = useTranslations("studio");
   const { addToast } = useToast();
   const [titre, setTitre] = useState(cours.titre);
@@ -277,6 +277,21 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes }: { cou
     }
   };
 
+  // ── Restaurer une version publiée dans le brouillon ──
+  const restaurer = async (versionId: string, numero: number) => {
+    if (!window.confirm(t("versions.confirmer", { numero }))) return;
+    const r = await restaurerVersionAction(cours.id, versionId).catch(() => null);
+    if (r?.ok) {
+      try {
+        localStorage.removeItem(CLE_LOCALE(cours.id));
+      } catch {
+        // Rien à faire.
+      }
+      // Le contenu restauré est relu depuis la base.
+      window.location.reload();
+    } else addToast({ type: "error", message: t(`erreurs.${r && !r.ok ? r.erreur : "reseau"}`) });
+  };
+
   const blocChoisi = blocs.find((b) => b.id === selection) ?? null;
   const Reglages = blocChoisi ? COMPOSANTS[blocChoisi.type]?.Reglages : undefined;
 
@@ -329,6 +344,21 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes }: { cou
         <span className="field-label">{t("reglages.titreAr")}</span>
         <input value={titreAr} maxLength={TITRE_MAX} onChange={(e) => { setTitreAr(e.target.value); modifier(); }} className="input" dir="rtl" lang="ar" />
       </label>
+      {versionsPubliees.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <hr className="border-space-border" />
+          <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">{t("versions.titre")}</p>
+          <ul className="flex flex-col gap-1">
+            {versionsPubliees.map((v) => (
+              <li key={v.id} className="flex items-center gap-2 text-sm">
+                <span className="min-w-0 flex-1 text-ink-primary">{t("versions.ligne", { numero: v.numero, date: new Date(v.publieLe).toLocaleDateString(langue === "ar" ? "ar-TN" : "fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })}</span>
+                <button type="button" onClick={() => void restaurer(v.id, v.numero)} className="btn-ghost min-h-9 px-2 text-xs">{t("versions.restaurer")}</button>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-ink-muted">{t("versions.aide")}</p>
+        </div>
+      )}
     </div>
   );
 

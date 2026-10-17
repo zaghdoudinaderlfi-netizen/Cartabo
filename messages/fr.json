@@ -4393,6 +4393,47 @@
       "un": "Ajoutez des blocs depuis la palette d'outils.",
       "deux": "Touchez un bloc pour le modifier et le régler.",
       "trois": "« Aperçu élève » pour essayer, puis « Publier »."
+    },
+    "tableau": {
+      "titre": "Tableau de bord",
+      "exporter": "Exporter (CSV)",
+      "tauxDeRendu": "Taux de rendu",
+      "rendus": "{rendues} rendu(s) sur {eleves} élève(s)",
+      "moyenne": "Moyenne",
+      "moyenneAide": "Des copies notées, ramenée sur 20.",
+      "enRetard": "En retard",
+      "enRetardAide": "Pas rendu après la date limite, ou rendu après.",
+      "parQuestion": "Réussite par question",
+      "parQuestionAide": "Questions corrigées automatiquement, sur les copies rendues.",
+      "q": "Q{n}",
+      "infobulle": "Question {rang} : {reussite} de réussite sur {copies} copie(s)",
+      "plusEchouees": "Questions les plus échouées",
+      "elevesEnRetard": "Élèves en retard",
+      "retard": {
+        "nonRendu": "Pas rendu",
+        "renduEnRetard": "Rendu en retard"
+      },
+      "csv": {
+        "eleve": "Élève",
+        "statut": "Statut",
+        "renduLe": "Rendu le",
+        "note": "Note",
+        "sur": "Sur",
+        "question": "Q{n}",
+        "statuts": {
+          "aucune": "Pas ouvert",
+          "EN_COURS": "En cours",
+          "RENDUE": "Rendu",
+          "CORRIGEE": "Corrigé"
+        }
+      }
+    },
+    "versions": {
+      "titre": "Versions publiées",
+      "ligne": "Version {numero} · {date}",
+      "restaurer": "Restaurer",
+      "aide": "Restaurer remet cette version dans le brouillon ; les devoirs déjà donnés ne changent pas.",
+      "confirmer": "Remplacer le brouillon par la version {numero} ? Les modifications non publiées seront perdues."
     }
   }
 }

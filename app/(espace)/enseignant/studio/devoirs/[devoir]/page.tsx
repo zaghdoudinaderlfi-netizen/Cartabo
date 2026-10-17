@@ -6,6 +6,8 @@ import { formaterDateHeure, isoler, nomLocalise } from "@/i18n/config";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { rendusDuDevoir } from "@/lib/studio/devoirs";
 import { etatDevoir } from "@/lib/studio/devoirs-regles";
+import { statistiques } from "@/lib/studio/statistiques";
+import { TableauDevoir } from "@/components/studio/tableau-devoir";
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, ""));
 
@@ -15,7 +17,9 @@ export default async function RendusPage({ params }: { params: Promise<{ devoir:
   const [{ devoir: devoirId }, t, langue] = await Promise.all([params, getTranslations("studio.devoirs"), getLocale()]);
   const donnees = await rendusDuDevoir(etablissementDe(acces), acces.id, devoirId);
   if (!donnees) notFound();
-  const { devoir, eleves } = donnees;
+  const { devoir, eleves, contenu, pourStats } = donnees;
+  const stats = statistiques(contenu, pourStats, devoir.dateLimite, new Date());
+  const nomDe = new Map(eleves.map((e) => [e.id, nomCompletLocalise(langue, e)]));
   const etat = etatDevoir(devoir, new Date());
   const statut = (e: (typeof eleves)[number]) => (!e.copie ? "aucune" : e.copie.statut === "EN_COURS" ? "enCours" : e.copie.statut === "RENDUE" ? "rendue" : "corrigee");
   const COULEUR = { aucune: "badge-neutre", enCours: "badge-attention", rendue: "badge-info", corrigee: "badge-succes" } as const;
@@ -30,6 +34,7 @@ export default async function RendusPage({ params }: { params: Promise<{ devoir:
           {devoir.dateLimite && ` · ${t("limite", { date: formaterDateHeure(langue, devoir.dateLimite) })}`}
         </p>
       </div>
+      {devoir.reglages.mode === "devoir" && <TableauDevoir stats={stats} devoirId={devoir.id} nomEleve={(id) => nomDe.get(id) ?? ""} />}
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">
           <caption className="sr-only">{t("rendus")}</caption>

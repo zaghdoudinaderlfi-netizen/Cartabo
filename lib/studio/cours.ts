@@ -128,6 +128,24 @@ export async function publierCours(etablissementId: string, enseignantId: string
   }
 }
 
+/** Versions publiées d'un cours de l'enseignant, la plus récente d'abord. */
+export async function versionsDuCours(etablissementId: string, enseignantId: string, coursId: string) {
+  return prisma.versionCours.findMany({ where: { coursId, cours: { etablissementId, enseignantId } }, orderBy: { numero: "desc" }, take: 50, select: { id: true, numero: true, titre: true, publieLe: true } });
+}
+
+/**
+ * Restaure une version publiée dans le brouillon du cours (titre et contenu).
+ * Les devoirs déjà donnés gardent leur version ; l'enseignant republie s'il veut
+ * la donner de nouveau.
+ */
+export async function restaurerVersion(etablissementId: string, enseignantId: string, coursId: string, versionId: string): Promise<Resultat<{ enregistreLe: string }>> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const version = await prisma.versionCours.findFirst({ where: { id: versionId, coursId, cours: { etablissementId, enseignantId, statut: { not: "ARCHIVE" } } }, select: { titre: true, titreAr: true, contenu: true } });
+  if (!version) return echec("introuvable");
+  const apres = await prisma.cours.update({ where: { id: coursId }, data: { titre: version.titre, titreAr: version.titreAr, contenu: lireContenu(version.contenu) as Prisma.InputJsonValue }, select: { updatedAt: true } });
+  return reussi({ enregistreLe: apres.updatedAt.toISOString() });
+}
+
 /** Copie d'un de ses cours, en brouillon (le contenu actuel, sans versions ni devoirs). */
 export async function dupliquerCours(etablissementId: string, enseignantId: string, coursId: string, suffixe: string): Promise<Resultat<{ id: string }>> {
   if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");

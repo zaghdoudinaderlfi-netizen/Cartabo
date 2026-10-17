@@ -622,6 +622,12 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Studio — phase 7, première partie, faite le 17 octobre 2026, fusionnée dans `main` (sans migration).**
+- **Tableau de bord d'un devoir** (en tête de la page « Rendus ») : taux de rendu, moyenne des copies notées ramenée sur 20, élèves en retard (pas rendu après la date limite, ou rendu après), réussite par question corrigée automatiquement (barres d'une teinte, pourcentage écrit), les 5 questions les plus échouées, **export CSV** (`/api/studio/devoirs/<devoir>/csv` : séparateur « ; », accents conservés, cellules commençant par = + - @ protégées). Calculs purs dans `lib/studio/statistiques.ts` ; les réponses des élèves ne partent jamais vers la page, seulement les chiffres.
+- **Versions** : panneau « Le cours » du studio → « Versions publiées », bouton « Restaurer » (après confirmation) : la version revient dans le brouillon ; les devoirs déjà donnés gardent leur version.
+- **Vérifié** : 3 tests sur des données de test (taux 50 %, moyenne 15/20, réussite 50 % et 75 %, retards, lignes du CSV) ; build, typecheck, lint, traductions. **Pas vu en ligne.**
+- **Reste de la phase 7** (modèles par matière, partage entre collègues avec co-édition) : demande une migration, proposée à Nader, en attente de son « ok ».
+
 **Menu, studio plus simple, palette du document à compléter — fait le 17 octobre 2026, fusionné dans `main` (sans migration), à la demande de Nader.**
 - **Menu (ordinateur)** : le choix de disposition n'est plus en bas du menu latéral. Un sélecteur à trois boutons (En haut / Sur le côté / Icônes) est toujours en haut à droite, à côté de la cloche, quelle que soit la disposition ; il pulse jusqu'au premier clic. Texte du guide mis à jour.
 - **Studio** : palette rangée par familles (Contenu, Questions, Documents, Programmation, En classe) en tuiles, avec une recherche (`famille` ajoutée au contrat des outils, guide à jour) ; barre du haut réduite à Quitter, titre, état d'enregistrement (pastille), « Modifier | Aperçu élève », Publier (la langue du cours passe dans les réglages, avec une explication) ; un cours vide montre « Commencez votre cours » avec six outils en grand et « Convertir un document avec l'IA » ; astuce en trois étapes jusqu'à ce qu'on la ferme ; panneau de droite « Bloc choisi » avec l'icône, le nom et la description de l'outil.

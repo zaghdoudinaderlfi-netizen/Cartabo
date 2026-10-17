@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
-import { coursPourStudio } from "@/lib/studio/cours";
+import { coursPourStudio, versionsDuCours } from "@/lib/studio/cours";
 import { mediasDuContenu } from "@/lib/studio/blocs/registre";
 import { adressesDesMedias } from "@/lib/studio/medias-serveur";
 import { pourDonner } from "@/lib/studio/devoirs";
@@ -18,12 +18,13 @@ export default async function StudioPage({ params }: { params: Promise<{ id: str
   const [{ id }, langue] = await Promise.all([params, getLocale()]);
   const cours = await coursPourStudio(etablissementDe(acces), acces.id, id);
   if (!cours) notFound();
-  const [medias, donner] = await Promise.all([adressesDesMedias(etablissementDe(acces), mediasDuContenu(cours.contenu)), pourDonner(etablissementDe(acces), acces.id, cours.id)]);
+  const [medias, donner, versions] = await Promise.all([adressesDesMedias(etablissementDe(acces), mediasDuContenu(cours.contenu)), pourDonner(etablissementDe(acces), acces.id, cours.id), versionsDuCours(etablissementDe(acces), acces.id, cours.id)]);
   return (
     <Studio
       outils={cours.outils}
       medias={medias}
       classes={donner?.classes ?? []}
+      versionsPubliees={versions.map((v) => ({ id: v.id, numero: v.numero, publieLe: v.publieLe.toISOString() }))}
       cours={{
         id: cours.id,
         titre: cours.titre,
