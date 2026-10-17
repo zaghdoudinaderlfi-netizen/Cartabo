@@ -622,6 +622,14 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Reprise prévue (18 octobre 2026) : moteur de cours HTML, phase 3.** Nader a validé jusqu'à la phase 2 (fusionnée, migration appliquée). Phase 3, selon `_import/nadtech-moteur-cours/PROMPT-CLAUDE-CODE.md` et les réponses de `docs/moteur-cours/AUDIT.md` § 7 :
+- sauvegarde des réponses de la page (cellules de code, `[data-reponse]`) dans `CopieEleve.reponses`, par `postMessage` du cadre isolé vers le lecteur (le lecteur vérifie `event.source`, valide avec Zod, appelle une Server Action) ;
+- dépôt de compte rendu : fichier direct vers Supabase par URL signée (bucket privé `cours-fichiers`, chemins `copies/…`), rendu visible dans « Rendus des élèves » ; travail de groupe activable par l'enseignant (coéquipiers de la classe, note par membre) : demandera une migration additive, SQL à montrer à Nader ;
+- avis « pas compris » par exercice ou partie, avec le nom de l'élève dans une rubrique « Difficultés » des statistiques ;
+- critères : l'élève répond, recharge et retrouve ses réponses ; dépose un fichier de 10 Mo ; l'enseignant voit le rendu, le note et le renvoie.
+- Pour tester : base PostgreSQL locale jetable (voir plus bas, « Tests sur base locale ») ; pas encore de vraie page dans `contenu/cours/` (Nader doit envoyer ses fichiers).
+
+
 **Lecture à voix haute des textes et des questions — fait le 17 octobre 2026, fusionné dans `main` (sans migration), à la demande de Nader.**
 - Dans le lecteur des devoirs (élève), la page de correction et la lecture d'un cours de collègue : un bouton rond « Écouter » (haut-parleur, 44 px) sur chaque texte, titre, encadré et question (QCM, texte à trous, vrai/faux, association, ordre, image légendée, réponse libre, dépôt). Un second appui arrête. Voix du navigateur (rien ne part sur le réseau), française ou arabe selon le texte.
 - Ce qui est lu : l'énoncé et les choix, avec une pause entre chaque choix ; les boutons (« Vérifier »…) et les réponses déjà tapées sont sautés, un trou est lu comme un silence. Code commun : `lib/studio/voix.ts` (aussi utilisé par « Lire à voix haute » de la barre d'aménagements).
