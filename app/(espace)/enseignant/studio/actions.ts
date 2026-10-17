@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import type { EtatAction } from "@/components/structure/formulaire-action";
 import type { ProblemePublication } from "@/lib/studio/blocs/registre";
-import { archiverCours, creerCours, dupliquerCours, enregistrerCours, publierCours, restaurerVersion } from "@/lib/studio/cours";
+import { archiverCours, creerCours, dupliquerCours, enregistrerCours, publierCours, reglerCoEditeur, reglerPartage, restaurerVersion } from "@/lib/studio/cours";
 import { MODELES } from "@/lib/studio/modeles";
 import { schemaEnregistrement, schemaNouveauCours, type ErreurStudio } from "@/lib/studio/regles";
 import { confirmerMedia, preparerEnvoiMedia, type ErreurMedia } from "@/lib/studio/medias-serveur";
@@ -137,5 +137,28 @@ export async function restaurerVersionAction(coursId: unknown, versionId: unknow
   if (!acces) return { ok: false, erreur: "acces" };
   if (typeof coursId !== "string" || typeof versionId !== "string" || !coursId || !versionId) return { ok: false, erreur: "formulaire" };
   const resultat = await restaurerVersion(etablissementDe(acces), acces.id, coursId, versionId);
+  return resultat.ok ? { ok: true } : resultat;
+}
+
+/** Partage avec l'établissement et statut de modèle (propriétaire du cours). */
+export async function reglerPartageAction(donnees: unknown): Promise<{ ok: true } | { ok: false; erreur: ErreurStudio }> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, erreur: "acces" };
+  const lecture = z.object({ coursId: z.string().min(1).max(64), partage: z.enum(["PRIVE", "ETABLISSEMENT"]), estModele: z.boolean() }).safeParse(donnees);
+  if (!lecture.success) return { ok: false, erreur: "formulaire" };
+  const { coursId, ...r } = lecture.data;
+  const resultat = await reglerPartage(etablissementDe(acces), acces.id, coursId, r);
+  if (resultat.ok) revalidatePath("/enseignant/studio");
+  return resultat.ok ? { ok: true } : resultat;
+}
+
+/** Inviter un collègue à co-éditer le cours, ou retirer l'invitation (propriétaire du cours). */
+export async function reglerCoEditeurAction(donnees: unknown): Promise<{ ok: true } | { ok: false; erreur: ErreurStudio }> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, erreur: "acces" };
+  const lecture = z.object({ coursId: z.string().min(1).max(64), collegueId: z.string().min(1).max(64), inviter: z.boolean() }).safeParse(donnees);
+  if (!lecture.success) return { ok: false, erreur: "formulaire" };
+  const { coursId, collegueId, inviter } = lecture.data;
+  const resultat = await reglerCoEditeur(etablissementDe(acces), acces.id, coursId, collegueId, inviter);
   return resultat.ok ? { ok: true } : resultat;
 }

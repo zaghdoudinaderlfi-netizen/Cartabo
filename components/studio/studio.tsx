@@ -18,6 +18,7 @@ import { useToast } from "@/components/ui/toast";
 import { BlocStudio } from "./bloc-studio";
 import { MenuInsertion } from "./menu-insertion";
 import { DonnerCours } from "./donner-cours";
+import { PanneauPartage, type InfosPartage } from "./panneau-partage";
 import { Palette } from "./palette";
 
 /** Outils proposés en grand sur un cours vide. */
@@ -51,7 +52,7 @@ type Etat = "enregistre" | "modifie" | "enregistrement" | "horsLigne" | "conflit
  * après la dernière modification, avec une copie sur l'appareil en cas de
  * coupure du réseau.
  */
-export function Studio({ cours, outils, medias: mediasInitiaux, classes, versionsPubliees = [] }: { cours: CoursStudio; outils: string[]; /** Adresses de lecture des fichiers du cours, par chemin. */ medias: Record<string, string>; /** Classes où donner le cours. */ classes: { id: string; nom: string }[]; /** Versions publiées, la plus récente d'abord. */ versionsPubliees?: { id: string; numero: number; publieLe: string }[] }) {
+export function Studio({ cours, outils, medias: mediasInitiaux, classes, versionsPubliees = [], partage }: { cours: CoursStudio; outils: string[]; /** Partage et co-édition (absent : cours personnel, propriétaire). */ partage?: InfosPartage; /** Adresses de lecture des fichiers du cours, par chemin. */ medias: Record<string, string>; /** Classes où donner le cours. */ classes: { id: string; nom: string }[]; /** Versions publiées, la plus récente d'abord. */ versionsPubliees?: { id: string; numero: number; publieLe: string }[] }) {
   const t = useTranslations("studio");
   const { addToast } = useToast();
   const [titre, setTitre] = useState(cours.titre);
@@ -74,6 +75,8 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
   const modifications = useRef(0);
   const enCours = useRef(false);
   const langue = langueCours === "AR" ? "ar" : "fr";
+  // Un collègue invité modifie le cours ; seul son auteur le publie et le donne.
+  const proprietaire = partage?.proprietaire ?? true;
 
   // ── Fichiers (images, vidéos) : envoi direct vers le stockage, adresses de lecture signées ──
   const [adresses, setAdresses] = useState(mediasInitiaux);
@@ -344,7 +347,14 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
         <span className="field-label">{t("reglages.titreAr")}</span>
         <input value={titreAr} maxLength={TITRE_MAX} onChange={(e) => { setTitreAr(e.target.value); modifier(); }} className="input" dir="rtl" lang="ar" />
       </label>
-      {versionsPubliees.length > 0 && (
+      {partage && (
+        <div className="flex flex-col gap-2">
+          <hr className="border-space-border" />
+          <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">{t("partage.titre")}</p>
+          <PanneauPartage coursId={cours.id} infos={partage} />
+        </div>
+      )}
+      {proprietaire && versionsPubliees.length > 0 && (
         <div className="flex flex-col gap-2">
           <hr className="border-space-border" />
           <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">{t("versions.titre")}</p>
@@ -414,15 +424,15 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
             </button>
           </>
         )}
-        {versions > 0 && (
+        {proprietaire && versions > 0 && (
           <button type="button" onClick={() => setDonner(true)} className="btn-secondary min-h-11">
             <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
             <span className="hidden sm:inline">{t("donnerAUneClasse")}</span>
           </button>
         )}
-        <button type="button" onClick={publier} disabled={publication || blocs.length === 0} className="btn-primary min-h-11">
+        {proprietaire && <button type="button" onClick={publier} disabled={publication || blocs.length === 0} className="btn-primary min-h-11">
           {t(statut === "PUBLIE" ? "republier" : "publier")}
-        </button>
+        </button>}
       </header>
 
       {copieTrouvee && (
