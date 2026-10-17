@@ -779,6 +779,7 @@ model User {
   lecturesLecons    LectureLecon[]      @relation("LecturesDeLEleve")
   coursStudio       Cours[]             @relation("CoursDuStudio")
   copiesStudio      CopieEleve[]        @relation("CopiesDuStudio")
+  coursCoEdites     CoEditeurCours[]    @relation("CoursCoEdites")
   justifications    Absence[]           @relation("JustificationsSaisies")
   actionsPlateforme JournalPlateforme[]
   ressources        Ressource[]
@@ -1824,8 +1825,15 @@ model Cours {
   statut  StatutCours @default(BROUILLON)
   contenu Json        @default("[]")
 
-  versions VersionCours[]
-  devoirs  DevoirCours[]
+  // Modèle : proposé dans « Nouveau cours → Partir d'un modèle » (aussi aux
+  // collègues si le cours est partagé avec l'établissement).
+  estModele Boolean      @default(false)
+  // Visible des collègues de l'établissement (lecture et copie), ou non.
+  partage   PartageCours @default(PRIVE)
+
+  versions   VersionCours[]
+  devoirs    DevoirCours[]
+  coEditeurs CoEditeurCours[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1836,6 +1844,25 @@ model Cours {
 
 // Copie figée du contenu à chaque publication : un devoir pointe sur une
 // version, les modifications suivantes du cours ne le changent pas.
+enum PartageCours {
+  PRIVE
+  ETABLISSEMENT
+}
+
+// Collègue invité à modifier un cours (co-édition). Le propriétaire reste seul
+// à publier, donner, archiver et gérer les invitations.
+model CoEditeurCours {
+  cours        Cours  @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  coursId      String
+  enseignant   User   @relation("CoursCoEdites", fields: [enseignantId], references: [id], onDelete: Cascade)
+  enseignantId String
+
+  createdAt DateTime @default(now())
+
+  @@id([coursId, enseignantId])
+  @@index([enseignantId])
+}
+
 model VersionCours {
   id      String @id @default(cuid())
   cours   Cours  @relation(fields: [coursId], references: [id], onDelete: Cascade)

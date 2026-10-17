@@ -4035,7 +4035,15 @@
       "ouvrir": "Ouvrir",
       "dupliquer": "Dupliquer",
       "archiver": "Archiver",
-      "desarchiver": "Ressortir"
+      "desarchiver": "Ressortir",
+      "partagesAvecMoi": "Partagés avec moi",
+      "collegues": "Cours des collègues",
+      "aucunPartage": "Aucun collègue ne vous a encore invité à modifier un cours.",
+      "aucunCollegue": "Aucun cours partagé par vos collègues pour l'instant.",
+      "voir": "Voir",
+      "modele": "Modèle",
+      "partage": "Partagé",
+      "coEditeurs": "{n, plural, one {# co-éditeur} other {# co-éditeurs}}"
     },
     "nouveau": {
       "titrePage": "Nouveau cours",
@@ -4064,7 +4072,11 @@
           "titre": "Convertir avec l'IA",
           "texte": "Votre PDF, Word ou photo devient un cours interactif."
         }
-      }
+      },
+      "modelesEtablissement": "Modèles de l'établissement",
+      "modelesEtablissementAide": "Vos modèles et ceux que vos collègues partagent : une copie s'ouvre dans le studio.",
+      "monModele": "Mon modèle",
+      "utiliserModele": "Utiliser"
     },
     "modeles": {
       "seance": {
@@ -4434,6 +4446,26 @@
       "restaurer": "Restaurer",
       "aide": "Restaurer remet cette version dans le brouillon ; les devoirs déjà donnés ne changent pas.",
       "confirmer": "Remplacer le brouillon par la version {numero} ? Les modifications non publiées seront perdues."
+    },
+    "partage": {
+      "titre": "Partage",
+      "modele": "Utiliser comme modèle",
+      "modeleAide": "Il apparaît dans « Nouveau cours → Partir d'un modèle ».",
+      "etablissement": "Visible des collègues de l'établissement",
+      "etablissementAide": "Ils peuvent le lire et le copier, sans modifier l'original.",
+      "coEditeurs": "Collègues qui peuvent le modifier",
+      "aucunCoEditeur": "Personne pour l'instant.",
+      "choisirCollegue": "Choisir un collègue…",
+      "inviter": "Inviter à modifier",
+      "retirer": "Retirer {nom}",
+      "coEditeursAide": "Ils modifient le cours avec vous ; vous seul le publiez et le donnez aux classes.",
+      "coEdition": "Cours de {auteur} : vous pouvez le modifier ; son auteur le publie et le donne aux classes.",
+      "erreur": "Le réglage n'a pas pu être enregistré."
+    },
+    "lecture": {
+      "retour": "← Cours des collègues",
+      "copier": "Copier dans mes cours",
+      "aide": "Lecture seule, bonnes réponses visibles. « Copier dans mes cours » crée votre propre copie : l'original ne change pas."
     }
   }
 }

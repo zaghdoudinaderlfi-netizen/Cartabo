@@ -18,7 +18,8 @@ export const VALIDITE_LECTURE_S = 3 * 60 * 60;
 
 async function sonCours(etablissementId: string, enseignantId: string, coursId: string): Promise<true | Refus> {
   if (!(await outilsAvancesOuverts(etablissementId))) return { ok: false, erreur: "formule" };
-  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId, statut: { not: "ARCHIVE" } }, select: { id: true } });
+  // L'enseignant du cours, ou un collègue invité à le modifier.
+  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, statut: { not: "ARCHIVE" }, OR: [{ enseignantId }, { coEditeurs: { some: { enseignantId } } }] }, select: { id: true } });
   return cours ? true : { ok: false, erreur: "introuvable" };
 }
 

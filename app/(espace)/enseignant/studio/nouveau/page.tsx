@@ -4,7 +4,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { FilePlus2, Files, LayoutTemplate, Sparkles } from "lucide-react";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
-import { bibliotheque, matieresEtNiveaux } from "@/lib/studio/cours";
+import { bibliotheque, matieresEtNiveaux, modelesDisponibles } from "@/lib/studio/cours";
+import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { MODELES } from "@/lib/studio/modeles";
 import { TITRE_MAX } from "@/lib/studio/regles";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
@@ -21,6 +22,7 @@ export default async function NouveauCoursPage({ searchParams }: { searchParams:
   const etablissementId = etablissementDe(acces);
   const [t, langue, { depuis }, { matieres, niveaux }, cours] = await Promise.all([getTranslations("studio"), getLocale(), searchParams, matieresEtNiveaux(etablissementId, acces.id), bibliotheque(etablissementId, acces.id)]);
   if (!cours) notFound();
+  const modeles = depuis === "modele" ? await modelesDisponibles(etablissementId, acces.id) : [];
   const choix = depuis === "modele" || depuis === "copie" || depuis === "ia" ? depuis : "vide";
 
   const CHOIX = [
@@ -139,6 +141,27 @@ export default async function NouveauCoursPage({ searchParams }: { searchParams:
                   <button type="submit" className="btn-primary min-h-11">{t("nouveau.creer")}</button>
                 </div>
               </FormulaireAction>
+              {choix === "modele" && modeles.length > 0 && (
+                <div className="mt-6 flex flex-col gap-2 border-t border-space-border pt-5">
+                  <h3 className="font-bold text-ink-primary">{t("nouveau.modelesEtablissement")}</h3>
+                  <p className="text-xs text-ink-muted">{t("nouveau.modelesEtablissementAide")}</p>
+                  <ul className="flex flex-col divide-y divide-space-border">
+                    {modeles.map((m) => (
+                      <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold text-ink-primary" dir="auto">{langue === "ar" && m.titreAr ? m.titreAr : m.titre}</span>
+                          <span className="block text-xs text-ink-muted">{[nomLocalise(langue, m.matiere), m.niveau && nomLocalise(langue, m.niveau), m.enseignantId === acces.id ? t("nouveau.monModele") : nomCompletLocalise(langue, m.enseignant)].filter(Boolean).join(" · ")}</span>
+                        </span>
+                        <FormulaireAction action={dupliquerCoursAction}>
+                          <input type="hidden" name="id" value={m.id} />
+                          <input type="hidden" name="ouvrir" value="1" />
+                          <button type="submit" className="btn-secondary min-h-11">{t("nouveau.utiliserModele")}</button>
+                        </FormulaireAction>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </section>
           )}
         </fieldset>

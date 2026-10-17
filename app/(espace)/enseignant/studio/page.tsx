@@ -3,24 +3,28 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { formaterDate, nomLocalise } from "@/i18n/config";
+import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { bibliotheque, matieresEtNiveaux } from "@/lib/studio/cours";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { archiverCoursAction, dupliquerCoursAction } from "./actions";
 
-type Recherche = { q?: string; matiere?: string; niveau?: string; archives?: string };
+type Recherche = { q?: string; matiere?: string; niveau?: string; archives?: string; vue?: string };
 
 /** Bibliothèque des cours du studio de l'enseignant : recherche, filtres, dupliquer, archiver. Hors formule : introuvable. */
 export default async function BibliothequeStudioPage({ searchParams }: { searchParams: Promise<Recherche> }) {
   const acces = await exigerRole("ENSEIGNANT");
   const etablissementId = etablissementDe(acces);
   const [t, langue, recherche, { matieres, niveaux }] = await Promise.all([getTranslations("studio"), getLocale(), searchParams, matieresEtNiveaux(etablissementId, acces.id)]);
-  const archives = recherche.archives === "1";
+  const vue = recherche.vue === "partages" || recherche.vue === "collegues" ? recherche.vue : "miens";
+  const archives = vue === "miens" && recherche.archives === "1";
   const cours = await bibliotheque(etablissementId, acces.id, {
     recherche: recherche.q?.trim().slice(0, 80) || undefined,
     matiereId: matieres.find((m) => m.id === recherche.matiere)?.id,
     niveauId: niveaux.find((n) => n.id === recherche.niveau)?.id,
     archives,
+    vue,
   });
+  const lien = (v: string, a = false) => `/enseignant/studio?${new URLSearchParams({ ...(v !== "miens" ? { vue: v } : {}), ...(a ? { archives: "1" } : {}) })}`;
   if (!cours) notFound();
 
   return (
@@ -47,16 +51,19 @@ export default async function BibliothequeStudioPage({ searchParams }: { searchP
           {niveaux.map((n) => <option key={n.id} value={n.id}>{nomLocalise(langue, n)}</option>)}
         </select>
         {archives && <input type="hidden" name="archives" value="1" />}
+        {vue !== "miens" && <input type="hidden" name="vue" value={vue} />}
         <button type="submit" className="btn-secondary min-h-11">{t("bibliotheque.filtrer")}</button>
       </form>
 
-      <nav className="flex gap-2 text-sm" aria-label={t("bibliotheque.vues")}>
-        <Link href="/enseignant/studio" aria-current={!archives ? "page" : undefined} className={!archives ? "btn-primary min-h-11" : "btn-secondary min-h-11"}>{t("bibliotheque.enCours")}</Link>
-        <Link href="/enseignant/studio?archives=1" aria-current={archives ? "page" : undefined} className={archives ? "btn-primary min-h-11" : "btn-secondary min-h-11"}>{t("bibliotheque.archives")}</Link>
+      <nav className="flex flex-wrap gap-2 text-sm" aria-label={t("bibliotheque.vues")}>
+        {([["miens", false, "enCours"], ["miens", true, "archives"], ["partages", false, "partagesAvecMoi"], ["collegues", false, "collegues"]] as const).map(([v, a, cle]) => {
+          const actif = vue === v && archives === a;
+          return <Link key={cle} href={lien(v, a)} aria-current={actif ? "page" : undefined} className={actif ? "btn-primary min-h-11" : "btn-secondary min-h-11"}>{t(`bibliotheque.${cle}`)}</Link>;
+        })}
       </nav>
 
       {cours.length === 0 ? (
-        <p className="card p-6 text-sm text-ink-secondary">{t(archives ? "bibliotheque.aucuneArchive" : "bibliotheque.vide")}</p>
+        <p className="card p-6 text-sm text-ink-secondary">{t(vue === "partages" ? "bibliotheque.aucunPartage" : vue === "collegues" ? "bibliotheque.aucunCollegue" : archives ? "bibliotheque.aucuneArchive" : "bibliotheque.vide")}</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {cours.map((c) => (
@@ -67,20 +74,31 @@ export default async function BibliothequeStudioPage({ searchParams }: { searchP
                 </Link>
                 <span className={c.statut === "PUBLIE" ? "badge-succes" : "badge-neutre"}>{t(`statuts.${c.statut}`)}</span>
               </div>
+              <div className="flex flex-wrap gap-1.5">
+                {c.estModele && <span className="badge-info">{t("bibliotheque.modele")}</span>}
+                {c.partage === "ETABLISSEMENT" && <span className="badge-info">{t("bibliotheque.partage")}</span>}
+                {vue === "miens" && c._count.coEditeurs > 0 && <span className="badge-neutre">{t("bibliotheque.coEditeurs", { n: c._count.coEditeurs })}</span>}
+              </div>
               <p className="text-xs text-ink-muted">
-                {[nomLocalise(langue, c.matiere), c.niveau && nomLocalise(langue, c.niveau), t("bibliotheque.modifieLe", { date: formaterDate(langue, c.updatedAt) })].filter(Boolean).join(" · ")}
+                {[vue !== "miens" && nomCompletLocalise(langue, c.enseignant), nomLocalise(langue, c.matiere), c.niveau && nomLocalise(langue, c.niveau), t("bibliotheque.modifieLe", { date: formaterDate(langue, c.updatedAt) })].filter(Boolean).join(" · ")}
               </p>
               <fieldset disabled={acces.isDemo} className="flex flex-wrap items-center gap-2">
-                <Link href={`/enseignant/studio/${c.id}`} className="btn-primary min-h-11">{t("bibliotheque.ouvrir")}</Link>
+                {vue === "collegues" ? (
+                  <Link href={`/enseignant/studio/voir/${c.id}`} className="btn-primary min-h-11">{t("bibliotheque.voir")}</Link>
+                ) : (
+                  <Link href={`/enseignant/studio/${c.id}`} className="btn-primary min-h-11">{t("bibliotheque.ouvrir")}</Link>
+                )}
                 <FormulaireAction action={dupliquerCoursAction}>
                   <input type="hidden" name="id" value={c.id} />
                   <button type="submit" className="btn-secondary min-h-11">{t("bibliotheque.dupliquer")}</button>
                 </FormulaireAction>
-                <FormulaireAction action={archiverCoursAction}>
-                  <input type="hidden" name="id" value={c.id} />
-                  <input type="hidden" name="archive" value={archives ? "0" : "1"} />
-                  <button type="submit" className="btn-ghost min-h-11">{t(archives ? "bibliotheque.desarchiver" : "bibliotheque.archiver")}</button>
-                </FormulaireAction>
+                {vue === "miens" && (
+                  <FormulaireAction action={archiverCoursAction}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <input type="hidden" name="archive" value={archives ? "0" : "1"} />
+                    <button type="submit" className="btn-ghost min-h-11">{t(archives ? "bibliotheque.desarchiver" : "bibliotheque.archiver")}</button>
+                  </FormulaireAction>
+                )}
               </fieldset>
             </li>
           ))}

@@ -19,6 +19,12 @@ const reussi = <T>(valeur: T): Resultat<T> => ({ ok: true, valeur });
 const echec = (erreur: ErreurStudio): { ok: false; erreur: ErreurStudio } => ({ ok: false, erreur });
 
 const MATIERE = { select: { id: true, nom: true, nomAr: true, code: true } } as const;
+const PERSONNE = { select: { id: true, nom: true, prenom: true, nomAr: true, prenomAr: true } } as const;
+
+/** Cours que l'enseignant peut modifier : les siens, et ceux où un collègue l'a invité (co-édition). */
+const modifiable = (enseignantId: string) => ({ OR: [{ enseignantId }, { coEditeurs: { some: { enseignantId } } }] });
+/** Cours que l'enseignant peut lire et copier : en plus, ceux que leurs auteurs partagent avec l'établissement. */
+const lisible = (enseignantId: string) => ({ OR: [{ enseignantId }, { coEditeurs: { some: { enseignantId } } }, { partage: "ETABLISSEMENT" as const }] });
 const NIVEAU = { select: { id: true, nom: true, nomAr: true } } as const;
 
 /** Matières et niveaux que l'enseignant enseigne cette année (choix d'un nouveau cours, filtres). */
@@ -32,23 +38,25 @@ export async function matieresEtNiveaux(etablissementId: string, enseignantId: s
   return { matieres, niveaux };
 }
 
-export type FiltreBibliotheque = { recherche?: string; matiereId?: string; niveauId?: string; archives?: boolean };
+export type VueBibliotheque = "miens" | "partages" | "collegues";
+export type FiltreBibliotheque = { recherche?: string; matiereId?: string; niveauId?: string; archives?: boolean; vue?: VueBibliotheque };
 
 /** Bibliothèque de l'enseignant : ses cours, les plus récents d'abord. Null hors formule. */
-export async function bibliotheque(etablissementId: string, enseignantId: string, { recherche, matiereId, niveauId, archives = false }: FiltreBibliotheque = {}) {
+export async function bibliotheque(etablissementId: string, enseignantId: string, { recherche, matiereId, niveauId, archives = false, vue = "miens" }: FiltreBibliotheque = {}) {
   if (!(await outilsAvancesOuverts(etablissementId))) return null;
+  const portee = vue === "partages" ? { coEditeurs: { some: { enseignantId } } } : vue === "collegues" ? { partage: "ETABLISSEMENT" as const, enseignantId: { not: enseignantId } } : { enseignantId };
   return prisma.cours.findMany({
     where: {
       etablissementId,
-      enseignantId,
-      statut: archives ? "ARCHIVE" : { not: "ARCHIVE" },
+      ...portee,
+      statut: vue === "miens" && archives ? "ARCHIVE" : { not: "ARCHIVE" },
       ...(matiereId ? { matiereId } : {}),
       ...(niveauId ? { niveauId } : {}),
       ...(recherche ? { OR: [{ titre: { contains: recherche, mode: "insensitive" as const } }, { titreAr: { contains: recherche, mode: "insensitive" as const } }] } : {}),
     },
     orderBy: { updatedAt: "desc" },
     take: 200,
-    select: { id: true, titre: true, titreAr: true, langue: true, statut: true, updatedAt: true, matiere: MATIERE, niveau: NIVEAU, _count: { select: { versions: true } } },
+    select: { id: true, titre: true, titreAr: true, langue: true, statut: true, updatedAt: true, estModele: true, partage: true, matiere: MATIERE, niveau: NIVEAU, enseignant: PERSONNE, _count: { select: { versions: true, coEditeurs: true } } },
   });
 }
 
@@ -56,11 +64,17 @@ export async function bibliotheque(etablissementId: string, enseignantId: string
 export async function coursPourStudio(etablissementId: string, enseignantId: string, coursId: string) {
   if (!(await outilsAvancesOuverts(etablissementId))) return null;
   const cours = await prisma.cours.findFirst({
-    where: { id: coursId, etablissementId, enseignantId },
-    select: { id: true, titre: true, titreAr: true, langue: true, statut: true, contenu: true, updatedAt: true, matiere: MATIERE, niveau: NIVEAU, etablissement: { select: { outilsStudio: true } }, _count: { select: { versions: true } } },
+    where: { id: coursId, etablissementId, ...modifiable(enseignantId) },
+    select: {
+      id: true, titre: true, titreAr: true, langue: true, statut: true, contenu: true, updatedAt: true, estModele: true, partage: true, enseignantId: true,
+      matiere: MATIERE, niveau: NIVEAU, enseignant: PERSONNE,
+      etablissement: { select: { outilsStudio: true } },
+      coEditeurs: { select: { enseignant: PERSONNE } },
+      _count: { select: { versions: true } },
+    },
   });
   if (!cours) return null;
-  return { ...cours, contenu: lireContenu(cours.contenu), outils: outilsProposes(cours.etablissement.outilsStudio, cours.matiere.code).map((m) => m.type) };
+  return { ...cours, proprietaire: cours.enseignantId === enseignantId, contenu: lireContenu(cours.contenu), outils: outilsProposes(cours.etablissement.outilsStudio, cours.matiere.code).map((m) => m.type) };
 }
 
 /** Crée un cours vide, ou depuis un modèle, pour une matière que l'enseignant enseigne. */
@@ -93,11 +107,11 @@ export async function enregistrerCours(etablissementId: string, enseignantId: st
   const validation = validerContenu(e.contenu);
   if (!validation.ok) return echec("contenu");
   const { count } = await prisma.cours.updateMany({
-    where: { id: e.coursId, etablissementId, enseignantId, statut: { not: "ARCHIVE" }, updatedAt: { lte: new Date(e.base) } },
+    where: { id: e.coursId, etablissementId, ...modifiable(enseignantId), statut: { not: "ARCHIVE" }, updatedAt: { lte: new Date(e.base) } },
     data: { titre: e.titre, titreAr: e.titreAr || null, langue: e.langue, contenu: validation.contenu as Prisma.InputJsonValue },
   });
   if (count === 0) {
-    const existe = await prisma.cours.count({ where: { id: e.coursId, etablissementId, enseignantId } });
+    const existe = await prisma.cours.count({ where: { id: e.coursId, etablissementId, ...modifiable(enseignantId) } });
     return echec(existe ? "conflit" : "introuvable");
   }
   const apres = await prisma.cours.findUniqueOrThrow({ where: { id: e.coursId }, select: { updatedAt: true } });
@@ -146,10 +160,14 @@ export async function restaurerVersion(etablissementId: string, enseignantId: st
   return reussi({ enregistreLe: apres.updatedAt.toISOString() });
 }
 
-/** Copie d'un de ses cours, en brouillon (le contenu actuel, sans versions ni devoirs). */
+/**
+ * Copie d'un cours qu'il peut lire (le sien, un cours co-édité, ou un cours
+ * partagé par un collègue), en brouillon à son nom : le contenu actuel, sans
+ * versions, devoirs, partage ni co-éditeurs. L'original ne change pas.
+ */
 export async function dupliquerCours(etablissementId: string, enseignantId: string, coursId: string, suffixe: string): Promise<Resultat<{ id: string }>> {
   if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
-  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId }, select: { matiereId: true, niveauId: true, titre: true, titreAr: true, langue: true, contenu: true } });
+  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, OR: [{ enseignantId }, { statut: { not: "ARCHIVE" }, OR: [{ coEditeurs: { some: { enseignantId } } }, { partage: "ETABLISSEMENT" }] }] }, select: { matiereId: true, niveauId: true, titre: true, titreAr: true, langue: true, contenu: true } });
   if (!cours) return echec("introuvable");
   if ((await prisma.cours.count({ where: { etablissementId, enseignantId } })) >= COURS_MAX_PAR_ENSEIGNANT) return echec("trop");
   const copie = await prisma.cours.create({
@@ -178,4 +196,56 @@ export async function lireOutilsStudio(etablissementId: string) {
 
 export async function reglerOutilsStudio(etablissementId: string, outils: Record<string, boolean>) {
   await prisma.etablissement.update({ where: { id: etablissementId }, data: { outilsStudio: outils } });
+}
+
+// ── Partage, co-édition, modèles ──
+
+/** Un cours partagé (ou co-édité) en lecture seule : pour le voir avant de le copier. */
+export async function coursEnLecture(etablissementId: string, enseignantId: string, coursId: string) {
+  if (!(await outilsAvancesOuverts(etablissementId))) return null;
+  const cours = await prisma.cours.findFirst({
+    where: { id: coursId, etablissementId, statut: { not: "ARCHIVE" }, ...lisible(enseignantId) },
+    select: { id: true, titre: true, titreAr: true, langue: true, enseignantId: true, matiere: MATIERE, niveau: NIVEAU, enseignant: PERSONNE, contenu: true, coEditeurs: { where: { enseignantId }, select: { enseignantId: true } } },
+  });
+  if (!cours) return null;
+  const { coEditeurs, ...reste } = cours;
+  return { ...reste, contenu: lireContenu(cours.contenu), modifiable: cours.enseignantId === enseignantId || coEditeurs.length > 0 };
+}
+
+/** Partage avec l'établissement et statut de modèle : par le propriétaire seulement. */
+export async function reglerPartage(etablissementId: string, enseignantId: string, coursId: string, r: { partage: "PRIVE" | "ETABLISSEMENT"; estModele: boolean }): Promise<Resultat> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const { count } = await prisma.cours.updateMany({ where: { id: coursId, etablissementId, enseignantId }, data: { partage: r.partage, estModele: r.estModele } });
+  return count ? reussi(undefined) : echec("introuvable");
+}
+
+/** Les autres enseignants actifs de l'établissement (invitation à co-éditer). */
+export function collegues(etablissementId: string, enseignantId: string) {
+  return prisma.user.findMany({ where: { etablissementId, role: "ENSEIGNANT", statut: "ACTIF", id: { not: enseignantId } }, orderBy: [{ nom: "asc" }, { prenom: "asc" }], take: 300, select: PERSONNE.select });
+}
+
+/** Invite un collègue à modifier le cours (ou retire l'invitation) : par le propriétaire seulement. */
+export async function reglerCoEditeur(etablissementId: string, enseignantId: string, coursId: string, collegueId: string, inviter: boolean): Promise<Resultat> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId }, select: { id: true } });
+  if (!cours) return echec("introuvable");
+  if (!inviter) {
+    await prisma.coEditeurCours.deleteMany({ where: { coursId, enseignantId: collegueId } });
+    return reussi(undefined);
+  }
+  const collegue = await prisma.user.findFirst({ where: { id: collegueId, etablissementId, role: "ENSEIGNANT", statut: "ACTIF", NOT: { id: enseignantId } }, select: { id: true } });
+  if (!collegue) return echec("introuvable");
+  await prisma.coEditeurCours.upsert({ where: { coursId_enseignantId: { coursId, enseignantId: collegueId } }, create: { coursId, enseignantId: collegueId }, update: {} });
+  return reussi(undefined);
+}
+
+/** Modèles proposés à l'enseignant : les siens, et ceux que ses collègues partagent avec l'établissement. */
+export async function modelesDisponibles(etablissementId: string, enseignantId: string) {
+  if (!(await outilsAvancesOuverts(etablissementId))) return [];
+  return prisma.cours.findMany({
+    where: { etablissementId, estModele: true, statut: { not: "ARCHIVE" }, OR: [{ enseignantId }, { partage: "ETABLISSEMENT" }] },
+    orderBy: [{ matiere: { nom: "asc" } }, { titre: "asc" }],
+    take: 100,
+    select: { id: true, titre: true, titreAr: true, enseignantId: true, matiere: MATIERE, niveau: NIVEAU, enseignant: PERSONNE },
+  });
 }
