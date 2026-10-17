@@ -42,7 +42,7 @@ export default async function VoirCoursPage({ params }: { params: Promise<{ id: 
       <p className="rounded-xl bg-info-fond px-4 py-2 text-sm text-info-texte">{t("lecture.aide")}</p>
       <article className="card flex flex-col gap-6 p-5 sm:p-8" dir={langueCours === "ar" ? "rtl" : "ltr"} lang={langueCours}>
         <h1 className="font-heading text-3xl font-extrabold text-ink-primary" dir="auto">{langueCours === "ar" && cours.titreAr ? cours.titreAr : cours.titre}</h1>
-        <ContenuLecture contenu={cours.contenu} langue={langueCours} medias={medias} reponses={{}} corrige />
+        <ContenuLecture contenu={cours.contenu} langue={langueCours} medias={medias} reponses={{}} corrige contextePage={{ cours: cours.id }} />
       </article>
     </div>
   );

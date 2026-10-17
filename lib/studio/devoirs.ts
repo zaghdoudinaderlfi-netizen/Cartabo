@@ -126,6 +126,16 @@ export async function fermerDevoir(etablissementId: string, enseignantId: string
   return { ok: true };
 }
 
+/** Page de la bibliothèque : corrigé montré à la classe, copier-coller permis (réglages du devoir, modifiables à tout moment). */
+export async function reglerPageDuDevoir(etablissementId: string, enseignantId: string, devoirId: string, r: { corrigeVisible?: boolean; collageAutorise?: boolean }): Promise<{ ok: true } | Refus> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return refus("formule");
+  const devoir = await sonDevoir(etablissementId, enseignantId, devoirId);
+  if (!devoir) return refus("introuvable");
+  const reglages = { ...lireReglagesDevoir(devoir.reglages), ...r };
+  await prisma.devoirCours.update({ where: { id: devoir.id }, data: { reglages } });
+  return { ok: true };
+}
+
 /** Retire un devoir qu'aucun élève n'a encore commencé. */
 export async function retirerDevoir(etablissementId: string, enseignantId: string, devoirId: string): Promise<{ ok: true } | Refus> {
   if (!(await outilsAvancesOuverts(etablissementId))) return refus("formule");

@@ -8,6 +8,7 @@ import { rendusDuDevoir } from "@/lib/studio/devoirs";
 import { etatDevoir } from "@/lib/studio/devoirs-regles";
 import { statistiques } from "@/lib/studio/statistiques";
 import { TableauDevoir } from "@/components/studio/tableau-devoir";
+import { ReglagesPageDevoir } from "@/components/studio/reglages-page-devoir";
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, ""));
 
@@ -34,6 +35,7 @@ export default async function RendusPage({ params }: { params: Promise<{ devoir:
           {devoir.dateLimite && ` · ${t("limite", { date: formaterDateHeure(langue, devoir.dateLimite) })}`}
         </p>
       </div>
+      {contenu.some((b) => b.type === "bibliotheque") && <ReglagesPageDevoir devoirId={devoir.id} corrigeVisible={devoir.reglages.corrigeVisible === true} collageAutorise={devoir.reglages.collageAutorise === true} />}
       {devoir.reglages.mode === "devoir" && <TableauDevoir stats={stats} devoirId={devoir.id} nomEleve={(id) => nomDe.get(id) ?? ""} />}
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">

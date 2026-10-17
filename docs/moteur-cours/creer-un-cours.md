@@ -2,7 +2,14 @@
 
 Les pages de la bibliothèque officielle (les cours Nadtech) vivent dans le code, dans `contenu/cours/`. Elles ne sont jamais servies telles quelles : une route de Cartabo les lit, retire les corrections si elles ne sont pas autorisées, ajoute les outils, puis les affiche dans un cadre isolé (voir `AUDIT.md`, niveau A).
 
-> État : le moteur est en place (`lib/cours-html/`, phase 1). La route qui affiche les pages et l'écran de la plateforme arrivent en phase 2. D'ici là, rien n'est visible pour les utilisateurs.
+## Du fichier à l'élève
+
+1. Ajouter `nom.html` (et `nom-ar.html`) dans `contenu/cours/`, lancer `npm run cours:verifier`, fusionner dans `main`.
+2. Après le déploiement, l'administrateur de la plateforme ouvre **Bibliothèque officielle** (`/plateforme/bibliotheque`) : aperçu de la page, puis cases à cocher des établissements qui la voient.
+3. Dans le studio, l'enseignant ajoute le bloc **Page de la bibliothèque** (famille « Documents »), choisit la page, publie et donne le cours à une classe.
+4. Sur la page **Rendus des élèves** du devoir : interrupteurs **Corrigé visible** et **Copier-coller autorisé**, modifiables à tout moment.
+
+La page est servie par `app/bibliotheque/[page]/route.ts`, dans un cadre isolé (origine opaque : elle ne voit ni la session ni Cartabo). `localStorage` y est remplacé par une mémoire de page : les préférences d'un outil (thème, position de la calculatrice) ne durent que le temps de la page. La dictée vocale peut être refusée par le navigateur dans ce cadre.
 
 ## Nom du fichier et langue
 

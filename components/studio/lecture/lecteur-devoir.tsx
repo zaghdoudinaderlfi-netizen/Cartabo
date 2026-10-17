@@ -219,6 +219,7 @@ export function LecteurDevoir({ devoir, preferences: preferencesInitiales }: { d
           langue={devoir.langue}
           medias={devoir.medias}
           outils={{ deposer: modifiable ? deposer : undefined, retirer, adresseFichier }}
+          contextePage={{ devoir: devoir.id }}
           reponses={toutes}
           onReponse={modifiable ? repondre : undefined}
           corrige={devoir.correctionVisible}

@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
-import { corrigerCopie, donnerCours, fermerDevoir, retirerDevoir, type ErreurDevoir } from "@/lib/studio/devoirs";
+import { z } from "zod";
+import { corrigerCopie, donnerCours, fermerDevoir, reglerPageDuDevoir, retirerDevoir, type ErreurDevoir } from "@/lib/studio/devoirs";
 import { schemaCorrection, schemaDonnerCours } from "@/lib/studio/devoirs-regles";
 
 // Devoirs du studio, côté enseignant : donner un cours à des classes, fermer
@@ -48,5 +49,17 @@ export async function corrigerCopieAction(donnees: unknown): Promise<Resultat> {
   if (!lecture.success) return { ok: false, erreur: "formulaire" };
   const resultat = await corrigerCopie(etablissementDe(acces), acces.id, lecture.data);
   if (resultat.ok) revalidatePath("/enseignant/studio/devoirs", "layout");
+  return resultat;
+}
+
+/** Page de la bibliothèque : corrigé visible, copier-coller permis. */
+export async function reglerPageDevoirAction(donnees: unknown): Promise<Resultat> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, erreur: "acces" };
+  const lecture = z.object({ devoirId: z.string().min(1).max(64), corrigeVisible: z.boolean().optional(), collageAutorise: z.boolean().optional() }).strict().safeParse(donnees);
+  if (!lecture.success) return { ok: false, erreur: "formulaire" };
+  const { devoirId, ...r } = lecture.data;
+  const resultat = await reglerPageDuDevoir(etablissementDe(acces), acces.id, devoirId, r);
+  if (resultat.ok) revalidatePath(`/enseignant/studio/devoirs/${devoirId}`);
   return resultat;
 }

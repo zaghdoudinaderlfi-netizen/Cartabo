@@ -44,6 +44,10 @@ export const schemaReglagesDevoir = z.object({
   tentatives: z.number().int().min(1).max(10).optional(),
   /** Devoir minuté : durée en minutes (multipliée par 1,33 pour un élève en tiers-temps). */
   dureeMinutes: z.number().int().min(1).max(600).optional(),
+  /** Page de la bibliothèque : corrigé montré à toute la classe (bouton de l'enseignant, page « Rendus »). */
+  corrigeVisible: z.boolean().optional(),
+  /** Page de la bibliothèque : copier-coller permis aux élèves (bloqué par défaut). */
+  collageAutorise: z.boolean().optional(),
 });
 export type ReglagesDevoir = z.infer<typeof schemaReglagesDevoir>;
 

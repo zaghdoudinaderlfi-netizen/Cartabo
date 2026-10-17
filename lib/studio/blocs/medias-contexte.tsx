@@ -19,6 +19,8 @@ export type Medias = {
   retirer?: (blocId: string, fichierId: string) => Promise<void>;
   /** Adresse de lecture d'un fichier déposé (élève, enseignant qui corrige). */
   adresseFichier?: (fichierId: string) => string | null;
+  /** Adresse d'une page de la bibliothèque officielle, dans le contexte de ce cours ou de ce devoir. */
+  pageBibliotheque?: (page: string, langue: "fr" | "ar") => string;
 };
 
 const ContexteMedias = createContext<Medias>({ adresse: () => null });

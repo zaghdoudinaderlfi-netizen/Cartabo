@@ -51,6 +51,8 @@ import * as html from "./html/schema";
 import { grade as gradeHtml } from "./html/grade";
 import { meta as metaHtml } from "./html/meta";
 import * as lien from "./lien/schema";
+import * as bibliotheque from "./bibliotheque/schema";
+import { meta as metaBibliotheque } from "./bibliotheque/meta";
 import { meta as metaLien } from "./lien/meta";
 
 export const DEFINITIONS: DefinitionBloc<never>[] = [
@@ -69,6 +71,7 @@ export const DEFINITIONS: DefinitionBloc<never>[] = [
   { meta: metaDepot, schema: depot.schema, defaut: depot.defaut, schemaReponse: depot.schemaReponse, verifier: depot.verifier },
   { meta: metaDocument, schema: document.schema, defaut: document.defaut, schemaReponse: document.schemaReponse, grade: gradeDocument, verifier: document.verifier, masquer: document.masquer, medias: document.medias },
   { meta: metaLien, schema: lien.schema, defaut: lien.defaut, verifier: lien.verifier },
+  { meta: metaBibliotheque, schema: bibliotheque.schema, defaut: bibliotheque.defaut, verifier: bibliotheque.verifier },
   { meta: metaPython, schema: python.schema, defaut: python.defaut, schemaReponse: python.schemaReponse, grade: gradePython, verifier: python.verifier },
   { meta: metaHtml, schema: html.schema, defaut: html.defaut, schemaReponse: html.schemaReponse, grade: gradeHtml, verifier: html.verifier, medias: html.medias },
   { meta: metaMinuteur, schema: minuteur.schema, defaut: minuteur.defaut },

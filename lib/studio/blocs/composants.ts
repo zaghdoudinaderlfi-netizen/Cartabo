@@ -39,6 +39,8 @@ import { Viewer as ViewerDepot } from "./depot/Viewer";
 import * as documentACompleter from "./document/Editor";
 import { Viewer as ViewerDocument } from "./document/Viewer";
 import * as lien from "./lien/Editor";
+import * as bibliotheque from "./bibliotheque/Editor";
+import { Viewer as ViewerBibliotheque } from "./bibliotheque/Viewer";
 import { Viewer as ViewerLien } from "./lien/Viewer";
 import { Editor as EditorSeparateur } from "./separateur/Editor";
 import { Viewer as ViewerSeparateur } from "./separateur/Viewer";
@@ -71,5 +73,6 @@ export const COMPOSANTS: Record<string, ComposantsBloc> = {
   depot: { Editor: depot.Editor, Viewer: ViewerDepot, Reglages: depot.Reglages },
   document: { Editor: documentACompleter.Editor, Viewer: ViewerDocument, Reglages: documentACompleter.Reglages },
   lien: { Editor: lien.Editor, Viewer: ViewerLien, Reglages: lien.Reglages },
+  bibliotheque: { Editor: bibliotheque.Editor, Viewer: ViewerBibliotheque, Reglages: bibliotheque.Reglages },
   separateur: { Editor: EditorSeparateur, Viewer: ViewerSeparateur },
 };
