@@ -4,13 +4,14 @@ import { exigerRole, etablissementDe } from "@/lib/acces";
 import { formaterDateHeure, nomLocalise } from "@/i18n/config";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { devoirsDeLEleve } from "@/lib/studio/devoirs";
+import { fichesDeLEleve } from "@/lib/fiches-interactives";
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, ""));
 
 /** Les cours et travaux donnés à la classe de l'élève dans le studio. */
 export default async function DevoirsElevePage() {
   const acces = await exigerRole("ELEVE");
-  const [t, langue, devoirs] = await Promise.all([getTranslations("studio.lecteur"), getLocale(), devoirsDeLEleve(etablissementDe(acces), acces.id)]);
+  const [t, langue, devoirs, anciens] = await Promise.all([getTranslations("studio.lecteur"), getLocale(), devoirsDeLEleve(etablissementDe(acces), acces.id), fichesDeLEleve(etablissementDe(acces), acces.id)]);
 
   const statut = (d: (typeof devoirs)[number]) => {
     if (d.reglages.mode === "lecture") return { cle: "aLire", couleur: "badge-info" };
@@ -49,6 +50,10 @@ export default async function DevoirsElevePage() {
             );
           })}
         </ul>
+      )}
+      {/* Les documents interactifs ne sont plus au menu : ceux déjà donnés restent ouverts d'ici. */}
+      {anciens.length > 0 && (
+        <Link href="/eleve/fiches" className="link-muted text-sm">{t("anciensDocuments", { n: anciens.length })}</Link>
       )}
     </div>
   );

@@ -5,59 +5,16 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { FileUp } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
+import { pageDeLImage, pagesDuPdf, type ImageDePage } from "@/lib/pages-de-document";
 import { isoler } from "@/i18n/config";
 import { extensionDe } from "@/lib/fichiers";
 import { LONGUEUR_MAX_CONSIGNE, LONGUEUR_MAX_TITRE, PAGES_MAX, TAILLE_MAX_HTML } from "@/lib/fiches-interactives-regles";
 import { creerFicheAction, enregistrerPagesAction, preparerPageAction } from "@/app/(espace)/enseignant/fiches-actions";
 
-/** Largeur, en pixels, des images de page gardées (assez pour lire un A4 sur grand écran). */
-const LARGEUR_IMAGE = 1400;
 const IMAGES = new Set(["jpg", "jpeg", "png", "webp"]);
 const ACCEPTES = ".pdf,.docx,.html,.htm,.jpg,.jpeg,.png,.webp";
 /** Taille maximale du fichier choisi (il est lu dans le navigateur, jamais envoyé tel quel). */
 const TAILLE_MAX_FICHIER = 25 * 1024 * 1024;
-
-type ImageDePage = { blob: Blob; largeur: number; hauteur: number };
-
-function versWebp(canvas: HTMLCanvasElement): Promise<Blob> {
-  return new Promise((resoudre, rejeter) => canvas.toBlob((b) => (b ? resoudre(b) : rejeter(new Error("image illisible"))), "image/webp", 0.82));
-}
-
-/** Rend chaque page d'un PDF en image, dans le navigateur. */
-async function pagesDuPdf(fichier: File): Promise<ImageDePage[]> {
-  const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
-  const document_ = await pdfjs.getDocument({ data: await fichier.arrayBuffer() }).promise;
-  const pages: ImageDePage[] = [];
-  for (let n = 1; n <= Math.min(document_.numPages, PAGES_MAX); n++) {
-    const page = await document_.getPage(n);
-    const base = page.getViewport({ scale: 1 });
-    const vue = page.getViewport({ scale: LARGEUR_IMAGE / base.width });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(vue.width);
-    canvas.height = Math.round(vue.height);
-    const contexte = canvas.getContext("2d")!;
-    contexte.fillStyle = "#fff";
-    contexte.fillRect(0, 0, canvas.width, canvas.height);
-    await page.render({ canvasContext: contexte, viewport: vue, canvas }).promise;
-    pages.push({ blob: await versWebp(canvas), largeur: canvas.width, hauteur: canvas.height });
-  }
-  return pages;
-}
-
-/** Ramène une photo à la largeur des pages. */
-async function pageDeLImage(fichier: File): Promise<ImageDePage> {
-  const image = await createImageBitmap(fichier);
-  const echelle = Math.min(1, LARGEUR_IMAGE / image.width);
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(image.width * echelle);
-  canvas.height = Math.round(image.height * echelle);
-  const contexte = canvas.getContext("2d")!;
-  contexte.fillStyle = "#fff";
-  contexte.fillRect(0, 0, canvas.width, canvas.height);
-  contexte.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return { blob: await versWebp(canvas), largeur: canvas.width, hauteur: canvas.height };
-}
 
 /**
  * Création d'un document interactif à partir d'un fichier de l'enseignant. Le
@@ -93,7 +50,7 @@ export function NouvelleFiche({ matiereId, classes, adresseDesFiches }: { matier
       } else if (extensions[0] === "html" || extensions[0] === "htm") {
         html = await fichiers[0].text();
       } else if (extensions[0] === "pdf") {
-        pages = await pagesDuPdf(fichiers[0]);
+        pages = await pagesDuPdf(fichiers[0], PAGES_MAX);
       } else if (toutesImages) {
         for (const f of fichiers) pages.push(await pageDeLImage(f));
       } else {

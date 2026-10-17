@@ -81,6 +81,7 @@ export function reponseDonnee(r: unknown): boolean {
   if (Array.isArray(v.trous)) return v.trous.some((t) => typeof t === "string" && t.trim() !== "");
   if (typeof v.texte === "string") return v.texte.trim() !== "";
   if (Array.isArray(v.fichiers)) return v.fichiers.length > 0;
+  if (v.champs && typeof v.champs === "object") return Object.values(v.champs as Record<string, unknown>).some((x) => x === true || (typeof x === "string" && x.trim() !== ""));
   return false;
 }
 
@@ -113,7 +114,7 @@ export function noteAutomatique(contenu: ContenuCours, reponses: Reponses): { po
 
 /** Réponse vide d'un outil corrigé automatiquement (un bloc sans réponse vaut 0). */
 function vide(type: string): unknown {
-  return type === "qcm" ? { choisis: [] } : type === "trous" ? { trous: [] } : {};
+  return type === "qcm" ? { choisis: [] } : type === "trous" ? { trous: [] } : type === "document" ? { champs: {} } : {};
 }
 
 // Correction par l'enseignant.

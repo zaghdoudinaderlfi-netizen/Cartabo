@@ -1,27 +1,33 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { FilePlus2, Files, LayoutTemplate } from "lucide-react";
+import { FilePlus2, Files, LayoutTemplate, Sparkles } from "lucide-react";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
 import { bibliotheque, matieresEtNiveaux } from "@/lib/studio/cours";
 import { MODELES } from "@/lib/studio/modeles";
 import { TITRE_MAX } from "@/lib/studio/regles";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
+import { iaDisponible } from "@/lib/studio/import-ia";
+import { ConvertirIa } from "@/components/studio/convertir-ia";
 import { creerCoursAction, dupliquerCoursAction } from "../actions";
 
-/** Nouveau cours : trois grands choix — cours vide, à partir d'un modèle, en dupliquant un cours. */
+// La conversion par l'IA (action de cette page) peut prendre quelques minutes.
+export const maxDuration = 300;
+
+/** Nouveau cours : quatre grands choix — cours vide, à partir d'un modèle, en dupliquant un cours, ou en convertissant un document avec l'IA. */
 export default async function NouveauCoursPage({ searchParams }: { searchParams: Promise<{ depuis?: string }> }) {
   const acces = await exigerRole("ENSEIGNANT");
   const etablissementId = etablissementDe(acces);
   const [t, langue, { depuis }, { matieres, niveaux }, cours] = await Promise.all([getTranslations("studio"), getLocale(), searchParams, matieresEtNiveaux(etablissementId, acces.id), bibliotheque(etablissementId, acces.id)]);
   if (!cours) notFound();
-  const choix = depuis === "modele" || depuis === "copie" ? depuis : "vide";
+  const choix = depuis === "modele" || depuis === "copie" || depuis === "ia" ? depuis : "vide";
 
   const CHOIX = [
     { cle: "vide", icone: FilePlus2 },
     { cle: "modele", icone: LayoutTemplate },
     { cle: "copie", icone: Files },
+    { cle: "ia", icone: Sparkles },
   ] as const;
 
   const champsCommuns = (
@@ -64,7 +70,7 @@ export default async function NouveauCoursPage({ searchParams }: { searchParams:
         <h1 className="page-title mt-1">{t("nouveau.titrePage")}</h1>
       </div>
 
-      <nav className="grid gap-3 sm:grid-cols-3" aria-label={t("nouveau.titrePage")}>
+      <nav className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={t("nouveau.titrePage")}>
         {CHOIX.map(({ cle, icone: Icone }) => (
           <Link key={cle} href={`/enseignant/studio/nouveau?depuis=${cle}`} aria-current={choix === cle ? "page" : undefined} className={`card flex min-h-32 flex-col items-center justify-center gap-2 p-5 text-center transition-colors ${choix === cle ? "border-2 border-vert bg-sauge/40" : "hover:border-vert/50"}`}>
             <Icone className="h-9 w-9 text-vert" aria-hidden />
@@ -78,7 +84,18 @@ export default async function NouveauCoursPage({ searchParams }: { searchParams:
         <p className="card p-6 text-sm text-ink-secondary">{t("nouveau.aucuneMatiere")}</p>
       ) : (
         <fieldset disabled={acces.isDemo} className="contents">
-          {choix === "copie" ? (
+          {choix === "ia" ? (
+            <section className="card p-6">
+              <h2 className="section-title mb-1">{t("nouveau.choix.ia.titre")}</h2>
+              <p className="mb-4 text-sm text-ink-secondary">{t("ia.intro")}</p>
+              <ConvertirIa
+                disponible={iaDisponible()}
+                langueParDefaut={langue === "ar" ? "AR" : "FR"}
+                matieres={matieres.map((m) => ({ id: m.id, nom: nomLocalise(langue, m) }))}
+                niveaux={niveaux.map((n) => ({ id: n.id, nom: nomLocalise(langue, n) }))}
+              />
+            </section>
+          ) : choix === "copie" ? (
             <section className="card p-6">
               <h2 className="section-title mb-4">{t("nouveau.choix.copie.titre")}</h2>
               {cours.length === 0 ? (

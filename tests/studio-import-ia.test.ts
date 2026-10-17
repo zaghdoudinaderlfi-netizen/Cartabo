@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { JSON_SCHEMA_SORTIE, docDeParagraphes, schemaSortieIa, versCours, type BlocIa } from "../lib/studio/import-ia-regles";
+import { grade, zoneJuste } from "../lib/studio/blocs/document/grade";
+import { masquer, schema as schemaDocument, verifier, type PropsDocument } from "../lib/studio/blocs/document/schema";
+import { validerContenu } from "../lib/studio/blocs/registre";
+
+const vide: BlocIa = { type: "texte", niveau: 0, sorte: "aucune", titre: "", paragraphes: [], question: "", choix: [], explication: "", texte_a_trous: "", format: "longue" };
+const b = (modif: Partial<BlocIa>): BlocIa => ({ ...vide, ...modif });
+
+describe("studio : conversion par l'IA", () => {
+  it("chaque bloc rendu par le modèle devient un bloc valide du studio", () => {
+    const { titre, contenu, ecartes } = versCours({
+      titre: "  Les   réseaux ",
+      blocs: [
+        b({ type: "titre", titre: "Introduction", niveau: 1 }),
+        b({ type: "texte", paragraphes: ["Un réseau relie des machines.", "- un routeur", "- un switch", "Fin."] }),
+        b({ type: "encadre", sorte: "definition", paragraphes: ["Un **protocole** est une règle."] }),
+        b({ type: "qcm", question: "Quel protocole sert au web ?", choix: [{ texte: "HTTP", correct: true }, { texte: "FTP", correct: false }], explication: "HTTP." }),
+        b({ type: "trous", texte_a_trous: "La capitale est *Tunis|تونس*." }),
+        b({ type: "reponse_libre", question: "Expliquez.", format: "courte" }),
+        b({ type: "separateur" }),
+      ],
+    });
+    expect(titre).toBe("Les réseaux");
+    expect(ecartes).toBe(0);
+    expect(contenu.map((c) => c.type)).toEqual(["titre", "texte", "encadre", "qcm", "trous", "reponse-libre", "separateur"]);
+    expect(validerContenu(contenu).ok).toBe(true);
+    expect(new Set(contenu.map((c) => c.id)).size).toBe(contenu.length);
+    expect(JSON.stringify(contenu[2])).not.toContain("**");
+  });
+
+  it("un QCM sans bonne réponse devient une question ouverte ; les blocs vides sont ignorés", () => {
+    const { contenu } = versCours({ titre: "T", blocs: [b({ type: "qcm", question: "Pourquoi ?", choix: [{ texte: "A", correct: false }, { texte: "B", correct: false }] }), b({ type: "texte", paragraphes: ["  "] }), b({ type: "trous", texte_a_trous: "sans trou" }), b({ type: "titre", titre: "" })] });
+    expect(contenu.map((c) => c.type)).toEqual(["reponse-libre"]);
+  });
+
+  it("paragraphes et listes ; schéma de sortie cohérent avec la validation", () => {
+    const doc = docDeParagraphes(["A", "- x", "• y", "B"]);
+    expect(doc.content.map((n) => n.type)).toEqual(["paragraph", "bulletList", "paragraph"]);
+    expect(doc.content[1].content).toHaveLength(2);
+    expect(docDeParagraphes([]).content).toEqual([{ type: "paragraph" }]);
+    const requis = JSON_SCHEMA_SORTIE.properties.blocs.items.required;
+    expect([...requis].sort()).toEqual(Object.keys(vide).sort());
+    expect(schemaSortieIa.safeParse({ titre: "x", blocs: [{ ...vide, type: "image" }] }).success).toBe(false);
+  });
+});
+
+describe("studio : document à compléter", () => {
+  const props: PropsDocument = {
+    consigne: "Complétez.",
+    pages: [{ chemin: "studio/e1/c1/0b8f2d4e-1c3a-4b5d-9e6f-7a8b9c0d1e2f.webp", largeur: 1400, hauteur: 1980 }],
+    zones: [
+      { id: "z1", page: 0, type: "champ", x: 10, y: 10, l: 180, h: 40, attendu: "Tunis|تونس" },
+      { id: "z2", page: 0, type: "case", x: 10, y: 80, l: 40, h: 40, attendu: "oui" },
+      { id: "z3", page: 0, type: "case", x: 10, y: 140, l: 40, h: 40, attendu: "non" },
+      { id: "z4", page: 0, type: "texte", x: 10, y: 200, l: 400, h: 120, attendu: "" },
+    ],
+    majuscules: false,
+    accents: false,
+    bareme: 3,
+  };
+
+  it("correction : mot (variantes, tolérances), cases à cocher ou à laisser ; les zones sans réponse attendue ne comptent pas", () => {
+    expect(grade(props, { champs: { z1: "tunis", z2: true } })).toEqual({ points: 3, sur: 3 });
+    expect(grade(props, { champs: { z1: "Sfax", z2: false, z3: true } })).toEqual({ points: 0, sur: 3 });
+    expect(zoneJuste(props, props.zones[0], "تونس")).toBe(true);
+    expect(grade({ ...props, zones: [props.zones[3]] }, { champs: {} })).toBeNull();
+  });
+
+  it("schéma, publication et réponses cachées à l'élève", () => {
+    expect(schemaDocument.safeParse(props).success).toBe(true);
+    expect(schemaDocument.safeParse({ ...props, zones: [{ ...props.zones[0], page: 3 }] }).success).toBe(false);
+    expect(schemaDocument.safeParse({ ...props, pages: [{ ...props.pages[0], chemin: "../secret.png" }] }).success).toBe(false);
+    expect(verifier({ ...props, pages: [], zones: [] })).toBe("documentManquant");
+    expect(verifier({ ...props, zones: [] })).toBe("aucuneZone");
+    expect(masquer(props).zones.every((z) => z.attendu === "")).toBe(true);
+  });
+});

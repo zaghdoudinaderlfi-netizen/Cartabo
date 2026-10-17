@@ -3753,6 +3753,44 @@
           "adresse": "renseignez l'adresse du lien"
         },
         "champDescription": "Description (facultative)"
+      },
+      "document": {
+        "nom": "Document à compléter",
+        "description": "Un PDF ou une photo, avec des zones à remplir.",
+        "consigne": "Consigne",
+        "consigneExemple": "Complétez le document…",
+        "importer": "Importer un PDF ou des photos",
+        "remplacer": "Remplacer le document",
+        "lecture": "Lecture du document…",
+        "envoi": "Envoi de la page {n} sur {total}…",
+        "illisible": "Ce document n'a pas pu être lu.",
+        "ajouterZone": "Ajouter une zone",
+        "types": {
+          "champ": "Mot à compléter",
+          "texte": "Texte à écrire",
+          "case": "Case à cocher"
+        },
+        "aideImport": "PDF (jusqu'à {n} pages) ou photos. Pour un Word, enregistrez-le d'abord en PDF, ou utilisez « Convertir avec l'IA ».",
+        "aideZones": "Choisissez une sorte de zone, puis touchez le document. Une zone se déplace au doigt, ou au clavier (flèches ; Maj + flèches pour la taille ; Suppr).",
+        "aideToucher": "Touchez le document là où placer la zone.",
+        "zone": "Zone {type}, réponse : {attendu}",
+        "zoneN": "Zone {n}",
+        "attendu": "Réponse attendue",
+        "attenduAide": "Plusieurs réponses : séparez-les par |. Vide : vous corrigerez vous-même.",
+        "attenduCase": "Correction",
+        "sansCorrection": "Sans correction automatique",
+        "aCocher": "À cocher",
+        "aLaisser": "À laisser vide",
+        "retirerZone": "Retirer la zone",
+        "bareme": "Points",
+        "baremeAide": "Pour les zones sans réponse attendue, corrigées par vous.",
+        "absent": "Document pas encore importé",
+        "pageAbsente": "Page introuvable",
+        "score": "{points} sur {sur}",
+        "problemes": {
+          "documentManquant": "importez le document à compléter",
+          "aucuneZone": "ajoutez au moins une zone au document à compléter"
+        }
       }
     },
     "erreurs": {
@@ -3815,6 +3853,10 @@
         "copie": {
           "titre": "Dupliquer un cours",
           "texte": "Repartir d'un de vos cours."
+        },
+        "ia": {
+          "titre": "Convertir avec l'IA",
+          "texte": "Votre PDF, Word ou photo devient un cours interactif."
         }
       }
     },
@@ -3870,7 +3912,8 @@
       "titre": "Studio de cours",
       "texte": "Créez un cours interactif : encadrés, images, vidéos, QCM, textes à trous, dépôts de fichiers…",
       "nouveau": "Nouveau cours",
-      "mesCours": "Mes cours du studio"
+      "mesCours": "Mes cours du studio",
+      "convertir": "Convertir avec l'IA"
     },
     "donnerAUneClasse": "Donner à une classe",
     "donner": {
@@ -4066,7 +4109,8 @@
         "fichierNombre": "Action impossible.",
         "stockage": "Action impossible.",
         "classe": "Action impossible."
-      }
+      },
+      "anciensDocuments": "{n, plural, one {Voir mon ancien document interactif} other {Voir mes # anciens documents interactifs}}"
     },
     "amenagements": {
       "titre": "Aménagements",
@@ -4095,6 +4139,41 @@
       "aucuneVoixAr": "Aucune voix arabe n'est installée sur cet appareil.",
       "choisirChamp": "Touchez d'abord la zone de réponse où écrire.",
       "dicteeImpossible": "La dictée n'a pas pu démarrer (micro refusé ?)."
+    },
+    "ia": {
+      "intro": "Déposez votre cours : Claude, l'IA d'Anthropic, le découpe en titres, encadrés, QCM, textes à trous et questions. Le cours créé est un brouillon que vous relisez avant de publier.",
+      "fichier": "Votre cours (PDF, Word ou photo)",
+      "fichierAide": "PDF, Word (.docx), JPG, PNG · 15 Mo au plus · {n} conversions par jour.",
+      "matiere": "Matière",
+      "niveau": "Niveau",
+      "tousNiveaux": "Tous les niveaux",
+      "langue": "Langue du cours",
+      "convertir": "Convertir",
+      "aRelire": "L'IA peut se tromper : relisez chaque bloc, surtout les bonnes réponses des QCM.",
+      "indisponible": "La conversion par l'IA n'est pas encore activée sur Cartabo (clé de l'API à renseigner par l'administrateur).",
+      "etapes": {
+        "lecture": "Lecture du Word…",
+        "envoi": "Envoi du document…",
+        "conversion": "Claude transforme votre cours… (une à trois minutes, ne fermez pas la page)"
+      },
+      "erreurs": {
+        "sansFichier": "Choisissez un fichier.",
+        "vide": "Le document ne contient pas de texte lisible.",
+        "taille": "Le fichier dépasse 15 Mo.",
+        "stockage": "L'envoi a échoué. Réessayez.",
+        "reseau": "Le réseau ne répond pas. Réessayez.",
+        "acces": "Réservé aux enseignants.",
+        "formulaire": "Formulaire incomplet.",
+        "formule": "Réservé à la formule « gestion + outils avancés ».",
+        "introuvable": "Matière introuvable.",
+        "indisponible": "La conversion par l'IA n'est pas encore activée.",
+        "quota": "Vous avez fait {n} conversions aujourd'hui : réessayez demain.",
+        "format": "Format refusé : PDF, Word (.docx) ou photo.",
+        "ia": "L'IA n'a pas pu convertir ce document. Réessayez plus tard.",
+        "refus": "L'IA a refusé ce document.",
+        "trop": "Document trop long : découpez-le en plusieurs parties.",
+        "coursMax": "Vous avez atteint le nombre maximal de cours."
+      }
     }
   }
 }

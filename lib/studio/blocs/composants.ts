@@ -22,6 +22,8 @@ import * as reponseLibre from "./reponse-libre/Editor";
 import { Viewer as ViewerReponseLibre } from "./reponse-libre/Viewer";
 import * as depot from "./depot/Editor";
 import { Viewer as ViewerDepot } from "./depot/Viewer";
+import * as documentACompleter from "./document/Editor";
+import { Viewer as ViewerDocument } from "./document/Viewer";
 import * as lien from "./lien/Editor";
 import { Viewer as ViewerLien } from "./lien/Viewer";
 import { Editor as EditorSeparateur } from "./separateur/Editor";
@@ -46,6 +48,7 @@ export const COMPOSANTS: Record<string, ComposantsBloc> = {
   trous: { Editor: trous.Editor, Viewer: ViewerTrous, Reglages: trous.Reglages },
   "reponse-libre": { Editor: reponseLibre.Editor, Viewer: ViewerReponseLibre, Reglages: reponseLibre.Reglages },
   depot: { Editor: depot.Editor, Viewer: ViewerDepot, Reglages: depot.Reglages },
+  document: { Editor: documentACompleter.Editor, Viewer: ViewerDocument, Reglages: documentACompleter.Reglages },
   lien: { Editor: lien.Editor, Viewer: ViewerLien, Reglages: lien.Reglages },
   separateur: { Editor: EditorSeparateur, Viewer: ViewerSeparateur },
 };

@@ -27,6 +27,9 @@ import * as reponseLibre from "./reponse-libre/schema";
 import { meta as metaReponseLibre } from "./reponse-libre/meta";
 import * as depot from "./depot/schema";
 import { meta as metaDepot } from "./depot/meta";
+import * as document from "./document/schema";
+import { grade as gradeDocument } from "./document/grade";
+import { meta as metaDocument } from "./document/meta";
 import * as lien from "./lien/schema";
 import { meta as metaLien } from "./lien/meta";
 
@@ -40,6 +43,7 @@ export const DEFINITIONS: DefinitionBloc<never>[] = [
   { meta: metaTrous, schema: trous.schema, defaut: trous.defaut, schemaReponse: trous.schemaReponse, grade: gradeTrous, verifier: trous.verifier, masquer: trous.masquer },
   { meta: metaReponseLibre, schema: reponseLibre.schema, defaut: reponseLibre.defaut, schemaReponse: reponseLibre.schemaReponse, verifier: reponseLibre.verifier },
   { meta: metaDepot, schema: depot.schema, defaut: depot.defaut, schemaReponse: depot.schemaReponse, verifier: depot.verifier },
+  { meta: metaDocument, schema: document.schema, defaut: document.defaut, schemaReponse: document.schemaReponse, grade: gradeDocument, verifier: document.verifier, masquer: document.masquer, medias: document.medias },
   { meta: metaLien, schema: lien.schema, defaut: lien.defaut, verifier: lien.verifier },
   { meta: metaSeparateur, schema: separateur.schema, defaut: separateur.defaut },
 ] as unknown as DefinitionBloc<never>[];

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
@@ -11,6 +12,8 @@ import { MODELES } from "@/lib/studio/modeles";
 import { schemaEnregistrement, schemaNouveauCours, type ErreurStudio } from "@/lib/studio/regles";
 import { confirmerMedia, preparerEnvoiMedia, type ErreurMedia } from "@/lib/studio/medias-serveur";
 import { schemaEnvoiMedia } from "@/lib/studio/medias";
+import { convertirEnCours, preparerImport, type ErreurImport } from "@/lib/studio/import-ia";
+import { schemaImport } from "@/lib/studio/import-ia-regles";
 
 // Actions du studio de création de cours, réservées à l'enseignant. Chacune
 // repasse par la garde (rôle, compte non démo), valide ce qu'elle reçoit (Zod)
@@ -103,4 +106,27 @@ export async function confirmerMediaAction(coursId: unknown, sorte: unknown, che
   if (!acces) return { ok: false, erreur: "acces" };
   if (typeof coursId !== "string" || (sorte !== "image" && sorte !== "video")) return { ok: false, erreur: "formulaire" };
   return confirmerMedia(etablissementDe(acces), acces.id, coursId, sorte, chemin);
+}
+
+type ErreurConversion = ErreurImport | "acces" | "formulaire";
+
+/** Conversion par l'IA, étape 1 : adresse d'envoi signée pour le fichier de l'enseignant. */
+export async function preparerImportAction(donnees: unknown): Promise<{ ok: true; adresse: string; chemin: string; type: string } | { ok: false; erreur: ErreurConversion }> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, erreur: "acces" };
+  const lecture = z.object({ matiereId: z.string().min(1).max(64), nom: z.string().min(1).max(200), taille: z.number().int().min(1) }).safeParse(donnees);
+  if (!lecture.success) return { ok: false, erreur: "formulaire" };
+  const { matiereId, nom, taille } = lecture.data;
+  return preparerImport(etablissementDe(acces), acces.id, matiereId, nom, taille);
+}
+
+/** Conversion par l'IA, étape 2 : Claude lit le fichier déposé et en fait un cours du studio (brouillon). */
+export async function convertirCoursAction(donnees: unknown): Promise<{ ok: true; id: string; ecartes: number } | { ok: false; erreur: ErreurConversion }> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, erreur: "acces" };
+  const lecture = schemaImport.safeParse(donnees);
+  if (!lecture.success) return { ok: false, erreur: "formulaire" };
+  const resultat = await convertirEnCours(etablissementDe(acces), acces.id, lecture.data);
+  if (resultat.ok) revalidatePath("/enseignant/studio");
+  return resultat;
 }

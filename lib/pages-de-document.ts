@@ -1,0 +1,50 @@
+"use client";
+
+// Un PDF ou des photos deviennent des images de page, dans le navigateur
+// (le fichier d'origine n'est jamais envoyé) : documents interactifs et outil
+// « Document à compléter » du studio.
+
+/** Largeur, en pixels, des images de page gardées (assez pour lire un A4 sur grand écran). */
+export const LARGEUR_IMAGE = 1400;
+
+export type ImageDePage = { blob: Blob; largeur: number; hauteur: number };
+
+function versWebp(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resoudre, rejeter) => canvas.toBlob((b) => (b ? resoudre(b) : rejeter(new Error("image illisible"))), "image/webp", 0.82));
+}
+
+/** Rend chaque page d'un PDF en image (au plus `pagesMax`). */
+export async function pagesDuPdf(fichier: File, pagesMax: number): Promise<ImageDePage[]> {
+  const pdfjs = await import("pdfjs-dist");
+  pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
+  const document_ = await pdfjs.getDocument({ data: await fichier.arrayBuffer() }).promise;
+  const pages: ImageDePage[] = [];
+  for (let n = 1; n <= Math.min(document_.numPages, pagesMax); n++) {
+    const page = await document_.getPage(n);
+    const base = page.getViewport({ scale: 1 });
+    const vue = page.getViewport({ scale: LARGEUR_IMAGE / base.width });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(vue.width);
+    canvas.height = Math.round(vue.height);
+    const contexte = canvas.getContext("2d")!;
+    contexte.fillStyle = "#fff";
+    contexte.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: contexte, viewport: vue, canvas }).promise;
+    pages.push({ blob: await versWebp(canvas), largeur: canvas.width, hauteur: canvas.height });
+  }
+  return pages;
+}
+
+/** Ramène une photo à la largeur des pages. */
+export async function pageDeLImage(fichier: File): Promise<ImageDePage> {
+  const image = await createImageBitmap(fichier);
+  const echelle = Math.min(1, LARGEUR_IMAGE / image.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(image.width * echelle);
+  canvas.height = Math.round(image.height * echelle);
+  const contexte = canvas.getContext("2d")!;
+  contexte.fillStyle = "#fff";
+  contexte.fillRect(0, 0, canvas.width, canvas.height);
+  contexte.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return { blob: await versWebp(canvas), largeur: canvas.width, hauteur: canvas.height };
+}
