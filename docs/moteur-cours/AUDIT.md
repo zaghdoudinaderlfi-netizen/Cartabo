@@ -184,10 +184,18 @@ Rien n'est créé en phase 0 ni en phase 1. Le SQL exact sera montré avant chaq
 ## 7. Réponses de Nader (17 octobre 2026)
 
 1. **Pages officielles** : dans le code (dépôt Git, dossier `contenu/cours/`).
-2. **Visibilité de la bibliothèque** : expliquée, réponse attendue.
+2. **Visibilité de la bibliothèque** : option B. Seuls les établissements activés par Nader depuis l'espace plateforme la voient.
 3. **Accès élève** : recommandation retenue. L'enseignant **donne** la page à sa classe, comme un devoir du studio (date limite, corrigé, copier-coller), et retrouve le tableau de bord de la phase 7.
 4. **Travail de groupe** : oui. L'enseignant l'active devoir par devoir. Coéquipiers de la même classe, une note par membre.
 5. **Avis** : oui. L'élève peut signaler « pas compris » **sur un exercice ou une partie**, pas seulement sur toute la page. L'enseignant voit les **noms** dans les statistiques, rubrique « Difficultés », par exercice.
 6. **Blocage du copier-coller** : gardé, en option par devoir.
 7. **Tuteur IA** : Gemini pour commencer (`GEMINI_API_KEY`, comme Nadtech), Claude plus tard. Le fournisseur sera choisi selon la clé présente.
-8. **Langue** : pages officielles en français **et** en arabe. Proposition : deux fichiers par page (`nom.fr.html`, `nom.ar.html`). L'élève reçoit celui de sa langue, ou l'autre s'il n'existe pas. L'enseignant peut imposer une langue.
+8. **Langue** : pages officielles en français **et** en arabe. Convention retenue en phase 1 (le nom de fichier garde ses règles) : `nom.html` pour le français, `nom-ar.html` pour l'arabe. L'élève reçoit la version de sa langue, ou l'autre si elle n'existe pas. L'enseignant peut imposer une langue.
+
+## 8. Phase 1 (faite)
+
+- `lib/cours-html/` : copie de `cours-interactif.ts`, `cours-mode-jour.ts` et `groupes.ts`. `confort-lecture.ts`, `appareil.ts` et `fichiers.ts` étaient identiques dans Cartabo : on importe ceux de `lib/`.
+- Tests `tests/cours-html.test.ts` (62).
+- `scripts/verifier-cours.ts`, `scripts/generer-mode-jour.py` (`npm run cours:verifier`, `npm run cours:mode-jour`) et le guide `docs/moteur-cours/creer-un-cours.md`.
+- Dossier des pages : `contenu/cours/` (vide pour l'instant).
+- **Prévu en phase 2**, quand les widgets deviennent visibles : textes des widgets en français et en arabe, couleurs et icônes de Cartabo, `fetch('/api/…')` remplacé par `postMessage` vers le lecteur, et `injecterSignalActiviteSession` retiré.
