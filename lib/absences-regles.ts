@@ -14,7 +14,8 @@ export type ErreurAbsences =
   | "creneauPris"
   | "eleveHorsClasse"
   | "motifTropLong"
-  // Appel depuis l'emploi du temps (lib/edt.ts) : hors de ses créneaux, avant l'heure, ou verrouillé après le cours.
+  // Appel depuis l'emploi du temps (lib/edt.ts) : jour férié ou de vacances, hors de ses créneaux, avant l'heure, ou verrouillé après le cours.
+  | "jourSansCours"
   | "horsEmploiDuTemps"
   | "appelPasEncore"
   | "appelVerrouille";

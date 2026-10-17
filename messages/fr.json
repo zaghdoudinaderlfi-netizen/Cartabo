@@ -24,7 +24,9 @@
     "avatar": "Avatar",
     "reduireMenu": "Réduire le menu aux icônes",
     "chargement": "Chargement…",
-    "ouvrirMenuLateral": "Ouvrir le menu en entier"
+    "ouvrirMenuLateral": "Ouvrir le menu en entier",
+    "menuEnHaut": "Menu en haut",
+    "menuSurLeCote": "Menu sur le côté"
   },
   "accueil": {
     "surtitre": "Gestion scolaire · primaire, collège, lycée",
@@ -712,6 +714,11 @@
       "retourClasses": "Toutes mes classes",
       "signale": "La vie scolaire a déjà signalé une absence sur ce créneau : complétez l'appel.",
       "blocage": {
+        "jourSansCours": {
+          "mot": "Férié",
+          "titre": "Pas de cours ce jour-là",
+          "texte": "Ce jour est férié ou de vacances au calendrier scolaire : l'appel ne se fait pas. En cas d'erreur, la direction corrige le calendrier."
+        },
         "horsEmploiDuTemps": {
           "titre": "Ce cours n'est pas dans votre emploi du temps",
           "texte": "L'appel se fait depuis l'un de vos créneaux. Ouvrez votre emploi du temps et cliquez sur le cours d'aujourd'hui."
@@ -789,7 +796,8 @@
       "motifTropLong": "Le motif est trop long (200 caractères au plus).",
       "horsEmploiDuTemps": "Ce cours n'est pas dans votre emploi du temps à cette heure.",
       "appelPasEncore": "L'appel n'est pas encore ouvert : il s'ouvre 5 minutes avant le cours.",
-      "appelVerrouille": "Appel verrouillé : le cours est terminé. Adressez-vous à la vie scolaire pour le corriger."
+      "appelVerrouille": "Appel verrouillé : le cours est terminé. Adressez-vous à la vie scolaire pour le corriger.",
+      "jourSansCours": "Ce jour est férié ou de vacances : pas d'appel."
     },
     "sansMatiere": "signalée par la vie scolaire",
     "signalement": {

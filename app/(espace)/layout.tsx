@@ -6,7 +6,7 @@ import { amenagementsDeLEleve } from "@/lib/amenagements";
 import { accesCalculatrice } from "@/lib/amenagements-regles";
 import { cookies } from "next/headers";
 import { AppShell } from "@/components/nav/app-shell";
-import { COOKIE_MENU } from "@/lib/menu-lateral";
+import { COOKIE_MENU, lireDispositionMenu } from "@/lib/menu-lateral";
 import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
 import { BandeauDemo } from "@/components/espace/bandeau-demo";
 import { PopupChangerMdpObligatoire } from "@/components/espace/popup-changer-mdp-obligatoire";
@@ -40,8 +40,8 @@ export default async function EspaceLayout({ children }: { children: React.React
     acces.role === "ELEVE" && acces.etablissementId ? amenagementsDeLEleve(acces.etablissementId, acces.id) : [],
   ]);
 
-  // Menu latéral : ouvert en entier, sauf si la personne a choisi de le réduire aux icônes.
-  const menuReduit = (await cookies()).get(COOKIE_MENU)?.value === "reduit";
+  // Menu (ordinateur) : barre horizontale en haut, sauf si la personne a choisi le menu latéral, entier ou réduit aux icônes.
+  const dispositionMenu = lireDispositionMenu((await cookies()).get(COOKIE_MENU)?.value);
 
   // Confort de lecture : classes posées côté serveur, donc sans flash.
   const classesConfort = [
@@ -65,7 +65,7 @@ export default async function EspaceLayout({ children }: { children: React.React
         <AppShell
           role={acces.role}
           isDemo={acces.isDemo}
-          menuReduit={menuReduit}
+          dispositionMenu={dispositionMenu}
           user={user ?? { id: acces.id, nom: "" }}
           etablissement={user?.etablissement ?? null}
           outilsAvances={user?.etablissement?.formule === "GESTION_AVANCEE"}

@@ -9,6 +9,7 @@ const baseDisponible = !!process.env.DATABASE_URL && !process.env.VERCEL && proc
 
 describe.skipIf(!baseDisponible)("calendrier scolaire : isolement et fériés", () => {
   let c: typeof import("../lib/calendrier");
+  let edt: typeof import("../lib/edt");
   let prisma: (typeof import("../lib/prisma"))["prisma"];
 
   const suffixe = `${Date.now()}${Math.floor(Math.random() * 1e4)}`;
@@ -18,6 +19,7 @@ describe.skipIf(!baseDisponible)("calendrier scolaire : isolement et fériés", 
 
   beforeAll(async () => {
     c = await import("../lib/calendrier");
+    edt = await import("../lib/edt");
     prisma = (await import("../lib/prisma")).prisma;
     for (const id of [A, B]) {
       await prisma.etablissement.create({ data: { id, nom: id, type: "COLLEGE", ville: "Test" } });
@@ -37,6 +39,12 @@ describe.skipIf(!baseDisponible)("calendrier scolaire : isolement et fériés", 
     expect((await c.lireCalendrier(B))?.jours).toEqual([]);
     const evacuation = (await c.lireCalendrier(A))?.jours.find((j) => j.cle === "evacuation");
     expect(evacuation).toMatchObject({ type: "FERIE", debut: d("2026-10-15"), estime: false });
+    // L'appel est bloqué ce jour-là, dans cet établissement seulement ; les appels du jour sont vides.
+    expect(await edt.estSansCours(A, d("2026-10-15"))).toBe(true);
+    expect(await edt.estSansCours(A, d("2026-10-16"))).toBe(false);
+    expect(await edt.estSansCours(B, d("2026-10-15"))).toBe(false);
+    expect(await edt.regleDAppel(A, "personne", { classeId: "x", matiereId: "y", date: d("2026-10-15"), heure: 8 })).toBe("jourSansCours");
+    expect(await edt.appelsDuJour(A, d("2026-10-15"))).toEqual([]);
   });
 
   it("vacances : ajoutées dans l'année ; retirées et confirmées seulement par leur établissement", async () => {

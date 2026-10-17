@@ -13,7 +13,7 @@ import {
   parserHeure,
   validerDateAppel,
 } from "@/lib/absences-regles";
-import { appelsDuJour, edtDeLEnseignant, regleDAppel } from "@/lib/edt";
+import { appelsDuJour, edtDeLEnseignant, estSansCours, regleDAppel } from "@/lib/edt";
 import { formaterPlage, jourDeLaSemaine, teinteDe } from "@/lib/edt-regles";
 import { dateIso, parserDate } from "@/lib/structure-regles";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
@@ -57,7 +57,8 @@ export default async function FeuilleAppelPage({
   // Avec un emploi du temps, l'appel ne se fait que sur l'un de ses créneaux, pendant le cours.
   const [edt, journee, te] = await Promise.all([edtDeLEnseignant(etablissementId, acces.id), appelsDuJour(etablissementId, date, { enseignantId: acces.id }), getTranslations("edt")]);
   const creneau = edt.find((c) => c.jour === jourDeLaSemaine(date) && c.heure === heure && c.enseignement.classe.id === classe.id);
-  const blocage = edt.length === 0 ? null : !creneau ? ("horsEmploiDuTemps" as const) : await regleDAppel(etablissementId, acces.id, { classeId: classe.id, matiereId: creneau.enseignement.matiere.id, date, heure });
+  // Un jour férié ou de vacances bloque l'appel, avec ou sans emploi du temps.
+  const blocage = (await estSansCours(etablissementId, date)) ? ("jourSansCours" as const) : edt.length === 0 ? null : !creneau ? ("horsEmploiDuTemps" as const) : await regleDAppel(etablissementId, acces.id, { classeId: classe.id, matiereId: creneau.enseignement.matiere.id, date, heure });
 
   const erreurDate = validerDateAppel(date, classe.anneeScolaire, jour);
   // Créneau déjà pris par un cours que cet enseignant ne donne pas à cette classe.
@@ -122,7 +123,8 @@ export default async function FeuilleAppelPage({
       )}
       <div className="flex min-w-0 flex-col gap-6">
       {blocage ? (
-        <div role="alert" className="card animate-fade-in-up flex flex-col gap-2 p-6">
+        <div role="alert" className="card animate-fade-in-up flex flex-col gap-2 p-6" style={blocage === "jourSansCours" ? { backgroundImage: "repeating-linear-gradient(135deg, transparent 0 7px, rgb(var(--space-border)) 7px 8px)" } : undefined}>
+          {blocage === "jourSansCours" && <p className="font-heading text-3xl font-extrabold uppercase tracking-wider text-ink-muted">{t("appel.blocage.jourSansCours.mot")}</p>}
           <p className="font-heading text-lg font-bold text-ink-primary">{t(`appel.blocage.${blocage}.titre`)}</p>
           <p className="text-sm text-ink-secondary">{t(`appel.blocage.${blocage}.texte`)}</p>
           {appel && <p className="text-sm text-ink-secondary">{t("appel.resume", { absents: appel.absences.filter((a) => a.type === "ABSENCE").length, retards: appel.absences.filter((a) => a.type === "RETARD").length })}</p>}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
@@ -25,7 +25,7 @@ import { Logo } from "@/components/ui/logo";
 import { Monogramme } from "@/components/ui/monogramme";
 import { formaterNomComplet } from "@/lib/utilisateurs";
 import { accueilDuRole, PAGE_MESSAGES, PAGE_CANTINE, PAGE_SUPPORT, PAGE_NOTIFICATIONS, PAGE_PROFIL, type RoleCartabo } from "@/lib/roles";
-import { COOKIE_MENU } from "@/lib/menu-lateral";
+import { COOKIE_MENU, type DispositionMenu } from "@/lib/menu-lateral";
 
 type ShellUser = {
   id: string;
@@ -217,7 +217,7 @@ export function AppShell({
   etablissement,
   outilsAvances = false,
   isDemo = false,
-  menuReduit = false,
+  dispositionMenu = "haut",
   children,
 }: {
   role: RoleCartabo;
@@ -228,8 +228,8 @@ export function AppShell({
   outilsAvances?: boolean;
   /** Compte de démonstration : il sort par une route API, les Server Actions lui sont refusées. */
   isDemo?: boolean;
-  /** Menu latéral réduit aux icônes (choix de la personne, lu dans son cookie) ; sinon il est ouvert en entier. */
-  menuReduit?: boolean;
+  /** Disposition du menu sur ordinateur (choix de la personne, lu dans son cookie) : en haut, sur le côté, ou sur le côté réduit aux icônes. */
+  dispositionMenu?: DispositionMenu;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -240,13 +240,18 @@ export function AppShell({
   const { etat } = useNotifications();
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [compteOuvert, setCompteOuvert] = useState(false);
-  // Menu latéral (ordinateur) : ouvert en entier, ou réduit aux icônes d'un clic. Il ne bouge jamais au survol.
-  const [reduit, setReduit] = useState(menuReduit);
-  const basculerMenu = () => {
-    const suivant = !reduit;
-    setReduit(suivant);
-    document.cookie = `${COOKIE_MENU}=${suivant ? "reduit" : "ouvert"}; path=/; max-age=31536000; samesite=lax`;
+  // Menu (ordinateur) : une barre horizontale en haut (par défaut, la page garde toute la largeur), ou un menu
+  // latéral ouvert en entier, ou réduit aux icônes d'un clic. Il ne bouge jamais au survol.
+  const [disposition, setDisposition] = useState<DispositionMenu>(dispositionMenu);
+  const reduit = disposition === "reduit";
+  const enHaut = disposition === "haut";
+  const choisirDisposition = (suivante: DispositionMenu) => {
+    setDisposition(suivante);
+    document.cookie = `${COOKIE_MENU}=${suivante}; path=/; max-age=31536000; samesite=lax`;
   };
+  const basculerMenu = () => choisirDisposition(reduit ? "ouvert" : "reduit");
+  // Menu en haut : la section dont la liste est ouverte.
+  const [sectionOuverte, setSectionOuverte] = useState<string | null>(null);
   // Jour/nuit : proposé aux élèves et aux enseignants.
   const avecTheme = role === "ELEVE" || role === "ENSEIGNANT";
   const [sombre, basculerTheme] = useThemeNuit(avecTheme);
@@ -255,6 +260,7 @@ export function AppShell({
   useEffect(() => {
     setMenuOuvert(false);
     setCompteOuvert(false);
+    setSectionOuverte(null);
   }, [pathname]);
 
   const deconnexion = isDemo ? { action: "/api/demo/quitter", method: "post" as const } : { action: logout };
@@ -338,6 +344,48 @@ export function AppShell({
     </nav>
   );
 
+  // Menu en haut (ordinateur) : une entrée par section ; un clic ouvre la liste de ses pages.
+  const barreHaut = (
+    <nav aria-label={tn("principale")} className="flex min-w-0 flex-1 items-center gap-1">
+      {sectionOuverte && <div className="fixed inset-0 z-40" onClick={() => setSectionOuverte(null)} />}
+      {sections.map((section) => {
+        const active = section.entrees.some((e) => estActive(e.href));
+        const ouverte = sectionOuverte === section.cle;
+        const nouveau = section.entrees.reduce((n, e) => n + nombre(e), 0);
+        return (
+          <div key={section.cle} className="relative">
+            <button
+              type="button"
+              onClick={() => setSectionOuverte(ouverte ? null : section.cle)}
+              aria-expanded={ouverte}
+              aria-haspopup="menu"
+              className={`relative flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-bold ${active ? "bg-sauge text-vert" : "text-ink-primary hover:bg-sauge/60"}`}
+            >
+              {tn(`sections.${section.cle}`)}
+              <Icon name="chevron" className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${ouverte ? "-rotate-90" : "rotate-90"}`} />
+              {nouveau > 0 && <PointNouveau className="absolute end-1 top-1" />}
+            </button>
+            {ouverte && (
+              <ul role="menu" className="absolute start-0 top-full z-50 mt-2 grid w-max min-w-64 max-w-[36rem] grid-cols-1 gap-0.5 rounded-xl border border-space-border bg-space-surface p-1.5 shadow-flottante sm:grid-cols-2">
+                {section.entrees.map((entree) => {
+                  const actif = estActive(entree.href);
+                  return (
+                    <li key={entree.href} role="none">
+                      <Link role="menuitem" href={entree.href} aria-current={actif ? "page" : undefined} onClick={() => setSectionOuverte(null)} className={`nav-arcade-link ${actif ? "nav-arcade-link-active" : "nav-arcade-link-inactive"}`}>
+                        <Pastille entree={entree} nombre={nombre(entree)} />
+                        <span className="min-w-0 flex-1 truncate">{tn(entree.cle)}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
+
   const compte = (
     <div className="flex flex-col gap-1">
       <Link href={PAGE_PROFIL} className="nav-arcade-link nav-arcade-link-inactive">
@@ -361,13 +409,16 @@ export function AppShell({
       <InstallPromptPopup />
 
       {/* Menu latéral (ordinateur) */}
-      <aside className={`glass-nav hidden print:!hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 lg:flex-col lg:self-start lg:border-y-0 lg:border-s-0 ${reduit ? "menu-reduit" : "lg:w-64"}`}>
+      <aside className={`glass-nav hidden print:!hidden lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:flex-col lg:self-start lg:border-y-0 lg:border-s-0 ${enHaut ? "" : "lg:flex"} ${reduit ? "menu-reduit" : "lg:w-64"}`}>
         <div className="glass-sep-b flex min-h-16 items-center px-4 py-3">{marque}</div>
         {/* Tout le reste de la hauteur est au menu : le compte est en haut à droite de la page. */}
         <div className="flex-1 overflow-y-auto px-3 py-4">{navigation}</div>
         <div className="glass-sep-t flex items-center gap-2 px-3 py-2">
           <button type="button" onClick={basculerMenu} aria-pressed={reduit} aria-label={tc(reduit ? "ouvrirMenuLateral" : "reduireMenu")} title={tc(reduit ? "ouvrirMenuLateral" : "reduireMenu")} className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-sauge hover:text-vert">
             {reduit ? <PanelLeftOpen className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden /> : <PanelLeftClose className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />}
+          </button>
+          <button type="button" onClick={() => choisirDisposition("haut")} aria-label={tc("menuEnHaut")} title={tc("menuEnHaut")} className="menu-texte flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-sauge hover:text-vert">
+            <PanelTop className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </button>
           <div className="menu-texte flex min-w-0 flex-1 flex-col gap-1">
             {etablissement && <Logo taille="sm" />}
@@ -394,7 +445,16 @@ export function AppShell({
         </header>
 
         {/* En-tête (ordinateur) : la cloche, puis le compte — profil, langue, thème et sortie, une seule fois. */}
-        <header className="sticky top-0 z-30 hidden h-14 items-center justify-end gap-2 border-b border-space-border bg-space-bg/90 px-8 backdrop-blur print:hidden lg:flex">
+        <header className={`sticky top-0 z-30 hidden items-center gap-2 border-b border-space-border bg-space-bg/90 backdrop-blur print:hidden lg:flex ${enHaut ? "min-h-16 px-6" : "h-14 justify-end px-8"}`}>
+          {enHaut && (
+            <>
+              <div className="me-2 max-w-56 shrink-0">{marque}</div>
+              {barreHaut}
+              <button type="button" onClick={() => choisirDisposition("ouvert")} aria-label={tc("menuSurLeCote")} title={tc("menuSurLeCote")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-sauge hover:text-vert">
+                <PanelLeftOpen className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
+              </button>
+            </>
+          )}
           <Cloche />
           <div className="relative">
             <button

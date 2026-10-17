@@ -98,7 +98,12 @@ export async function supprimerCreneau(etablissementId: string, id: string): Pro
 //  Appel depuis l'emploi du temps
 // ───────────────────────────────────────────────
 
-export type RefusAppel = "horsEmploiDuTemps" | "appelPasEncore" | "appelVerrouille";
+/** Ce jour est-il férié ou de vacances au calendrier scolaire de l'établissement ? */
+export async function estSansCours(etablissementId: string, date: Date) {
+  return (await prisma.jourSansCours.count({ where: { etablissementId, debut: { lte: date }, fin: { gte: date } } })) > 0;
+}
+
+export type RefusAppel = "jourSansCours" | "horsEmploiDuTemps" | "appelPasEncore" | "appelVerrouille";
 
 /**
  * Ce qui empêche cet enseignant de faire (ou de corriger) l'appel de ce cours
@@ -114,6 +119,8 @@ export async function regleDAppel(
   { classeId, matiereId, date, heure }: { classeId: string; matiereId: string; date: Date; heure: number },
   maintenant: Date = new Date()
 ): Promise<RefusAppel | null> {
+  // Jour férié ou de vacances (calendrier scolaire) : pas de cours, pas d'appel.
+  if (await estSansCours(etablissementId, date)) return "jourSansCours";
   const sesCreneaux = await prisma.creneauEdt.findMany({
     where: { etablissementId, enseignement: { enseignantId, classe: anneeEnCours(etablissementId) } },
     select: { jour: true, heure: true, duree: true, enseignement: { select: { classeId: true, matiereId: true } } },
@@ -142,6 +149,8 @@ function suivi(fait: boolean, etat: EtatAppel): SuiviAppel {
  */
 export async function appelsDuJour(etablissementId: string, date: Date, { enseignantId }: { enseignantId?: string } = {}, maintenant: Date = new Date()) {
   const jour = aujourdHui(maintenant);
+  // Un jour férié ou de vacances n'a pas de cours : aucun appel à faire.
+  if (await estSansCours(etablissementId, date)) return [];
   const [creneaux, appels] = await Promise.all([
     prisma.creneauEdt.findMany({
       where: { etablissementId, jour: jourDeLaSemaine(date), enseignement: { ...(enseignantId ? { enseignantId } : {}), classe: anneeEnCours(etablissementId) } },
