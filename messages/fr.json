@@ -27,7 +27,13 @@
     "ouvrirMenuLateral": "Ouvrir le menu en entier",
     "menuEnHaut": "Menu en haut",
     "menuSurLeCote": "Menu sur le côté",
-    "revoirGuide": "Revoir le guide"
+    "revoirGuide": "Revoir le guide",
+    "dispositionMenu": "Disposition du menu",
+    "disposition": {
+      "haut": "En haut",
+      "ouvert": "Sur le côté",
+      "reduit": "Icônes"
+    }
   },
   "accueil": {
     "surtitre": "Gestion scolaire · primaire, collège, lycée",
@@ -3458,8 +3464,8 @@
         "texte": "Toutes vos pages sont ici, rangées par thème. Cliquez sur un thème pour voir ses pages."
       },
       "disposition": {
-        "titre": "Menu en haut ou sur le côté",
-        "texte": "Ce bouton déplace le menu : en haut pour garder toute la largeur de l'écran, ou sur le côté. Votre choix est gardé."
+        "titre": "Disposition du menu",
+        "texte": "Ces trois boutons, en haut à droite, placent le menu : en haut pour garder toute la largeur, sur le côté, ou réduit aux icônes. Votre choix est gardé."
       },
       "cloche": {
         "titre": "Les notifications",
@@ -3540,7 +3546,15 @@
       "titre": "Outils",
       "essentiels": "Essentiels",
       "matiere": "Ma matière",
-      "vide": "Les outils propres à votre matière arriveront ici."
+      "vide": "Les outils propres à votre matière arriveront ici.",
+      "rechercher": "Chercher un outil…",
+      "familles": {
+        "contenu": "Contenu",
+        "questions": "Questions",
+        "documents": "Documents",
+        "programmation": "Programmation",
+        "classe": "En classe"
+      }
     },
     "insertion": {
       "titre": "Ajouter un bloc",
@@ -3565,7 +3579,8 @@
       "niveau": "Niveau",
       "statut": "Statut",
       "versions": "{n, plural, one {# version publiée} other {# versions publiées}}",
-      "titreAr": "Titre en arabe"
+      "titreAr": "Titre en arabe",
+      "bloc": "Bloc choisi"
     },
     "blocs": {
       "titre": {
@@ -3766,12 +3781,14 @@
         "illisible": "Ce document n'a pas pu être lu.",
         "ajouterZone": "Ajouter une zone",
         "types": {
-          "champ": "Mot à compléter",
-          "texte": "Texte à écrire",
-          "case": "Case à cocher"
+          "champ": "Mot",
+          "texte": "Texte long",
+          "case": "Case",
+          "nombre": "Nombre",
+          "liste": "Liste de choix"
         },
         "aideImport": "PDF (jusqu'à {n} pages) ou photos. Pour un Word, enregistrez-le d'abord en PDF, ou utilisez « Convertir avec l'IA ».",
-        "aideZones": "Choisissez une sorte de zone, puis touchez le document. Une zone se déplace au doigt, ou au clavier (flèches ; Maj + flèches pour la taille ; Suppr).",
+        "aideZones": "Choisissez un outil dans la barre (Mot, Nombre, Texte long, Case, Liste), puis touchez le document : chaque toucher pose une zone. « Sélection » pour déplacer une zone (au doigt, ou flèches ; Maj + flèches pour la taille ; Suppr).",
         "aideToucher": "Touchez le document là où placer la zone.",
         "zone": "Zone {type}, réponse : {attendu}",
         "zoneN": "Zone {n}",
@@ -3790,7 +3807,35 @@
         "problemes": {
           "documentManquant": "importez le document à compléter",
           "aucuneZone": "ajoutez au moins une zone au document à compléter"
-        }
+        },
+        "selection": "Sélection",
+        "aides": {
+          "champ": "Un mot ou une courte réponse à écrire",
+          "nombre": "Un nombre, avec une tolérance",
+          "texte": "Une réponse sur plusieurs lignes",
+          "case": "Une case à cocher (ou à laisser vide)",
+          "liste": "Choisir dans une liste déroulante"
+        },
+        "compteZones": "{n, plural, =0 {Aucune zone} one {# zone} other {# zones}}",
+        "options": "Choix proposés",
+        "optionsAide": "Un choix par ligne.",
+        "tolerance": "Tolérance (±)",
+        "dupliquerZone": "Dupliquer la zone",
+        "autoriserDessin": "L'élève peut écrire et dessiner au crayon sur le document",
+        "outilsDessin": "Crayon",
+        "crayon": "Crayon",
+        "gomme": "Gomme",
+        "couleurs": {
+          "rouge": "Rouge",
+          "orange": "Orange",
+          "jaune": "Jaune",
+          "vert": "Vert",
+          "bleu": "Bleu",
+          "violet": "Violet",
+          "rose": "Rose",
+          "noir": "Noir"
+        },
+        "annulerTrait": "Annuler le dernier trait"
       },
       "vraiFaux": {
         "nom": "Vrai / Faux",
@@ -4336,6 +4381,18 @@
         "trop": "Document trop long : découpez-le en plusieurs parties.",
         "coursMax": "Vous avez atteint le nombre maximal de cours."
       }
+    },
+    "mode": "Mode",
+    "langueAide": "Sens d'écriture du cours (l'arabe s'écrit de droite à gauche).",
+    "depart": {
+      "titre": "Commencez votre cours",
+      "texte": "Choisissez un premier bloc. Vous en ajouterez d'autres avec la palette d'outils, ou en tapant « / » dans un texte.",
+      "ia": "Convertir un document avec l'IA"
+    },
+    "astuce": {
+      "un": "Ajoutez des blocs depuis la palette d'outils.",
+      "deux": "Touchez un bloc pour le modifier et le régler.",
+      "trois": "« Aperçu élève » pour essayer, puis « Publier »."
     }
   }
 }

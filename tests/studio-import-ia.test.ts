@@ -50,14 +50,15 @@ describe("studio : document à compléter", () => {
     consigne: "Complétez.",
     pages: [{ chemin: "studio/e1/c1/0b8f2d4e-1c3a-4b5d-9e6f-7a8b9c0d1e2f.webp", largeur: 1400, hauteur: 1980 }],
     zones: [
-      { id: "z1", page: 0, type: "champ", x: 10, y: 10, l: 180, h: 40, attendu: "Tunis|تونس" },
-      { id: "z2", page: 0, type: "case", x: 10, y: 80, l: 40, h: 40, attendu: "oui" },
-      { id: "z3", page: 0, type: "case", x: 10, y: 140, l: 40, h: 40, attendu: "non" },
-      { id: "z4", page: 0, type: "texte", x: 10, y: 200, l: 400, h: 120, attendu: "" },
+      { id: "z1", page: 0, type: "champ", x: 10, y: 10, l: 180, h: 40, attendu: "Tunis|تونس", options: [], tolerance: 0 },
+      { id: "z2", page: 0, type: "case", x: 10, y: 80, l: 40, h: 40, attendu: "oui", options: [], tolerance: 0 },
+      { id: "z3", page: 0, type: "case", x: 10, y: 140, l: 40, h: 40, attendu: "non", options: [], tolerance: 0 },
+      { id: "z4", page: 0, type: "texte", x: 10, y: 200, l: 400, h: 120, attendu: "", options: [], tolerance: 0 },
     ],
     majuscules: false,
     accents: false,
     bareme: 3,
+    dessin: false,
   };
 
   it("correction : mot (variantes, tolérances), cases à cocher ou à laisser ; les zones sans réponse attendue ne comptent pas", () => {
@@ -65,6 +66,21 @@ describe("studio : document à compléter", () => {
     expect(grade(props, { champs: { z1: "Sfax", z2: false, z3: true } })).toEqual({ points: 0, sur: 3 });
     expect(zoneJuste(props, props.zones[0], "تونس")).toBe(true);
     expect(grade({ ...props, zones: [props.zones[3]] }, { champs: {} })).toBeNull();
+  });
+
+  it("nombre (virgule, tolérance) et liste de choix", () => {
+    const zones = [
+      { id: "n1", page: 0, type: "nombre" as const, x: 0, y: 0, l: 100, h: 40, attendu: "3,14", options: [], tolerance: 0.01 },
+      { id: "l1", page: 0, type: "liste" as const, x: 0, y: 50, l: 100, h: 40, attendu: "Carthage", options: ["Rome", "Carthage"], tolerance: 0 },
+    ];
+    const p = { ...props, zones };
+    expect(grade(p, { champs: { n1: "3.141", l1: "Carthage" } })).toEqual({ points: 2, sur: 2 });
+    expect(grade(p, { champs: { n1: "3,2", l1: "Rome" } })).toEqual({ points: 0, sur: 2 });
+    expect(grade(p, { champs: { n1: "trois" } })).toEqual({ points: 0, sur: 2 });
+    // Les anciens documents (sans options, tolérance ni dessin) restent lisibles.
+    const ancien = { ...props, zones: [{ id: "z1", page: 0, type: "champ", x: 10, y: 10, l: 180, h: 40, attendu: "x" }] };
+    delete (ancien as Record<string, unknown>).dessin;
+    expect(schemaDocument.safeParse(ancien).success).toBe(true);
   });
 
   it("schéma, publication et réponses cachées à l'élève", () => {

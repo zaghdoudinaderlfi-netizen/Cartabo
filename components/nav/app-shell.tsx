@@ -254,7 +254,6 @@ export function AppShell({
     setDisposition(suivante);
     document.cookie = `${COOKIE_MENU}=${suivante}; path=/; max-age=31536000; samesite=lax`;
   };
-  const basculerMenu = () => choisirDisposition(reduit ? "ouvert" : "reduit");
   // Le bouton qui change la disposition du menu pulse jusqu'au premier clic, pour qu'on le remarque.
   const [dispositionDecouverte, setDispositionDecouverte] = useState(true);
   useEffect(() => {
@@ -443,12 +442,6 @@ export function AppShell({
         {/* Tout le reste de la hauteur est au menu : le compte est en haut à droite de la page. */}
         <div data-guide="menu" className="flex-1 overflow-y-auto px-3 py-4">{navigation}</div>
         <div className="glass-sep-t flex items-center gap-2 px-3 py-2">
-          <button type="button" onClick={basculerMenu} aria-pressed={reduit} aria-label={tc(reduit ? "ouvrirMenuLateral" : "reduireMenu")} title={tc(reduit ? "ouvrirMenuLateral" : "reduireMenu")} className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-sauge hover:text-vert">
-            {reduit ? <PanelLeftOpen className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden /> : <PanelLeftClose className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />}
-          </button>
-          <button type="button" data-guide="disposition" onClick={() => changerDisposition("haut")} aria-label={tc("menuEnHaut")} title={tc("menuEnHaut")} className={`menu-texte flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-vert/40 text-vert hover:bg-sauge ${attention}`}>
-            <PanelTop className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-          </button>
           <div className="menu-texte flex min-w-0 flex-1 flex-col gap-1">
             {etablissement && <Logo taille="sm" />}
             <LegalLinks className="text-[11px] text-ink-muted" />
@@ -479,12 +472,21 @@ export function AppShell({
             <>
               <div className="me-2 max-w-56 shrink-0">{marque}</div>
               {barreHaut}
-              <button type="button" data-guide="disposition" onClick={() => changerDisposition("ouvert")} aria-label={tc("menuSurLeCote")} title={tc("menuSurLeCote")} className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-vert/40 px-3 text-sm font-bold text-vert hover:bg-sauge ${attention}`}>
-                <PanelLeftOpen className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
-                <span className="hidden xl:inline">{tc("menuSurLeCote")}</span>
-              </button>
             </>
           )}
+          {/* Disposition du menu : toujours en vue, en haut, avec les trois choix côte à côte. */}
+          <div role="radiogroup" aria-label={tc("dispositionMenu")} data-guide="disposition" className={`flex shrink-0 items-center gap-0.5 rounded-full border border-vert/40 bg-space-surface p-0.5 ${attention}`}>
+            {([
+              ["haut", PanelTop, "menuEnHaut"],
+              ["ouvert", PanelLeftOpen, "menuSurLeCote"],
+              ["reduit", PanelLeftClose, "reduireMenu"],
+            ] as const).map(([valeur, Icone, cle]) => (
+              <button key={valeur} type="button" role="radio" aria-checked={disposition === valeur} onClick={() => changerDisposition(valeur)} title={tc(cle)} aria-label={tc(cle)} className={`flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold ${disposition === valeur ? "bg-vert text-craie" : "text-vert hover:bg-sauge"}`}>
+                <Icone className={`h-4 w-4 ${valeur === "haut" ? "" : "rtl:-scale-x-100"}`} strokeWidth={1.75} aria-hidden />
+                <span className="hidden 2xl:inline">{tc(`disposition.${valeur}`)}</span>
+              </button>
+            ))}
+          </div>
           <span data-guide="cloche"><Cloche /></span>
           <div className="relative">
             <button

@@ -1,11 +1,17 @@
 import type { Correction } from "../types";
 import { normaliser } from "../trous/grade";
-import type { PropsDocument, ReponseDocument, ZoneDocument } from "./schema";
+import { lireNombre, type PropsDocument, type ReponseDocument, type ZoneDocument } from "./schema";
 
 /** Une zone à réponse attendue est-elle juste ? */
 export function zoneJuste(props: PropsDocument, zone: ZoneDocument, valeur: string | boolean | undefined): boolean {
   if (zone.type === "case") return (valeur === true) === (zone.attendu.trim().toLowerCase() === "oui");
   if (typeof valeur !== "string" || !valeur.trim()) return false;
+  if (zone.type === "nombre") {
+    const attendu = lireNombre(zone.attendu);
+    const donne = lireNombre(valeur);
+    return attendu !== null && donne !== null && Math.abs(donne - attendu) <= zone.tolerance + 1e-9;
+  }
+  if (zone.type === "liste") return valeur === zone.attendu;
   const attendus = new Set(zone.attendu.split("|").map((a) => normaliser(a, props)).filter(Boolean));
   return attendus.has(normaliser(valeur, props));
 }

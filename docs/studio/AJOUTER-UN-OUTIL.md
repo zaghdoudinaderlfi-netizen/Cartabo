@@ -34,7 +34,8 @@ export const meta: MetaBloc = {
   version: 1,              // à augmenter si le format des réglages change
   cle: "qcm",              // textes : studio.blocs.qcm.nom, .description…
   icone: ListChecks,       // icône Cartabo ou lucide-react
-  categorie: "essentiels", // « essentiels » ou « matiere » (onglet « Ma matière »)
+  famille: "questions",    // rangement dans la palette : contenu, questions, documents, programmation, classe
+  categorie: "essentiels", // « essentiels » (toutes matières) ou « matiere » (outil de spécialité)
   matieres: "toutes",      // ou ["NSI", "SNT"] : codes des matières qui le proposent
   actifParDefaut: true,    // proposé tant que la direction ne l'a pas désactivé
 };

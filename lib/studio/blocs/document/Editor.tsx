@@ -2,16 +2,17 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CheckSquare, FileUp, Loader2, PenLine, TextCursorInput, Trash2 } from "lucide-react";
+import { CheckSquare, Copy, FileUp, Hash, ListChecks, Loader2, MousePointer2, PenLine, TextCursorInput, Trash2 } from "lucide-react";
 import type { EditorProps } from "../types";
 import { useMedias } from "../medias-contexte";
 import { Champ } from "../commun";
 import { Feuille, versUnites } from "@/components/fiches/feuille";
 import { pageDeLImage, pagesDuPdf } from "@/lib/pages-de-document";
-import { PAGES_MAX, ZONES_MAX, type PropsDocument, type TypeZone, type ZoneDocument } from "./schema";
+import { PAGES_MAX, ZONES_MAX, lireNombre, type PropsDocument, type TypeZone, type ZoneDocument } from "./schema";
 
-const TAILLES: Record<TypeZone, { l: number; h: number }> = { champ: { l: 180, h: 40 }, texte: { l: 420, h: 120 }, case: { l: 40, h: 40 } };
-const ICONES = { champ: TextCursorInput, texte: PenLine, case: CheckSquare } as const;
+const TAILLES: Record<TypeZone, { l: number; h: number }> = { champ: { l: 180, h: 40 }, nombre: { l: 110, h: 40 }, texte: { l: 420, h: 120 }, case: { l: 40, h: 40 }, liste: { l: 200, h: 40 } };
+const ICONES: Record<TypeZone, typeof TextCursorInput> = { champ: TextCursorInput, nombre: Hash, texte: PenLine, case: CheckSquare, liste: ListChecks };
+const OUTILS_ZONE: TypeZone[] = ["champ", "nombre", "texte", "case", "liste"];
 const borne = (v: number, min: number, max: number) => Math.round(Math.min(max, Math.max(min, v)));
 
 function idLibre(zones: ZoneDocument[]): string {
@@ -92,20 +93,27 @@ export function Editor({ props, onChange }: EditorProps<PropsDocument>) {
             <input ref={champFichier} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple disabled={!!etape} className="sr-only" onChange={(e) => void importer(e.target.files)} />
           </label>
         )}
-        {props.pages.length > 0 && (
-          <div role="radiogroup" aria-label={t("ajouterZone")} className="flex flex-wrap gap-1">
-            {(["champ", "texte", "case"] as const).map((type) => {
-              const Icone = ICONES[type];
-              return (
-                <button key={type} type="button" role="radio" aria-checked={pose === type} disabled={props.zones.length >= ZONES_MAX} onClick={() => setPose(pose === type ? null : type)} className={`flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold ${pose === type ? "border-vert bg-sauge text-vert" : "border-space-border text-ink-secondary hover:border-vert/50"}`}>
-                  <Icone className="h-4 w-4" aria-hidden />
-                  {t(`types.${type}`)}
-                </button>
-              );
-            })}
-          </div>
-        )}
       </div>
+      {props.pages.length > 0 && (
+        // Palette des zones : collée en haut pendant qu'on parcourt les pages.
+        <div role="radiogroup" aria-label={t("ajouterZone")} className="sticky top-0 z-20 flex flex-wrap items-center gap-1 rounded-2xl border border-space-border bg-space-surface/95 p-1.5 shadow-flottante backdrop-blur">
+          <button type="button" role="radio" aria-checked={pose === null} onClick={() => setPose(null)} title={t("selection")} className={`flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold ${pose === null ? "bg-vert text-craie" : "text-ink-secondary hover:bg-sauge"}`}>
+            <MousePointer2 className="h-4 w-4" aria-hidden />
+            <span className="hidden sm:inline">{t("selection")}</span>
+          </button>
+          <span aria-hidden className="mx-1 h-6 w-px bg-space-border" />
+          {OUTILS_ZONE.map((type) => {
+            const Icone = ICONES[type];
+            return (
+              <button key={type} type="button" role="radio" aria-checked={pose === type} disabled={props.zones.length >= ZONES_MAX} onClick={() => setPose(pose === type ? null : type)} title={t(`aides.${type}`)} className={`flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold disabled:opacity-40 ${pose === type ? "bg-vert text-craie" : "text-ink-secondary hover:bg-sauge"}`}>
+                <Icone className="h-4 w-4" aria-hidden />
+                {t(`types.${type}`)}
+              </button>
+            );
+          })}
+          <span className="ms-auto px-2 text-xs text-ink-muted">{t("compteZones", { n: props.zones.length })}</span>
+        </div>
+      )}
       <p className="text-xs text-ink-muted">{t(pose ? "aideToucher" : props.pages.length ? "aideZones" : "aideImport", { n: PAGES_MAX })}</p>
       {erreur && <p role="alert" className="text-sm text-erreur-texte">{erreur}</p>}
 
@@ -124,10 +132,10 @@ export function Editor({ props, onChange }: EditorProps<PropsDocument>) {
                   if (!pose) return setChoisie(null);
                   const p = versUnites(e, e.currentTarget);
                   const taille = TAILLES[pose];
-                  const nouvelle: ZoneDocument = { id: idLibre(props.zones), page, type: pose, x: borne(p.x - taille.l / 2, 0, 1000 - taille.l), y: borne(p.y - taille.h / 2, 0, hauteur - taille.h), l: taille.l, h: taille.h, attendu: "" };
+                  const nouvelle: ZoneDocument = { id: idLibre(props.zones), page, type: pose, x: borne(p.x - taille.l / 2, 0, 1000 - taille.l), y: borne(p.y - taille.h / 2, 0, hauteur - taille.h), l: taille.l, h: taille.h, attendu: "", options: pose === "liste" ? ["", ""] : [], tolerance: 0 };
                   onChange({ ...props, zones: [...props.zones, nouvelle] });
                   setChoisie(nouvelle.id);
-                  setPose(null);
+                  // On garde l'outil : plusieurs zones de suite se posent d'un toucher chacune.
                 }}
               />
               {props.zones.filter((z) => z.page === page).map((z) => {
@@ -181,22 +189,67 @@ export function Editor({ props, onChange }: EditorProps<PropsDocument>) {
       )}
 
       {zone && (
-        <div className="flex flex-wrap items-end gap-2 rounded-xl border border-cuir/60 bg-cuir/10 p-3">
-          <Champ libelle={t(zone.type === "case" ? "attenduCase" : "attendu")} aide={zone.type === "case" ? undefined : t("attenduAide")}>
-            {zone.type === "case" ? (
-              <select value={zone.attendu} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className="input">
-                <option value="">{t("sansCorrection")}</option>
-                <option value="oui">{t("aCocher")}</option>
-                <option value="non">{t("aLaisser")}</option>
-              </select>
-            ) : (
-              <input value={zone.attendu} maxLength={200} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className="input" dir="auto" />
+        <div className="flex flex-col gap-3 rounded-xl border border-cuir/60 bg-cuir/10 p-3">
+          <p className="flex items-center gap-2 text-sm font-bold text-ink-primary">
+            {(() => { const Icone = ICONES[zone.type]; return <Icone className="h-4 w-4 text-vert" aria-hidden />; })()}
+            {t(`types.${zone.type}`)}
+          </p>
+          {zone.type === "liste" && (
+            <Champ libelle={t("options")} aide={t("optionsAide")}>
+              <textarea
+                value={zone.options.join("\n")}
+                rows={3}
+                onChange={(e) => {
+                  const options = e.target.value.split("\n").map((o) => o.slice(0, 80)).slice(0, 12);
+                  majZone(zone.id, { options, attendu: options.includes(zone.attendu) ? zone.attendu : "" });
+                }}
+                className="input"
+                dir="auto"
+              />
+            </Champ>
+          )}
+          <div className="flex flex-wrap items-end gap-2">
+            <Champ libelle={t(zone.type === "case" ? "attenduCase" : "attendu")} aide={zone.type === "champ" || zone.type === "texte" ? t("attenduAide") : undefined}>
+              {zone.type === "case" ? (
+                <select value={zone.attendu} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className="input">
+                  <option value="">{t("sansCorrection")}</option>
+                  <option value="oui">{t("aCocher")}</option>
+                  <option value="non">{t("aLaisser")}</option>
+                </select>
+              ) : zone.type === "liste" ? (
+                <select value={zone.attendu} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className="input">
+                  <option value="">{t("sansCorrection")}</option>
+                  {zone.options.filter((o) => o.trim()).map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+              ) : (
+                <input value={zone.attendu} maxLength={200} inputMode={zone.type === "nombre" ? "decimal" : undefined} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className={`input ${zone.type === "nombre" && zone.attendu && lireNombre(zone.attendu) === null ? "border-erreur-texte" : ""}`} dir="auto" />
+              )}
+            </Champ>
+            {zone.type === "nombre" && (
+              <Champ libelle={t("tolerance")}>
+                <input type="number" min={0} step="any" value={zone.tolerance} onChange={(e) => majZone(zone.id, { tolerance: Math.max(0, Number(e.target.value) || 0) })} className="input w-28" />
+              </Champ>
             )}
-          </Champ>
-          <button type="button" onClick={() => { onChange({ ...props, zones: props.zones.filter((x) => x.id !== zone.id) }); setChoisie(null); }} className="btn-ghost min-h-11 text-erreur-texte">
-            <Trash2 className="h-4 w-4" aria-hidden />
-            {t("retirerZone")}
-          </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={props.zones.length >= ZONES_MAX}
+              onClick={() => {
+                const copie = { ...zone, id: idLibre(props.zones), y: borne(zone.y + zone.h + 12, 0, hauteurPage(zone.page) - zone.h) };
+                onChange({ ...props, zones: [...props.zones, copie] });
+                setChoisie(copie.id);
+              }}
+              className="btn-secondary min-h-11"
+            >
+              <Copy className="h-4 w-4" aria-hidden />
+              {t("dupliquerZone")}
+            </button>
+            <button type="button" onClick={() => { onChange({ ...props, zones: props.zones.filter((x) => x.id !== zone.id) }); setChoisie(null); }} className="btn-ghost min-h-11 text-erreur-texte">
+              <Trash2 className="h-4 w-4" aria-hidden />
+              {t("retirerZone")}
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -220,6 +273,10 @@ export function Reglages({ props, onChange }: EditorProps<PropsDocument>) {
           {tt("respecterAccents")}
         </label>
       </div>
+      <label className="flex min-h-11 items-center gap-2 text-sm text-ink-primary">
+        <input type="checkbox" checked={props.dessin} onChange={(e) => onChange({ ...props, dessin: e.target.checked })} className="h-5 w-5 accent-[rgb(var(--vert))]" />
+        {t("autoriserDessin")}
+      </label>
       <Champ libelle={t("bareme")} aide={t("baremeAide")}>
         <input type="number" min={0} max={100} value={props.bareme} onChange={(e) => onChange({ ...props, bareme: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })} className="input" />
       </Champ>

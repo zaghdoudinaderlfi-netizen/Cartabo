@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Eraser, Pencil, Undo2 } from "lucide-react";
 import type { ViewerProps } from "../types";
 import { useMedias } from "../medias-contexte";
 import { BarreVerification } from "../commun";
-import { Feuille } from "@/components/fiches/feuille";
+import { Feuille, SurfaceDeDessin, Traits } from "@/components/fiches/feuille";
+import { COULEURS, TEINTES, type Couleur, type Trait } from "@/lib/fiches-interactives-regles";
 import { grade, zoneJuste } from "./grade";
 import type { PropsDocument, ReponseDocument } from "./schema";
 
@@ -13,13 +16,34 @@ export function Viewer({ props, reponse, onReponse, corrige, onVerifier, onRecom
   const t = useTranslations("studio.blocs.document");
   const { adresse } = useMedias();
   const champs = reponse?.champs ?? {};
+  const traits = (reponse?.traits ?? []) as Trait[];
   const actif = !!onReponse && !corrige;
+  const [crayon, setCrayon] = useState<"crayon" | "gomme" | null>(null);
+  const [couleur, setCouleur] = useState<Couleur>("bleu");
   const note = corrige ? grade(props, reponse ?? { champs: {} }) : null;
-  const saisir = (id: string, valeur: string | boolean) => onReponse?.({ champs: { ...champs, [id]: valeur } });
+  const saisir = (id: string, valeur: string | boolean) => onReponse?.({ champs: { ...champs, [id]: valeur }, traits });
+  const dessiner = (suivants: Trait[]) => onReponse?.({ champs, traits: suivants });
 
   return (
     <div className="flex flex-col gap-3">
       {props.consigne && <p className="whitespace-pre-wrap font-heading text-lg font-bold text-ink-primary" dir="auto">{props.consigne}</p>}
+      {props.dessin && actif && props.pages.length > 0 && (
+        <div role="toolbar" aria-label={t("outilsDessin")} className="sticky top-0 z-20 flex flex-wrap items-center gap-1 rounded-2xl border border-space-border bg-space-surface/95 p-1.5 backdrop-blur">
+          {([["crayon", Pencil], ["gomme", Eraser]] as const).map(([o, Icone]) => (
+            <button key={o} type="button" aria-pressed={crayon === o} onClick={() => setCrayon(crayon === o ? null : o)} className={`flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold ${crayon === o ? "bg-vert text-craie" : "text-ink-secondary hover:bg-sauge"}`}>
+              <Icone className="h-4 w-4" aria-hidden />
+              {t(o)}
+            </button>
+          ))}
+          <span aria-hidden className="mx-1 h-6 w-px bg-space-border" />
+          {COULEURS.map((c) => (
+            <button key={c} type="button" aria-pressed={couleur === c} aria-label={t(`couleurs.${c}`)} title={t(`couleurs.${c}`)} onClick={() => { setCouleur(c); setCrayon("crayon"); }} className={`h-8 w-8 rounded-full border-2 ${couleur === c ? "border-encre ring-2 ring-vert" : "border-white"}`} style={{ background: TEINTES[c] }} />
+          ))}
+          <button type="button" disabled={traits.length === 0} onClick={() => dessiner(traits.slice(0, -1))} aria-label={t("annulerTrait")} title={t("annulerTrait")} className="ms-auto flex h-11 w-11 items-center justify-center rounded-xl text-ink-secondary hover:bg-sauge disabled:opacity-30">
+            <Undo2 className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          </button>
+        </div>
+      )}
       {props.pages.length === 0 ? (
         <p className="rounded-xl bg-space-surface2 p-6 text-center text-sm text-ink-muted">{t("absent")}</p>
       ) : (
@@ -28,8 +52,10 @@ export function Viewer({ props, reponse, onReponse, corrige, onVerifier, onRecom
           html=""
           texteImageAbsente={t("pageAbsente")}
           pages={props.pages.map((p) => ({ adresse: adresse(p.chemin), largeur: p.largeur, hauteur: p.hauteur }))}
-          calque={(page) =>
-            props.zones
+          calque={(page, hauteurCalque) => (
+            <>
+            <Traits traits={traits} page={page} hauteur={hauteurCalque} />
+            {props.zones
               .filter((z) => z.page === page)
               .map((z, i) => {
                 const valeur = champs[z.id];
@@ -39,20 +65,27 @@ export function Viewer({ props, reponse, onReponse, corrige, onVerifier, onRecom
                 const libelle = t("zoneN", { n: i + 1 });
                 return (
                   <div key={z.id} className="absolute" style={style}>
-                    {z.type === "case" ? (
+                    {z.type === "liste" ? (
+                      <select value={typeof valeur === "string" ? valeur : ""} disabled={!actif} onChange={(e) => saisir(z.id, e.target.value)} aria-label={libelle} className={`h-full w-full rounded-md border-2 px-1 text-[18px] text-encre ${bord}`}>
+                        <option value="">—</option>
+                        {z.options.filter((o) => o.trim()).map((o) => <option key={o} value={o}>{o}</option>)}
+                      </select>
+                    ) : z.type === "case" ? (
                       <label className={`flex h-full w-full cursor-pointer items-center justify-center rounded-md border-2 ${bord}`}>
                         <input type="checkbox" checked={valeur === true} disabled={!actif} onChange={(e) => saisir(z.id, e.target.checked)} aria-label={libelle} className="h-[60%] w-[60%] accent-[rgb(var(--vert))]" />
                       </label>
                     ) : z.type === "texte" ? (
                       <textarea value={typeof valeur === "string" ? valeur : ""} disabled={!actif} onChange={(e) => saisir(z.id, e.target.value)} aria-label={libelle} maxLength={2000} className={`h-full w-full resize-none rounded-md border-2 p-1 text-[18px] leading-tight text-encre ${bord}`} dir="auto" />
                     ) : (
-                      <input value={typeof valeur === "string" ? valeur : ""} disabled={!actif} onChange={(e) => saisir(z.id, e.target.value)} aria-label={libelle} maxLength={200} autoComplete="off" className={`h-full w-full rounded-md border-2 px-1 text-[18px] text-encre ${bord}`} dir="auto" />
+                      <input value={typeof valeur === "string" ? valeur : ""} disabled={!actif} onChange={(e) => saisir(z.id, e.target.value)} aria-label={libelle} maxLength={200} autoComplete="off" inputMode={z.type === "nombre" ? "decimal" : undefined} className={`h-full w-full rounded-md border-2 px-1 text-[18px] text-encre ${bord}`} dir="auto" />
                     )}
                     {juste === false && <span className="absolute left-0 top-full whitespace-nowrap rounded bg-succes-fond px-1 text-[14px] font-bold text-succes-texte">{z.type === "case" ? t(z.attendu.trim().toLowerCase() === "oui" ? "aCocher" : "aLaisser") : z.attendu.split("|")[0]}</span>}
                   </div>
                 );
-              })
-          }
+              })}
+            {crayon && actif && <SurfaceDeDessin page={page} hauteur={hauteurCalque} outil={crayon} couleur={couleur} traits={traits} onTraits={dessiner} />}
+            </>
+          )}
         />
       )}
       {note && <p className="text-sm font-semibold text-ink-secondary">{t("score", { points: note.points, sur: note.sur })}</p>}

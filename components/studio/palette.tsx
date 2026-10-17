@@ -2,45 +2,56 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import type { MetaBloc } from "@/lib/studio/blocs/types";
+import { Search } from "lucide-react";
+import { FAMILLES, type MetaBloc } from "@/lib/studio/blocs/types";
 
 /**
- * Palette des outils : deux onglets, « Essentiels » et « Ma matière ». Un clic
- * (ou Entrée) ajoute l'outil après le bloc sélectionné.
+ * Palette des outils, rangés par familles (Contenu, Questions, Documents,
+ * Programmation, En classe), avec une recherche. Un clic (ou Entrée) ajoute
+ * l'outil après le bloc sélectionné.
  */
 export function Palette({ outils, onAjouter }: { outils: MetaBloc[]; onAjouter: (type: string) => void }) {
   const t = useTranslations("studio");
-  const [onglet, setOnglet] = useState<"essentiels" | "matiere">("essentiels");
-  const liste = outils.filter((o) => o.categorie === onglet);
+  const [recherche, setRecherche] = useState("");
+  const filtre = recherche.trim().toLowerCase();
+  const visibles = outils.filter((o) => !filtre || `${t(`blocs.${o.cle}.nom`)} ${t(`blocs.${o.cle}.description`)}`.toLowerCase().includes(filtre));
+
   return (
-    <div className="flex h-full flex-col gap-3">
-      <div role="tablist" aria-label={t("palette.titre")} className="grid grid-cols-2 gap-1 rounded-xl bg-space-surface2 p-1">
-        {(["essentiels", "matiere"] as const).map((o) => (
-          <button key={o} role="tab" type="button" aria-selected={onglet === o} onClick={() => setOnglet(o)} className={`min-h-11 rounded-lg px-2 text-sm font-bold ${onglet === o ? "bg-space-surface text-vert shadow-sm" : "text-ink-secondary"}`}>
-            {t(`palette.${o}`)}
-          </button>
-        ))}
-      </div>
-      {liste.length === 0 ? (
-        <p className="px-1 text-sm text-ink-muted">{t("palette.vide")}</p>
-      ) : (
-        <ul className="flex flex-col gap-1.5" role="tabpanel">
-          {liste.map((o) => {
-            const Icone = o.icone;
-            return (
-              <li key={o.type}>
-                <button type="button" onClick={() => onAjouter(o.type)} className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-space-border bg-space-surface px-3 py-2 text-start hover:border-vert/50 hover:bg-sauge/40">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sauge text-vert"><Icone className="h-5 w-5" aria-hidden /></span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-bold text-ink-primary">{t(`blocs.${o.cle}.nom`)}</span>
-                    <span className="block text-xs text-ink-secondary">{t(`blocs.${o.cle}.description`)}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+    <div className="flex h-full flex-col gap-4">
+      <label className="relative block">
+        <span className="sr-only">{t("palette.rechercher")}</span>
+        <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+        <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={t("palette.rechercher")} className="input min-h-11 ps-9" />
+      </label>
+      {visibles.length === 0 && <p className="px-1 text-sm text-ink-muted">{t("palette.vide")}</p>}
+      {FAMILLES.map((famille) => {
+        const liste = visibles.filter((o) => o.famille === famille);
+        if (liste.length === 0) return null;
+        return (
+          <section key={famille} aria-labelledby={`famille-${famille}`} className="flex flex-col gap-2">
+            <h3 id={`famille-${famille}`} className="px-1 text-[11px] font-bold uppercase tracking-widest text-ink-muted">{t(`palette.familles.${famille}`)}</h3>
+            <ul className="grid grid-cols-2 gap-1.5">
+              {liste.map((o) => {
+                const Icone = o.icone;
+                return (
+                  <li key={o.type}>
+                    <button
+                      type="button"
+                      onClick={() => onAjouter(o.type)}
+                      title={t(`blocs.${o.cle}.description`)}
+                      className="group flex min-h-[4.5rem] w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-space-border bg-space-surface px-1.5 py-2 text-center transition-colors hover:border-vert/60 hover:bg-sauge/50 focus-visible:border-vert"
+                    >
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sauge text-vert group-hover:bg-vert group-hover:text-craie"><Icone className="h-[18px] w-[18px]" aria-hidden /></span>
+                      <span className="text-xs font-bold leading-tight text-ink-primary">{t(`blocs.${o.cle}.nom`)}</span>
+                      <span className="sr-only">{t(`blocs.${o.cle}.description`)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

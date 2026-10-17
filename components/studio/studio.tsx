@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { ArrowLeft, Eye, LayoutGrid, PencilLine, Plus, Send, Settings2, X } from "lucide-react";
+import { ArrowLeft, Eye, LayoutGrid, Lightbulb, PencilLine, Plus, Send, Settings2, Sparkles, X } from "lucide-react";
 import { DEFINITIONS, attendUneReponse, definition, nouveauBloc } from "@/lib/studio/blocs/registre";
 import { COMPOSANTS } from "@/lib/studio/blocs/composants";
 import type { MetaBloc } from "@/lib/studio/blocs/types";
@@ -19,6 +19,10 @@ import { BlocStudio } from "./bloc-studio";
 import { MenuInsertion } from "./menu-insertion";
 import { DonnerCours } from "./donner-cours";
 import { Palette } from "./palette";
+
+/** Outils proposés en grand sur un cours vide. */
+const DEMARRAGE = ["titre", "texte", "qcm", "document", "video", "image"];
+const CLE_ASTUCE = "cartabo-studio-astuce-vue";
 
 /** Délai entre la dernière modification et l'enregistrement automatique. */
 const DELAI_ENREGISTREMENT_MS = 1500;
@@ -238,6 +242,15 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes }: { cou
   // ── Publier ──
   const [publication, setPublication] = useState(false);
   const [donner, setDonner] = useState(false);
+  // Les trois étapes du studio, montrées jusqu'à ce que l'enseignant ferme l'astuce.
+  const [astuce, setAstuce] = useState(false);
+  useEffect(() => {
+    try {
+      setAstuce(!localStorage.getItem(CLE_ASTUCE));
+    } catch {
+      // Stockage indisponible : pas d'astuce.
+    }
+  }, []);
   const publier = async () => {
     setPublication(true);
     try {
@@ -269,13 +282,26 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes }: { cou
 
   const panneauReglages = (
     <div className="flex flex-col gap-4">
+      <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">{t("reglages.bloc")}</p>
       {blocChoisi ? (
         <>
-          <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">{nomDe(blocChoisi.type)}</p>
-          {Reglages ? <Reglages props={blocChoisi.props} onChange={(p) => changerProps(blocChoisi.id, p)} langue={langue} /> : <p className="text-sm text-ink-secondary">{t("reglages.aucun")}</p>}
+          {(() => {
+            const m = definition(blocChoisi.type)?.meta;
+            const Icone = m?.icone;
+            return (
+              <div className="flex items-center gap-2">
+                {Icone && <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sauge text-vert"><Icone className="h-5 w-5" aria-hidden /></span>}
+                <span className="min-w-0">
+                  <span className="block font-bold text-ink-primary">{nomDe(blocChoisi.type)}</span>
+                  {m && <span className="block text-xs text-ink-secondary">{t(`blocs.${m.cle}.description`)}</span>}
+                </span>
+              </div>
+            );
+          })()}
+          {Reglages ? <Reglages props={blocChoisi.props} onChange={(p) => changerProps(blocChoisi.id, p)} langue={langue} /> : <p className="text-sm text-ink-muted">{t("reglages.aucun")}</p>}
         </>
       ) : (
-        <p className="text-sm text-ink-secondary">{t("reglages.choisir")}</p>
+        <p className="rounded-xl border border-dashed border-space-border p-3 text-sm text-ink-secondary">{t("reglages.choisir")}</p>
       )}
       <hr className="border-space-border" />
       <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">{t("reglages.cours")}</p>
@@ -291,6 +317,14 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes }: { cou
         <dt className="text-ink-muted">{t("reglages.statut")}</dt>
         <dd className="text-ink-primary">{t(`statuts.${statut}`)}{versions > 0 ? ` · ${t("reglages.versions", { n: versions })}` : ""}</dd>
       </dl>
+      <label className="flex flex-col gap-1">
+        <span className="field-label">{t("langueDuCours")}</span>
+        <select value={langueCours} onChange={(e) => { setLangueCours(e.target.value === "AR" ? "AR" : "FR"); modifier(); }} className="input min-h-11">
+          <option value="FR">Français</option>
+          <option value="AR">العربية</option>
+        </select>
+        <span className="text-xs text-ink-muted">{t("langueAide")}</span>
+      </label>
       <label className="flex flex-col gap-1">
         <span className="field-label">{t("reglages.titreAr")}</span>
         <input value={titreAr} maxLength={TITRE_MAX} onChange={(e) => { setTitreAr(e.target.value); modifier(); }} className="input" dir="rtl" lang="ar" />
@@ -326,24 +360,30 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes }: { cou
           className="min-h-11 min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 font-heading text-lg font-extrabold text-ink-primary hover:border-space-border focus:border-vert focus:outline-none"
           dir="auto"
         />
-        <span role="status" aria-live="polite" className={`order-last w-full text-xs font-semibold sm:order-none sm:w-auto ${COULEUR_ETAT[etat]}`}>{t(`etats.${etat}`)}</span>
-        <label className="flex items-center gap-1.5 text-sm text-ink-secondary">
-          <span className="hidden md:inline">{t("langueDuCours")}</span>
-          <select value={langueCours} onChange={(e) => { setLangueCours(e.target.value === "AR" ? "AR" : "FR"); modifier(); }} aria-label={t("langueDuCours")} className="input min-h-11 w-auto py-1">
-            <option value="FR">Français</option>
-            <option value="AR">العربية</option>
-          </select>
-        </label>
-        <button type="button" onClick={() => setTiroir("palette")} className="btn-secondary min-h-11 lg:hidden" aria-label={t("palette.titre")}>
-          <LayoutGrid className="h-4 w-4" aria-hidden />
-        </button>
-        <button type="button" onClick={() => setTiroir("reglages")} className="btn-secondary min-h-11 lg:hidden" aria-label={t("reglages.titre")}>
-          <Settings2 className="h-4 w-4" aria-hidden />
-        </button>
-        <button type="button" onClick={() => setApercu((a) => !a)} aria-pressed={apercu} className="btn-secondary min-h-11">
-          {apercu ? <PencilLine className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
-          <span className="hidden sm:inline">{t(apercu ? "modifier" : "apercu")}</span>
-        </button>
+        <span role="status" aria-live="polite" className={`order-last flex w-full items-center gap-1.5 text-xs font-semibold sm:order-none sm:w-auto ${COULEUR_ETAT[etat]}`}>
+          <span aria-hidden className={`h-2 w-2 rounded-full ${etat === "enregistre" ? "bg-succes-texte" : etat === "conflit" || etat === "erreur" ? "bg-erreur-texte" : etat === "horsLigne" || etat === "titreVide" ? "bg-attention-texte" : "animate-pulse bg-ink-muted"}`} />
+          {t(`etats.${etat}`)}
+        </span>
+        {/* Deux modes, côte à côte : écrire le cours, ou le voir comme l'élève. */}
+        <div role="radiogroup" aria-label={t("mode")} className="flex rounded-xl bg-space-surface2 p-1">
+          {([[false, PencilLine, "modifier"], [true, Eye, "apercu"]] as const).map(([valeur, Icone, cle]) => (
+            <button key={cle} type="button" role="radio" aria-checked={apercu === valeur} onClick={() => setApercu(valeur)} className={`flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-bold ${apercu === valeur ? "bg-space-surface text-vert shadow-sm" : "text-ink-secondary hover:text-vert"}`}>
+              <Icone className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">{t(cle)}</span>
+            </button>
+          ))}
+        </div>
+        {!apercu && (
+          <>
+            <button type="button" onClick={() => setTiroir("palette")} className="btn-secondary min-h-11 lg:hidden">
+              <LayoutGrid className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">{t("palette.titre")}</span>
+            </button>
+            <button type="button" onClick={() => setTiroir("reglages")} className="btn-secondary min-h-11 lg:hidden" aria-label={t("reglages.titre")}>
+              <Settings2 className="h-4 w-4" aria-hidden />
+            </button>
+          </>
+        )}
         {versions > 0 && (
           <button type="button" onClick={() => setDonner(true)} className="btn-secondary min-h-11">
             <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
@@ -360,6 +400,17 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes }: { cou
           {t("copieLocale.texte")}
           <button type="button" className="btn-secondary min-h-11" onClick={() => { setTitre(copieTrouvee.titre); setTitreAr(copieTrouvee.titreAr ?? ""); setLangueCours(copieTrouvee.langue); setBlocs(copieTrouvee.contenu); setCopieTrouvee(null); modifier(); }}>{t("copieLocale.reprendre")}</button>
           <button type="button" className="btn-ghost min-h-11" onClick={() => { setCopieTrouvee(null); try { localStorage.removeItem(CLE_LOCALE(cours.id)); } catch { /* rien */ } }}>{t("copieLocale.ignorer")}</button>
+        </div>
+      )}
+      {astuce && (
+        <div className="flex items-center gap-3 border-b border-info-texte/20 bg-info-fond px-4 py-2 text-sm text-info-texte">
+          <Lightbulb className="h-5 w-5 shrink-0" aria-hidden />
+          <ol className="flex min-w-0 flex-1 flex-wrap gap-x-5 gap-y-1">
+            {(["un", "deux", "trois"] as const).map((n, i) => (
+              <li key={n}><strong>{i + 1}.</strong> {t(`astuce.${n}`)}</li>
+            ))}
+          </ol>
+          <button type="button" onClick={() => { setAstuce(false); try { localStorage.setItem(CLE_ASTUCE, "1"); } catch { /* rien */ } }} aria-label={t("fermer")} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-white/40"><X className="h-4 w-4" aria-hidden /></button>
         </div>
       )}
       {etat === "conflit" && <p role="alert" className="border-b border-erreur-texte/30 bg-erreur-fond px-4 py-2 text-sm text-erreur-texte">{t("conflit")}</p>}
@@ -424,7 +475,30 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes }: { cou
                     ))}
                   </SortableContext>
                 </DndContext>
-                {blocs.length === 0 && <p className="card p-6 text-center text-sm text-ink-secondary">{t("pageVide")}</p>}
+                {blocs.length === 0 && (
+                  <section className="card flex flex-col items-center gap-4 p-6 text-center sm:p-8" aria-labelledby="titre-depart">
+                    <h2 id="titre-depart" className="font-heading text-2xl font-extrabold text-ink-primary">{t("depart.titre")}</h2>
+                    <p className="max-w-md text-sm text-ink-secondary">{t("depart.texte")}</p>
+                    <ul className="grid w-full max-w-lg grid-cols-2 gap-2 sm:grid-cols-3">
+                      {DEMARRAGE.filter((type) => outils.includes(type)).map((type) => {
+                        const m = definition(type)!.meta;
+                        const Icone = m.icone;
+                        return (
+                          <li key={type}>
+                            <button type="button" onClick={() => ajouter(type, null)} className="flex min-h-20 w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-space-border p-2 hover:border-vert/60 hover:bg-sauge/50">
+                              <Icone className="h-6 w-6 text-vert" aria-hidden />
+                              <span className="text-sm font-bold text-ink-primary">{t(`blocs.${m.cle}.nom`)}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <Link href="/enseignant/studio/nouveau?depuis=ia" className="btn-secondary min-h-11">
+                      <Sparkles className="h-4 w-4" aria-hidden />
+                      {t("depart.ia")}
+                    </Link>
+                  </section>
+                )}
                 <button type="button" onClick={() => setInsertion({ apres: blocs.at(-1)?.id ?? null, remplacer: false })} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-space-border text-sm font-bold text-ink-secondary hover:border-vert hover:text-vert">
                   <Plus className="h-5 w-5" aria-hidden />
                   {t("ajouterBloc")}

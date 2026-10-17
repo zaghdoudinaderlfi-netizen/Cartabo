@@ -10,6 +10,9 @@ import type { LucideIcon } from "lucide-react";
 import type { z } from "zod";
 
 export type CategorieBloc = "essentiels" | "matiere";
+/** Famille de l'outil dans la palette du studio. */
+export const FAMILLES = ["contenu", "questions", "documents", "programmation", "classe"] as const;
+export type FamilleBloc = (typeof FAMILLES)[number];
 
 export type MetaBloc = {
   /** Nom technique, celui du dossier : minuscules, chiffres, tirets. */
@@ -19,7 +22,9 @@ export type MetaBloc = {
   /** Clé de traduction : studio.blocs.<cle>.nom et .description. */
   cle: string;
   icone: LucideIcon;
-  /** « essentiels » : onglet commun ; « matiere » : onglet « Ma matière ». */
+  /** Rangement dans la palette : contenu, questions, documents, programmation, en classe. */
+  famille: FamilleBloc;
+  /** « essentiels » : pour toutes les matières ; « matiere » : outil de spécialité. */
   categorie: CategorieBloc;
   /** Codes des matières qui le proposent (« SNT », « NSI »…), ou toutes. */
   matieres: "toutes" | readonly string[];
