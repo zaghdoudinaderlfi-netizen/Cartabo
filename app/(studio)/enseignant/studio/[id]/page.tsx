@@ -1,0 +1,35 @@
+import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { exigerRole, etablissementDe } from "@/lib/acces";
+import { nomLocalise } from "@/i18n/config";
+import { coursPourStudio } from "@/lib/studio/cours";
+import { Studio } from "@/components/studio/studio";
+
+/**
+ * Studio en plein écran (hors du menu de l'espace). Seul l'enseignant
+ * propriétaire du cours l'ouvre ; un autre compte, un autre cours, ou hors
+ * formule : introuvable.
+ */
+export default async function StudioPage({ params }: { params: Promise<{ id: string }> }) {
+  const acces = await exigerRole("ENSEIGNANT");
+  const [{ id }, langue] = await Promise.all([params, getLocale()]);
+  const cours = await coursPourStudio(etablissementDe(acces), acces.id, id);
+  if (!cours) notFound();
+  return (
+    <Studio
+      outils={cours.outils}
+      cours={{
+        id: cours.id,
+        titre: cours.titre,
+        titreAr: cours.titreAr,
+        langue: cours.langue,
+        statut: cours.statut,
+        contenu: cours.contenu,
+        enregistreLe: cours.updatedAt.toISOString(),
+        matiere: nomLocalise(langue, cours.matiere),
+        niveau: cours.niveau ? nomLocalise(langue, cours.niveau) : null,
+        versions: cours._count.versions,
+      }}
+    />
+  );
+}

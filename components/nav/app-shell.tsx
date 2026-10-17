@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop, CircleHelp } from "lucide-react";
+import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop, CircleHelp, PencilRuler } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
@@ -51,7 +51,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage" | "annonces" | "cantine" | "support";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage" | "annonces" | "cantine" | "support";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -115,6 +115,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         { href: "/direction/classes", cle: "classes", icone: "classes", module: "reglages" },
         { href: "/direction/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
         { href: "/direction/calendrier", cle: "calendrier", icone: CalendarDays, module: "cahier" },
+        { href: "/direction/outils", cle: "outilsStudio", icone: PencilRuler, module: "cours", avance: true },
         { href: "/direction/matieres", cle: "matieres", icone: BookOpen, module: "reglages" },
         { href: "/direction/comptes", cle: "comptes", icone: Users, module: "reglages", barre: true },
       ],
@@ -147,6 +148,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
       entrees: [
         { href: "/enseignant/notes", cle: "notes", icone: "notes", module: "notes", barre: true },
         { href: "/enseignant/matieres", cle: "mesMatieres", icone: BookOpen, module: "cours" },
+        { href: "/enseignant/studio", cle: "studio", icone: PencilRuler, module: "cours", avance: true },
         { href: "/enseignant/cours", cle: "cours", icone: "cours", module: "cours", avance: true },
         { href: "/enseignant/quiz", cle: "quiz", icone: "quiz", module: "quiz", avance: true },
         { href: "/enseignant/fiches", cle: "fiches", icone: "fiches", module: "messages", avance: true },

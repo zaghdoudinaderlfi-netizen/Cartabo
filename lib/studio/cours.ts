@@ -1,0 +1,161 @@
+import "server-only";
+import { Prisma } from "@prisma/client";
+import { prisma } from "../prisma";
+import { outilsAvancesOuverts } from "../tableau-de-bord";
+import { validerContenu, outilsProposes } from "./blocs/registre";
+import { contenuDuModele, type Modele } from "./modeles";
+import { COURS_MAX_PAR_ENSEIGNANT, titreDeCopie, type Enregistrement, type ErreurStudio } from "./regles";
+import { lireContenu, type ContenuCours } from "./types";
+
+// Studio de création de cours, côté enseignant.
+//  - formule : réservé à la formule « gestion + outils avancés » ;
+//  - isolement : tout est lu dans l'établissement de l'appelant ;
+//  - périmètre : un cours ne s'ouvre, ne s'enregistre, ne se publie que par
+//    son enseignant ; un cours se crée pour une matière qu'il enseigne.
+// Hors périmètre : « introuvable ». Vérifié par tests/studio-acces.test.ts.
+
+type Resultat<T = undefined> = { ok: true; valeur: T } | { ok: false; erreur: ErreurStudio };
+const reussi = <T>(valeur: T): Resultat<T> => ({ ok: true, valeur });
+const echec = (erreur: ErreurStudio): { ok: false; erreur: ErreurStudio } => ({ ok: false, erreur });
+
+const MATIERE = { select: { id: true, nom: true, nomAr: true, code: true } } as const;
+const NIVEAU = { select: { id: true, nom: true, nomAr: true } } as const;
+
+/** Matières et niveaux que l'enseignant enseigne cette année (choix d'un nouveau cours, filtres). */
+export async function matieresEtNiveaux(etablissementId: string, enseignantId: string) {
+  const enseignements = await prisma.enseignement.findMany({
+    where: { enseignantId, classe: { etablissementId, anneeScolaire: { courante: true } } },
+    select: { matiere: MATIERE, classe: { select: { niveau: { select: { ...NIVEAU.select, ordre: true } } } } },
+  });
+  const matieres = [...new Map(enseignements.map((e) => [e.matiere.id, e.matiere])).values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  const niveaux = [...new Map(enseignements.map((e) => [e.classe.niveau.id, e.classe.niveau])).values()].sort((a, b) => a.ordre - b.ordre);
+  return { matieres, niveaux };
+}
+
+export type FiltreBibliotheque = { recherche?: string; matiereId?: string; niveauId?: string; archives?: boolean };
+
+/** Bibliothèque de l'enseignant : ses cours, les plus récents d'abord. Null hors formule. */
+export async function bibliotheque(etablissementId: string, enseignantId: string, { recherche, matiereId, niveauId, archives = false }: FiltreBibliotheque = {}) {
+  if (!(await outilsAvancesOuverts(etablissementId))) return null;
+  return prisma.cours.findMany({
+    where: {
+      etablissementId,
+      enseignantId,
+      statut: archives ? "ARCHIVE" : { not: "ARCHIVE" },
+      ...(matiereId ? { matiereId } : {}),
+      ...(niveauId ? { niveauId } : {}),
+      ...(recherche ? { OR: [{ titre: { contains: recherche, mode: "insensitive" as const } }, { titreAr: { contains: recherche, mode: "insensitive" as const } }] } : {}),
+    },
+    orderBy: { updatedAt: "desc" },
+    take: 200,
+    select: { id: true, titre: true, titreAr: true, langue: true, statut: true, updatedAt: true, matiere: MATIERE, niveau: NIVEAU, _count: { select: { versions: true } } },
+  });
+}
+
+/** Le cours, pour le studio : seulement par son enseignant. Null sinon (ou hors formule). */
+export async function coursPourStudio(etablissementId: string, enseignantId: string, coursId: string) {
+  if (!(await outilsAvancesOuverts(etablissementId))) return null;
+  const cours = await prisma.cours.findFirst({
+    where: { id: coursId, etablissementId, enseignantId },
+    select: { id: true, titre: true, titreAr: true, langue: true, statut: true, contenu: true, updatedAt: true, matiere: MATIERE, niveau: NIVEAU, etablissement: { select: { outilsStudio: true } }, _count: { select: { versions: true } } },
+  });
+  if (!cours) return null;
+  return { ...cours, contenu: lireContenu(cours.contenu), outils: outilsProposes(cours.etablissement.outilsStudio, cours.matiere.code).map((m) => m.type) };
+}
+
+/** Crée un cours vide, ou depuis un modèle, pour une matière que l'enseignant enseigne. */
+export async function creerCours(
+  etablissementId: string,
+  enseignantId: string,
+  { matiereId, niveauId, titre, langue, modele }: { matiereId: string; niveauId: string | null; titre: string; langue: "FR" | "AR"; modele: Modele | null },
+  traduireModele: (langue: "fr" | "ar") => Promise<(cle: string) => string>
+): Promise<Resultat<{ id: string }>> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const { matieres, niveaux } = await matieresEtNiveaux(etablissementId, enseignantId);
+  if (!matieres.some((m) => m.id === matiereId)) return echec("introuvable");
+  if (niveauId && !niveaux.some((n) => n.id === niveauId)) return echec("introuvable");
+  if ((await prisma.cours.count({ where: { etablissementId, enseignantId } })) >= COURS_MAX_PAR_ENSEIGNANT) return echec("trop");
+  const contenu: ContenuCours = modele ? contenuDuModele(modele, await traduireModele(langue === "AR" ? "ar" : "fr")) : [];
+  const cours = await prisma.cours.create({
+    data: { etablissementId, enseignantId, matiereId, niveauId, titre, langue, contenu: contenu as Prisma.InputJsonValue },
+    select: { id: true },
+  });
+  return reussi(cours);
+}
+
+/**
+ * Enregistrement automatique du studio : titre, langue, contenu (validé bloc
+ * par bloc). Refusé si le cours a été enregistré ailleurs depuis l'ouverture
+ * (`base`), pour ne pas écraser un autre onglet.
+ */
+export async function enregistrerCours(etablissementId: string, enseignantId: string, e: Enregistrement): Promise<Resultat<{ enregistreLe: string }>> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const validation = validerContenu(e.contenu);
+  if (!validation.ok) return echec("contenu");
+  const { count } = await prisma.cours.updateMany({
+    where: { id: e.coursId, etablissementId, enseignantId, statut: { not: "ARCHIVE" }, updatedAt: { lte: new Date(e.base) } },
+    data: { titre: e.titre, titreAr: e.titreAr || null, langue: e.langue, contenu: validation.contenu as Prisma.InputJsonValue },
+  });
+  if (count === 0) {
+    const existe = await prisma.cours.count({ where: { id: e.coursId, etablissementId, enseignantId } });
+    return echec(existe ? "conflit" : "introuvable");
+  }
+  const apres = await prisma.cours.findUniqueOrThrow({ where: { id: e.coursId }, select: { updatedAt: true } });
+  return reussi({ enregistreLe: apres.updatedAt.toISOString() });
+}
+
+/** Publie le cours : une version figée de plus (numéro suivant). Un cours vide ne se publie pas. */
+export async function publierCours(etablissementId: string, enseignantId: string, coursId: string): Promise<Resultat<{ numero: number }>> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId, statut: { not: "ARCHIVE" } }, select: { id: true, titre: true, titreAr: true, contenu: true } });
+  if (!cours) return echec("introuvable");
+  const contenu = lireContenu(cours.contenu);
+  if (contenu.length === 0) return echec("vide");
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const derniere = await tx.versionCours.findFirst({ where: { coursId }, orderBy: { numero: "desc" }, select: { numero: true } });
+      const numero = (derniere?.numero ?? 0) + 1;
+      await tx.versionCours.create({ data: { coursId, numero, titre: cours.titre, titreAr: cours.titreAr, contenu: contenu as Prisma.InputJsonValue } });
+      await tx.cours.update({ where: { id: coursId }, data: { statut: "PUBLIE" } });
+      return reussi({ numero });
+    });
+  } catch (e) {
+    // Deux publications au même instant : la seconde est refusée.
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return echec("conflit");
+    throw e;
+  }
+}
+
+/** Copie d'un de ses cours, en brouillon (le contenu actuel, sans versions ni devoirs). */
+export async function dupliquerCours(etablissementId: string, enseignantId: string, coursId: string, suffixe: string): Promise<Resultat<{ id: string }>> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId }, select: { matiereId: true, niveauId: true, titre: true, titreAr: true, langue: true, contenu: true } });
+  if (!cours) return echec("introuvable");
+  if ((await prisma.cours.count({ where: { etablissementId, enseignantId } })) >= COURS_MAX_PAR_ENSEIGNANT) return echec("trop");
+  const copie = await prisma.cours.create({
+    data: { etablissementId, enseignantId, matiereId: cours.matiereId, niveauId: cours.niveauId, langue: cours.langue, titre: titreDeCopie(cours.titre, suffixe), titreAr: cours.titreAr ? titreDeCopie(cours.titreAr, suffixe) : null, contenu: lireContenu(cours.contenu) as Prisma.InputJsonValue },
+    select: { id: true },
+  });
+  return reussi(copie);
+}
+
+/** Archive un cours (il quitte la bibliothèque) ou le ressort des archives, en brouillon ou publié selon ses versions. */
+export async function archiverCours(etablissementId: string, enseignantId: string, coursId: string, archive: boolean): Promise<Resultat> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId }, select: { _count: { select: { versions: true } } } });
+  if (!cours) return echec("introuvable");
+  await prisma.cours.update({ where: { id: coursId }, data: { statut: archive ? "ARCHIVE" : cours._count.versions > 0 ? "PUBLIE" : "BROUILLON" } });
+  return reussi(undefined);
+}
+
+// ── Direction : outils du studio ──
+
+/** Outils de l'établissement et leur état (direction). */
+export async function lireOutilsStudio(etablissementId: string) {
+  const etablissement = await prisma.etablissement.findUnique({ where: { id: etablissementId }, select: { outilsStudio: true } });
+  return etablissement?.outilsStudio ?? {};
+}
+
+export async function reglerOutilsStudio(etablissementId: string, outils: Record<string, boolean>) {
+  await prisma.etablissement.update({ where: { id: etablissementId }, data: { outilsStudio: outils } });
+}

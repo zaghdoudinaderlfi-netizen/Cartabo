@@ -245,7 +245,9 @@
     "amenagements": "Aménagements",
     "annonces": "Annonces",
     "cantine": "Cantine",
-    "support": "Support"
+    "support": "Support",
+    "studio": "Studio de cours",
+    "outilsStudio": "Outils du studio"
   },
   "notifications": {
     "titre": "Notifications",
@@ -3496,6 +3498,187 @@
         "titre": "La plateforme",
         "texte": "Demandes de démonstration, établissements, support et journal : c'est ici que vous suivez les écoles clientes."
       }
+    }
+  },
+  "studio": {
+    "quitter": "Quitter",
+    "titreDuCours": "Titre du cours",
+    "langueDuCours": "Langue du cours",
+    "apercu": "Aperçu élève",
+    "modifier": "Modifier",
+    "apercuEleve": "Aperçu : ce que verra l'élève",
+    "publier": "Publier",
+    "republier": "Publier une nouvelle version",
+    "publie": "Version {numero} publiée.",
+    "pageVide": "Votre cours est vide. Ajoutez un premier bloc : titre, texte…",
+    "ajouterBloc": "Ajouter un bloc",
+    "astuceSlash": "Astuce : tapez « / » dans un bloc vide pour choisir un outil.",
+    "fermer": "Fermer",
+    "conflit": "Ce cours a été modifié ailleurs (un autre onglet ou un autre appareil). Rechargez la page pour reprendre la dernière version.",
+    "copie": "(copie)",
+    "etats": {
+      "enregistre": "Enregistré",
+      "modifie": "Modifications en attente…",
+      "enregistrement": "Enregistrement…",
+      "horsLigne": "Hors ligne : gardé sur cet appareil, envoi au retour du réseau",
+      "conflit": "Non enregistré : modifié ailleurs",
+      "titreVide": "Donnez un titre pour enregistrer",
+      "erreur": "Non enregistré : contenu refusé"
+    },
+    "copieLocale": {
+      "texte": "Des modifications plus anciennes, jamais envoyées, ont été retrouvées sur cet appareil.",
+      "reprendre": "Les reprendre",
+      "ignorer": "Les ignorer"
+    },
+    "statuts": {
+      "BROUILLON": "Brouillon",
+      "PUBLIE": "Publié",
+      "ARCHIVE": "Archivé"
+    },
+    "palette": {
+      "titre": "Outils",
+      "essentiels": "Essentiels",
+      "matiere": "Ma matière",
+      "vide": "Les outils propres à votre matière arriveront ici."
+    },
+    "insertion": {
+      "titre": "Ajouter un bloc",
+      "rechercher": "Rechercher un outil…",
+      "aucun": "Aucun outil ne correspond."
+    },
+    "bloc": {
+      "deplacer": "Déplacer le bloc « {nom} »",
+      "inconnu": "Outil inconnu : {type}",
+      "monter": "Monter",
+      "descendre": "Descendre",
+      "dupliquer": "Dupliquer",
+      "supprimer": "Supprimer",
+      "ajouterDessous": "Ajouter dessous"
+    },
+    "reglages": {
+      "titre": "Réglages",
+      "aucun": "Ce bloc n'a pas de réglage.",
+      "choisir": "Choisissez un bloc pour voir ses réglages.",
+      "cours": "Le cours",
+      "matiere": "Matière",
+      "niveau": "Niveau",
+      "statut": "Statut",
+      "versions": "{n, plural, one {# version publiée} other {# versions publiées}}",
+      "titreAr": "Titre en arabe"
+    },
+    "blocs": {
+      "titre": {
+        "nom": "Titre",
+        "description": "Un titre de partie ou de sous-partie.",
+        "exemple": "Titre…",
+        "niveau": "Niveau du titre",
+        "niveaux": {
+          "1": "Grand titre",
+          "2": "Titre de partie",
+          "3": "Sous-titre"
+        }
+      },
+      "texte": {
+        "nom": "Texte",
+        "description": "Paragraphes, listes, gras, italique.",
+        "exemple": "Écrivez ici… (tapez « / » pour ajouter un outil)",
+        "barre": "Mise en forme",
+        "gras": "Gras",
+        "italique": "Italique",
+        "souligne": "Souligné",
+        "liste": "Liste à puces",
+        "listeNumerotee": "Liste numérotée"
+      },
+      "separateur": {
+        "nom": "Séparateur",
+        "description": "Une ligne pour séparer deux parties."
+      }
+    },
+    "erreurs": {
+      "acces": "Réservé aux enseignants.",
+      "formule": "Le studio est réservé à la formule « gestion + outils avancés ».",
+      "introuvable": "Cours introuvable.",
+      "formulaire": "Formulaire incomplet.",
+      "titre": "Donnez un titre au cours.",
+      "contenu": "Un bloc contient des réglages invalides : le contenu n'a pas été enregistré.",
+      "trop": "Vous avez atteint le nombre maximal de cours.",
+      "conflit": "Ce cours a été modifié ailleurs : rechargez la page.",
+      "vide": "Un cours vide ne se publie pas.",
+      "reseau": "Le réseau ne répond pas. Réessayez."
+    },
+    "succes": {
+      "duplique": "Cours dupliqué.",
+      "archive": "Cours archivé.",
+      "desarchive": "Cours ressorti des archives."
+    },
+    "bibliotheque": {
+      "titre": "Studio de cours",
+      "intro": "Vos cours construits par blocs. Ouvrez-en un pour le modifier dans le studio.",
+      "nouveau": "Nouveau cours",
+      "filtres": "Filtres",
+      "rechercher": "Rechercher un cours…",
+      "toutesMatieres": "Toutes les matières",
+      "tousNiveaux": "Tous les niveaux",
+      "filtrer": "Filtrer",
+      "vues": "Vues",
+      "enCours": "Mes cours",
+      "archives": "Archives",
+      "aucuneArchive": "Aucun cours archivé.",
+      "vide": "Aucun cours pour l'instant. Créez le premier !",
+      "modifieLe": "modifié le {date}",
+      "ouvrir": "Ouvrir",
+      "dupliquer": "Dupliquer",
+      "archiver": "Archiver",
+      "desarchiver": "Ressortir"
+    },
+    "nouveau": {
+      "titrePage": "Nouveau cours",
+      "titre": "Titre du cours",
+      "titreExemple": "Ex. : Les réseaux informatiques",
+      "matiere": "Matière",
+      "niveau": "Niveau",
+      "tousNiveaux": "Tous niveaux",
+      "modele": "Modèle",
+      "creer": "Créer et ouvrir le studio",
+      "aucuneMatiere": "Aucune matière ne vous est affectée cette année : la direction affecte les enseignants depuis la page de chaque classe.",
+      "choix": {
+        "vide": {
+          "titre": "Cours vide",
+          "texte": "Partir d'une page blanche."
+        },
+        "modele": {
+          "titre": "Partir d'un modèle",
+          "texte": "Une séance ou une fiche d'exercices déjà organisée."
+        },
+        "copie": {
+          "titre": "Dupliquer un cours",
+          "texte": "Repartir d'un de vos cours."
+        }
+      }
+    },
+    "modeles": {
+      "seance": {
+        "nom": "Séance de cours",
+        "description": "Objectifs, activité, bilan.",
+        "objectifs": "Objectifs de la séance",
+        "objectifsTexte": "À la fin de cette séance, je saurai…",
+        "activite": "Activité",
+        "bilan": "Bilan"
+      },
+      "exercices": {
+        "nom": "Fiche d'exercices",
+        "description": "Consignes puis exercices.",
+        "consignes": "Consignes",
+        "consignesTexte": "Lisez chaque exercice en entier avant de répondre.",
+        "exercice": "Exercice 1"
+      }
+    },
+    "outils": {
+      "titre": "Outils du studio",
+      "intro": "Choisissez les outils que les enseignants peuvent utiliser dans leurs cours. Un outil désactivé disparaît de la palette ; les cours qui l'utilisent déjà restent lisibles.",
+      "enregistrer": "Enregistrer",
+      "enregistre": "Outils enregistrés.",
+      "erreurAcces": "Réservé à la direction."
     }
   }
 }

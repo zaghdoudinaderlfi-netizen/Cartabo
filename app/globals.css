@@ -882,3 +882,9 @@ a:active > .pastille-barre > svg { transform: scale(0.85); }
 .guide-projecteur { box-shadow: 0 0 0 9999px rgb(22 32 27 / 0.62), 0 0 0 3px rgb(var(--cuir)); transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease; }
 .guide-bulle { animation: logo-nom 0.3s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .attention-pulse, .guide-bulle { animation: none; } .guide-projecteur { transition: none; } }
+
+/* Studio : texte riche (TipTap) dans l'éditeur, mêmes marges que l'affichage élève. */
+.prose-studio { display: flex; flex-direction: column; gap: 0.5rem; line-height: 1.65; color: rgb(var(--encre)); }
+.prose-studio ul { list-style: disc; padding-inline-start: 1.5rem; }
+.prose-studio ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.prose-studio a { color: rgb(var(--vert)); text-decoration: underline; }
