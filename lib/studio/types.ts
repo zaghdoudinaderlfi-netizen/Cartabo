@@ -1,0 +1,72 @@
+// Types et validation (Zod) des données du studio de création de cours :
+// contenu d'un cours (liste de blocs), réglages d'un devoir, préférences de
+// lecture de l'élève, outils activés par l'établissement. Module pur, sans
+// base de données : testé dans tests/studio-types.test.ts.
+import { z } from "zod";
+
+export type { Cours, VersionCours, DevoirCours, CopieEleve, FichierCopie, StatutCours, StatutCopie } from "@prisma/client";
+
+/** Nombre maximal de blocs dans un cours. */
+export const BLOCS_MAX = 400;
+
+// Un bloc : identifiant stable, type (nom du dossier dans lib/studio/blocs/), version de son
+// format, réglages propres au type (validés ensuite par le schéma du bloc, phase 2).
+export const schemaBloc = z.object({
+  id: z.string().min(1).max(64).regex(/^[\w-]+$/),
+  type: z.string().min(1).max(40).regex(/^[a-z][a-z0-9-]*$/),
+  version: z.number().int().min(1).max(1000),
+  props: z.record(z.string(), z.unknown()),
+});
+export type BlocCours = z.infer<typeof schemaBloc>;
+
+export const schemaContenu = z
+  .array(schemaBloc)
+  .max(BLOCS_MAX)
+  .refine((blocs) => new Set(blocs.map((b) => b.id)).size === blocs.length, { message: "identifiants de blocs en double" });
+export type ContenuCours = z.infer<typeof schemaContenu>;
+
+/** Contenu lu en base : valide, ou une liste vide (jamais d'exception à l'affichage). */
+export function lireContenu(valeur: unknown): ContenuCours {
+  const lecture = schemaContenu.safeParse(valeur);
+  return lecture.success ? lecture.data : [];
+}
+
+// Réglages d'un devoir donné à une classe.
+export const schemaReglagesDevoir = z.object({
+  /** Nombre de rendus permis ; absent : un seul. */
+  tentatives: z.number().int().min(1).max(10).optional(),
+  /** Devoir minuté : durée en minutes (multipliée par 1,33 pour un élève en tiers-temps). */
+  dureeMinutes: z.number().int().min(1).max(600).optional(),
+});
+export type ReglagesDevoir = z.infer<typeof schemaReglagesDevoir>;
+
+export const POLICES_LECTURE = ["standard", "luciole", "opendyslexic", "atkinson"] as const;
+
+// Réglages de lecture choisis par l'élève (barre d'aménagements, phase 4).
+export const schemaPreferencesLecture = z.object({
+  /** 0 à 3 : quatre tailles de texte. */
+  taille: z.number().int().min(0).max(3).default(0),
+  police: z.enum(POLICES_LECTURE).default("standard"),
+  interligne: z.boolean().default(false),
+  espacement: z.boolean().default(false),
+  contraste: z.boolean().default(false),
+  regle: z.boolean().default(false),
+});
+export type PreferencesLecture = z.infer<typeof schemaPreferencesLecture>;
+
+/** Préférences lues en base : valides, ou les valeurs par défaut. */
+export function lirePreferencesLecture(valeur: unknown): PreferencesLecture {
+  const lecture = schemaPreferencesLecture.safeParse(valeur ?? {});
+  return lecture.success ? lecture.data : schemaPreferencesLecture.parse({});
+}
+
+// Outils du studio activés (true) ou désactivés (false) par la direction ; un outil absent suit son réglage par défaut.
+export const schemaOutilsStudio = z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.boolean());
+export type OutilsStudio = z.infer<typeof schemaOutilsStudio>;
+
+/** Un outil est-il proposé dans cet établissement ? */
+export function outilActif(outils: unknown, nom: string, parDefaut: boolean): boolean {
+  const lecture = schemaOutilsStudio.safeParse(outils);
+  const choix = lecture.success ? lecture.data[nom] : undefined;
+  return choix ?? parDefaut;
+}

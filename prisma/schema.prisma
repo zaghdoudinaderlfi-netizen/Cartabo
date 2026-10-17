@@ -165,6 +165,9 @@ model Etablissement {
   // Réglage du bulletin : le rang de l'élève dans sa classe y figure ou non.
   bulletinAvecRang Boolean @default(false)
 
+  // Outils du studio activés ou désactivés par la direction : { "<outil>": true | false }. Absent : réglage par défaut de l'outil.
+  outilsStudio Json @default("{}")
+
   // Remarques de l'appel dont les parents sont prévenus, réglées par la direction.
   remarquesNotifiees TypeRemarque[] @default([PUNITION, EXCLUSION, ENCOURAGEMENT])
 
@@ -180,6 +183,10 @@ model Etablissement {
   remarquesAppel    RemarqueAppel[]
   lecturesLecons    LectureLecon[]
   joursSansCours    JourSansCours[]
+  coursStudio       Cours[]
+  devoirsCours      DevoirCours[]
+  copiesEleves      CopieEleve[]
+  fichiersCopies    FichierCopie[]
   seances           Seance[]
   ressources        Ressource[]
   coursEnDirect     CoursEnDirect[]
@@ -300,6 +307,7 @@ model Niveau {
 
   classes    Classe[]
   programmes Programme[]
+  coursStudio Cours[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -349,6 +357,7 @@ model Classe {
   casiers       CasierClasse[]
   grillesOral   GrilleOralClasse[]
   annonces      Annonce[]
+  devoirsCours  DevoirCours[]
 
   createdAt DateTime @default(now())
 
@@ -381,6 +390,7 @@ model Matiere {
   fiches        Fiche[]
   casiers       Casier[]
   grillesOral   GrilleOral[]
+  coursStudio   Cours[]
 
   @@unique([etablissementId, code])
   @@index([etablissementId])
@@ -744,6 +754,9 @@ model User {
   // Guide pas à pas de la première connexion vu (ou passé) : il ne s'ouvre plus d'office, sur aucun appareil.
   guideVuLe DateTime?
 
+  // Réglages de lecture choisis par l'élève dans la barre d'aménagements (taille, police, interligne…).
+  preferencesLecture Json?
+
   googleAgendaEmbed String?
 
   enseignements     Enseignement[]
@@ -764,6 +777,8 @@ model User {
   absences          Absence[]           @relation("AbsencesDeLEleve")
   remarquesAppel    RemarqueAppel[]     @relation("RemarquesDeLEleve")
   lecturesLecons    LectureLecon[]      @relation("LecturesDeLEleve")
+  coursStudio       Cours[]             @relation("CoursDuStudio")
+  copiesStudio      CopieEleve[]        @relation("CopiesDuStudio")
   justifications    Absence[]           @relation("JustificationsSaisies")
   actionsPlateforme JournalPlateforme[]
   ressources        Ressource[]
@@ -1770,3 +1785,150 @@ model AmenagementEleve {
   @@unique([eleveId, type])
   @@index([etablissementId])
 }
+
+// ───────────────────────────────────────────────
+//  STUDIO DE CRÉATION DE COURS (docs/studio/)
+// ───────────────────────────────────────────────
+
+enum StatutCours {
+  BROUILLON
+  PUBLIE
+  ARCHIVE
+}
+
+enum StatutCopie {
+  EN_COURS
+  RENDUE
+  CORRIGEE
+}
+
+// Cours composé de blocs, écrit par un enseignant dans le studio. `contenu` :
+// liste de blocs { id, type, version, props }, validée par lib/studio/ (Zod).
+model Cours {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  // Propriétaire : lui seul modifie le cours.
+  enseignant   User     @relation("CoursDuStudio", fields: [enseignantId], references: [id], onDelete: Cascade)
+  enseignantId String
+  matiere      Matiere  @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+  matiereId    String
+  niveau       Niveau?  @relation(fields: [niveauId], references: [id], onDelete: SetNull)
+  niveauId     String?
+
+  titre   String
+  titreAr String?
+  // Langue du contenu (sens d'écriture du studio et de la lecture).
+  langue  Langue      @default(FR)
+  statut  StatutCours @default(BROUILLON)
+  contenu Json        @default("[]")
+
+  versions VersionCours[]
+  devoirs  DevoirCours[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([etablissementId])
+  @@index([enseignantId, statut])
+}
+
+// Copie figée du contenu à chaque publication : un devoir pointe sur une
+// version, les modifications suivantes du cours ne le changent pas.
+model VersionCours {
+  id      String @id @default(cuid())
+  cours   Cours  @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  coursId String
+
+  numero  Int
+  titre   String
+  titreAr String?
+  contenu Json
+
+  devoirs DevoirCours[]
+
+  publieLe DateTime @default(now())
+
+  @@unique([coursId, numero])
+}
+
+// Un cours publié donné à une classe : ouverture, date limite, réglages
+// (tentatives, durée minutée…).
+model DevoirCours {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  cours     Cours        @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  coursId   String
+  version   VersionCours @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  versionId String
+  classe    Classe       @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeId  String
+
+  ouvertLe   DateTime  @default(now())
+  dateLimite DateTime?
+  reglages   Json      @default("{}")
+
+  copies CopieEleve[]
+
+  createdAt DateTime @default(now())
+
+  @@index([etablissementId])
+  @@index([classeId, ouvertLe])
+  @@index([coursId])
+}
+
+// Le travail d'un élève sur un devoir : ses réponses, bloc par bloc, et la
+// correction. Un élève ne lit que la sienne.
+model CopieEleve {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  devoir   DevoirCours @relation(fields: [devoirId], references: [id], onDelete: Cascade)
+  devoirId String
+  eleve    User        @relation("CopiesDuStudio", fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId  String
+
+  statut      StatutCopie @default(EN_COURS)
+  reponses    Json        @default("{}")
+  note        Float?
+  noteMax     Float?
+  commentaire String      @default("")
+  renduLe     DateTime?
+  corrigeLe   DateTime?
+
+  fichiers FichierCopie[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([devoirId, eleveId])
+  @@index([etablissementId])
+  @@index([eleveId])
+}
+
+// Fichier déposé par l'élève dans un bloc de sa copie, rangé dans le stockage
+// privé (envoi direct par URL signée, lecture par URL signée de courte durée).
+model FichierCopie {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  copie   CopieEleve @relation(fields: [copieId], references: [id], onDelete: Cascade)
+  copieId String
+  blocId  String
+
+  chemin String
+  nom    String
+  taille Int
+  type   String
+
+  createdAt DateTime @default(now())
+
+  @@index([etablissementId])
+  @@index([copieId])
+}
+

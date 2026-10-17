@@ -622,6 +622,8 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 
 ## En cours
 
+**Studio de création de cours — phases 0 et 1** (cahier des charges de Nader, réponses du 17 octobre : adresses `/enseignant/studio` et `/eleve/devoirs/<devoir>`, le studio vit à côté des leçons, quiz et documents actuels, les aménagements existants sont réutilisés, lucide-react accepté, réservé à la formule avancée, noms de tables en français). Phase 0 : `docs/studio/AUDIT.md` (fusionné). **Phase 1 codée sur `claude/kind-gates-aflxuu`, PAS dans `main` : attend le « ok » de Nader sur le SQL.** Migration additive `20261017300000_studio_cours` : types `StatutCours`, `StatutCopie` ; tables `Cours`, `VersionCours`, `DevoirCours`, `CopieEleve`, `FichierCopie` (RLS activée) ; colonnes `Etablissement.outilsStudio` (JSON, `{}` par défaut) et `User.preferencesLecture` (JSON facultatif). Types et validation : `lib/studio/types.ts` (Zod 4.6.7, nouvelle dépendance, MIT), 4 tests.
+
 **Guide retenu pour le compte entier — fait le 17 octobre 2026, fusionné dans `main` à la demande de Nader (« retiens le guide pour le compte entier »).** **Migration additive** `20261017200000_guide_vu` : colonne facultative `User.guideVuLe`, nulle pour tous les comptes existants (chacun reverra donc le guide une fois). Fermer ou passer le guide l'écrit (`app/(espace)/guide-actions.ts`, garde `autoriserEcriture`) ; il ne s'ouvre plus d'office sur aucun appareil. Les comptes de démonstration n'écrivent rien : le navigateur s'en souvient. Un guide vu sur un appareil avant ce changement est recopié en base sans se rouvrir.
 
 **Guide pas à pas à la première connexion ; bouton de disposition du menu mis en avant — fait le 17 octobre 2026, fusionné dans `main` (sans migration).**
