@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop } from "lucide-react";
+import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop, CircleHelp } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
@@ -26,6 +26,7 @@ import { Monogramme } from "@/components/ui/monogramme";
 import { formaterNomComplet } from "@/lib/utilisateurs";
 import { accueilDuRole, PAGE_MESSAGES, PAGE_CANTINE, PAGE_SUPPORT, PAGE_NOTIFICATIONS, PAGE_PROFIL, type RoleCartabo } from "@/lib/roles";
 import { COOKIE_MENU, type DispositionMenu } from "@/lib/menu-lateral";
+import { EVENEMENT_GUIDE, GuideDemarrage } from "./guide-demarrage";
 
 type ShellUser = {
   id: string;
@@ -250,6 +251,25 @@ export function AppShell({
     document.cookie = `${COOKIE_MENU}=${suivante}; path=/; max-age=31536000; samesite=lax`;
   };
   const basculerMenu = () => choisirDisposition(reduit ? "ouvert" : "reduit");
+  // Le bouton qui change la disposition du menu pulse jusqu'au premier clic, pour qu'on le remarque.
+  const [dispositionDecouverte, setDispositionDecouverte] = useState(true);
+  useEffect(() => {
+    try {
+      setDispositionDecouverte(!!localStorage.getItem("cartabo-disposition-vue"));
+    } catch {
+      // Stockage indisponible : le bouton reste sage.
+    }
+  }, []);
+  const changerDisposition = (suivante: DispositionMenu) => {
+    choisirDisposition(suivante);
+    setDispositionDecouverte(true);
+    try {
+      localStorage.setItem("cartabo-disposition-vue", "1");
+    } catch {
+      // Sans stockage, il pulsera encore à la prochaine visite.
+    }
+  };
+  const attention = dispositionDecouverte ? "" : "attention-pulse";
   // Menu en haut : la section dont la liste est ouverte.
   const [sectionOuverte, setSectionOuverte] = useState<string | null>(null);
   // Jour/nuit : proposé aux élèves et aux enseignants.
@@ -346,7 +366,7 @@ export function AppShell({
 
   // Menu en haut (ordinateur) : une entrée par section ; un clic ouvre la liste de ses pages.
   const barreHaut = (
-    <nav aria-label={tn("principale")} className="flex min-w-0 flex-1 items-center gap-1">
+    <nav aria-label={tn("principale")} data-guide="menu" className="flex min-w-0 flex-1 items-center gap-1">
       {sectionOuverte && <div className="fixed inset-0 z-40" onClick={() => setSectionOuverte(null)} />}
       {sections.map((section) => {
         const active = section.entrees.some((e) => estActive(e.href));
@@ -388,6 +408,10 @@ export function AppShell({
 
   const compte = (
     <div className="flex flex-col gap-1">
+      <button type="button" onClick={() => { setCompteOuvert(false); setMenuOuvert(false); window.dispatchEvent(new Event(EVENEMENT_GUIDE)); }} className="nav-arcade-link nav-arcade-link-inactive w-full">
+        <CircleHelp className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden />
+        {tc("revoirGuide")}
+      </button>
       <Link href={PAGE_PROFIL} className="nav-arcade-link nav-arcade-link-inactive">
         <Icon name="profil" className="h-5 w-5 shrink-0" aria-hidden />
         {tc("monProfil")}
@@ -405,6 +429,7 @@ export function AppShell({
     <DockProvider>
     <div className="min-h-screen lg:flex">
       <ToastNotification />
+      <GuideDemarrage userId={user.id} role={role} prenom={user.prenom?.trim() || nomUtilisateur} />
       {avecMessagerie && <Dock demo={isDemo} />}
       <InstallPromptPopup />
 
@@ -412,12 +437,12 @@ export function AppShell({
       <aside className={`glass-nav hidden print:!hidden lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:flex-col lg:self-start lg:border-y-0 lg:border-s-0 ${enHaut ? "" : "lg:flex"} ${reduit ? "menu-reduit" : "lg:w-64"}`}>
         <div className="glass-sep-b flex min-h-16 items-center px-4 py-3">{marque}</div>
         {/* Tout le reste de la hauteur est au menu : le compte est en haut à droite de la page. */}
-        <div className="flex-1 overflow-y-auto px-3 py-4">{navigation}</div>
+        <div data-guide="menu" className="flex-1 overflow-y-auto px-3 py-4">{navigation}</div>
         <div className="glass-sep-t flex items-center gap-2 px-3 py-2">
           <button type="button" onClick={basculerMenu} aria-pressed={reduit} aria-label={tc(reduit ? "ouvrirMenuLateral" : "reduireMenu")} title={tc(reduit ? "ouvrirMenuLateral" : "reduireMenu")} className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-sauge hover:text-vert">
             {reduit ? <PanelLeftOpen className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden /> : <PanelLeftClose className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />}
           </button>
-          <button type="button" onClick={() => choisirDisposition("haut")} aria-label={tc("menuEnHaut")} title={tc("menuEnHaut")} className="menu-texte flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-sauge hover:text-vert">
+          <button type="button" data-guide="disposition" onClick={() => changerDisposition("haut")} aria-label={tc("menuEnHaut")} title={tc("menuEnHaut")} className={`menu-texte flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-vert/40 text-vert hover:bg-sauge ${attention}`}>
             <PanelTop className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </button>
           <div className="menu-texte flex min-w-0 flex-1 flex-col gap-1">
@@ -441,7 +466,7 @@ export function AppShell({
           )}
           <div className="min-w-0 flex-1">{marque}</div>
           {avecTheme && <ThemeToggle sombre={sombre} onBasculer={basculerTheme} />}
-          <Cloche />
+          <span data-guide="cloche"><Cloche /></span>
         </header>
 
         {/* En-tête (ordinateur) : la cloche, puis le compte — profil, langue, thème et sortie, une seule fois. */}
@@ -450,16 +475,18 @@ export function AppShell({
             <>
               <div className="me-2 max-w-56 shrink-0">{marque}</div>
               {barreHaut}
-              <button type="button" onClick={() => choisirDisposition("ouvert")} aria-label={tc("menuSurLeCote")} title={tc("menuSurLeCote")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-sauge hover:text-vert">
+              <button type="button" data-guide="disposition" onClick={() => changerDisposition("ouvert")} aria-label={tc("menuSurLeCote")} title={tc("menuSurLeCote")} className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-vert/40 px-3 text-sm font-bold text-vert hover:bg-sauge ${attention}`}>
                 <PanelLeftOpen className="h-5 w-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
+                <span className="hidden xl:inline">{tc("menuSurLeCote")}</span>
               </button>
             </>
           )}
-          <Cloche />
+          <span data-guide="cloche"><Cloche /></span>
           <div className="relative">
             <button
               type="button"
               onClick={() => setCompteOuvert((o) => !o)}
+              data-guide="compte"
               className="flex h-10 items-center gap-2 rounded-full border border-space-border bg-space-surface py-1 pe-3 ps-1 text-sm font-bold text-ink-primary hover:bg-sauge/60"
               aria-label={tc("menuUtilisateur")}
               aria-haspopup="menu"
@@ -499,6 +526,7 @@ export function AppShell({
         {/* Barre du bas (téléphone) : les pages de tous les jours, et « Plus » pour le reste. */}
         <nav
           aria-label={tn("barre")}
+          data-guide="menu"
           className="glass-nav fixed inset-x-0 bottom-0 z-30 flex border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
         >
           {barre.map((entree) => {
@@ -527,6 +555,7 @@ export function AppShell({
             type="button"
             onClick={() => setMenuOuvert(true)}
             aria-expanded={menuOuvert}
+            data-guide="compte"
             className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-tight text-ink-secondary"
           >
             <span className="flex h-7 w-12 items-center justify-center">

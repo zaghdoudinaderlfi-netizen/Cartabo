@@ -26,7 +26,8 @@
     "chargement": "Chargement…",
     "ouvrirMenuLateral": "Ouvrir le menu en entier",
     "menuEnHaut": "Menu en haut",
-    "menuSurLeCote": "Menu sur le côté"
+    "menuSurLeCote": "Menu sur le côté",
+    "revoirGuide": "Revoir le guide"
   },
   "accueil": {
     "surtitre": "Gestion scolaire · primaire, collège, lycée",
@@ -3436,6 +3437,65 @@
       "horsAnnee": "Ces dates sont en dehors de l'année scolaire.",
       "libelleObligatoire": "Donnez un nom.",
       "libelleTropLong": "Nom trop long (80 caractères au plus)."
+    }
+  },
+  "guide": {
+    "etape": "Étape {n} sur {total}",
+    "passer": "Passer",
+    "precedent": "Précédent",
+    "suivant": "Suivant",
+    "terminer": "C'est parti !",
+    "etapes": {
+      "bienvenue": {
+        "titre": "Bienvenue sur Cartabo, {prenom} !",
+        "texte": "En une minute, voici où trouver l'essentiel. Vous pouvez passer ce guide à tout moment et le revoir plus tard depuis votre compte."
+      },
+      "menu": {
+        "titre": "Le menu",
+        "texte": "Toutes vos pages sont ici, rangées par thème. Cliquez sur un thème pour voir ses pages."
+      },
+      "disposition": {
+        "titre": "Menu en haut ou sur le côté",
+        "texte": "Ce bouton déplace le menu : en haut pour garder toute la largeur de l'écran, ou sur le côté. Votre choix est gardé."
+      },
+      "cloche": {
+        "titre": "Les notifications",
+        "texte": "Absence, nouvelle note, devoir, message, annonce : la cloche vous prévient. Le chiffre indique ce que vous n'avez pas encore lu."
+      },
+      "compte": {
+        "titre": "Votre compte",
+        "texte": "Profil, mot de passe, langue (français ou arabe), déconnexion, et ce guide si vous voulez le revoir."
+      },
+      "fin": {
+        "titre": "Vous êtes prêt",
+        "texte": "Une question ? La page « Support » du menu « Moi » vous met en contact avec l'équipe Cartabo. Bonne utilisation !"
+      }
+    },
+    "roles": {
+      "ENSEIGNANT": {
+        "titre": "Votre journée en un coup d'œil",
+        "texte": "Sur l'accueil, votre emploi du temps : cliquez sur un cours pour faire l'appel, remplir le cahier de textes ou saisir des notes. Les deux petites cases du cours se cochent quand c'est fait."
+      },
+      "ELEVE": {
+        "titre": "Votre journée en un coup d'œil",
+        "texte": "Emploi du temps, devoirs du cahier de textes, notes et absences : tout est dans le menu. Les devoirs à rendre bientôt sont rappelés la veille."
+      },
+      "PARENT": {
+        "titre": "Suivre la scolarité de vos enfants",
+        "texte": "Notes, absences, cahier de textes et emploi du temps de chaque enfant. Avec plusieurs enfants, choisissez l'enfant en haut de chaque page. Une absence vous est signalée tout de suite."
+      },
+      "DIRECTION": {
+        "titre": "Mettre l'établissement en route",
+        "texte": "La liste de démarrage de l'accueil vous guide : année scolaire, classes, comptes, emploi du temps, calendrier des jours fériés et des vacances."
+      },
+      "VIE_SCOLAIRE": {
+        "titre": "Le suivi de la vie scolaire",
+        "texte": "Appels de la journée, absences à justifier, punitions et remarques : tout part de votre accueil et du menu « Vie scolaire »."
+      },
+      "SUPER_ADMIN": {
+        "titre": "La plateforme",
+        "texte": "Demandes de démonstration, établissements, support et journal : c'est ici que vous suivez les écoles clientes."
+      }
     }
   }
 }
