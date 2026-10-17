@@ -178,3 +178,16 @@ Rien n'est créé en phase 0 ni en phase 1. Le SQL exact sera montré avant chaq
 6. **Copier-coller bloqué.** On garde l'option ? Elle se règle par devoir, désactivée par défaut.
 7. **Tuteur IA (phase 5).** On le fait avec Claude, la clé `ANTHROPIC_API_KEY` déjà prévue, et 8 questions par élève et par jour comme Nadtech ? Ou on le laisse de côté pour l'instant ?
 8. **Langue des pages officielles.** Elles sont toutes en français ? Les boutons ajoutés par Cartabo (calculatrice, avis, dépôt…) suivront la langue de l'élève, mais le contenu de la page restera dans sa langue d'origine.
+
+---
+
+## 7. Réponses de Nader (17 octobre 2026)
+
+1. **Pages officielles** : dans le code (dépôt Git, dossier `contenu/cours/`).
+2. **Visibilité de la bibliothèque** : expliquée, réponse attendue.
+3. **Accès élève** : recommandation retenue. L'enseignant **donne** la page à sa classe, comme un devoir du studio (date limite, corrigé, copier-coller), et retrouve le tableau de bord de la phase 7.
+4. **Travail de groupe** : oui. L'enseignant l'active devoir par devoir. Coéquipiers de la même classe, une note par membre.
+5. **Avis** : oui. L'élève peut signaler « pas compris » **sur un exercice ou une partie**, pas seulement sur toute la page. L'enseignant voit les **noms** dans les statistiques, rubrique « Difficultés », par exercice.
+6. **Blocage du copier-coller** : gardé, en option par devoir.
+7. **Tuteur IA** : Gemini pour commencer (`GEMINI_API_KEY`, comme Nadtech), Claude plus tard. Le fournisseur sera choisi selon la clé présente.
+8. **Langue** : pages officielles en français **et** en arabe. Proposition : deux fichiers par page (`nom.fr.html`, `nom.ar.html`). L'élève reçoit celui de sa langue, ou l'autre s'il n'existe pas. L'enseignant peut imposer une langue.
