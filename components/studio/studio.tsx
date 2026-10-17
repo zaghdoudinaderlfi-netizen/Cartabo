@@ -6,12 +6,14 @@ import { useTranslations } from "next-intl";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { ArrowLeft, Eye, LayoutGrid, PencilLine, Plus, Settings2, X } from "lucide-react";
-import { DEFINITIONS, definition, nouveauBloc } from "@/lib/studio/blocs/registre";
+import { DEFINITIONS, attendUneReponse, definition, nouveauBloc } from "@/lib/studio/blocs/registre";
 import { COMPOSANTS } from "@/lib/studio/blocs/composants";
 import type { MetaBloc } from "@/lib/studio/blocs/types";
 import { idDeBloc, TITRE_MAX } from "@/lib/studio/regles";
 import type { BlocCours, ContenuCours } from "@/lib/studio/types";
-import { enregistrerCoursAction, publierCoursAction } from "@/app/(espace)/enseignant/studio/actions";
+import { FournisseurMedias, type Medias } from "@/lib/studio/blocs/medias-contexte";
+import type { SorteMedia } from "@/lib/studio/medias";
+import { confirmerMediaAction, enregistrerCoursAction, preparerMediaAction, publierCoursAction } from "@/app/(espace)/enseignant/studio/actions";
 import { useToast } from "@/components/ui/toast";
 import { BlocStudio } from "./bloc-studio";
 import { MenuInsertion } from "./menu-insertion";
@@ -44,7 +46,7 @@ type Etat = "enregistre" | "modifie" | "enregistrement" | "horsLigne" | "conflit
  * après la dernière modification, avec une copie sur l'appareil en cas de
  * coupure du réseau.
  */
-export function Studio({ cours, outils }: { cours: CoursStudio; outils: string[] }) {
+export function Studio({ cours, outils, medias: mediasInitiaux }: { cours: CoursStudio; outils: string[]; /** Adresses de lecture des fichiers du cours, par chemin. */ medias: Record<string, string> }) {
   const t = useTranslations("studio");
   const { addToast } = useToast();
   const [titre, setTitre] = useState(cours.titre);
@@ -56,7 +58,8 @@ export function Studio({ cours, outils }: { cours: CoursStudio; outils: string[]
   const [selection, setSelection] = useState<string | null>(cours.contenu[0]?.id ?? null);
   const [focusSur, setFocusSur] = useState<string | null>(null);
   const [apercu, setApercu] = useState(false);
-  const [tiroir, setTiroir] = useState<"palette" | "reglages" | null>(null);
+  // Cours vide : la palette des outils s'ouvre d'emblée (tiroir sur tablette ; toujours visible sur ordinateur).
+  const [tiroir, setTiroir] = useState<"palette" | "reglages" | null>(cours.contenu.length === 0 ? "palette" : null);
   const [insertion, setInsertion] = useState<{ apres: string | null; remplacer: boolean } | null>(null);
   const [etat, setEtat] = useState<Etat>("enregistre");
   const [copieTrouvee, setCopieTrouvee] = useState<CopieLocale | null>(null);
@@ -66,6 +69,28 @@ export function Studio({ cours, outils }: { cours: CoursStudio; outils: string[]
   const modifications = useRef(0);
   const enCours = useRef(false);
   const langue = langueCours === "AR" ? "ar" : "fr";
+
+  // ── Fichiers (images, vidéos) : envoi direct vers le stockage, adresses de lecture signées ──
+  const [adresses, setAdresses] = useState(mediasInitiaux);
+  const envoyerMedia = useCallback(async (fichier: File, sorte: SorteMedia) => {
+    try {
+      const prepare = await preparerMediaAction({ coursId: cours.id, sorte, nom: fichier.name, taille: fichier.size });
+      if (!prepare.ok) return { ok: false as const, erreur: prepare.erreur };
+      const depot = await fetch(prepare.adresse, { method: "PUT", headers: { "content-type": prepare.type, "x-upsert": "false" }, body: fichier }).catch(() => null);
+      if (!depot?.ok) return { ok: false as const, erreur: "stockage" };
+      const confirme = await confirmerMediaAction(cours.id, sorte, prepare.chemin);
+      if (!confirme.ok) return { ok: false as const, erreur: confirme.erreur };
+      setAdresses((a) => ({ ...a, [confirme.chemin]: confirme.adresse }));
+      return { ok: true as const, chemin: confirme.chemin };
+    } catch {
+      return { ok: false as const, erreur: "reseau" };
+    }
+  }, [cours.id]);
+  const medias = useMemo<Medias>(() => ({ adresse: (chemin) => adresses[chemin] ?? null, envoyer: envoyerMedia }), [adresses, envoyerMedia]);
+
+  // ── Aperçu élève : réponses d'essai, gardées le temps de l'aperçu ──
+  const [reponses, setReponses] = useState<Record<string, unknown>>({});
+  const [corriges, setCorriges] = useState<Set<string>>(new Set());
 
   const metas = useMemo(() => DEFINITIONS.map((d) => d.meta).filter((m) => outils.includes(m.type)), [outils]);
   const nomDe = useCallback((type: string) => {
@@ -220,6 +245,13 @@ export function Studio({ cours, outils }: { cours: CoursStudio; outils: string[]
         setStatut("PUBLIE");
         setVersions(resultat.numero);
         addToast({ type: "success", message: t("publie", { numero: resultat.numero }) });
+      } else if (resultat.probleme) {
+        // Un bloc incomplet : on l'affiche et on dit ce qui manque.
+        const { blocId, cle, raison } = resultat.probleme;
+        setApercu(false);
+        setSelection(blocId);
+        document.getElementById(`bloc-${blocId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        addToast({ type: "error", message: t("erreurs.incomplet", { probleme: t(`blocs.${cle}.problemes.${raison}`) }) });
       } else addToast({ type: "error", message: t(`erreurs.${resultat.erreur}`) });
     } catch {
       addToast({ type: "error", message: t("erreurs.reseau") });
@@ -273,6 +305,7 @@ export function Studio({ cours, outils }: { cours: CoursStudio; outils: string[]
   };
 
   return (
+    <FournisseurMedias value={medias}>
     <div className="fixed inset-0 z-40 flex flex-col bg-space-bg">
       {/* Barre du haut */}
       <header className="flex min-h-16 flex-wrap items-center gap-2 border-b border-space-border bg-space-surface px-3 py-2 lg:flex-nowrap lg:px-4">
@@ -336,7 +369,23 @@ export function Studio({ cours, outils }: { cours: CoursStudio; outils: string[]
                 <h1 className="font-heading text-3xl font-extrabold text-ink-primary" dir="auto">{langue === "ar" && titreAr ? titreAr : titre}</h1>
                 {blocs.map((b) => {
                   const C = COMPOSANTS[b.type];
-                  return C ? <C.Viewer key={b.id} props={b.props} langue={langue} /> : null;
+                  if (!C) return null;
+                  const repond = attendUneReponse(b.type);
+                  const corrige = corriges.has(b.id);
+                  const corrigeable = !!definition(b.type)?.grade;
+                  return (
+                    <C.Viewer
+                      key={b.id}
+                      props={b.props}
+                      langue={langue}
+                      blocId={b.id}
+                      reponse={reponses[b.id]}
+                      onReponse={repond ? (r: unknown) => setReponses((rs) => ({ ...rs, [b.id]: r })) : undefined}
+                      corrige={corrige}
+                      onVerifier={corrigeable ? () => setCorriges((c) => new Set(c).add(b.id)) : undefined}
+                      onRecommencer={corrigeable ? () => { setCorriges((c) => { const s = new Set(c); s.delete(b.id); return s; }); setReponses((rs) => { const { [b.id]: _, ...reste } = rs; return reste; }); } : undefined}
+                    />
+                  );
                 })}
               </article>
             ) : (
@@ -398,6 +447,7 @@ export function Studio({ cours, outils }: { cours: CoursStudio; outils: string[]
 
       {insertion && <MenuInsertion outils={metas} onChoisir={(type) => ajouter(type, insertion.apres, insertion.remplacer)} onFermer={() => setInsertion(null)} />}
     </div>
+    </FournisseurMedias>
   );
 }
 

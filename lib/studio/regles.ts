@@ -5,7 +5,7 @@ import { schemaContenu } from "./types";
 export const TITRE_MAX = 160;
 export const COURS_MAX_PAR_ENSEIGNANT = 500;
 
-export type ErreurStudio = "acces" | "formule" | "introuvable" | "formulaire" | "titre" | "contenu" | "trop" | "conflit" | "vide";
+export type ErreurStudio = "acces" | "formule" | "introuvable" | "formulaire" | "titre" | "contenu" | "trop" | "conflit" | "vide" | "incomplet";
 
 // Ce que le studio envoie à chaque enregistrement automatique.
 export const schemaEnregistrement = z.object({

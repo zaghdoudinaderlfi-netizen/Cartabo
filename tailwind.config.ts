@@ -5,6 +5,8 @@ const config: Config = {
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
+    // Outils du studio : leurs éditeurs et affichages vivent dans lib/studio/blocs/.
+    "./lib/**/*.{ts,tsx}",
   ],
   darkMode: "class",
   theme: {

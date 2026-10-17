@@ -37,6 +37,7 @@ export function BlocStudio({ bloc, nom, langue, selectionne, premier, dernier, a
   return (
     <section
       ref={setNodeRef}
+      id={`bloc-${bloc.id}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       onFocusCapture={onSelect}
       onClick={onSelect}

@@ -19,14 +19,15 @@ export function contenuDuModele(modele: Modele, t: Traduire): ContenuCours {
           { type: "titre", props: { texte: t("seance.activite"), niveau: 2 } },
           { type: "texte", props: paragraphe("") },
           { type: "separateur", props: {} },
-          { type: "titre", props: { texte: t("seance.bilan"), niveau: 2 } },
-          { type: "texte", props: paragraphe("") },
+          { type: "encadre", props: { sorte: "retenir", titre: t("seance.bilan"), ...paragraphe("") } },
         ]
       : [
           { type: "titre", props: { texte: t("exercices.consignes"), niveau: 2 } },
           { type: "texte", props: paragraphe(t("exercices.consignesTexte")) },
-          { type: "titre", props: { texte: t("exercices.exercice", ), niveau: 3 } },
-          { type: "texte", props: paragraphe("") },
+          { type: "titre", props: { texte: t("exercices.exercice"), niveau: 3 } },
+          { type: "qcm", props: { question: "", choix: [{ id: "a", texte: "", correct: true }, { id: "b", texte: "", correct: false }], melanger: false, explication: "" } },
+          { type: "titre", props: { texte: t("exercices.exercice2"), niveau: 3 } },
+          { type: "reponse-libre", props: { consigne: "", format: "longue", bareme: 1 } },
         ];
   return blocs.map((b, i) => ({ id: `m${i + 1}`, version: 1, ...b }));
 }

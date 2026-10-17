@@ -9,6 +9,7 @@ import { coursDeLEnseignant } from "@/lib/cours";
 import { LONGUEUR_MAX_TITRE } from "@/lib/cours-regles";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { adresseMatiere } from "@/components/tableau/tableau-enseignant";
+import { AccesStudio } from "@/components/studio/acces-studio";
 import { deplacerAction, enregistrerChapitreAction, publierLeconAction, supprimerChapitreAction, supprimerLeconAction } from "../../../cours-actions";
 
 type Classe = { id: string; nom: string };
@@ -80,6 +81,7 @@ export default async function CoursMatierePage({ params }: { params: Promise<{ m
         <h1 className="page-title mt-1">{t("titre")}</h1>
         <p className="mt-1 text-sm text-ink-secondary">{t("intro")}</p>
       </div>
+      <AccesStudio etablissementId={etablissementDe(acces)} compact />
 
       <fieldset disabled={acces.isDemo} className="contents">
         {chapitres.length === 0 && <p className="card p-5 text-sm text-ink-secondary">{t("vide")}</p>}

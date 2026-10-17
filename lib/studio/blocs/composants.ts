@@ -8,13 +8,29 @@ import * as titre from "./titre/Editor";
 import { Viewer as ViewerTitre } from "./titre/Viewer";
 import { Editor as EditorTexte } from "./texte/Editor";
 import { Viewer as ViewerTexte } from "./texte/Viewer";
+import * as encadre from "./encadre/Editor";
+import { Viewer as ViewerEncadre } from "./encadre/Viewer";
+import * as image from "./image/Editor";
+import { Viewer as ViewerImage } from "./image/Viewer";
+import { Editor as EditorVideo } from "./video/Editor";
+import { Viewer as ViewerVideo } from "./video/Viewer";
+import * as qcm from "./qcm/Editor";
+import { Viewer as ViewerQcm } from "./qcm/Viewer";
+import * as trous from "./trous/Editor";
+import { Viewer as ViewerTrous } from "./trous/Viewer";
+import * as reponseLibre from "./reponse-libre/Editor";
+import { Viewer as ViewerReponseLibre } from "./reponse-libre/Viewer";
+import * as depot from "./depot/Editor";
+import { Viewer as ViewerDepot } from "./depot/Viewer";
+import * as lien from "./lien/Editor";
+import { Viewer as ViewerLien } from "./lien/Viewer";
 import { Editor as EditorSeparateur } from "./separateur/Editor";
 import { Viewer as ViewerSeparateur } from "./separateur/Viewer";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type ComposantsBloc = {
   Editor: ComponentType<EditorProps<any>>;
-  Viewer: ComponentType<ViewerProps<any>>;
+  Viewer: ComponentType<ViewerProps<any, any>>;
   /** Réglages du panneau de droite, si l'outil en a. */
   Reglages?: ComponentType<EditorProps<any>>;
 };
@@ -23,5 +39,13 @@ export type ComposantsBloc = {
 export const COMPOSANTS: Record<string, ComposantsBloc> = {
   titre: { Editor: titre.Editor, Viewer: ViewerTitre, Reglages: titre.Reglages },
   texte: { Editor: EditorTexte, Viewer: ViewerTexte },
+  encadre: { Editor: encadre.Editor, Viewer: ViewerEncadre, Reglages: encadre.Reglages },
+  image: { Editor: image.Editor, Viewer: ViewerImage, Reglages: image.Reglages },
+  video: { Editor: EditorVideo, Viewer: ViewerVideo },
+  qcm: { Editor: qcm.Editor, Viewer: ViewerQcm, Reglages: qcm.Reglages },
+  trous: { Editor: trous.Editor, Viewer: ViewerTrous, Reglages: trous.Reglages },
+  "reponse-libre": { Editor: reponseLibre.Editor, Viewer: ViewerReponseLibre, Reglages: reponseLibre.Reglages },
+  depot: { Editor: depot.Editor, Viewer: ViewerDepot, Reglages: depot.Reglages },
+  lien: { Editor: lien.Editor, Viewer: ViewerLien, Reglages: lien.Reglages },
   separateur: { Editor: EditorSeparateur, Viewer: ViewerSeparateur },
 };

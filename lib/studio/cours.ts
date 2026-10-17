@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../prisma";
 import { outilsAvancesOuverts } from "../tableau-de-bord";
-import { validerContenu, outilsProposes } from "./blocs/registre";
+import { validerContenu, outilsProposes, problemeDePublication, type ProblemePublication } from "./blocs/registre";
 import { contenuDuModele, type Modele } from "./modeles";
 import { COURS_MAX_PAR_ENSEIGNANT, titreDeCopie, type Enregistrement, type ErreurStudio } from "./regles";
 import { lireContenu, type ContenuCours } from "./types";
@@ -104,13 +104,15 @@ export async function enregistrerCours(etablissementId: string, enseignantId: st
   return reussi({ enregistreLe: apres.updatedAt.toISOString() });
 }
 
-/** Publie le cours : une version figée de plus (numéro suivant). Un cours vide ne se publie pas. */
-export async function publierCours(etablissementId: string, enseignantId: string, coursId: string): Promise<Resultat<{ numero: number }>> {
+/** Publie le cours : une version figée de plus (numéro suivant). Un cours vide, ou avec un bloc incomplet, ne se publie pas. */
+export async function publierCours(etablissementId: string, enseignantId: string, coursId: string): Promise<Resultat<{ numero: number }> | { ok: false; erreur: "incomplet"; probleme: ProblemePublication }> {
   if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
   const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId, statut: { not: "ARCHIVE" } }, select: { id: true, titre: true, titreAr: true, contenu: true } });
   if (!cours) return echec("introuvable");
   const contenu = lireContenu(cours.contenu);
   if (contenu.length === 0) return echec("vide");
+  const probleme = problemeDePublication(contenu);
+  if (probleme) return { ok: false, erreur: "incomplet", probleme };
   try {
     return await prisma.$transaction(async (tx) => {
       const derniere = await tx.versionCours.findFirst({ where: { coursId }, orderBy: { numero: "desc" }, select: { numero: true } });

@@ -33,8 +33,9 @@ describe("studio : registre des outils", () => {
   });
 
   it("les outils proposés suivent le choix de l'établissement", () => {
-    expect(outilsProposes({}, "SNT").map((m) => m.type)).toEqual(["titre", "texte", "separateur"]);
-    expect(outilsProposes({ separateur: false }, "SNT").map((m) => m.type)).toEqual(["titre", "texte"]);
+    const tous = ["titre", "texte", "encadre", "image", "video", "qcm", "trous", "reponse-libre", "depot", "lien", "separateur"];
+    expect(outilsProposes({}, "SNT").map((m) => m.type)).toEqual(tous);
+    expect(outilsProposes({ separateur: false, qcm: false }, "SNT").map((m) => m.type)).toEqual(tous.filter((t) => t !== "separateur" && t !== "qcm"));
   });
 
   it("les modèles de départ donnent un contenu valide", () => {

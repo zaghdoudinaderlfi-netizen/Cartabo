@@ -3592,6 +3592,164 @@
       "separateur": {
         "nom": "Séparateur",
         "description": "Une ligne pour séparer deux parties."
+      },
+      "encadre": {
+        "nom": "Encadré",
+        "description": "Définition, À retenir, Méthode ou Attention.",
+        "titre": "Titre de l'encadré (facultatif)",
+        "sorte": "Sorte d'encadré",
+        "sortes": {
+          "definition": "Définition",
+          "retenir": "À retenir",
+          "methode": "Méthode",
+          "attention": "Attention"
+        }
+      },
+      "image": {
+        "nom": "Image",
+        "description": "Une photo ou un schéma, avec sa légende.",
+        "envoyer": "Envoyer une image",
+        "remplacer": "Remplacer l'image",
+        "alt": "Texte alternatif (obligatoire)",
+        "altAide": "Décrivez l'image en une phrase, pour les élèves qui ne la voient pas.",
+        "legende": "Légende (facultative)",
+        "largeur": "Largeur",
+        "largeurs": {
+          "petite": "Petite",
+          "moyenne": "Moyenne",
+          "pleine": "Toute la largeur"
+        },
+        "absente": "Image pas encore envoyée",
+        "problemes": {
+          "imageManquante": "envoyez l'image",
+          "altManquant": "écrivez le texte alternatif de l'image"
+        }
+      },
+      "video": {
+        "nom": "Vidéo",
+        "description": "Un fichier vidéo, ou une vidéo YouTube ou Vimeo.",
+        "lien": "Lien YouTube ou Vimeo",
+        "utiliserLien": "Utiliser ce lien",
+        "lienAide": "La vidéo est intégrée sans cookies de suivi.",
+        "lienInvalide": "Ce lien n'est pas une vidéo YouTube ou Vimeo.",
+        "ou": "ou",
+        "envoyer": "Envoyer un fichier vidéo",
+        "titre": "Titre de la vidéo",
+        "titreAide": "Lu par les lecteurs d'écran.",
+        "legende": "Légende (facultative)",
+        "absente": "Vidéo pas encore choisie",
+        "problemes": {
+          "videoManquante": "choisissez la vidéo"
+        }
+      },
+      "qcm": {
+        "nom": "QCM",
+        "description": "Une question, une ou plusieurs bonnes réponses.",
+        "question": "Question",
+        "questionExemple": "Écrivez la question…",
+        "cocherBonnes": "Cochez la ou les bonnes réponses.",
+        "choixN": "Réponse {n}",
+        "choixCorrect": "La réponse {n} est juste",
+        "retirerChoix": "Retirer la réponse {n}",
+        "ajouterChoix": "Ajouter une réponse",
+        "explication": "Explication",
+        "explicationAide": "Affichée à l'élève après sa réponse (facultative).",
+        "melanger": "Mélanger l'ordre des réponses pour chaque élève",
+        "uneReponse": "Une seule réponse.",
+        "plusieursReponses": "Plusieurs réponses possibles.",
+        "bonneReponse": "Bonne réponse",
+        "mauvaiseReponse": "Mauvaise réponse",
+        "problemes": {
+          "question": "écrivez la question du QCM",
+          "choixVide": "remplissez toutes les réponses du QCM",
+          "aucuneBonne": "cochez au moins une bonne réponse dans le QCM"
+        }
+      },
+      "trous": {
+        "nom": "Texte à trous",
+        "description": "Des mots à retrouver dans un texte.",
+        "exemple": "La capitale de la Tunisie est *Tunis*.",
+        "aide": "Mettez les mots à trouver entre astérisques : *Tunis*. Plusieurs réponses acceptées : *Tunis|تونس*.",
+        "compte": "{n, plural, =0 {Aucun trou pour l'instant} one {# trou} other {# trous}}",
+        "tolerances": "Correction",
+        "respecterMajuscules": "Respecter les majuscules",
+        "respecterAccents": "Respecter les accents (et les voyelles en arabe)",
+        "plusieursAide": "Sinon, « tunis » est accepté pour « Tunis », et « eleve » pour « élève ».",
+        "trouN": "Trou {n}",
+        "score": "{points} sur {sur}",
+        "problemes": {
+          "aucunTrou": "ajoutez au moins un mot entre astérisques dans le texte à trous"
+        }
+      },
+      "reponseLibre": {
+        "nom": "Réponse libre",
+        "description": "Une réponse écrite, corrigée par vous.",
+        "consigne": "Consigne",
+        "exemple": "Écrivez la question ou la consigne…",
+        "zoneCourte": "L'élève répond sur une ligne.",
+        "zoneLongue": "L'élève répond dans un grand cadre.",
+        "format": "Longueur de la réponse",
+        "formats": {
+          "courte": "Courte (une ligne)",
+          "longue": "Longue (plusieurs lignes)"
+        },
+        "bareme": "Points",
+        "placeholder": "Votre réponse…",
+        "corrigeeParEnseignant": "{points, plural, =0 {Corrigée par l'enseignant.} one {Corrigée par l'enseignant · # point} other {Corrigée par l'enseignant · # points}}",
+        "problemes": {
+          "consigne": "écrivez la consigne de la réponse libre"
+        }
+      },
+      "depot": {
+        "nom": "Dépôt de fichier",
+        "description": "L'élève envoie un fichier ou une photo.",
+        "consigne": "Consigne",
+        "exemple": "Prenez en photo votre exercice et envoyez-la…",
+        "permis": "{formats} · {max} Mo au plus · {n, plural, one {# fichier} other {jusqu'à # fichiers}}",
+        "formatsPermis": "Formats permis",
+        "formats": {
+          "image": "Photo ou image",
+          "pdf": "PDF",
+          "document": "Document (Word, LibreOffice…)",
+          "audio": "Enregistrement audio",
+          "video": "Vidéo"
+        },
+        "tailleMax": "Taille maximale (Mo)",
+        "tailleMaxAide": "{max} Mo au plus.",
+        "fichiersMax": "Nombre de fichiers",
+        "camera": "Proposer de prendre une photo (téléphone, tablette)",
+        "bareme": "Points",
+        "choisir": "Choisir un fichier",
+        "photo": "Prendre une photo",
+        "retirer": "Retirer {nom}",
+        "refus": {
+          "format": "Ce format de fichier n'est pas permis.",
+          "taille": "Ce fichier dépasse {max} Mo.",
+          "nombre": "{max, plural, one {Un seul fichier permis.} other {# fichiers au plus.}}"
+        },
+        "apercuSansEnvoi": "Dans l'aperçu, le fichier reste sur votre appareil : il n'est pas envoyé.",
+        "problemes": {
+          "consigne": "écrivez la consigne du dépôt de fichier"
+        }
+      },
+      "lien": {
+        "nom": "Lien / ressource",
+        "description": "Un bouton vers un site ou un document.",
+        "adresse": "Adresse du site ou du document",
+        "invalide": "Cette adresse n'est pas valide.",
+        "libelle": "Texte du lien",
+        "libelleExemple": "Ex. : Le manuel en ligne",
+        "style": "Présentation",
+        "styles": {
+          "carte": "Carte",
+          "bouton": "Bouton"
+        },
+        "absent": "Lien pas encore renseigné",
+        "nouvelOnglet": "(s'ouvre dans un nouvel onglet)",
+        "problemes": {
+          "adresse": "renseignez l'adresse du lien"
+        },
+        "champDescription": "Description (facultative)"
       }
     },
     "erreurs": {
@@ -3604,7 +3762,8 @@
       "trop": "Vous avez atteint le nombre maximal de cours.",
       "conflit": "Ce cours a été modifié ailleurs : rechargez la page.",
       "vide": "Un cours vide ne se publie pas.",
-      "reseau": "Le réseau ne répond pas. Réessayez."
+      "reseau": "Le réseau ne répond pas. Réessayez.",
+      "incomplet": "Avant de publier : {probleme}."
     },
     "succes": {
       "duplique": "Cours dupliqué.",
@@ -3667,10 +3826,11 @@
       },
       "exercices": {
         "nom": "Fiche d'exercices",
-        "description": "Consignes puis exercices.",
+        "description": "Consignes, un QCM, une réponse libre.",
         "consignes": "Consignes",
         "consignesTexte": "Lisez chaque exercice en entier avant de répondre.",
-        "exercice": "Exercice 1"
+        "exercice": "Exercice 1",
+        "exercice2": "Exercice 2"
       }
     },
     "outils": {
@@ -3679,6 +3839,35 @@
       "enregistrer": "Enregistrer",
       "enregistre": "Outils enregistrés.",
       "erreurAcces": "Réservé à la direction."
+    },
+    "medias": {
+      "envoiEnCours": "Envoi en cours…",
+      "formats": {
+        "image": "JPG, PNG, WEBP ou GIF · {max} Mo au plus.",
+        "video": "MP4 ou WEBM · {max} Mo au plus."
+      },
+      "erreurs": {
+        "mediaFormat": "Ce format n'est pas permis.",
+        "mediaTaille": "Le fichier dépasse {max} Mo.",
+        "stockage": "L'envoi a échoué. Réessayez.",
+        "reseau": "Le réseau ne répond pas. Réessayez.",
+        "formule": "Réservé à la formule « gestion + outils avancés ».",
+        "introuvable": "Cours introuvable.",
+        "acces": "Réservé aux enseignants.",
+        "formulaire": "Fichier invalide."
+      }
+    },
+    "reponse": {
+      "verifier": "Vérifier",
+      "reessayer": "Réessayer",
+      "juste": "Bonne réponse !",
+      "faux": "Pas tout à fait."
+    },
+    "acces": {
+      "titre": "Studio de cours",
+      "texte": "Créez un cours interactif : encadrés, images, vidéos, QCM, textes à trous, dépôts de fichiers…",
+      "nouveau": "Nouveau cours",
+      "mesCours": "Mes cours du studio"
     }
   }
 }

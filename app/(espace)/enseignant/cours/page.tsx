@@ -6,6 +6,7 @@ import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
 import { matieresAvecCours } from "@/lib/cours";
 import { adresseMatiere } from "@/components/tableau/tableau-enseignant";
+import { AccesStudio } from "@/components/studio/acces-studio";
 
 /** Entrée « Cours » du menu de l'enseignant : ses matières, avec leurs chapitres. Une seule matière : on y va directement. */
 export default async function CoursEnseignantPage() {
@@ -19,6 +20,7 @@ export default async function CoursEnseignantPage() {
         <h1 className="page-title">{t("titre")}</h1>
         <p className="mt-1 text-sm text-ink-secondary">{t("matieres.intro")}</p>
       </div>
+      <AccesStudio etablissementId={etablissementDe(acces)} />
       {matieres.length === 0 ? (
         <p className="card p-5 text-sm text-ink-secondary">{t("matieres.aucune")}</p>
       ) : (

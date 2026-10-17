@@ -5,9 +5,12 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import type { EtatAction } from "@/components/structure/formulaire-action";
+import type { ProblemePublication } from "@/lib/studio/blocs/registre";
 import { archiverCours, creerCours, dupliquerCours, enregistrerCours, publierCours } from "@/lib/studio/cours";
 import { MODELES } from "@/lib/studio/modeles";
 import { schemaEnregistrement, schemaNouveauCours, type ErreurStudio } from "@/lib/studio/regles";
+import { confirmerMedia, preparerEnvoiMedia, type ErreurMedia } from "@/lib/studio/medias-serveur";
+import { schemaEnvoiMedia } from "@/lib/studio/medias";
 
 // Actions du studio de création de cours, réservées à l'enseignant. Chacune
 // repasse par la garde (rôle, compte non démo), valide ce qu'elle reçoit (Zod)
@@ -51,7 +54,7 @@ export async function enregistrerCoursAction(donnees: unknown): Promise<Resultat
   return resultat.ok ? { ok: true, enregistreLe: resultat.valeur.enregistreLe } : resultat;
 }
 
-export async function publierCoursAction(coursId: unknown): Promise<{ ok: true; numero: number } | { ok: false; erreur: ErreurStudio }> {
+export async function publierCoursAction(coursId: unknown): Promise<{ ok: true; numero: number } | { ok: false; erreur: ErreurStudio; probleme?: ProblemePublication }> {
   const acces = await autoriserEcriture("ENSEIGNANT");
   if (!acces) return { ok: false, erreur: "acces" };
   if (typeof coursId !== "string" || !coursId) return { ok: false, erreur: "formulaire" };
@@ -80,4 +83,24 @@ export async function archiverCoursAction(_p: EtatAction, formData: FormData): P
   if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`) };
   revalidatePath("/enseignant/studio");
   return { ok: true, message: t(archive ? "succes.archive" : "succes.desarchive") };
+}
+
+type ErreurEnvoi = ErreurMedia | "acces" | "formulaire";
+
+/** Image ou vidéo d'un cours : adresse d'envoi signée, le fichier part directement vers le stockage. */
+export async function preparerMediaAction(donnees: unknown): Promise<{ ok: true; adresse: string; chemin: string; type: string } | { ok: false; erreur: ErreurEnvoi }> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, erreur: "acces" };
+  const lecture = schemaEnvoiMedia.safeParse(donnees);
+  if (!lecture.success) return { ok: false, erreur: "formulaire" };
+  const { coursId, sorte, nom, taille } = lecture.data;
+  return preparerEnvoiMedia(etablissementDe(acces), acces.id, coursId, sorte, nom, taille);
+}
+
+/** Fichier déposé : vérifié, puis son adresse de lecture pour l'afficher dans le studio. */
+export async function confirmerMediaAction(coursId: unknown, sorte: unknown, chemin: unknown): Promise<{ ok: true; chemin: string; adresse: string } | { ok: false; erreur: ErreurEnvoi }> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, erreur: "acces" };
+  if (typeof coursId !== "string" || (sorte !== "image" && sorte !== "video")) return { ok: false, erreur: "formulaire" };
+  return confirmerMedia(etablissementDe(acces), acces.id, coursId, sorte, chemin);
 }

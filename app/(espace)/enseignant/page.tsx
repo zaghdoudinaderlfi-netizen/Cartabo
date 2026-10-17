@@ -1,4 +1,5 @@
-import { exigerRole } from "@/lib/acces";
+import { etablissementDe, exigerRole } from "@/lib/acces";
+import { AccesStudio } from "@/components/studio/acces-studio";
 import { AccueilEspace } from "@/components/espace/accueil-espace";
 import { TableauEnseignant } from "@/components/tableau/tableau-enseignant";
 import { AlerteAppels } from "@/components/edt/alerte-appels";
@@ -11,6 +12,7 @@ export default async function EnseignantPage({ searchParams }: { searchParams: P
   return (
     <AccueilEspace acces={acces} large>
       <AlerteAppels acces={acces} />
+      <AccesStudio etablissementId={etablissementDe(acces)} compact />
       <EdtEnseignant acces={acces} accueil />
       <TableauEnseignant acces={acces} matiereChoisie={matiere} />
     </AccueilEspace>

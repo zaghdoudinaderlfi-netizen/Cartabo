@@ -14,6 +14,15 @@ Un outil (un « bloc ») vit dans **un seul dossier**. On l'inscrit à **deux en
 | `Viewer.tsx` | ce que voit l'élève, et l'aperçu | oui |
 | `grade.ts` | correction automatique : `grade(props, reponse) → { points, sur }` | si l'outil se corrige seul |
 
+`schema.ts` peut aussi exporter, selon l'outil :
+
+| Export | Rôle |
+| --- | --- |
+| `schemaReponse` | forme (Zod) de la réponse de l'élève ; obligatoire si l'outil attend une réponse |
+| `verifier(props)` | ce qui manque pour publier : une raison (clé `studio.blocs.<cle>.problemes.<raison>`), ou `null` |
+| `masquer(props)` | les réglages envoyés à l'élève avant correction, **sans les bonnes réponses** |
+| `medias(props)` | les fichiers du stockage utilisés par le bloc (images, vidéos) |
+
 ### `meta.ts`
 
 ```ts
@@ -46,16 +55,18 @@ Le schéma est **la seule barrière** : tout bloc enregistré passe par lui côt
 ### `Editor.tsx` et `Viewer.tsx`
 
 - `Editor` reçoit `EditorProps<P>` : `props`, `onChange(props)`, `langue` (`"fr"` ou `"ar"`, la langue du cours), `onSlash` (à appeler si l'enseignant tape « / » dans un bloc vide) et `autoFocus`.
-- `Viewer` reçoit `ViewerProps<P>` : `props` et `langue`. Il ne doit **jamais** injecter de HTML (`dangerouslySetInnerHTML` est interdit) : on rend des éléments React.
+- `Viewer` reçoit `ViewerProps<P, R>` : `props`, `langue`, `blocId`, et pour un outil à réponse `reponse`, `onReponse(r)` (absent : lecture seule), `corrige` (montrer la correction), `onVerifier` et `onRecommencer` (boutons « Vérifier » et « Réessayer » de l'aperçu). Les boutons tout faits sont dans `blocs/commun.tsx`.
+- Fichiers : `useMedias()` (`blocs/medias-contexte.tsx`) donne l'adresse d'un fichier, et dans le studio l'envoi direct vers le stockage ; le bouton `EnvoiMedia` (`blocs/envoi-media.tsx`) fait tout. Un fichier ne passe jamais par l'application.
+- `Viewer` : Il ne doit **jamais** injecter de HTML (`dangerouslySetInnerHTML` est interdit) : on rend des éléments React.
 - Tous les textes passent par `useTranslations("studio.blocs.<cle>")`, sans aucun texte écrit en dur.
 - Sens d'écriture : utiliser `dir="auto"` sur les champs, et les propriétés logiques (`ms-`, `me-`, `ps-`, `start-`).
 - Zones tactiles : 44 px minimum (`min-h-11`). Chaque action à la souris doit avoir son équivalent au clavier.
 
 ## 2. L'inscrire
 
-1. **`lib/studio/blocs/registre.ts`** : importer `schema`, `defaut` (et `grade`) et `meta`, puis ajouter une ligne à `DEFINITIONS` :
+1. **`lib/studio/blocs/registre.ts`** : importer `schema`, `defaut` (et `grade`, `schemaReponse`, `verifier`, `masquer`, `medias`) et `meta`, puis ajouter une ligne à `DEFINITIONS` (l'ordre est celui de la palette) :
    ```ts
-   { meta: metaQcm, schema: qcm.schema, defaut: qcm.defaut, grade: qcm.grade },
+   { meta: metaQcm, schema: qcm.schema, defaut: qcm.defaut, schemaReponse: qcm.schemaReponse, grade: gradeQcm, verifier: qcm.verifier, masquer: qcm.masquer },
    ```
 2. **`lib/studio/blocs/composants.ts`** : ajouter ses composants à `COMPOSANTS` :
    ```ts

@@ -1,0 +1,24 @@
+"use client";
+
+// Fichiers des blocs (images, vidéos) côté navigateur. Le studio, puis le
+// lecteur de l'élève, fournissent ce contexte : les outils y lisent l'adresse
+// d'un fichier et, dans le studio seulement, y envoient un nouveau fichier.
+import { createContext, useContext } from "react";
+import type { SorteMedia } from "../medias";
+
+export type ResultatEnvoi = { ok: true; chemin: string } | { ok: false; erreur: string };
+
+export type Medias = {
+  /** Adresse de lecture signée d'un fichier, ou null (fichier introuvable, ou encore inconnu). */
+  adresse: (chemin: string) => string | null;
+  /** Envoi d'un fichier (studio seulement). */
+  envoyer?: (fichier: File, sorte: SorteMedia) => Promise<ResultatEnvoi>;
+};
+
+const ContexteMedias = createContext<Medias>({ adresse: () => null });
+
+export const FournisseurMedias = ContexteMedias.Provider;
+
+export function useMedias(): Medias {
+  return useContext(ContexteMedias);
+}
