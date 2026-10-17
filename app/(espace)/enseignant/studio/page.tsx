@@ -30,7 +30,10 @@ export default async function BibliothequeStudioPage({ searchParams }: { searchP
           <h1 className="page-title">{t("bibliotheque.titre")}</h1>
           <p className="mt-1 text-sm text-ink-secondary">{t("bibliotheque.intro")}</p>
         </div>
-        <Link href="/enseignant/studio/nouveau" className="btn-primary min-h-11">{t("bibliotheque.nouveau")}</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/enseignant/studio/devoirs" className="btn-secondary min-h-11">{t("devoirs.titre")}</Link>
+          <Link href="/enseignant/studio/nouveau" className="btn-primary min-h-11">{t("bibliotheque.nouveau")}</Link>
+        </div>
       </div>
 
       <form method="get" className="card grid gap-3 p-4 animate-fade-in-up sm:grid-cols-5" aria-label={t("bibliotheque.filtres")}>

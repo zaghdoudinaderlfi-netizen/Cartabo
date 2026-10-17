@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { ArrowLeft, Eye, LayoutGrid, PencilLine, Plus, Settings2, X } from "lucide-react";
+import { ArrowLeft, Eye, LayoutGrid, PencilLine, Plus, Send, Settings2, X } from "lucide-react";
 import { DEFINITIONS, attendUneReponse, definition, nouveauBloc } from "@/lib/studio/blocs/registre";
 import { COMPOSANTS } from "@/lib/studio/blocs/composants";
 import type { MetaBloc } from "@/lib/studio/blocs/types";
@@ -17,6 +17,7 @@ import { confirmerMediaAction, enregistrerCoursAction, preparerMediaAction, publ
 import { useToast } from "@/components/ui/toast";
 import { BlocStudio } from "./bloc-studio";
 import { MenuInsertion } from "./menu-insertion";
+import { DonnerCours } from "./donner-cours";
 import { Palette } from "./palette";
 
 /** Délai entre la dernière modification et l'enregistrement automatique. */
@@ -46,7 +47,7 @@ type Etat = "enregistre" | "modifie" | "enregistrement" | "horsLigne" | "conflit
  * après la dernière modification, avec une copie sur l'appareil en cas de
  * coupure du réseau.
  */
-export function Studio({ cours, outils, medias: mediasInitiaux }: { cours: CoursStudio; outils: string[]; /** Adresses de lecture des fichiers du cours, par chemin. */ medias: Record<string, string> }) {
+export function Studio({ cours, outils, medias: mediasInitiaux, classes }: { cours: CoursStudio; outils: string[]; /** Adresses de lecture des fichiers du cours, par chemin. */ medias: Record<string, string>; /** Classes où donner le cours. */ classes: { id: string; nom: string }[] }) {
   const t = useTranslations("studio");
   const { addToast } = useToast();
   const [titre, setTitre] = useState(cours.titre);
@@ -236,6 +237,7 @@ export function Studio({ cours, outils, medias: mediasInitiaux }: { cours: Cours
 
   // ── Publier ──
   const [publication, setPublication] = useState(false);
+  const [donner, setDonner] = useState(false);
   const publier = async () => {
     setPublication(true);
     try {
@@ -245,6 +247,8 @@ export function Studio({ cours, outils, medias: mediasInitiaux }: { cours: Cours
         setStatut("PUBLIE");
         setVersions(resultat.numero);
         addToast({ type: "success", message: t("publie", { numero: resultat.numero }) });
+        // Publié : on propose aussitôt de le donner à une classe.
+        setDonner(true);
       } else if (resultat.probleme) {
         // Un bloc incomplet : on l'affiche et on dit ce qui manque.
         const { blocId, cle, raison } = resultat.probleme;
@@ -340,6 +344,12 @@ export function Studio({ cours, outils, medias: mediasInitiaux }: { cours: Cours
           {apercu ? <PencilLine className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
           <span className="hidden sm:inline">{t(apercu ? "modifier" : "apercu")}</span>
         </button>
+        {versions > 0 && (
+          <button type="button" onClick={() => setDonner(true)} className="btn-secondary min-h-11">
+            <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+            <span className="hidden sm:inline">{t("donnerAUneClasse")}</span>
+          </button>
+        )}
         <button type="button" onClick={publier} disabled={publication || blocs.length === 0} className="btn-primary min-h-11">
           {t(statut === "PUBLIE" ? "republier" : "publier")}
         </button>
@@ -445,6 +455,7 @@ export function Studio({ cours, outils, medias: mediasInitiaux }: { cours: Cours
         </div>
       )}
 
+      {donner && <DonnerCours coursId={cours.id} classes={classes} onFermer={() => setDonner(false)} />}
       {insertion && <MenuInsertion outils={metas} onChoisir={(type) => ajouter(type, insertion.apres, insertion.remplacer)} onFermer={() => setInsertion(null)} />}
     </div>
     </FournisseurMedias>

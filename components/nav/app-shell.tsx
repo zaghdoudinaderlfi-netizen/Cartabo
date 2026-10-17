@@ -51,7 +51,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage" | "annonces" | "cantine" | "support";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "demarrage" | "annonces" | "cantine" | "support";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -164,6 +164,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         accueil("ELEVE"),
         { href: "/eleve/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
         { href: "/eleve/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier", barre: true },
+        { href: "/eleve/devoirs", cle: "travauxEnLigne", icone: ClipboardList, module: "cours", avance: true },
         { href: "/eleve/cours", cle: "cours", icone: "cours", module: "cours", avance: true },
         { href: "/eleve/quiz", cle: "quiz", icone: "quiz", module: "quiz", avance: true },
         { href: "/eleve/fiches", cle: "fiches", icone: "fiches", module: "messages", avance: true },

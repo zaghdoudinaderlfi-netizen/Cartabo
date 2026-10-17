@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Atkinson_Hyperlegible, Noto_Kufi_Arabic } from "next/font/google";
+import { Bricolage_Grotesque, Atkinson_Hyperlegible, Noto_Kufi_Arabic, Noto_Naskh_Arabic } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { estLangue, LANGUE_PAR_DEFAUT, sensEcriture } from "@/i18n/config";
@@ -32,6 +32,16 @@ const arabe = Noto_Kufi_Arabic({
   weight: ["400", "700"],
   variable: "--font-arabe",
   display: "swap",
+});
+
+// Police de lecture proposée aux élèves pour un cours en arabe (barre
+// d'aménagements du studio) : chargée seulement quand elle est choisie.
+const naskh = Noto_Naskh_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  variable: "--font-naskh",
+  display: "swap",
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -92,7 +102,7 @@ export default async function RootLayout({
     <html
       lang={langue}
       dir={sensEcriture(langue)}
-      className={`${titres.variable} ${texte.variable} ${arabe.variable}`}
+      className={`${titres.variable} ${texte.variable} ${arabe.variable} ${naskh.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -5,6 +5,7 @@ import { nomLocalise } from "@/i18n/config";
 import { coursPourStudio } from "@/lib/studio/cours";
 import { mediasDuContenu } from "@/lib/studio/blocs/registre";
 import { adressesDesMedias } from "@/lib/studio/medias-serveur";
+import { pourDonner } from "@/lib/studio/devoirs";
 import { Studio } from "@/components/studio/studio";
 
 /**
@@ -17,11 +18,12 @@ export default async function StudioPage({ params }: { params: Promise<{ id: str
   const [{ id }, langue] = await Promise.all([params, getLocale()]);
   const cours = await coursPourStudio(etablissementDe(acces), acces.id, id);
   if (!cours) notFound();
-  const medias = await adressesDesMedias(etablissementDe(acces), mediasDuContenu(cours.contenu));
+  const [medias, donner] = await Promise.all([adressesDesMedias(etablissementDe(acces), mediasDuContenu(cours.contenu)), pourDonner(etablissementDe(acces), acces.id, cours.id)]);
   return (
     <Studio
       outils={cours.outils}
       medias={medias}
+      classes={donner?.classes ?? []}
       cours={{
         id: cours.id,
         titre: cours.titre,

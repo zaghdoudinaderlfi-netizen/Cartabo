@@ -31,6 +31,11 @@ export function formaterDate(langue: string, date: Date): string {
   return new Intl.DateTimeFormat(langue === "ar" ? "ar-TN" : "fr-FR", { dateStyle: "medium", timeZone: "UTC" }).format(date);
 }
 
+/** Date et heure à l'heure de Tunis (ouverture et date limite d'un devoir). */
+export function formaterDateHeure(langue: string, date: Date): string {
+  return new Intl.DateTimeFormat(langue === "ar" ? "ar-TN" : "fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Tunis" }).format(date);
+}
+
 /**
  * Isole un texte du sens d'écriture qui l'entoure (caractères Unicode FSI…PDI).
  * Sans cela, un nom de classe comme « 7 B 1 » s'affiche « B 1 7 » dans une

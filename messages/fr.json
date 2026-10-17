@@ -247,7 +247,8 @@
     "cantine": "Cantine",
     "support": "Support",
     "studio": "Studio de cours",
-    "outilsStudio": "Outils du studio"
+    "outilsStudio": "Outils du studio",
+    "travauxEnLigne": "Travaux en ligne"
   },
   "notifications": {
     "titre": "Notifications",
@@ -3725,12 +3726,14 @@
         "refus": {
           "format": "Ce format de fichier n'est pas permis.",
           "taille": "Ce fichier dépasse {max} Mo.",
-          "nombre": "{max, plural, one {Un seul fichier permis.} other {# fichiers au plus.}}"
+          "nombre": "{max, plural, one {Un seul fichier permis.} other {# fichiers au plus.}}",
+          "echec": "L'envoi a échoué. Réessayez."
         },
         "apercuSansEnvoi": "Dans l'aperçu, le fichier reste sur votre appareil : il n'est pas envoyé.",
         "problemes": {
           "consigne": "écrivez la consigne du dépôt de fichier"
-        }
+        },
+        "envoi": "Envoi…"
       },
       "lien": {
         "nom": "Lien / ressource",
@@ -3868,6 +3871,230 @@
       "texte": "Créez un cours interactif : encadrés, images, vidéos, QCM, textes à trous, dépôts de fichiers…",
       "nouveau": "Nouveau cours",
       "mesCours": "Mes cours du studio"
+    },
+    "donnerAUneClasse": "Donner à une classe",
+    "donner": {
+      "titre": "Donner à une classe",
+      "fermer": "Fermer",
+      "classes": "Classes",
+      "aucuneClasse": "Vous n'enseignez cette matière dans aucune classe cette année.",
+      "forme": "Forme",
+      "modes": {
+        "devoir": "Travail à faire",
+        "devoirAide": "L'élève répond et rend son travail.",
+        "lecture": "Cours à consulter",
+        "lectureAide": "L'élève lit le cours, sans rien rendre."
+      },
+      "ouvertLe": "Visible à partir du",
+      "dateLimite": "À rendre avant le",
+      "sansLimite": "Sans date limite",
+      "minute": "Devoir minuté",
+      "duree": "Durée en minutes",
+      "minutes": "minutes",
+      "tiersTemps": "Les élèves en tiers-temps ont un tiers de temps en plus (×1,33).",
+      "correction": "L'élève voit la correction",
+      "corrections": {
+        "apres_correction": "Quand je lui rends sa copie corrigée",
+        "apres_rendu": "Dès qu'il a rendu son travail",
+        "jamais": "Jamais"
+      },
+      "voirDevoirs": "Voir les devoirs de ce cours",
+      "plusTard": "Plus tard",
+      "donner": "Donner",
+      "succes": "{n, plural, one {Cours donné à # classe.} other {Cours donné à # classes.}}",
+      "erreurs": {
+        "classe": "Choisissez au moins une classe.",
+        "dateLimite": "La date limite doit suivre la date d'ouverture.",
+        "reseau": "Le réseau ne répond pas. Réessayez.",
+        "acces": "Réservé aux enseignants.",
+        "formulaire": "Formulaire incomplet.",
+        "formule": "Réservé à la formule « gestion + outils avancés ».",
+        "introuvable": "Cours introuvable.",
+        "nonPublie": "Publiez d'abord le cours.",
+        "ferme": "Ce devoir est fermé.",
+        "dejaRendu": "Déjà rendu.",
+        "fichierFormat": "Format refusé.",
+        "fichierTaille": "Fichier trop gros.",
+        "fichierNombre": "Trop de fichiers.",
+        "stockage": "Le stockage ne répond pas."
+      }
+    },
+    "devoirs": {
+      "titre": "Devoirs donnés",
+      "intro": "Les cours du studio donnés à vos classes : rendus, corrections.",
+      "retourBibliotheque": "← Studio de cours",
+      "tousLesCours": "Voir tous les cours",
+      "vide": "Aucun cours donné pour l'instant. Publiez un cours, puis « Donner à une classe ».",
+      "modes": {
+        "devoir": "Travail à faire",
+        "lecture": "À consulter"
+      },
+      "etats": {
+        "aVenir": "À venir",
+        "ouvert": "Ouvert",
+        "ferme": "Fermé"
+      },
+      "ouvertLe": "Visible le {date}",
+      "limite": "À rendre avant le {date}",
+      "duree": "{n} min",
+      "version": "Version {n}",
+      "compte": "{rendues} rendu(s) sur {eleves} · {corrigees} corrigé(s)",
+      "voirRendus": "Rendus",
+      "fermer": "Fermer maintenant",
+      "retirer": "Retirer",
+      "confirmerFermer": "Fermer ce devoir maintenant ? Les élèves ne pourront plus répondre.",
+      "confirmerRetirer": "Retirer ce devoir ? Aucun élève ne l'a commencé.",
+      "ferme": "Devoir fermé.",
+      "retire": "Devoir retiré.",
+      "retourDevoirs": "← Devoirs donnés",
+      "retourRendus": "← Rendus",
+      "rendus": "Rendus des élèves",
+      "eleve": "Élève",
+      "statut": "Statut",
+      "note": "Note",
+      "ouvrir": "Ouvrir",
+      "corriger": "Corriger",
+      "statuts": {
+        "aucune": "Pas ouvert",
+        "enCours": "En cours",
+        "rendue": "Rendu",
+        "corrigee": "Corrigé"
+      },
+      "aucunEleve": "Aucun élève dans cette classe.",
+      "renduLe": "rendu le {date}",
+      "erreurs": {
+        "acces": "Réservé aux enseignants.",
+        "formulaire": "Demande invalide.",
+        "formule": "Réservé à la formule « gestion + outils avancés ».",
+        "introuvable": "Devoir introuvable.",
+        "nonPublie": "Action impossible.",
+        "ferme": "Action impossible.",
+        "dejaRendu": "Un élève a déjà commencé : fermez-le plutôt.",
+        "fichierFormat": "Action impossible.",
+        "fichierTaille": "Action impossible.",
+        "fichierNombre": "Action impossible.",
+        "stockage": "Action impossible.",
+        "classe": "Action impossible."
+      }
+    },
+    "correction": {
+      "titre": "Correction",
+      "statuts": {
+        "EN_COURS": "Pas encore rendu",
+        "RENDUE": "Rendu",
+        "CORRIGEE": "Corrigé et rendu"
+      },
+      "auto": "Correction automatique : {points} sur {sur} (réponses libres et dépôts à 0 en attendant votre note).",
+      "points": "{points} / {sur}",
+      "aCorriger": "À corriger · {sur} pt",
+      "pasEncoreRendue": "L'élève n'a pas encore rendu son travail : vous pourrez le corriger une fois rendu ou le devoir fermé.",
+      "note": "Note",
+      "sur": "Sur",
+      "commentaire": "Commentaire pour l'élève",
+      "enregistrer": "Enregistrer",
+      "rendre": "Rendre à l'élève",
+      "rendreDeNouveau": "Rendre à nouveau",
+      "confirmerRendre": "Rendre la copie corrigée à l'élève ? Il verra sa note et votre commentaire.",
+      "rendue": "Copie rendue à l'élève.",
+      "enregistree": "Correction enregistrée.",
+      "noteInvalide": "Vérifiez la note : un nombre entre 0 et le total.",
+      "erreurs": {
+        "reseau": "Le réseau ne répond pas. Réessayez.",
+        "acces": "Réservé aux enseignants.",
+        "formulaire": "Formulaire invalide.",
+        "formule": "Réservé à la formule « gestion + outils avancés ».",
+        "introuvable": "Copie introuvable.",
+        "ferme": "Le devoir n'est pas encore fermé.",
+        "nonPublie": "Action impossible.",
+        "dejaRendu": "Action impossible.",
+        "fichierFormat": "Action impossible.",
+        "fichierTaille": "Action impossible.",
+        "fichierNombre": "Action impossible.",
+        "stockage": "Action impossible.",
+        "classe": "Action impossible."
+      }
+    },
+    "lecteur": {
+      "liste": "Travaux en ligne",
+      "listeIntro": "Les cours et travaux que vos enseignants vous ont donnés.",
+      "aucun": "Aucun travail pour l'instant.",
+      "retour": "← Travaux en ligne",
+      "pourLe": "à rendre avant le {date}",
+      "statuts": {
+        "aLire": "À consulter",
+        "aFaire": "À faire",
+        "commence": "Commencé",
+        "rendu": "Rendu",
+        "corrige": "Corrigé",
+        "ferme": "Fermé"
+      },
+      "retourEnseignant": "Copie corrigée",
+      "progression": "Progression",
+      "faites": "{faites} / {total} réponses",
+      "tiersTemps": "tiers-temps",
+      "etats": {
+        "enregistre": "Enregistré",
+        "modifie": "Modifications en attente…",
+        "enregistrement": "Enregistrement…",
+        "erreur": "Non enregistré"
+      },
+      "demo": "Compte de démonstration : rien n'est enregistré.",
+      "etapes": "Étapes",
+      "precedent": "Précédent",
+      "suivant": "Suivant",
+      "etape": "{n} sur {total}",
+      "rendre": "Rendre mon travail",
+      "dejaRendu": "Travail rendu. Votre enseignant le corrigera.",
+      "rendu": "Travail rendu !",
+      "confirmerTitre": "Rendre votre travail ?",
+      "confirmerTexte": "Une fois rendu, vous ne pourrez plus le modifier.",
+      "confirmerIncomplet": "{reste, plural, one {Il reste # question sans réponse.} other {Il reste # questions sans réponse.}} Une fois rendu, vous ne pourrez plus le modifier.",
+      "annuler": "Continuer",
+      "confirmerRendre": "Oui, rendre",
+      "erreurs": {
+        "reseau": "Le réseau ne répond pas. Réessayez.",
+        "retrait": "Le fichier n'a pas pu être retiré.",
+        "acces": "Action impossible avec ce compte.",
+        "formulaire": "Demande invalide.",
+        "formule": "Indisponible.",
+        "introuvable": "Devoir introuvable.",
+        "nonPublie": "Action impossible.",
+        "ferme": "Le temps est écoulé ou le devoir est fermé.",
+        "dejaRendu": "Travail déjà rendu.",
+        "fichierFormat": "Action impossible.",
+        "fichierTaille": "Action impossible.",
+        "fichierNombre": "Action impossible.",
+        "stockage": "Action impossible.",
+        "classe": "Action impossible."
+      }
+    },
+    "amenagements": {
+      "titre": "Aménagements",
+      "taille": "Taille du texte",
+      "tailleN": "Taille {n}",
+      "police": "Police",
+      "polices": {
+        "standard": "Standard",
+        "luciole": "Luciole",
+        "opendyslexic": "OpenDyslexic",
+        "atkinson": "Atkinson Hyperlegible",
+        "naskh": "Noto Naskh"
+      },
+      "interligne": "Interligne",
+      "espacement": "Espacement",
+      "regle": "Règle de lecture",
+      "contraste": "Contraste élevé",
+      "lire": "Lire à voix haute",
+      "arreter": "Arrêter",
+      "calculatrice": "Calculatrice",
+      "pasAPas": "Une étape à la fois",
+      "dicter": "Dicter",
+      "arreterDictee": "Arrêter la dictée",
+      "rienALire": "Sélectionnez un texte, ou touchez une question, puis « Lire ».",
+      "aucuneVoixFr": "Aucune voix française n'est installée sur cet appareil.",
+      "aucuneVoixAr": "Aucune voix arabe n'est installée sur cet appareil.",
+      "choisirChamp": "Touchez d'abord la zone de réponse où écrire.",
+      "dicteeImpossible": "La dictée n'a pas pu démarrer (micro refusé ?)."
     }
   }
 }

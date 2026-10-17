@@ -13,6 +13,16 @@ export const FORMATS = {
 export type FormatDepot = keyof typeof FORMATS;
 export const NOMS_FORMATS = Object.keys(FORMATS) as FormatDepot[];
 
+/** Type MIME d'un fichier déposé, d'après son extension (sans le point). */
+export const TYPES_MIME: Record<string, string> = {
+  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic",
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", odt: "application/vnd.oasis.opendocument.text",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", odp: "application/vnd.oasis.opendocument.presentation",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ods: "application/vnd.oasis.opendocument.spreadsheet", txt: "text/plain",
+  mp3: "audio/mpeg", m4a: "audio/mp4", ogg: "audio/ogg", wav: "audio/wav", webm: "video/webm", mp4: "video/mp4", mov: "video/quicktime",
+};
+
 /** Limite du stockage (offre gratuite de Supabase : 50 Mo par fichier). */
 export const TAILLE_MAX_MO = 50;
 export const TAILLE_DEFAUT_MO = 20;
@@ -28,7 +38,7 @@ export const schema = z.object({
 });
 export type PropsDepot = z.infer<typeof schema>;
 
-const fichier = z.object({ chemin: z.string().max(240), nom: z.string().max(200), taille: z.number().int().min(0) });
+const fichier = z.object({ id: z.string().max(64), nom: z.string().max(200), taille: z.number().int().min(0) });
 export const schemaReponse = z.object({ fichiers: z.array(fichier).max(10) });
 export type ReponseDepot = z.infer<typeof schemaReponse>;
 

@@ -13,6 +13,12 @@ export type Medias = {
   adresse: (chemin: string) => string | null;
   /** Envoi d'un fichier (studio seulement). */
   envoyer?: (fichier: File, sorte: SorteMedia) => Promise<ResultatEnvoi>;
+  /** Copie de l'élève : dépôt d'un fichier dans un bloc ; rend la clé d'erreur (studio.blocs.depot.refus.*), ou null. */
+  deposer?: (blocId: string, fichier: File) => Promise<string | null>;
+  /** Copie de l'élève : retrait d'un fichier déposé. */
+  retirer?: (blocId: string, fichierId: string) => Promise<void>;
+  /** Adresse de lecture d'un fichier déposé (élève, enseignant qui corrige). */
+  adresseFichier?: (fichierId: string) => string | null;
 };
 
 const ContexteMedias = createContext<Medias>({ adresse: () => null });

@@ -21,7 +21,7 @@ describe("studio : types et validation", () => {
   it("réglages d'un devoir et préférences de lecture", () => {
     expect(schemaReglagesDevoir.safeParse({ tentatives: 2, dureeMinutes: 45 }).success).toBe(true);
     expect(schemaReglagesDevoir.safeParse({ tentatives: 0 }).success).toBe(false);
-    expect(lirePreferencesLecture(null)).toEqual({ taille: 0, police: "standard", interligne: false, espacement: false, contraste: false, regle: false });
+    expect(lirePreferencesLecture(null)).toEqual({ taille: 0, police: "standard", interligne: false, espacement: false, contraste: false, regle: false, pasAPas: false, barreOuverte: true });
     expect(lirePreferencesLecture({ taille: 2, police: "opendyslexic" })).toMatchObject({ taille: 2, police: "opendyslexic" });
     expect(lirePreferencesLecture({ taille: 9 }).taille).toBe(0);
   });

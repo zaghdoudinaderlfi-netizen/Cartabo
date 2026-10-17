@@ -168,7 +168,8 @@ body {
    site lit déjà ses couleurs depuis ces variables, donc les réécrire
    suffit et reste cohérent avec badges/bordures/ombres. Posée sur <html>
    par components/eleve/outils-accessibilite.tsx. */
-.lfi-contraste-eleve {
+.lfi-contraste-eleve,
+.lecture-contraste {
   --space-bg: 0 0 0;
   --space-deep: 0 0 0;
   --space-surface: 0 0 0;
@@ -888,3 +889,29 @@ a:active > .pastille-barre > svg { transform: scale(0.85); }
 .prose-studio ul { list-style: disc; padding-inline-start: 1.5rem; }
 .prose-studio ol { list-style: decimal; padding-inline-start: 1.5rem; }
 .prose-studio a { color: rgb(var(--vert)); text-decoration: underline; }
+
+/* Lecteur des devoirs du studio : réglages de la barre d'aménagements,
+   posés sur l'article seul (components/studio/lecture/). Luciole n'est
+   utilisée que si ses fichiers sont déposés dans public/fonts/luciole/
+   (licence CC BY 4.0) ; sinon le navigateur garde la police suivante. */
+@font-face {
+  font-family: "Luciole";
+  src: url("/fonts/luciole/Luciole-Regular.woff2") format("woff2"), url("/fonts/luciole/Luciole-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Luciole";
+  src: url("/fonts/luciole/Luciole-Bold.woff2") format("woff2"), url("/fonts/luciole/Luciole-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+.lecture-police-luciole, .lecture-police-luciole * { font-family: "Luciole", var(--font-body), sans-serif !important; }
+.lecture-police-opendyslexic, .lecture-police-opendyslexic * { font-family: "OpenDyslexic", sans-serif !important; }
+.lecture-police-atkinson, .lecture-police-atkinson * { font-family: var(--font-body), sans-serif !important; }
+.lecture-police-naskh, .lecture-police-naskh * { font-family: var(--font-naskh), var(--font-arabe), serif !important; }
+.lecture-interligne, .lecture-interligne p, .lecture-interligne li, .lecture-interligne label, .lecture-interligne legend { line-height: 2 !important; }
+.lecture-espacement, .lecture-espacement * { letter-spacing: 0.06em; word-spacing: 0.18em; }
+.lecture-contraste { background-color: rgb(var(--space-bg)); color: rgb(var(--ink-primary)); }

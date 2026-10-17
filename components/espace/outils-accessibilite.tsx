@@ -41,6 +41,18 @@ export function OutilsAccessibilite({ calculatrice = "toujours" }: { /** « selo
     document.addEventListener("focusin", retenir);
     return () => document.removeEventListener("focusin", retenir);
   }, []);
+  // Un autre écran (barre d'aménagements du lecteur de devoirs) peut ouvrir une section : événement « cartabo:outils ».
+  useEffect(() => {
+    const ouvrir = (e: Event) => {
+      const voulu = (e as CustomEvent<string>).detail;
+      if (voulu === "calculatrice" || voulu === "affichage" || voulu === "lecture" || voulu === "clavier") {
+        setOuvert(true);
+        setSection(voulu);
+      }
+    };
+    window.addEventListener("cartabo:outils", ouvrir);
+    return () => window.removeEventListener("cartabo:outils", ouvrir);
+  }, []);
   const [calculatriceIci, setCalculatriceIci] = useState(calculatrice === "toujours");
   useEffect(() => {
     setCalculatriceIci(calculatrice === "toujours" || !!document.querySelector("[data-calculatrice]"));

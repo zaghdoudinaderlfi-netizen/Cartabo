@@ -31,8 +31,15 @@ export function lireContenu(valeur: unknown): ContenuCours {
   return lecture.success ? lecture.data : [];
 }
 
-// Réglages d'un devoir donné à une classe.
+// Réglages d'un devoir donné à une classe. Les valeurs par défaut gardent
+// lisibles les réglages enregistrés avant l'ajout d'un champ.
+export const MODES_DEVOIR = ["devoir", "lecture"] as const;
+export const CORRECTIONS = ["apres_correction", "apres_rendu", "jamais"] as const;
 export const schemaReglagesDevoir = z.object({
+  /** « devoir » : travail à faire et à rendre ; « lecture » : cours à consulter, sans rendu. */
+  mode: z.enum(MODES_DEVOIR).default("devoir"),
+  /** Quand l'élève voit les bonnes réponses : quand l'enseignant lui rend sa copie, dès qu'il a rendu, ou jamais. */
+  correction: z.enum(CORRECTIONS).default("apres_correction"),
   /** Nombre de rendus permis ; absent : un seul. */
   tentatives: z.number().int().min(1).max(10).optional(),
   /** Devoir minuté : durée en minutes (multipliée par 1,33 pour un élève en tiers-temps). */
@@ -40,7 +47,14 @@ export const schemaReglagesDevoir = z.object({
 });
 export type ReglagesDevoir = z.infer<typeof schemaReglagesDevoir>;
 
-export const POLICES_LECTURE = ["standard", "luciole", "opendyslexic", "atkinson"] as const;
+/** Réglages lus en base : valides, ou les valeurs par défaut. */
+export function lireReglagesDevoir(valeur: unknown): ReglagesDevoir {
+  const lecture = schemaReglagesDevoir.safeParse(valeur ?? {});
+  return lecture.success ? lecture.data : schemaReglagesDevoir.parse({});
+}
+
+// « naskh » : Noto Naskh Arabic, pour un cours en arabe (Luciole et OpenDyslexic n'ont pas l'arabe).
+export const POLICES_LECTURE = ["standard", "luciole", "opendyslexic", "atkinson", "naskh"] as const;
 
 // Réglages de lecture choisis par l'élève (barre d'aménagements, phase 4).
 export const schemaPreferencesLecture = z.object({
@@ -51,6 +65,10 @@ export const schemaPreferencesLecture = z.object({
   espacement: z.boolean().default(false),
   contraste: z.boolean().default(false),
   regle: z.boolean().default(false),
+  /** Consignes découpées : un bloc à la fois. */
+  pasAPas: z.boolean().default(false),
+  /** Barre d'aménagements dépliée. */
+  barreOuverte: z.boolean().default(true),
 });
 export type PreferencesLecture = z.infer<typeof schemaPreferencesLecture>;
 
