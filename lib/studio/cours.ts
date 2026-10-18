@@ -98,6 +98,24 @@ export async function creerCours(
 }
 
 /**
+ * « Importer mes documents » : ajoute à la fin du cours les blocs faits à
+ * partir des fichiers déposés (validés un à un par le registre). Seulement
+ * sur un cours de l'enseignant ; l'ordre et les blocs existants sont gardés.
+ */
+export async function ajouterBlocs(etablissementId: string, enseignantId: string, coursId: string, blocs: ContenuCours): Promise<Resultat<{ total: number }>> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
+  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId, statut: { not: "ARCHIVE" } }, select: { contenu: true } });
+  if (!cours) return echec("introuvable");
+  const existants = lireContenu(cours.contenu);
+  const ids = new Set(existants.map((b) => b.id));
+  if (blocs.some((b) => ids.has(b.id))) return echec("contenu");
+  const validation = validerContenu([...existants, ...blocs]);
+  if (!validation.ok) return echec("contenu");
+  await prisma.cours.update({ where: { id: coursId }, data: { contenu: validation.contenu as Prisma.InputJsonValue } });
+  return reussi({ total: validation.contenu.length });
+}
+
+/**
  * Enregistrement automatique du studio : titre, langue, contenu (validé bloc
  * par bloc). Refusé si le cours a été enregistré ailleurs depuis l'ouverture
  * (`base`), pour ne pas écraser un autre onglet.

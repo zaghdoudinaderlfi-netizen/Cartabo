@@ -83,6 +83,20 @@ describe.skipIf(!baseDisponible)("studio : formule, isolement et périmètre", (
     expect((await s.bibliotheque(A, a.t1, { archives: true }))?.map((c) => c.id)).toEqual([id]);
   });
 
+  it("importer mes documents : les blocs s'ajoutent à la fin d'un cours de l'enseignant seulement, validés", async () => {
+    const cree = await s.creerCours(A, a.t1, { matiereId: a.m1, niveauId: null, titre: "Importé", langue: "FR", modele: null }, traduire);
+    if (!cree.ok) throw new Error("création");
+    const id = cree.valeur.id;
+    const lien = { id: "imp1", type: "lien", version: 1, props: { url: "https://fr.wikipedia.org/wiki/Fraction", libelle: "Fractions", description: "", style: "carte" } };
+    expect(await s.ajouterBlocs(A, a.t2, id, [lien])).toEqual({ ok: false, erreur: "introuvable" });
+    expect(await s.ajouterBlocs(B, b.t, id, [lien])).toEqual({ ok: false, erreur: "introuvable" });
+    expect(await s.ajouterBlocs(A, a.t1, id, [{ id: "imp2", type: "inconnu", version: 1, props: {} }])).toEqual({ ok: false, erreur: "contenu" });
+    expect(await s.ajouterBlocs(A, a.t1, id, [lien])).toEqual({ ok: true, valeur: { total: 1 } });
+    // Même identifiant qu'un bloc existant : refusé (rien n'est écrasé).
+    expect(await s.ajouterBlocs(A, a.t1, id, [lien])).toEqual({ ok: false, erreur: "contenu" });
+    expect(await s.ajouterBlocs(A, a.t1, id, [{ ...lien, id: "imp3" }])).toEqual({ ok: true, valeur: { total: 2 } });
+  });
+
   it("hors formule « gestion + outils avancés » : rien", async () => {
     await prisma.etablissement.update({ where: { id: A }, data: { formule: "GESTION" } });
     expect(await s.bibliotheque(A, a.t1)).toBeNull();

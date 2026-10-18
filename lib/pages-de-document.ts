@@ -27,7 +27,7 @@ function versWebp(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 /** Rend chaque page d'un PDF en image (au plus `pagesMax`). */
-export async function pagesDuPdf(fichier: File, pagesMax: number): Promise<ImageDePage[]> {
+export async function pagesDuPdf(fichier: File, pagesMax: number, avancement?: (faites: number, total: number) => void): Promise<ImageDePage[]> {
   // Version « legacy » : polyfills compris (les tablettes des classes n'ont pas toujours le dernier navigateur).
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
@@ -46,6 +46,7 @@ export async function pagesDuPdf(fichier: File, pagesMax: number): Promise<Image
     await page.render({ canvasContext: contexte, viewport: vue, canvas }).promise;
     const texte = await page.getTextContent().then((c) => texteDesMorceaux(c.items), () => "");
     pages.push({ blob: await versWebp(canvas), largeur: canvas.width, hauteur: canvas.height, texte });
+    avancement?.(n, Math.min(document_.numPages, pagesMax));
   }
   return pages;
 }
@@ -62,4 +63,28 @@ export async function pageDeLImage(fichier: File): Promise<ImageDePage> {
   contexte.fillRect(0, 0, canvas.width, canvas.height);
   contexte.drawImage(image, 0, 0, canvas.width, canvas.height);
   return { blob: await versWebp(canvas), largeur: canvas.width, hauteur: canvas.height };
+}
+
+/** Nombre de pages d'un PDF (lu dans le navigateur), pour refuser tout de suite un PDF trop long. */
+export async function nombreDePages(fichier: File): Promise<number> {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
+  const document_ = await pdfjs.getDocument({ data: await fichier.arrayBuffer() }).promise;
+  const n = document_.numPages;
+  await document_.cleanup();
+  return n;
+}
+
+/** Envoi direct d'un fichier vers le stockage (adresse signée), avec sa progression (0 à 1). */
+export function envoyerAvecProgression(adresse: string, type: string, corps: Blob, progression: (p: number) => void): Promise<boolean> {
+  return new Promise((resoudre) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", adresse);
+    xhr.setRequestHeader("content-type", type);
+    xhr.setRequestHeader("x-upsert", "false");
+    xhr.upload.onprogress = (e) => e.lengthComputable && progression(e.loaded / e.total);
+    xhr.onload = () => resoudre(xhr.status >= 200 && xhr.status < 300);
+    xhr.onerror = () => resoudre(false);
+    xhr.send(corps);
+  });
 }

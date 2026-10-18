@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { FilePlus2, Files, LayoutTemplate, Sparkles } from "lucide-react";
+import { FilePlus2, Files, FileUp, LayoutTemplate } from "lucide-react";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
 import { bibliotheque, matieresEtNiveaux, modelesDisponibles } from "@/lib/studio/cours";
@@ -9,27 +9,29 @@ import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { MODELES } from "@/lib/studio/modeles";
 import { TITRE_MAX } from "@/lib/studio/regles";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
-import { iaDisponible } from "@/lib/studio/import-ia";
-import { ConvertirIa } from "@/components/studio/convertir-ia";
+import { conversionsRestantesAujourdhui, iaDisponible } from "@/lib/studio/import-ia";
+import { outilsAvancesOuverts } from "@/lib/tableau-de-bord";
+import { ImporterDocuments } from "@/components/studio/importer-documents";
 import { creerCoursAction, dupliquerCoursAction } from "../actions";
 
 // La conversion par l'IA (action de cette page) peut prendre quelques minutes.
 export const maxDuration = 300;
 
-/** Nouveau cours : quatre grands choix — cours vide, à partir d'un modèle, en dupliquant un cours, ou en convertissant un document avec l'IA. */
+/** Nouveau cours : quatre grands choix — cours vide, à partir d'un modèle, en dupliquant un cours, ou en important ses documents (mode simple ou conversion par l'IA). */
 export default async function NouveauCoursPage({ searchParams }: { searchParams: Promise<{ depuis?: string }> }) {
   const acces = await exigerRole("ENSEIGNANT");
   const etablissementId = etablissementDe(acces);
   const [t, langue, { depuis }, { matieres, niveaux }, cours] = await Promise.all([getTranslations("studio"), getLocale(), searchParams, matieresEtNiveaux(etablissementId, acces.id), bibliotheque(etablissementId, acces.id)]);
   if (!cours) notFound();
   const modeles = depuis === "modele" ? await modelesDisponibles(etablissementId, acces.id) : [];
-  const choix = depuis === "modele" || depuis === "copie" || depuis === "ia" ? depuis : "vide";
+  // « ia » : ancienne adresse de « Convertir avec l'IA », devenue « Importer mes documents ».
+  const choix = depuis === "modele" || depuis === "copie" ? depuis : depuis === "importer" || depuis === "ia" ? "importer" : "vide";
 
   const CHOIX = [
     { cle: "vide", icone: FilePlus2 },
     { cle: "modele", icone: LayoutTemplate },
     { cle: "copie", icone: Files },
-    { cle: "ia", icone: Sparkles },
+    { cle: "importer", icone: FileUp },
   ] as const;
 
   const champsCommuns = (
@@ -86,15 +88,15 @@ export default async function NouveauCoursPage({ searchParams }: { searchParams:
         <p className="card p-6 text-sm text-ink-secondary">{t("nouveau.aucuneMatiere")}</p>
       ) : (
         <fieldset disabled={acces.isDemo} className="contents">
-          {choix === "ia" ? (
+          {choix === "importer" ? (
             <section className="card p-6">
-              <h2 className="section-title mb-1">{t("nouveau.choix.ia.titre")}</h2>
-              <p className="mb-4 text-sm text-ink-secondary">{t("ia.intro")}</p>
-              <ConvertirIa
-                disponible={iaDisponible()}
+              <h2 className="section-title mb-1">{t("nouveau.choix.importer.titre")}</h2>
+              <p className="mb-4 text-sm text-ink-secondary">{t("importer.intro")}</p>
+              <ImporterDocuments
                 langueParDefaut={langue === "ar" ? "AR" : "FR"}
                 matieres={matieres.map((m) => ({ id: m.id, nom: nomLocalise(langue, m) }))}
                 niveaux={niveaux.map((n) => ({ id: n.id, nom: nomLocalise(langue, n) }))}
+                ia={{ offre: await outilsAvancesOuverts(etablissementId), disponible: iaDisponible(), restantes: iaDisponible() ? await conversionsRestantesAujourdhui(etablissementId, acces.id) : 0 }}
               />
             </section>
           ) : choix === "copie" ? (

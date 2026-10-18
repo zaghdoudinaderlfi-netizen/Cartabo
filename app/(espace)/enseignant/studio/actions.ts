@@ -8,9 +8,10 @@ import { autoriserEcriture, etablissementDe, exigerRole } from "@/lib/acces";
 import { pagesDeLEtablissement } from "@/lib/cours-html/bibliotheque";
 import type { EtatAction } from "@/components/structure/formulaire-action";
 import type { ProblemePublication } from "@/lib/studio/blocs/registre";
-import { archiverCours, creerCours, dupliquerCours, enregistrerCours, publierCours, reglerCoEditeur, reglerPartage, restaurerVersion } from "@/lib/studio/cours";
+import { ajouterBlocs, archiverCours, creerCours, dupliquerCours, enregistrerCours, publierCours, reglerCoEditeur, reglerPartage, restaurerVersion } from "@/lib/studio/cours";
 import { MODELES } from "@/lib/studio/modeles";
 import { schemaEnregistrement, schemaNouveauCours, type ErreurStudio } from "@/lib/studio/regles";
+import { schemaContenu } from "@/lib/studio/types";
 import { confirmerMedia, preparerEnvoiMedia, type ErreurMedia } from "@/lib/studio/medias-serveur";
 import { schemaEnvoiMedia } from "@/lib/studio/medias";
 import { convertirEnCours, preparerImport, type ErreurImport } from "@/lib/studio/import-ia";
@@ -44,6 +45,27 @@ export async function creerCoursAction(_p: EtatAction, formData: FormData): Prom
   const resultat = await creerCours(etablissementDe(acces), acces.id, { ...lecture.data, modele: choisi }, (locale) => getTranslations({ locale, namespace: "studio.modeles" }));
   if (!resultat.ok) return { ok: false, message: t(`erreurs.${resultat.erreur}`) };
   redirect(`/enseignant/studio/${resultat.valeur.id}`);
+}
+
+/** « Importer mes documents » : le cours vide est créé d'abord (les fichiers s'envoient dans son dossier), sans ouvrir le studio. */
+export async function creerCoursImporteAction(donnees: unknown): Promise<{ ok: true; id: string } | { ok: false; erreur: ErreurStudio }> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, erreur: "acces" };
+  const lecture = schemaNouveauCours.safeParse({ ...(typeof donnees === "object" && donnees ? donnees : {}), modele: null });
+  if (!lecture.success) return { ok: false, erreur: "formulaire" };
+  const resultat = await creerCours(etablissementDe(acces), acces.id, { ...lecture.data, modele: null }, (locale) => getTranslations({ locale, namespace: "studio.modeles" }));
+  return resultat.ok ? { ok: true, id: resultat.valeur.id } : resultat;
+}
+
+/** « Importer mes documents » : les blocs faits à partir des fichiers déposés, ajoutés à la fin du cours. */
+export async function ajouterBlocsImportesAction(coursId: unknown, blocs: unknown): Promise<{ ok: true } | { ok: false; erreur: ErreurStudio }> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces) return { ok: false, erreur: "acces" };
+  const lecture = schemaContenu.safeParse(blocs);
+  if (typeof coursId !== "string" || !coursId || !lecture.success) return { ok: false, erreur: "formulaire" };
+  const resultat = await ajouterBlocs(etablissementDe(acces), acces.id, coursId, lecture.data);
+  if (resultat.ok) revalidatePath("/enseignant/studio");
+  return resultat.ok ? { ok: true } : resultat;
 }
 
 export type ResultatEnregistrement = { ok: true; enregistreLe: string } | { ok: false; erreur: ErreurStudio };

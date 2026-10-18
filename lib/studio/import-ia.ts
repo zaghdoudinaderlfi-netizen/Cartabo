@@ -38,6 +38,15 @@ async function dejaFaitsAujourdhui(etablissementId: string, enseignantId: string
   return (data ?? []).length;
 }
 
+/** Conversions encore permises aujourd'hui à cet enseignant (0 si le stockage ne répond pas). */
+export async function conversionsRestantesAujourdhui(etablissementId: string, enseignantId: string): Promise<number> {
+  try {
+    return Math.max(0, IMPORTS_PAR_JOUR - (await dejaFaitsAujourdhui(etablissementId, enseignantId)));
+  } catch {
+    return 0;
+  }
+}
+
 async function peutImporter(etablissementId: string, enseignantId: string, matiereId: string): Promise<true | Refus> {
   if (!iaDisponible()) return refus("indisponible");
   if (!(await outilsAvancesOuverts(etablissementId))) return refus("formule");

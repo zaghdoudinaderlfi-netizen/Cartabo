@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { ArrowLeft, Eye, LayoutGrid, Lightbulb, Maximize, Minimize, PanelsLeftRight, PencilLine, Plus, Send, Settings2, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Eye, FileUp, LayoutGrid, Lightbulb, Maximize, Minimize, PanelsLeftRight, PencilLine, Plus, Send, Settings2, X } from "lucide-react";
 import { DEFINITIONS, attendUneReponse, definition, nouveauBloc } from "@/lib/studio/blocs/registre";
 import { COMPOSANTS } from "@/lib/studio/blocs/composants";
 import type { MetaBloc } from "@/lib/studio/blocs/types";
@@ -587,8 +587,8 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
                         );
                       })}
                     </ul>
-                    <Link href="/enseignant/studio/nouveau?depuis=ia" className="btn-secondary min-h-11">
-                      <Sparkles className="h-4 w-4" aria-hidden />
+                    <Link href="/enseignant/studio/nouveau?depuis=importer" className="btn-secondary min-h-11">
+                      <FileUp className="h-4 w-4" aria-hidden />
                       {t("depart.ia")}
                     </Link>
                   </section>

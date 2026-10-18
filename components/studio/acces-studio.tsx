@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { FolderOpen, PencilRuler, Plus, Sparkles } from "lucide-react";
+import { FileUp, FolderOpen, PencilRuler, Plus } from "lucide-react";
 import { outilsAvancesOuverts } from "@/lib/tableau-de-bord";
 
 /**
@@ -25,8 +25,8 @@ export async function AccesStudio({ etablissementId, compact = false }: { etabli
           <Plus className="h-4 w-4" aria-hidden />
           {t("nouveau")}
         </Link>
-        <Link href="/enseignant/studio/nouveau?depuis=ia" className="btn-secondary min-h-11">
-          <Sparkles className="h-4 w-4" aria-hidden />
+        <Link href="/enseignant/studio/nouveau?depuis=importer" className="btn-secondary min-h-11">
+          <FileUp className="h-4 w-4" aria-hidden />
           {t("convertir")}
         </Link>
         <Link href="/enseignant/studio" className="btn-secondary min-h-11">

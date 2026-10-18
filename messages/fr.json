@@ -4185,9 +4185,9 @@
           "titre": "Dupliquer un cours",
           "texte": "Repartir d'un de vos cours."
         },
-        "ia": {
-          "titre": "Convertir avec l'IA",
-          "texte": "Votre PDF, Word ou photo devient un cours interactif."
+        "importer": {
+          "titre": "Importer mes documents",
+          "texte": "Vos PDF, Word, photos, vidéos et liens deviennent un cours."
         }
       },
       "modelesEtablissement": "Modèles de l'établissement",
@@ -4249,7 +4249,7 @@
       "texte": "Créez un cours interactif : encadrés, images, vidéos, QCM, textes à trous, dépôts de fichiers…",
       "nouveau": "Nouveau cours",
       "mesCours": "Mes cours du studio",
-      "convertir": "Convertir avec l'IA"
+      "convertir": "Importer mes documents"
     },
     "donnerAUneClasse": "Donner à une classe",
     "donner": {
@@ -4514,47 +4514,12 @@
       "dicteeImpossible": "La dictée n'a pas pu démarrer (micro refusé ?).",
       "fermer": "Fermer"
     },
-    "ia": {
-      "intro": "Déposez votre cours : Claude, l'IA d'Anthropic, le découpe en titres, encadrés, QCM, textes à trous et questions. Le cours créé est un brouillon que vous relisez avant de publier.",
-      "fichier": "Votre cours (PDF, Word ou photo)",
-      "fichierAide": "PDF, Word (.docx), JPG, PNG · 15 Mo au plus · {n} conversions par jour.",
-      "matiere": "Matière",
-      "niveau": "Niveau",
-      "tousNiveaux": "Tous les niveaux",
-      "langue": "Langue du cours",
-      "convertir": "Convertir",
-      "aRelire": "L'IA peut se tromper : relisez chaque bloc, surtout les bonnes réponses des QCM.",
-      "indisponible": "La conversion par l'IA n'est pas encore activée sur Cartabo (clé de l'API à renseigner par l'administrateur).",
-      "etapes": {
-        "lecture": "Lecture du Word…",
-        "envoi": "Envoi du document…",
-        "conversion": "Claude transforme votre cours… (une à trois minutes, ne fermez pas la page)"
-      },
-      "erreurs": {
-        "sansFichier": "Choisissez un fichier.",
-        "vide": "Le document ne contient pas de texte lisible.",
-        "taille": "Le fichier dépasse 15 Mo.",
-        "stockage": "L'envoi a échoué. Réessayez.",
-        "reseau": "Le réseau ne répond pas. Réessayez.",
-        "acces": "Réservé aux enseignants.",
-        "formulaire": "Formulaire incomplet.",
-        "formule": "Réservé à la formule « gestion + outils avancés ».",
-        "introuvable": "Matière introuvable.",
-        "indisponible": "La conversion par l'IA n'est pas encore activée.",
-        "quota": "Vous avez fait {n} conversions aujourd'hui : réessayez demain.",
-        "format": "Format refusé : PDF, Word (.docx) ou photo.",
-        "ia": "L'IA n'a pas pu convertir ce document. Réessayez plus tard.",
-        "refus": "L'IA a refusé ce document.",
-        "trop": "Document trop long : découpez-le en plusieurs parties.",
-        "coursMax": "Vous avez atteint le nombre maximal de cours."
-      }
-    },
     "mode": "Mode",
     "langueAide": "Sens d'écriture du cours (l'arabe s'écrit de droite à gauche).",
     "depart": {
       "titre": "Commencez votre cours",
       "texte": "Choisissez un premier bloc. Vous en ajouterez d'autres avec la palette d'outils, ou en tapant « / » dans un texte.",
-      "ia": "Convertir un document avec l'IA"
+      "ia": "Importer mes documents"
     },
     "astuce": {
       "un": "Ajoutez des blocs depuis la palette d'outils.",
@@ -4635,6 +4600,100 @@
       "retourCollegues": "Retour aux cours des collègues",
       "retourEdition": "Revenir à l'édition",
       "apercu": "Aperçu élève"
+    },
+    "importer": {
+      "intro": "Déposez vos documents tels qu'ils sont : PDF, Word, photos, vidéos ou liens. Choisissez ensuite comment en faire un cours.",
+      "titre": "Titre du cours",
+      "titreExemple": "Ex. : Les fractions — fiche d'exercices",
+      "titreParDefaut": "Cours importé",
+      "matiere": "Matière",
+      "niveau": "Niveau",
+      "tousNiveaux": "Tous les niveaux",
+      "langue": "Langue du cours",
+      "depot": {
+        "titre": "Déposez vos documents ici",
+        "aide": "PDF (jusqu'à {pages} pages), Word (.docx), photos, vidéos (.mp4) : {taille} par fichier au plus. Vous pouvez aussi coller un lien YouTube, Vimeo ou d'un site.",
+        "choisir": "Choisir des fichiers",
+        "lien": "Coller un lien (YouTube, Vimeo, site…)",
+        "ajouterLien": "Ajouter le lien"
+      },
+      "liste": "Documents déposés",
+      "pages": "{n, plural, one {# page} other {# pages}}",
+      "retirer": "Retirer {nom}",
+      "progression": "Progression de {nom}",
+      "sortes": {
+        "pdf": "PDF",
+        "docx": "Word",
+        "image": "Photo",
+        "video": "Vidéo",
+        "lien-video": "Vidéo en ligne",
+        "lien": "Lien"
+      },
+      "etats": {
+        "fait": "prêt",
+        "erreur": "échec",
+        "ignore": "pas encore converti"
+      },
+      "refus": {
+        "format": "Format refusé : PDF, Word (.docx), photo (JPEG, PNG, WebP) ou vidéo (MP4, WebM).",
+        "taille": "Fichier trop lourd ({taille}) : {max} au plus. Réduisez-le ou coupez-le en plusieurs fichiers.",
+        "pages": "Ce PDF a {n} pages : {max} au plus. Coupez-le en plusieurs fichiers.",
+        "vide": "Ce fichier est vide ou illisible."
+      },
+      "simple": {
+        "titre": "Document simple",
+        "texte": "Vos pages s'affichent telles quelles. Vous placez vous-même les zones de réponse, et vous ajoutez autour des vidéos, du texte ou d'autres blocs.",
+        "pour": "Toutes les offres · sans IA"
+      },
+      "ia": {
+        "titre": "Tout convertir en cours interactif",
+        "texte": "Cartabo transforme vos documents en blocs du studio : vrai texte, consignes, QCM, zones de réponse. Tous les aménagements fonctionnent ensuite.",
+        "offre": "Disponible avec l'offre 2",
+        "indisponible": "Bientôt disponible",
+        "quota": "Plus de conversion aujourd'hui ({n} par jour)",
+        "restantes": "{n, plural, one {Encore # conversion aujourd'hui} other {Encore # conversions aujourd'hui}}",
+        "rappel": "Avant de convertir : ne déposez pas de document contenant des noms d'élèves. Le document est lu par l'IA (Claude, d'Anthropic).",
+        "premierSeulement": "Pour l'instant, seul le premier document est converti ; les vidéos et les liens sont ajoutés à la suite.",
+        "enCours": "Conversion en cours… (environ une minute)"
+      },
+      "erreurs": {
+        "lien": "Ce lien n'est pas valable.",
+        "trop": "{n} éléments au plus à la fois.",
+        "envoi": "L'envoi a échoué. Vérifiez la connexion et réessayez.",
+        "blocs": "Les blocs n'ont pas pu être ajoutés au cours.",
+        "cours": {
+          "acces": "Réservé aux enseignants.",
+          "formule": "Réservé à l'offre 2.",
+          "introuvable": "Matière ou niveau introuvable.",
+          "formulaire": "Formulaire incomplet.",
+          "titre": "Titre invalide.",
+          "contenu": "Contenu invalide.",
+          "trop": "Vous avez atteint le nombre maximal de cours.",
+          "conflit": "Le cours a été modifié ailleurs.",
+          "vide": "Le cours est vide.",
+          "incomplet": "Le cours est incomplet."
+        },
+        "ia": {
+          "sansFichier": "Choisissez un fichier.",
+          "vide": "Le document ne contient pas de texte lisible.",
+          "taille": "Le fichier dépasse 15 Mo.",
+          "stockage": "L'envoi a échoué. Réessayez.",
+          "reseau": "Le réseau ne répond pas. Réessayez.",
+          "acces": "Réservé aux enseignants.",
+          "formulaire": "Formulaire incomplet.",
+          "formule": "Réservé à la formule « gestion + outils avancés ».",
+          "introuvable": "Matière introuvable.",
+          "indisponible": "La conversion par l'IA n'est pas encore activée.",
+          "quota": "Vous avez fait {n} conversions aujourd'hui : réessayez demain.",
+          "format": "Format refusé : PDF, Word (.docx) ou photo.",
+          "ia": "L'IA n'a pas pu convertir ce document. Réessayez plus tard.",
+          "refus": "L'IA a refusé ce document.",
+          "trop": "Document trop long : découpez-le en plusieurs parties.",
+          "coursMax": "Vous avez atteint le nombre maximal de cours."
+        }
+      },
+      "ouvrirQuandMeme": "Ouvrir le cours quand même",
+      "aRelire": "Le cours s'ouvre ensuite dans le studio : vérifiez-le avant de le publier. Rien n'est publié automatiquement."
     }
   }
 }
