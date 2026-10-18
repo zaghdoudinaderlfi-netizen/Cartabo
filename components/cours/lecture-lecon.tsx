@@ -6,9 +6,10 @@ import { lecteurVideo } from "@/lib/cours-regles";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import type { leconPourLEleve } from "@/lib/cours";
 import { ListeFichiers } from "@/components/cours/liste-fichiers";
+import { CouvertureMatiere } from "@/components/espace/couverture-matiere";
 
 /** Une leçon publiée, telle que l'élève ou le parent la lit. Les données viennent de lib/cours.ts, qui porte les contrôles d'accès. */
-export async function LectureLecon({ lecon, base }: { lecon: NonNullable<Awaited<ReturnType<typeof leconPourLEleve>>>; /** /eleve/cours ou /parent/cours. */ base: string }) {
+export async function LectureLecon({ lecon, base, photo }: { lecon: NonNullable<Awaited<ReturnType<typeof leconPourLEleve>>>; /** /eleve/cours ou /parent/cours. */ base: string; /** Photo de la matière envoyée par l'établissement (couverture). */ photo?: string | null }) {
   const [t, langue] = await Promise.all([getTranslations("cours.eleve"), getLocale()]);
   const lecteur = lecteurVideo(lecon.video);
   const rang = lecon.voisines.findIndex((l) => l.id === lecon.id);
@@ -23,14 +24,17 @@ export async function LectureLecon({ lecon, base }: { lecon: NonNullable<Awaited
           <span aria-hidden className="hidden rtl:inline">→ </span>
           {t("retour")}
         </Link>
-        <p className="eyebrow mt-3">
+      </div>
+      {/* Couverture aux couleurs de la matière de la leçon. */}
+      <CouvertureMatiere matiere={lecon.chapitre.matiere.code} photo={photo} compacte>
+        <p className="text-xs font-bold uppercase tracking-widest text-white/85">
           {nomLocalise(langue, lecon.chapitre.matiere)} · <span dir="auto">{lecon.chapitre.titre}</span>
         </p>
-        <h1 className="page-title mt-1" dir="auto">{lecon.titre}</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
+        <h1 className="page-title !text-white" dir="auto">{lecon.titre}</h1>
+        <p className="text-sm text-white/90">
           {t("par", { nom: nomCompletLocalise(langue, lecon.chapitre.enseignant) })} · {t("majLe", { date: formaterDate(langue, lecon.updatedAt) })}
         </p>
-      </div>
+      </CouvertureMatiere>
 
       <article className="card animate-fade-in-up flex flex-col gap-5 p-5 sm:p-8">
         {lecteur && (

@@ -685,13 +685,15 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
 @media (min-width: 1024px) {
   .affiche-cadre { top: 2.5rem; bottom: 2.5rem; height: auto; border-radius: 1.75rem; inset-inline-start: max(1.5rem, calc((100vw - 72rem) / 2 + 1.5rem)); inset-inline-end: max(28rem, calc((100vw - 72rem) / 2 + 28rem)); }
 }
-/* Couverture des tableaux de bord (components/espace/couverture.tsx) : photos en fondu, lent zoom, voile. */
-.couverture-photo { opacity: 0; transform: scale(1.04); transition: opacity 1.2s ease; }
-.couverture-photo-active { opacity: 1; animation: couverture-zoom 9s ease-out both; }
-@keyframes couverture-zoom { from { transform: scale(1.04); } to { transform: scale(1.14); } }
-.couverture-voile { background: linear-gradient(to top, rgb(12 26 20 / 0.85) 0%, rgb(12 26 20 / 0.45) 55%, rgb(12 26 20 / 0.15) 100%); }
-.couverture-legende { animation: logo-nom 0.6s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .couverture-photo-active, .couverture-legende { animation: none; } .couverture-photo { transition: none; } }
+/* Couverture des tableaux de bord (components/espace/couverture-matiere.tsx) : dégradé sombre sous le texte
+   seulement, pour que la couleur et l'image de la matière restent visibles ailleurs. Sous le texte, le voile
+   est d'au moins 0,62 : le blanc y garde un contraste d'au moins 4,5:1 même sur une photo blanche.
+   Téléphone : le texte occupe toute la largeur, le voile monte du bas. Plus large : il part du début de la ligne. */
+.couverture-matiere-voile { background: linear-gradient(to top, rgb(10 18 15 / 0.85) 0%, rgb(10 18 15 / 0.7) 60%, rgb(10 18 15 / 0.35) 100%); }
+@media (min-width: 640px) {
+  .couverture-matiere-voile { background: linear-gradient(to right, rgb(10 18 15 / 0.82) 0%, rgb(10 18 15 / 0.66) 52%, rgb(10 18 15 / 0.12) 80%, rgb(10 18 15 / 0) 100%); }
+  [dir="rtl"] > .couverture-matiere-voile { background: linear-gradient(to left, rgb(10 18 15 / 0.82) 0%, rgb(10 18 15 / 0.66) 52%, rgb(10 18 15 / 0.12) 80%, rgb(10 18 15 / 0) 100%); }
+}
 .icone-espace svg { transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .group:hover .icone-espace svg { transform: scale(1.1) rotate(-4deg); }
 .affiche-photo { transform: scale(1.02); }

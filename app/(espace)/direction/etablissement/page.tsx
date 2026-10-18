@@ -15,6 +15,8 @@ import {
   supprimerAnneeAction,
 } from "../structure-actions";
 import { enregistrerLogoAction } from "../import-actions";
+import { couverturesDeLEtablissement } from "@/lib/couvertures-serveur";
+import { ReglagesCouvertures } from "@/components/espace/reglages-couvertures";
 
 const CYCLES: CycleScolaire[] = ["PREPARATOIRE", "PRIMAIRE", "COLLEGE", "LYCEE"];
 
@@ -22,7 +24,7 @@ export default async function EtablissementPage() {
   const acces = await exigerRole("DIRECTION");
   const etablissementId = etablissementDe(acces);
 
-  const [t, tt, langue, etablissement, annees, niveaux, sections] = await Promise.all([
+  const [t, tt, langue, etablissement, annees, niveaux, sections, couvertures, tc] = await Promise.all([
     getTranslations("structure"),
     getTranslations("types"),
     getLocale(),
@@ -30,6 +32,8 @@ export default async function EtablissementPage() {
     listerAnnees(etablissementId),
     listerNiveaux(etablissementId),
     listerSections(etablissementId),
+    couverturesDeLEtablissement(etablissementId),
+    getTranslations("commun.couverture.reglages"),
   ]);
   if (!etablissement) return null;
 
@@ -198,6 +202,17 @@ export default async function EtablissementPage() {
             </FormulaireAction>
           </section>
         )}
+        {/* Couvertures des tableaux de bord */}
+        <section className="card animate-fade-in-up p-6">
+          <h2 className="section-title mb-1">{tc("titre")}</h2>
+          <p className="mb-4 text-sm text-ink-secondary">{tc("intro")}</p>
+          <ReglagesCouvertures
+            lignes={[
+              { cle: "etablissement", nom: tc("etablissement"), code: null, photo: couvertures.etablissement },
+              ...couvertures.matieres.map((m) => ({ cle: m.cle, nom: nomLocalise(langue, m), code: m.code, photo: m.photo })),
+            ]}
+          />
+        </section>
       </fieldset>
     </div>
   );

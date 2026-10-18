@@ -8,6 +8,7 @@ import { listerPeriodes } from "@/lib/bulletins";
 import { compterComptes } from "@/lib/comptes";
 import { etatDemarrage } from "@/lib/demarrage";
 import { listerRappels } from "@/lib/pense-bete";
+import { photoDeCouverture } from "@/lib/couvertures-serveur";
 import { AccueilEspace } from "@/components/espace/accueil-espace";
 import { Progression } from "@/components/demarrage/liste-demarrage";
 import { PenseBete } from "@/components/pense-bete/pense-bete";
@@ -17,7 +18,7 @@ import { BlocsAbsences } from "@/components/tableau/blocs-absences";
 export default async function DirectionPage() {
   const acces = await exigerRole("DIRECTION");
   const etablissementId = etablissementDe(acces);
-  const [t, td, langue, etat, comptes, classes, periodes, rappels] = await Promise.all([
+  const [t, td, langue, etat, comptes, classes, periodes, rappels, photo] = await Promise.all([
     getTranslations("demarrage"),
     getTranslations("tableau.direction"),
     getLocale(),
@@ -26,6 +27,8 @@ export default async function DirectionPage() {
     listerClassesDuSuivi(etablissementId),
     listerPeriodes(etablissementId),
     listerRappels(acces.id),
+    // Couverture : la photo de l'établissement s'il en a envoyé une, sinon la couverture générale.
+    photoDeCouverture(etablissementId, "etablissement"),
   ]);
   const nombre = (role: string) => comptes.find((c) => c.role === role)?._count ?? 0;
   // La liste de démarrage reste en tête du tableau de bord tant qu'il reste une
@@ -33,7 +36,7 @@ export default async function DirectionPage() {
   const afficher = !etat.estDemo && !etat.masque && !etat.termine;
 
   return (
-    <AccueilEspace acces={acces} large>
+    <AccueilEspace acces={acces} large couverture={{ photo }}>
       <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         {afficher && (
           <Bloc titre={t("titre")} icone={ListChecks} module="reglages" className="gap-4 lg:col-span-3">

@@ -20,7 +20,7 @@ import { retirerDuStockage } from "./cours-stockage";
 type Resultat = { ok: true } | { ok: false; erreur: ErreurCours };
 const echec = (erreur: ErreurCours): { ok: false; erreur: ErreurCours } => ({ ok: false, erreur });
 
-const MATIERE = { select: { id: true, nom: true, nomAr: true } } as const;
+const MATIERE = { select: { id: true, code: true, nom: true, nomAr: true } } as const;
 const NOM = { nom: true, prenom: true, nomAr: true, prenomAr: true } as const;
 const ORDRE = [{ ordre: "asc" as const }, { createdAt: "asc" as const }];
 const FICHIERS = { orderBy: { createdAt: "asc" as const }, select: { id: true, nom: true, type: true, taille: true } };

@@ -33,6 +33,32 @@
       "haut": "En haut",
       "ouvert": "Sur le côté",
       "reduit": "Icônes"
+    },
+    "couverture": {
+      "savaisTu": "Le savais-tu ?",
+      "photoEtablissement": "Photo de l'établissement",
+      "copies": "{n, plural, one {# copie à corriger} other {# copies à corriger}}",
+      "prochainAujourdhui": "prochain cours {heure} h, {classe}",
+      "prochainJour": "prochain cours {jour} {heure} h, {classe}",
+      "devoirsSemaine": "{n, plural, =0 {Aucun devoir à rendre cette semaine} one {# devoir à rendre cette semaine} other {# devoirs à rendre cette semaine}}",
+      "reglages": {
+        "titre": "Couvertures des tableaux de bord",
+        "intro": "Chaque matière a sa couverture, qui change chaque jour. Vous pouvez la remplacer par votre propre photo (elle est réduite automatiquement). La photo de l'établissement s'affiche sur le tableau de bord de la direction.",
+        "etablissement": "Établissement (tableau de bord de la direction)",
+        "remplacer": "Remplacer par une photo",
+        "retirer": "Revenir à l'image de la matière",
+        "retirerEtablissement": "Revenir à la couverture générale",
+        "photoPerso": "Votre photo",
+        "enregistree": "Photo enregistrée.",
+        "illisible": "Cette image n'a pas pu être lue. Essayez une photo JPEG ou PNG.",
+        "erreurs": {
+          "droits": "Action réservée à la direction.",
+          "introuvable": "Matière introuvable.",
+          "stockage": "L'envoi a échoué. Réessayez.",
+          "taille": "Photo trop lourde, même réduite.",
+          "formulaire": "Demande invalide."
+        }
+      }
     }
   },
   "accueil": {

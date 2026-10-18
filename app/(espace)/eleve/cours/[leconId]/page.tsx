@@ -3,6 +3,7 @@ import { exigerRole, etablissementDe } from "@/lib/acces";
 import { leconPourLEleve, noterLecture } from "@/lib/cours";
 import { LectureLecon } from "@/components/cours/lecture-lecon";
 import { CalculatriceDeLaMatiere } from "@/components/espace/calculatrice-de-la-matiere";
+import { cleDeMatiere, photoDeCouverture } from "@/lib/couvertures-serveur";
 
 /** Une leçon publiée pour la classe de l'élève. Toute autre leçon : introuvable. */
 export default async function LeconElevePage({ params }: { params: Promise<{ leconId: string }> }) {
@@ -15,7 +16,7 @@ export default async function LeconElevePage({ params }: { params: Promise<{ lec
   return (
     <>
       <CalculatriceDeLaMatiere etablissementId={etablissementId} matiereId={lecon.chapitre.matiere.id} />
-      <LectureLecon lecon={lecon} base="/eleve/cours" />
+      <LectureLecon lecon={lecon} base="/eleve/cours" photo={await photoDeCouverture(etablissementId, cleDeMatiere(lecon.chapitre.matiere.id))} />
     </>
   );
 }
