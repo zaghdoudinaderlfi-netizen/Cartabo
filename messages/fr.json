@@ -4421,7 +4421,26 @@
         "stockage": "Action impossible.",
         "classe": "Action impossible."
       },
-      "anciensDocuments": "{n, plural, one {Voir mon ancien document interactif} other {Voir mes # anciens documents interactifs}}"
+      "anciensDocuments": "{n, plural, one {Voir mon ancien document interactif} other {Voir mes # anciens documents interactifs}}",
+      "assistant": {
+        "bouton": "Assistant",
+        "titre": "Assistant",
+        "fermer": "Fermer",
+        "aide": "Pose ta question : l'assistant t'aide à réfléchir, il ne donne pas la réponse.",
+        "apropos": "À propos de :",
+        "toutLeCours": "tout le cours (touche une question pour la choisir)",
+        "question": "Ta question",
+        "placeholder": "Ex. : je ne comprends pas la question 2…",
+        "demander": "Demander",
+        "enCours": "L'assistant réfléchit…",
+        "restantes": "{n, plural, =0 {Plus de question aujourd'hui} one {Encore # question aujourd'hui} other {Encore # questions aujourd'hui}}",
+        "erreurs": {
+          "indisponible": "L'assistant est momentanément indisponible. Réessaie plus tard.",
+          "limite": "Tu as atteint ta limite de questions pour aujourd'hui, reviens demain 🙂",
+          "vide": "Écris ta question.",
+          "longue": "Question trop longue (500 caractères au plus)."
+        }
+      }
     },
     "amenagements": {
       "titre": "Aménagements",
@@ -4567,6 +4586,14 @@
       "panneaux": "Afficher les panneaux",
       "pleinEcran": "Plein écran",
       "quitterPleinEcran": "Quitter le plein écran"
+    },
+    "pageCours": {
+      "format": "Format d'affichage",
+      "ordinateur": "Ordinateur",
+      "telephone": "Téléphone",
+      "retourCollegues": "Retour aux cours des collègues",
+      "retourEdition": "Revenir à l'édition",
+      "apercu": "Aperçu élève"
     }
   }
 }

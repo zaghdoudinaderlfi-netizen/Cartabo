@@ -7,6 +7,7 @@ import { calculatriceDeLaMatiere } from "@/lib/amenagements";
 import { schemaPreferencesLecture } from "@/lib/studio/types";
 import { CalculatriceDeLaMatiere } from "@/components/espace/calculatrice-de-la-matiere";
 import { LecteurDevoir } from "@/components/studio/lecture/lecteur-devoir";
+import { fournisseurDuTuteur } from "@/lib/cours-html/tuteur";
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, ""));
 
@@ -31,6 +32,7 @@ export default async function DevoirElevePage({ params }: { params: Promise<{ de
     <>
       <CalculatriceDeLaMatiere etablissementId={etablissementId} matiereId={devoir.matiere.id} />
       <LecteurDevoir
+        assistant={fournisseurDuTuteur() !== null}
         retour="/eleve/devoirs"
         sousTitre={sousTitre}
         avant={

@@ -21,6 +21,7 @@ import { MenuInsertion } from "./menu-insertion";
 import { DonnerCours } from "./donner-cours";
 import { PanneauPartage, type InfosPartage } from "./panneau-partage";
 import { Palette } from "./palette";
+import { PageCours } from "./lecture/page-cours";
 
 /** Outils proposés en grand sur un cours vide. */
 const DEMARRAGE = ["titre", "texte", "qcm", "document", "video", "image"];
@@ -507,9 +508,20 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
         <main className="min-w-0 flex-1 overflow-y-auto px-3 py-6 sm:px-6">
           <div className={`mx-auto flex flex-col gap-3 ${large ? "max-w-5xl" : "max-w-3xl"}`} dir={langue === "ar" ? "rtl" : "ltr"} lang={langue}>
             {apercu ? (
-              <article className="card flex flex-col gap-4 p-6" aria-label={t("apercu")}>
-                <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">{t("apercuEleve")}</p>
-                <h1 className="font-heading text-3xl font-extrabold text-ink-primary" dir="auto">{langue === "ar" && titreAr ? titreAr : titre}</h1>
+              <PageCours
+                titre={(langue === "ar" && titreAr ? titreAr : titre) || t("titreDuCours")}
+                sousTitre={t("pageCours.apercu")}
+                retour={() => setApercu(false)}
+                libelleRetour={t("pageCours.retourEdition")}
+                langue={langue}
+                commenceParUnTitre={blocs[0]?.type === "titre"}
+                actions={
+                  <button type="button" onClick={() => setApercu(false)} className="btn-secondary min-h-11">
+                    <PencilLine className="h-4 w-4" aria-hidden />
+                    <span className="hidden sm:inline">{t("modifier")}</span>
+                  </button>
+                }
+              >
                 {blocs.map((b) => {
                   const C = COMPOSANTS[b.type];
                   if (!C) return null;
@@ -530,7 +542,7 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
                     />
                   );
                 })}
-              </article>
+              </PageCours>
             ) : (
               <>
                 <DndContext sensors={capteurs} collisionDetection={closestCenter} onDragEnd={finDuGlisser}>

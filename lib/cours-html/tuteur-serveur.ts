@@ -5,8 +5,8 @@ import { estPageOutillee } from "@/lib/studio/blocs/pages";
 import { lireContenu } from "@/lib/studio/types";
 import { demanderIndice, TAILLES_MAX, TuteurIndisponible } from "./tuteur";
 
-// Tuteur IA côté serveur : seulement pour un élève, sur une page outillée d'un
-// devoir de SA classe, dans la limite de questions du jour (comme Nadtech).
+// Tuteur IA côté serveur : seulement pour un élève, sur un devoir de SA classe
+// (page outillée, ou assistant du lecteur pour les autres blocs), dans la limite de questions du jour (comme Nadtech).
 
 export const LIMITE_QUOTIDIENNE = 8;
 // Le compte de démonstration est partagé par tous ses visiteurs : plafond commun plus haut.
@@ -19,12 +19,24 @@ export async function questionsRestantes(eleveId: string, demo: boolean): Promis
   return Math.max(0, (demo ? LIMITE_QUOTIDIENNE_DEMO : LIMITE_QUOTIDIENNE) - (await compteurActuel(cle(eleveId))));
 }
 
+/** Contenu d'un devoir ouvert de la classe de l'élève, ou null. */
+async function contenuDuDevoirDeLEleve(etablissementId: string, eleveId: string, devoirId: string) {
+  const eleve = await prisma.user.findFirst({ where: { id: eleveId, etablissementId, role: "ELEVE" }, select: { classeId: true } });
+  if (!eleve?.classeId) return null;
+  const devoir = await prisma.devoirCours.findFirst({ where: { id: devoirId, etablissementId, classeId: eleve.classeId, ouvertLe: { lte: new Date() } }, select: { version: { select: { contenu: true } } } });
+  return devoir ? lireContenu(devoir.version.contenu) : null;
+}
+
 /** La page de ce bloc est-elle affichée par un devoir ouvert de la classe de l'élève ? */
 export async function pageDuDevoirDeLEleve(etablissementId: string, eleveId: string, devoirId: string, blocId: string): Promise<boolean> {
-  const eleve = await prisma.user.findFirst({ where: { id: eleveId, etablissementId, role: "ELEVE" }, select: { classeId: true } });
-  if (!eleve?.classeId) return false;
-  const devoir = await prisma.devoirCours.findFirst({ where: { id: devoirId, etablissementId, classeId: eleve.classeId, ouvertLe: { lte: new Date() } }, select: { version: { select: { contenu: true } } } });
-  return !!devoir && lireContenu(devoir.version.contenu).some((b) => b.id === blocId && estPageOutillee(b));
+  const contenu = await contenuDuDevoirDeLEleve(etablissementId, eleveId, devoirId);
+  return !!contenu?.some((b) => b.id === blocId && estPageOutillee(b));
+}
+
+/** Ce bloc fait-il partie d'un devoir ouvert de la classe de l'élève ? (assistant du lecteur) */
+export async function blocDuDevoirDeLEleve(etablissementId: string, eleveId: string, devoirId: string, blocId: string | null): Promise<boolean> {
+  const contenu = await contenuDuDevoirDeLEleve(etablissementId, eleveId, devoirId);
+  return !!contenu && (blocId === null || contenu.some((b) => b.id === blocId));
 }
 
 export type ReponseTuteur = { status: number; corps: { reponse?: string; restantes?: number; erreur?: "limite" | "indisponible" | "vide" | "longue" } };

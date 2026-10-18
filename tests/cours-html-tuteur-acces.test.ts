@@ -49,6 +49,14 @@ describe.skipIf(!baseDisponible || !sansCleIA)("tuteur IA : accès et limite du 
     expect(await t.pageDuDevoirDeLEleve("autre", ids.e1, ids.devoir, "b1")).toBe(false);
   });
 
+  it("assistant du lecteur : tout bloc (ou tout le cours) d'un devoir de la classe de l'élève", async () => {
+    expect(await t.blocDuDevoirDeLEleve(A, ids.e1, ids.devoir, "t1")).toBe(true);
+    expect(await t.blocDuDevoirDeLEleve(A, ids.e1, ids.devoir, null)).toBe(true);
+    expect(await t.blocDuDevoirDeLEleve(A, ids.e1, ids.devoir, "inconnu")).toBe(false);
+    expect(await t.blocDuDevoirDeLEleve(A, ids.e2, ids.devoir, null)).toBe(false);
+    expect(await t.blocDuDevoirDeLEleve("autre", ids.e1, ids.devoir, null)).toBe(false);
+  });
+
   it("question vide ou trop longue : refusée sans compter ; sans fournisseur : indisponible ; puis la limite du jour", async () => {
     const base = { eleveId: ids.e1, demo: false, enonce: "", code: "", langue: "fr" as const };
     expect(await t.indiceDuTuteur({ ...base, question: "  " })).toEqual({ status: 400, corps: { erreur: "vide" } });

@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { autoriserEcriture, etablissementDe, exigerRole } from "@/lib/acces";
-import { indiceDuTuteur, pageDuDevoirDeLEleve, questionsRestantes, type ReponseTuteur } from "@/lib/cours-html/tuteur-serveur";
+import { blocDuDevoirDeLEleve, indiceDuTuteur, pageDuDevoirDeLEleve, questionsRestantes, type ReponseTuteur } from "@/lib/cours-html/tuteur-serveur";
 import { confirmerDepot, enregistrerPreferences, enregistrerReponses, preparerDepot, rendreCopie, retirerDepot, type ErreurDevoir } from "@/lib/studio/devoirs";
 import { schemaPreferencesLecture } from "@/lib/studio/types";
 
@@ -91,6 +91,28 @@ export async function tuteurAction(donnees: unknown): Promise<ReponseTuteur> {
   if (!lu.success) return { status: 400, corps: { erreur: "indisponible" } };
   const { devoirId, blocId, langue, demande } = lu.data;
   if (!(await pageDuDevoirDeLEleve(etablissementDe(acces), acces.id, devoirId, blocId))) return { status: 404, corps: { erreur: "indisponible" } };
+  if (!demande) return { status: 200, corps: { restantes: await questionsRestantes(acces.id, acces.isDemo) } };
+  return indiceDuTuteur({ eleveId: acces.id, demo: acces.isDemo, langue, ...demande });
+}
+
+/**
+ * Assistant du lecteur (tout cours du studio) : même tuteur, mêmes limites.
+ * L'énoncé est le texte affiché du bloc choisi (ou du cours), la réponse de
+ * l'élève son travail sur ce bloc ; jamais les corrigés.
+ */
+export async function assistantAction(donnees: unknown): Promise<ReponseTuteur> {
+  const acces = await exigerRole("ELEVE");
+  const lu = z
+    .object({
+      devoirId: id,
+      blocId: id.nullable(),
+      langue: z.enum(["fr", "ar"]),
+      demande: z.object({ question: z.string().max(2000), enonce: z.string().max(20000), code: z.string().max(40000) }).nullable(),
+    })
+    .safeParse(donnees);
+  if (!lu.success) return { status: 400, corps: { erreur: "indisponible" } };
+  const { devoirId, blocId, langue, demande } = lu.data;
+  if (!(await blocDuDevoirDeLEleve(etablissementDe(acces), acces.id, devoirId, blocId))) return { status: 404, corps: { erreur: "indisponible" } };
   if (!demande) return { status: 200, corps: { restantes: await questionsRestantes(acces.id, acces.isDemo) } };
   return indiceDuTuteur({ eleveId: acces.id, demo: acces.isDemo, langue, ...demande });
 }

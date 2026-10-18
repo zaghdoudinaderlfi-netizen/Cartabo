@@ -9,6 +9,7 @@ import { confirmerDepotAction, enregistrerPreferencesAction, enregistrerReponses
 import { progression, type Reponses } from "@/lib/studio/devoirs-regles";
 import type { ContenuCours, PreferencesLecture } from "@/lib/studio/types";
 import { useToast } from "@/components/ui/toast";
+import { AssistantDevoir } from "./assistant";
 import { BarreAmenagements, styleDeLecture } from "./barre-amenagements";
 import { ContenuLecture } from "./contenu";
 
@@ -47,7 +48,7 @@ export type DevoirEleve = {
  * l'espace) : barre du haut fine (retour, titre, minuteur, état, Rendre), cours
  * en pleine largeur sur téléphone, bouton « Rendre » collé en bas.
  */
-export function LecteurDevoir({ devoir, preferences: preferencesInitiales, retour, sousTitre, avant }: {
+export function LecteurDevoir({ devoir, preferences: preferencesInitiales, retour, sousTitre, avant, assistant = false }: {
   devoir: DevoirEleve;
   preferences: PreferencesLecture;
   /** Lien de retour (liste des travaux). */
@@ -56,6 +57,8 @@ export function LecteurDevoir({ devoir, preferences: preferencesInitiales, retou
   sousTitre?: string;
   /** Affiché avant le cours (copie corrigée). */
   avant?: ReactNode;
+  /** Assistant IA proposé (un fournisseur d'IA est configuré sur le serveur). */
+  assistant?: boolean;
 }) {
   const t = useTranslations("studio.lecteur");
   const { addToast } = useToast();
@@ -240,6 +243,7 @@ export function LecteurDevoir({ devoir, preferences: preferencesInitiales, retou
             {devoir.tiersTemps && <span className="hidden text-xs font-semibold text-ink-muted sm:inline">{t("tiersTemps")}</span>}
           </span>
         )}
+        {assistant && <AssistantDevoir devoirId={devoir.id} langue={devoir.langue} article={article} reponses={toutes} />}
         <BarreAmenagements enTete preferences={preferences} onChange={setPreferences} langue={devoir.langue} article={article} calculatrice={devoir.calculatrice} />
         {modifiable && (
           <span role="status" aria-live="polite" className={`hidden shrink-0 text-xs font-semibold sm:inline ${etat === "erreur" ? "text-erreur-texte" : etat === "enregistre" ? "text-succes-texte" : "text-ink-muted"}`}>{t(`etats.${etat}`)}</span>
