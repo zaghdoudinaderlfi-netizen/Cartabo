@@ -132,6 +132,16 @@ export const TEXTES_AR: [string, string][] = [
   [`'Merci pour ton retour, on regardera ça 😕'`, `'شكرًا على رأيك، سننظر في الأمر 😕'`],
   [`"Une erreur est survenue."`, `"حدث خطأ."`],
   [`'Sauvegardé ✓'`, `'تم الحفظ ✓'`],
+  // Tuteur IA
+  [`Tuteur — `, `المرشد — `],
+  [`aria-label="Fermer le tuteur"`, `aria-label="إغلاق المرشد"`],
+  [`placeholder="Pose ta question..."`, `placeholder="اطرح سؤالك..."`],
+  [`>Envoyer</button>`, `>إرسال</button>`],
+  [`'Limite du jour atteinte — reviens demain 🙂'`, `'بلغت حدّ اليوم — عد غدًا 🙂'`],
+  [`restantes + ' question' + (restantes > 1 ? 's' : '') + ' restante' + (restantes > 1 ? 's' : '') + ' aujourd\\'hui'`, `'الأسئلة المتبقية اليوم: ' + restantes`],
+  [`'Bravo ! 🎉 Reviens quand tu veux si tu as une autre question.'`, `'أحسنت! 🎉 عد متى شئت إن كان لديك سؤال آخر.'`],
+  [`"🦉 Besoin d'un coup de pouce ?"`, `"🦉 تحتاج إلى مساعدة؟"`],
+  [`✅ J'ai compris, merci !`, `✅ فهمت، شكرًا!`],
   // Copier-coller, droits, corrections masquées
   [`"Le copier-coller est désactivé ici — tape ton code toi-même 🙂"`, `"النسخ واللصق معطّل هنا — اكتب بنفسك 🙂"`],
   [`Tous droits réservés`, `جميع الحقوق محفوظة`],

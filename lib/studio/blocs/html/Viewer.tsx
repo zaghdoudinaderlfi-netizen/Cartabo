@@ -103,7 +103,7 @@ function ViewerOutille({ props, langue, blocId, reponse, onReponse, corrige }: V
   const cadre = useRef<HTMLIFrameElement>(null);
   const [hauteur, setHauteur] = useState(props.hauteur);
   const enregistrer = !corrige ? onReponse : undefined;
-  const travail = usePontPage(cadre, blocId, reponse, enregistrer as ((r: ReponseBibliotheque) => void) | undefined);
+  const travail = usePontPage(cadre, blocId, langue, reponse, enregistrer as ((r: ReponseBibliotheque) => void) | undefined);
   const suite = useRef({ enregistrer, travail });
   suite.current = { enregistrer, travail };
 

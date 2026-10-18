@@ -20,7 +20,7 @@ export function Viewer({ props, langue, blocId, reponse, onReponse, corrige }: V
   const t = useTranslations("studio.blocs.bibliotheque");
   const { pageBibliotheque } = useMedias();
   const cadre = useRef<HTMLIFrameElement>(null);
-  const travail = usePontPage(cadre, blocId, reponse, onReponse);
+  const travail = usePontPage(cadre, blocId, props.languePage === "auto" ? langue : props.languePage, reponse, onReponse);
 
   if (!props.page) return <p className="rounded-xl bg-space-surface2 p-3 text-sm text-ink-muted">{t("absente")}</p>;
   const src = pageBibliotheque?.(props.page, props.languePage === "auto" ? langue : props.languePage);

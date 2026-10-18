@@ -3,6 +3,7 @@ import { z } from "zod";
 import { utilisateurCourant } from "@/lib/acces";
 import { contexteDePageEnseignant } from "@/lib/cours-html/bibliotheque";
 import { adresseDePageEnseignant } from "@/lib/cours-html/catalogue-regles";
+import { fournisseurDuTuteur } from "@/lib/cours-html/tuteur";
 import { ENTETES_PAGE_ENSEIGNANT, preparerPage } from "@/lib/cours-html/servir";
 import { texteDuStockage } from "@/lib/cours-stockage";
 import { SORTES_MEDIA } from "@/lib/studio/medias";
@@ -53,6 +54,7 @@ export async function GET(requete: NextRequest, { params }: { params: Promise<{ 
     langue: d.langue,
     pageEnseignant: true,
     impression: !!d.impression,
+    tuteur: fournisseurDuTuteur() !== null,
     hrefImpression: adresseDePageEnseignant(d.bloc, d.langue, { devoir: d.devoir, cours: d.cours, impression: true }),
   });
   return new NextResponse(corps, { headers: ENTETES_PAGE_ENSEIGNANT });

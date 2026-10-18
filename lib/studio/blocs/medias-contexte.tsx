@@ -24,6 +24,8 @@ export type Medias = {
   /** Adresse d'une page HTML d'enseignant avec les outils de Cartabo (bloc « Page HTML »), même contexte. */
   pageEnseignant?: (blocId: string, langue: "fr" | "ar") => string;
   /** Copie de l'élève : dépôt depuis une page de la bibliothèque (enregistre la réponse du bloc, puis rend la copie, en groupe si demandé). */
+  /** Copie de l'élève : tuteur IA d'une page outillée (sans question : questions restantes). */
+  tuteur?: (blocId: string, langue: "fr" | "ar", demande: { question: string; enonce: string; code: string } | null) => Promise<{ status: number; corps: { reponse?: string; restantes?: number; erreur?: string } }>;
   rendrePage?: (blocId: string, reponse: unknown, coequipiers: string[]) => Promise<{ ok: true; ignores: string[] } | { ok: false; erreur: string }>;
 };
 

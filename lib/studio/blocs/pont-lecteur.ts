@@ -13,14 +13,14 @@ import { useMedias } from "./medias-contexte";
  * rend la copie. `onReponse` absent : copie rendue ou fermée, tout est refusé.
  * Renvoie la dernière réponse connue (pour le résumé de la correction).
  */
-export function usePontPage(cadre: RefObject<HTMLIFrameElement | null>, blocId: string, reponse: unknown, onReponse?: (r: ReponseBibliotheque) => void): ReponseBibliotheque {
+export function usePontPage(cadre: RefObject<HTMLIFrameElement | null>, blocId: string, langue: "fr" | "ar", reponse: unknown, onReponse?: (r: ReponseBibliotheque) => void): ReponseBibliotheque {
   const t = useTranslations("studio.blocs.bibliotheque");
-  const { deposer, rendrePage } = useMedias();
+  const { deposer, rendrePage, tuteur } = useMedias();
   // Lue par référence : plusieurs messages peuvent arriver avant le rendu suivant.
   const derniere = useRef(lireReponsePage(reponse));
   derniere.current = lireReponsePage(reponse);
-  const outils = useRef({ onReponse, deposer, rendrePage, t });
-  outils.current = { onReponse, deposer, rendrePage, t };
+  const outils = useRef({ onReponse, deposer, rendrePage, tuteur, t, langue });
+  outils.current = { onReponse, deposer, rendrePage, tuteur, t, langue };
 
   useEffect(() => {
     const ecouter = async (e: MessageEvent) => {
@@ -28,10 +28,16 @@ export function usePontPage(cadre: RefObject<HTMLIFrameElement | null>, blocId: 
       if (!fenetre || e.source !== fenetre) return;
       const d = e.data as { type?: unknown; id?: unknown; chemin?: unknown; donnees?: unknown } | null;
       if (!d || d.type !== "cartabo-api" || typeof d.id !== "number") return;
-      const { onReponse: enregistrer, deposer: envoyer, rendrePage: rendre, t: tr } = outils.current;
+      const { onReponse: enregistrer, deposer: envoyer, rendrePage: rendre, tuteur: demanderAuTuteur, t: tr, langue: l } = outils.current;
       const repondre = (status: number, corps: Record<string, unknown>) => fenetre.postMessage({ type: "cartabo-api-reponse", id: d.id, status, corps }, "*");
       const effet = appliquerDemande(derniere.current, { chemin: d.chemin, donnees: d.donnees }, !!enregistrer);
       if (effet.type === "refus") return repondre(effet.status, { error: tr(`pont.${effet.raison}`) });
+      if (effet.type === "tuteur") {
+        if (!demanderAuTuteur) return repondre(404, { error: tr("tuteur.indisponible") });
+        const r = await demanderAuTuteur(blocId, l, effet.demande).catch(() => ({ status: 503, corps: { erreur: "indisponible" } as { reponse?: string; restantes?: number; erreur?: string } }));
+        const erreur = r.corps.erreur;
+        return repondre(r.status, { ...(r.corps.reponse ? { reponse: r.corps.reponse } : {}), ...(r.corps.restantes !== undefined ? { restantes: r.corps.restantes } : {}), ...(erreur ? { error: tr(`tuteur.${erreur === "limite" || erreur === "vide" || erreur === "longue" ? erreur : "indisponible"}`) } : {}) });
+      }
       enregistrer!(effet.reponse);
       derniere.current = effet.reponse;
       if (effet.type === "enregistrer") return repondre(200, { ok: true });

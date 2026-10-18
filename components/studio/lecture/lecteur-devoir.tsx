@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Send } from "lucide-react";
-import { confirmerDepotAction, enregistrerPreferencesAction, enregistrerReponsesAction, preparerDepotAction, rendreCopieAction, retirerDepotAction } from "@/app/(espace)/eleve/devoirs/actions";
+import { confirmerDepotAction, enregistrerPreferencesAction, enregistrerReponsesAction, preparerDepotAction, rendreCopieAction, retirerDepotAction, tuteurAction } from "@/app/(espace)/eleve/devoirs/actions";
 import { progression, type Reponses } from "@/lib/studio/devoirs-regles";
 import type { ContenuCours, PreferencesLecture } from "@/lib/studio/types";
 import { useToast } from "@/components/ui/toast";
@@ -230,7 +230,7 @@ export function LecteurDevoir({ devoir, preferences: preferencesInitiales }: { d
           contenu={devoir.contenu}
           langue={devoir.langue}
           medias={devoir.medias}
-          outils={{ deposer: modifiable ? deposer : undefined, retirer, adresseFichier, rendrePage: modifiable ? rendrePage : undefined }}
+          outils={{ deposer: modifiable ? deposer : undefined, retirer, adresseFichier, rendrePage: modifiable ? rendrePage : undefined, tuteur: (blocId, langue, demande) => tuteurAction({ devoirId: devoir.id, blocId, langue, demande }) }}
           contextePage={{ devoir: devoir.id }}
           reponses={toutes}
           onReponse={modifiable ? repondre : undefined}

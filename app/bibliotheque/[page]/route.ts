@@ -6,6 +6,7 @@ import { utilisateurCourant } from "@/lib/acces";
 import { contexteDePage } from "@/lib/cours-html/bibliotheque";
 import { DOSSIER_PAGES } from "@/lib/cours-html/catalogue";
 import { adresseDePage, MOTIF_ID_PAGE } from "@/lib/cours-html/catalogue-regles";
+import { fournisseurDuTuteur } from "@/lib/cours-html/tuteur";
 import { ENTETES_PAGE, preparerPage } from "@/lib/cours-html/servir";
 
 // Page de la bibliothèque officielle (cours HTML de Nadtech), servie comme un
@@ -55,6 +56,7 @@ export async function GET(requete: NextRequest, { params }: { params: Promise<{ 
   const corps = preparerPage(html, {
     ...contexte,
     impression: !!d.impression,
+    tuteur: fournisseurDuTuteur() !== null,
     hrefImpression: adresseDePage(d.page, contexte.langue, { devoir: d.devoir, cours: d.cours, impression: true }),
   });
   return new NextResponse(corps, { headers: ENTETES_PAGE });
