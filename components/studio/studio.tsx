@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { ArrowLeft, Eye, LayoutGrid, Lightbulb, PencilLine, Plus, Send, Settings2, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Eye, LayoutGrid, Lightbulb, Maximize, Minimize, PanelsLeftRight, PencilLine, Plus, Send, Settings2, Sparkles, X } from "lucide-react";
 import { DEFINITIONS, attendUneReponse, definition, nouveauBloc } from "@/lib/studio/blocs/registre";
 import { COMPOSANTS } from "@/lib/studio/blocs/composants";
 import type { MetaBloc } from "@/lib/studio/blocs/types";
@@ -25,6 +25,7 @@ import { Palette } from "./palette";
 /** Outils proposés en grand sur un cours vide. */
 const DEMARRAGE = ["titre", "texte", "qcm", "document", "video", "image"];
 const CLE_ASTUCE = "cartabo-studio-astuce-vue";
+const CLE_LARGE = "cartabo-studio-large";
 
 /** Délai entre la dernière modification et l'enregistrement automatique. */
 const DELAI_ENREGISTREMENT_MS = 1500;
@@ -255,6 +256,37 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
       // Stockage indisponible : pas d'astuce.
     }
   }, []);
+  // ── Place pour travailler : panneaux latéraux masquables, plein écran ──
+  const [large, setLarge] = useState(false);
+  const [pleinEcran, setPleinEcran] = useState(false);
+  useEffect(() => {
+    try {
+      setLarge(localStorage.getItem(CLE_LARGE) === "1");
+    } catch {
+      // Stockage indisponible : panneaux visibles.
+    }
+    const suivre = () => setPleinEcran(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", suivre);
+    return () => document.removeEventListener("fullscreenchange", suivre);
+  }, []);
+  const basculerLarge = () => {
+    setLarge((l) => {
+      try { localStorage.setItem(CLE_LARGE, l ? "0" : "1"); } catch { /* rien */ }
+      return !l;
+    });
+  };
+  const basculerPleinEcran = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen?.().catch(() => undefined);
+  };
+  // Studio ouvert dans un onglet à part (depuis la bibliothèque) : « Quitter » ferme l'onglet et rafraîchit la bibliothèque.
+  const quitter = (e: React.MouseEvent) => {
+    if (!window.opener || window.opener.closed) return;
+    e.preventDefault();
+    try { window.opener.location.reload(); } catch { /* autre origine : rien */ }
+    window.close();
+  };
+
   const publier = async () => {
     setPublication(true);
     try {
@@ -387,8 +419,8 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
     <FournisseurMedias value={medias}>
     <div className="fixed inset-0 z-40 flex flex-col bg-space-bg">
       {/* Barre du haut */}
-      <header className="flex min-h-16 flex-wrap items-center gap-2 border-b border-space-border bg-space-surface px-3 py-2 lg:flex-nowrap lg:px-4">
-        <Link href="/enseignant/studio" className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-ink-secondary hover:bg-sauge hover:text-vert" aria-label={t("quitter")}>
+      <header className="flex min-h-16 flex-wrap items-center gap-2 border-b border-space-border bg-space-surface px-3 py-2 lg:px-4">
+        <Link href="/enseignant/studio" onClick={quitter} className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-ink-secondary hover:bg-sauge hover:text-vert" aria-label={t("quitter")}>
           <ArrowLeft className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
           <span className="hidden sm:inline">{t("quitter")}</span>
         </Link>
@@ -398,7 +430,7 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
           onChange={(e) => { setTitre(e.target.value); modifier(); }}
           aria-label={t("titreDuCours")}
           placeholder={t("titreDuCours")}
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 font-heading text-lg font-extrabold text-ink-primary hover:border-space-border focus:border-vert focus:outline-none"
+          className="min-h-11 min-w-[12rem] flex-1 rounded-lg border border-transparent bg-transparent px-2 font-heading text-lg font-extrabold text-ink-primary hover:border-space-border focus:border-vert focus:outline-none"
           dir="auto"
         />
         <span role="status" aria-live="polite" className={`order-last flex w-full items-center gap-1.5 text-xs font-semibold sm:order-none sm:w-auto ${COULEUR_ETAT[etat]}`}>
@@ -416,19 +448,28 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
         </div>
         {!apercu && (
           <>
-            <button type="button" onClick={() => setTiroir("palette")} className="btn-secondary min-h-11 lg:hidden">
+            <button type="button" onClick={() => setTiroir("palette")} className={`btn-secondary min-h-11 ${large ? "" : "lg:hidden"}`}>
               <LayoutGrid className="h-4 w-4" aria-hidden />
               <span className="hidden sm:inline">{t("palette.titre")}</span>
             </button>
-            <button type="button" onClick={() => setTiroir("reglages")} className="btn-secondary min-h-11 lg:hidden" aria-label={t("reglages.titre")}>
+            <button type="button" onClick={() => setTiroir("reglages")} className={`btn-secondary min-h-11 ${large ? "" : "lg:hidden"}`} aria-label={t("reglages.titre")}>
               <Settings2 className="h-4 w-4" aria-hidden />
             </button>
           </>
         )}
+        <button type="button" onClick={basculerLarge} aria-pressed={large} className={`hidden min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-bold lg:flex ${large ? "border-vert bg-sauge text-vert" : "border-space-border text-ink-secondary hover:text-vert"}`} title={t(large ? "place.panneaux" : "place.large")}>
+          <PanelsLeftRight className="h-4 w-4" aria-hidden />
+          <span className="hidden whitespace-nowrap 2xl:inline">{t(large ? "place.panneaux" : "place.large")}</span>
+          <span className="sr-only 2xl:hidden">{t(large ? "place.panneaux" : "place.large")}</span>
+        </button>
+        <button type="button" onClick={basculerPleinEcran} aria-pressed={pleinEcran} className="flex h-11 w-11 items-center justify-center rounded-xl border border-space-border text-ink-secondary hover:text-vert" title={t(pleinEcran ? "place.quitterPleinEcran" : "place.pleinEcran")} aria-label={t(pleinEcran ? "place.quitterPleinEcran" : "place.pleinEcran")}>
+          {pleinEcran ? <Minimize className="h-4 w-4" aria-hidden /> : <Maximize className="h-4 w-4" aria-hidden />}
+        </button>
         {proprietaire && versions > 0 && (
           <button type="button" onClick={() => setDonner(true)} className="btn-secondary min-h-11">
             <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-            <span className="hidden sm:inline">{t("donnerAUneClasse")}</span>
+            <span className="hidden 2xl:inline">{t("donnerAUneClasse")}</span>
+            <span className="sr-only 2xl:hidden">{t("donnerAUneClasse")}</span>
           </button>
         )}
         {proprietaire && <button type="button" onClick={publier} disabled={publication || blocs.length === 0} className="btn-primary min-h-11">
@@ -458,13 +499,13 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
 
       <div className="flex min-h-0 flex-1">
         {/* Palette (ordinateur) */}
-        <aside aria-label={t("palette.titre")} className="hidden w-72 shrink-0 overflow-y-auto border-e border-space-border bg-space-surface p-3 lg:block">
+        <aside aria-label={t("palette.titre")} className={`hidden w-72 shrink-0 overflow-y-auto border-e border-space-border bg-space-surface p-3 ${large ? "" : "lg:block"}`}>
           <Palette outils={metas} onAjouter={(type) => ajouter(type, selection)} />
         </aside>
 
         {/* Page du cours */}
         <main className="min-w-0 flex-1 overflow-y-auto px-3 py-6 sm:px-6">
-          <div className="mx-auto flex max-w-3xl flex-col gap-3" dir={langue === "ar" ? "rtl" : "ltr"} lang={langue}>
+          <div className={`mx-auto flex flex-col gap-3 ${large ? "max-w-5xl" : "max-w-3xl"}`} dir={langue === "ar" ? "rtl" : "ltr"} lang={langue}>
             {apercu ? (
               <article className="card flex flex-col gap-4 p-6" aria-label={t("apercu")}>
                 <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">{t("apercuEleve")}</p>
@@ -551,14 +592,14 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
         </main>
 
         {/* Réglages (ordinateur) */}
-        <aside aria-label={t("reglages.titre")} className="hidden w-80 shrink-0 overflow-y-auto border-s border-space-border bg-space-surface p-4 lg:block">
+        <aside aria-label={t("reglages.titre")} className={`hidden w-80 shrink-0 overflow-y-auto border-s border-space-border bg-space-surface p-4 ${large ? "" : "lg:block"}`}>
           {panneauReglages}
         </aside>
       </div>
 
       {/* Tiroirs (tablette et téléphone) */}
       {tiroir && (
-        <div className="fixed inset-0 z-[60] lg:hidden">
+        <div className={`fixed inset-0 z-[60] ${large ? "" : "lg:hidden"}`}>
           <div className="absolute inset-0 bg-encre/40" onClick={() => setTiroir(null)} />
           <div role="dialog" aria-modal="true" aria-label={t(tiroir === "palette" ? "palette.titre" : "reglages.titre")} className={`absolute inset-y-0 flex w-80 max-w-[90vw] flex-col bg-space-surface shadow-flottante ${tiroir === "palette" ? "start-0" : "end-0"}`}>
             <div className="flex items-center justify-between border-b border-space-border px-3 py-2">

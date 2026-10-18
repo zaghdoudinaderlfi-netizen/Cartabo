@@ -623,7 +623,7 @@ Restent les étapes 4 à 6 de l'identité visuelle : pages rôle par rôle (list
 ## En cours
 
 **Reprise prévue (18 octobre 2026) — priorité de Nader : le studio d'abord, avant la phase 3 du moteur.**
-1. **Taille d'ouverture d'un cours / plein écran** : optimiser l'espace quand on ouvre un cours (studio et lecture élève), avec un vrai mode plein écran.
+1. **Studio dans un onglet, plein écran — fait le 18 octobre 2026, fusionné (sans migration).** Depuis la bibliothèque du studio (et « Ouvrir » d'un cours de collègue), le cours s'ouvre dans un nouvel onglet ; « Quitter » ferme cet onglet et rafraîchit la bibliothèque. Dans la barre du studio : bouton **Plein écran** (API Fullscreen du navigateur) et bouton **Plus de place** (masque la palette et les réglages, page élargie ; « Outils » et « Réglages » s'ouvrent alors en tiroir ; choix gardé dans le navigateur). Barre du haut resserrée (titre toujours visible, « Donner à une classe » en icône sous 1536 px). Vérifié dans Chromium. Création d'un nouveau cours : s'ouvre encore dans le même onglet (le studio y occupe déjà tout l'écran).
 2. **Python ne s'exécute pas** (Nader : « pas connecté internet ») : à reproduire en ligne. Pistes : chargement de Skulpt (`public/vendor/skulpt/`, chargé à la demande) bloqué ou mis en cache par le service worker (PWA), ou message d'erreur réseau trompeur ; vérifier aussi hors connexion.
 
 Ensuite seulement : **moteur de cours HTML, phase 3.** Nader a validé jusqu'à la phase 2 (fusionnée, migration appliquée). Phase 3, selon `_import/nadtech-moteur-cours/PROMPT-CLAUDE-CODE.md` et les réponses de `docs/moteur-cours/AUDIT.md` § 7 :
