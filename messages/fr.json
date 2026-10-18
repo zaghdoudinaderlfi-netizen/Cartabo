@@ -3835,6 +3835,12 @@
           "avisPositif": "Avis : « J'ai aimé »",
           "avisNegatif": "Avis : « Pas compris »",
           "difficultes": "Parties pas comprises"
+        },
+        "tuteur": {
+          "indisponible": "Le tuteur est momentanément indisponible. Réessaie plus tard.",
+          "limite": "Tu as atteint ta limite de questions pour aujourd'hui, reviens demain 🙂",
+          "vide": "Écris ta question.",
+          "longue": "Question trop longue (500 caractères au plus)."
         }
       },
       "document": {

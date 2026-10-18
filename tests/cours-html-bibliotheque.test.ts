@@ -118,7 +118,7 @@ describe("bibliothèque : page préparée", () => {
 
   it("page arabe : tous les textes des outils traduits, aucune clé de traduction perdue", () => {
     const versions = (langue: "fr" | "ar") =>
-      [preparerPage(PAGE, { ...ELEVE, langue, eleve: TRAVAIL }), preparerPage(PAGE, { ...ELEVE, langue, eleve: { ...TRAVAIL, modifiable: false, depot: "delai" } }), preparerPage(PAGE, { ...ELEVE, langue, impression: true })].join("\n");
+      [preparerPage(PAGE, { ...ELEVE, langue, eleve: TRAVAIL, tuteur: true }), preparerPage(PAGE, { ...ELEVE, langue, eleve: { ...TRAVAIL, modifiable: false, depot: "delai" } }), preparerPage(PAGE, { ...ELEVE, langue, impression: true })].join("\n");
     const fr = versions("fr");
     const ar = versions("ar");
     const imprime = ar;
@@ -145,6 +145,9 @@ describe("bibliothèque : page préparée", () => {
     expect(html).toContain("cartabo-difficulte-style");
     expect(html).toContain('["2. Partie 2"]');
     expect(html).toContain("ton travail est rendu");
+    // Sans fournisseur d'IA configuré, pas de tuteur ; avec, le bouton est là.
+    expect(html).not.toContain('id="lfi-tuteur-panneau"');
+    expect(preparerPage(PAGE, { ...ELEVE, eleve: TRAVAIL, tuteur: true })).toContain('id="lfi-tuteur-panneau"');
     for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) expect(() => new Function(m[1])).not.toThrow();
   });
 

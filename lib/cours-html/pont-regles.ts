@@ -11,12 +11,14 @@ export type RefusPont = "ferme" | "invalide" | "inconnu";
 export type EffetDemande =
   | { type: "enregistrer"; reponse: ReponseBibliotheque }
   | { type: "deposer"; reponse: ReponseBibliotheque; fichier: Blob | null; nomFichier: string; coequipiers: string[] }
+  | { type: "tuteur"; demande: { question: string; enonce: string; code: string } | null }
   | { type: "refus"; status: number; raison: RefusPont };
 
 const schemaProgression = z.object({ exerciceId: z.string().min(1).max(160), code: z.string().max(20000) });
 const schemaAvis = z.object({ avis: z.enum(["POSITIF", "NEGATIF"]) });
 const schemaDifficulte = z.object({ partie: z.string().min(1).max(160), actif: z.boolean() });
 const schemaTravail = z.array(z.object({ exercice: z.string().max(160), code: z.string().max(20000) })).max(300);
+const schemaTuteur = z.object({ question: z.string().max(2000), enonce: z.string().max(20000).default(""), code: z.string().max(40000).default("") });
 const schemaIds = z.array(z.string().min(1).max(64)).max(COEQUIPIERS_MAX);
 
 const refus = (status: number, raison: RefusPont): EffetDemande => ({ type: "refus", status, raison });
@@ -84,6 +86,13 @@ export function appliquerDemande(actuelle: ReponseBibliotheque, demande: { chemi
       const fichier = typeof Blob !== "undefined" && d.fichier instanceof Blob && d.fichier.size > 0 ? d.fichier : null;
       const nomFichier = fichier && "name" in fichier && typeof fichier.name === "string" ? fichier.name : "compte-rendu";
       return { type: "deposer", reponse: avecExercices(exercices), fichier, nomFichier, coequipiers: Array.from(new Set(ids.data)) };
+    }
+    case "/api/tuteur-ia": {
+      // Sans corps (GET) : nombre de questions restantes ; avec : une question. Permis même copie rendue.
+      if (demande.donnees == null) return { type: "tuteur", demande: null };
+      const p = schemaTuteur.safeParse(d);
+      if (!p.success) return refus(400, "invalide");
+      return { type: "tuteur", demande: p.data };
     }
     default:
       return refus(404, "inconnu");

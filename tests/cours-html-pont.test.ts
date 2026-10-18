@@ -53,4 +53,11 @@ describe("pont page ↔ lecteur : demandes de la page", () => {
     expect(lireReponsePage({ exercices: "pas un objet" })).toEqual({});
     expect(lireReponsePage({ avis: "POSITIF", groupe: [{ id: "e2", nom: "Lina" }] })).toEqual({ avis: "POSITIF", groupe: [{ id: "e2", nom: "Lina" }] });
   });
+
+  it("tuteur : sans corps, les questions restantes ; avec, la question ; permis même copie rendue", () => {
+    expect(appliquerDemande({}, { chemin: "/api/tuteur-ia", donnees: null }, false)).toEqual({ type: "tuteur", demande: null });
+    expect(appliquerDemande({}, { chemin: "/api/tuteur-ia", donnees: { coursId: "d1", exerciceId: "s1", enonce: "Boucles", code: "for i", question: "Pourquoi ?" } }, false)).toEqual({ type: "tuteur", demande: { question: "Pourquoi ?", enonce: "Boucles", code: "for i" } });
+    expect(appliquerDemande({}, { chemin: "/api/tuteur-ia", donnees: { question: 42 } }, true)).toMatchObject({ type: "refus", raison: "invalide" });
+  });
 });
+

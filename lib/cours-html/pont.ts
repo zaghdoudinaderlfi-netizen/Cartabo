@@ -7,7 +7,7 @@
 // pont-regles.ts) et répond. Les outils de Nadtech restent tels quels.
 import type { LanguePage } from "./catalogue-regles";
 
-export const ROUTES_RELAYEES = ["/api/progression", "/api/comptes-rendus", "/api/cours-feedback", "/api/cartabo/difficulte"] as const;
+export const ROUTES_RELAYEES = ["/api/progression", "/api/comptes-rendus", "/api/cours-feedback", "/api/cartabo/difficulte", "/api/tuteur-ia"] as const;
 
 const TEXTES_RELAIS = {
   fr: { horsCartabo: "Ouvre ce devoir dans Cartabo pour enregistrer ton travail.", sansReponse: "Pas de réponse de Cartabo. Réessaie." },

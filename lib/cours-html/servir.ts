@@ -23,6 +23,7 @@ import {
   injecterScriptProgression,
   injecterWidgetDepot,
   injecterWidgetFeedback,
+  injecterWidgetTuteurIA,
   injecterMentionDroits,
   injecterStylesImpression,
   injecterWidgetAccessibilite,
@@ -46,6 +47,8 @@ export type OptionsPage = {
   impression: boolean;
   /** Page d'un enseignant (niveau B) : sans la mention des droits de la bibliothèque. */
   pageEnseignant?: boolean;
+  /** Tuteur IA proposé (un fournisseur d'IA est configuré sur le serveur). */
+  tuteur?: boolean;
   /** Élève dont la copie est ouverte : sauvegarde, dépôt, avis et difficultés, relayés au lecteur (pont.ts). */
   eleve?: EleveSurLaPage;
 };
@@ -99,6 +102,7 @@ export function preparerPage(html: string, o: OptionsPage): string {
         else if (e.depot === "delai") r = injecterMessageDelaiDepasse(r);
         r = injecterScriptProgression(r, e.devoirId, e.sauvegardes);
         if (e.modifiable || e.avis) r = injecterWidgetFeedback(r, e.devoirId, e.avis);
+        if (o.tuteur) r = injecterWidgetTuteurIA(r, e.devoirId);
       }
       if (!o.estProf && !o.collageLibre) r = injecterBlocageCollage(r);
       if (!o.pageEnseignant) r = injecterMentionDroits(r);
