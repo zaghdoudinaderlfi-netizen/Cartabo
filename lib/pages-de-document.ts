@@ -15,7 +15,8 @@ function versWebp(canvas: HTMLCanvasElement): Promise<Blob> {
 
 /** Rend chaque page d'un PDF en image (au plus `pagesMax`). */
 export async function pagesDuPdf(fichier: File, pagesMax: number): Promise<ImageDePage[]> {
-  const pdfjs = await import("pdfjs-dist");
+  // Version « legacy » : polyfills compris (les tablettes des classes n'ont pas toujours le dernier navigateur).
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
   const document_ = await pdfjs.getDocument({ data: await fichier.arrayBuffer() }).promise;
   const pages: ImageDePage[] = [];
