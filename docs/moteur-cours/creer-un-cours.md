@@ -58,3 +58,7 @@ npm run cours:mode-jour                          # régénère le correctif du m
 - `cours:mode-jour` relit les styles de tous les cours et met à jour `lib/cours-html/cours-mode-jour.ts`. À relancer si ton cours introduit de nouvelles classes avec du texte coloré. Sans cours dans `contenu/cours/`, il ne touche à rien.
 
 Puis regarde le cours en **mode jour** et en **mode concentration** : ce sont les deux endroits où un cours neuf peut déranger.
+
+## Pages HTML des enseignants (niveau B)
+
+Un enseignant peut envoyer sa propre page dans le bloc **« HTML interactif »** du studio (fichier `.html`, ou code collé, 2 Mo au plus). Avec la case **« Outils de Cartabo »** cochée, sa page reçoit les mêmes outils qu'une page de la bibliothèque (mêmes règles d'écriture que ci-dessus : `<section>` avec `<h2>`, `class="correction"`, `data-reponse`…), sans la mention des droits de Nadtech. Elle est servie par `app/page-html/[bloc]/route.ts`, dans un cadre isolé **sans aucune connexion réseau** : elle peut charger des scripts (CDN), mais pas appeler un site (`fetch`, XHR). Case décochée : la page est affichée telle quelle, et peut toujours envoyer un score par `parent.postMessage({ type: "cartabo-score", score, total }, "*")`.

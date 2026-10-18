@@ -2,6 +2,7 @@
 // question, élèves en retard, export CSV. Module pur, testé dans
 // tests/studio-statistiques.test.ts.
 import { definition } from "./blocs/registre";
+import { estPageOutillee } from "./blocs/pages";
 import { noteAutomatique, validerReponses } from "./devoirs-regles";
 import type { ContenuCours } from "./types";
 
@@ -109,7 +110,7 @@ export type Difficulte = { blocId: string; /** Partie de la page ; null : « Pas
  */
 export function difficultes(contenu: ContenuCours, eleves: ElevePourStats[]): Difficulte[] {
   const resultat: Difficulte[] = [];
-  for (const bloc of contenu.filter((b) => b.type === "bibliotheque")) {
+  for (const bloc of contenu.filter(estPageOutillee)) {
     const parPartie = new Map<string | null, { id: string; nom: string }[]>();
     for (const e of eleves) {
       const r = (e.copie?.reponses as Record<string, unknown> | undefined)?.[bloc.id] as { difficultes?: unknown; avis?: unknown } | undefined;

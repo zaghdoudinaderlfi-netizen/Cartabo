@@ -6,7 +6,9 @@ import { calculatriceDeLaMatiere } from "@/lib/amenagements";
 import { outilsAvancesOuverts } from "@/lib/tableau-de-bord";
 import { correctionVisible, etatDevoir, finDuMinutage, peutRepondre } from "@/lib/studio/devoirs-regles";
 import { lireReponsePage } from "./pont-regles";
-import { lireContenu, lirePreferencesLecture, lireReglagesDevoir, type ContenuCours } from "@/lib/studio/types";
+import { estPageOutillee } from "@/lib/studio/blocs/pages";
+import { cheminDeLEtablissement } from "@/lib/studio/medias";
+import { lireContenu, lirePreferencesLecture, lireReglagesDevoir, type BlocCours, type ContenuCours } from "@/lib/studio/types";
 import { catalogue, pageDuCatalogue } from "./catalogue";
 import { fichiersDeLaPage, type LanguePage, type PageCatalogue } from "./catalogue-regles";
 import { collageAutorise } from "./cours-interactif";
@@ -84,36 +86,32 @@ export type EleveSurLaPage = {
 
 const PROF = { estProf: true, corrigeAutorise: true, collageLibre: true, calculatrice: true, confort: null, consignesDecoupees: false } as const;
 
-/**
- * Contexte d'une page demandée, ou null (la route répond alors 404) :
- *  - administrateur de la plateforme : toute page, en aperçu ;
- *  - sinon la page doit être ouverte à l'établissement du compte, et affichée
- *    par un devoir (élève de la classe, enseignant du cours, direction) ou par
- *    un cours du studio (enseignant qui peut le lire, direction).
- */
-export async function contexteDePage(acces: Acces, d: DemandePage): Promise<ContextePage | null> {
-  const page = await pageDuCatalogue(d.page);
-  const choix = page && fichiersDeLaPage(page, d.langue);
-  if (!choix) return null;
-  const base = { fichier: choix.fichier, langue: choix.langue };
-  if (acces.role === "SUPER_ADMIN") return { ...base, ...PROF };
+export type OutilsDeLaPage = Omit<ContextePage, "fichier" | "langue">;
 
-  const etablissementId = acces.etablissementId;
-  if (!etablissementId) return null;
-  const ouverte = await prisma.accesBibliotheque.findUnique({ where: { page_etablissementId: { page: d.page, etablissementId } }, select: { page: true } });
-  if (!ouverte || !(await outilsAvancesOuverts(etablissementId))) return null;
+/**
+ * Droits et outils d'un bloc-page (bibliothèque ou page HTML de l'enseignant)
+ * affiché par un devoir (élève de la classe, enseignant du cours, direction)
+ * ou par un cours du studio (enseignant qui peut le lire, direction) ; null
+ * sinon. `choisir` désigne le bloc dans le contenu du devoir ou du cours.
+ */
+export async function contexteDuBloc(
+  acces: Acces,
+  etablissementId: string,
+  d: { devoir?: string; cours?: string },
+  choisir: (contenu: ContenuCours) => BlocCours | undefined,
+): Promise<{ outils: OutilsDeLaPage; bloc: BlocCours; coursId: string } | null> {
+  if (!(await outilsAvancesOuverts(etablissementId))) return null;
 
   if (d.devoir) {
     const devoir = await prisma.devoirCours.findFirst({
       where: { id: d.devoir, etablissementId },
-      select: { id: true, classeId: true, ouvertLe: true, dateLimite: true, reglages: true, version: { select: { contenu: true } }, cours: { select: { enseignantId: true, matiereId: true, coEditeurs: { select: { enseignantId: true } } } } },
+      select: { id: true, classeId: true, ouvertLe: true, dateLimite: true, reglages: true, version: { select: { contenu: true } }, cours: { select: { id: true, enseignantId: true, matiereId: true, coEditeurs: { select: { enseignantId: true } } } } },
     });
-    if (!devoir || !contenuAfficheLaPage(lireContenu(devoir.version.contenu), d.page)) return null;
-    if (acces.role === "DIRECTION") return { ...base, ...PROF };
-    if (acces.role === "ENSEIGNANT") {
-      const sonCours = devoir.cours.enseignantId === acces.id || devoir.cours.coEditeurs.some((c) => c.enseignantId === acces.id);
-      return sonCours ? { ...base, ...PROF } : null;
-    }
+    const bloc = devoir && choisir(lireContenu(devoir.version.contenu));
+    if (!devoir || !bloc) return null;
+    const prof = { outils: PROF, bloc, coursId: devoir.cours.id };
+    if (acces.role === "DIRECTION") return prof;
+    if (acces.role === "ENSEIGNANT") return devoir.cours.enseignantId === acces.id || devoir.cours.coEditeurs.some((c) => c.enseignantId === acces.id) ? prof : null;
     if (acces.role !== "ELEVE" || devoir.ouvertLe > new Date()) return null;
     const eleve = await prisma.user.findFirst({
       where: { id: acces.id, etablissementId, classeId: devoir.classeId },
@@ -125,42 +123,66 @@ export async function contexteDePage(acces: Acces, d: DemandePage): Promise<Cont
     const corrigeAutorise = reglages.corrigeVisible === true || (reglages.mode === "devoir" && correctionVisible(reglages.correction, copie?.statut ?? "EN_COURS"));
     const { amenagements, preferencesLecture, nom, prenom, ...confort } = eleve;
     return {
-      ...base,
-      estProf: false,
-      corrigeAutorise,
-      collageLibre: collageAutorise({ collageAutorise: reglages.collageAutorise === true, correctionVisible: corrigeAutorise }),
-      calculatrice: amenagements.some((a) => a.type === "CALCULATRICE") || (await calculatriceDeLaMatiere(etablissementId, devoir.cours.matiereId)),
-      confort,
-      consignesDecoupees: preferencesLecture != null && lirePreferencesLecture(preferencesLecture).pasAPas,
-      ...(reglages.mode === "devoir" && copie
-        ? { eleve: await eleveSurLaPage({ etablissementId, devoir, reglages, copie, page: d.page, moi: { id: acces.id, nom: [prenom, nom].filter(Boolean).join(" ") }, tiersTemps: amenagements.some((a) => a.type === "TEMPS_MAJORE") }) }
-        : {}),
+      bloc,
+      coursId: devoir.cours.id,
+      outils: {
+        estProf: false,
+        corrigeAutorise,
+        collageLibre: collageAutorise({ collageAutorise: reglages.collageAutorise === true, correctionVisible: corrigeAutorise }),
+        calculatrice: amenagements.some((a) => a.type === "CALCULATRICE") || (await calculatriceDeLaMatiere(etablissementId, devoir.cours.matiereId)),
+        confort,
+        consignesDecoupees: preferencesLecture != null && lirePreferencesLecture(preferencesLecture).pasAPas,
+        ...(reglages.mode === "devoir" && copie
+          ? { eleve: await eleveSurLaPage({ etablissementId, devoir, reglages, copie, bloc, moi: { id: acces.id, nom: [prenom, nom].filter(Boolean).join(" ") }, tiersTemps: amenagements.some((a) => a.type === "TEMPS_MAJORE") }) }
+          : {}),
+      },
     };
   }
 
   if (d.cours && (acces.role === "ENSEIGNANT" || acces.role === "DIRECTION")) {
     const lisible = acces.role === "DIRECTION" ? {} : { OR: [{ enseignantId: acces.id }, { coEditeurs: { some: { enseignantId: acces.id } } }, { partage: "ETABLISSEMENT" as const }] };
-    const cours = await prisma.cours.findFirst({ where: { id: d.cours, etablissementId, statut: { not: "ARCHIVE" }, ...lisible }, select: { contenu: true } });
-    return cours && contenuAfficheLaPage(lireContenu(cours.contenu), d.page) ? { ...base, ...PROF } : null;
+    const cours = await prisma.cours.findFirst({ where: { id: d.cours, etablissementId, statut: { not: "ARCHIVE" }, ...lisible }, select: { id: true, contenu: true } });
+    const bloc = cours && choisir(lireContenu(cours.contenu));
+    return cours && bloc ? { outils: PROF, bloc, coursId: cours.id } : null;
   }
   return null;
 }
 
+/**
+ * Contexte d'une page de la bibliothèque, ou null (la route répond alors 404) :
+ *  - administrateur de la plateforme : toute page, en aperçu ;
+ *  - sinon la page doit être ouverte à l'établissement du compte, et affichée
+ *    par un devoir ou un cours (voir contexteDuBloc).
+ */
+export async function contexteDePage(acces: Acces, d: DemandePage): Promise<ContextePage | null> {
+  const page = await pageDuCatalogue(d.page);
+  const choix = page && fichiersDeLaPage(page, d.langue);
+  if (!choix) return null;
+  const base = { fichier: choix.fichier, langue: choix.langue };
+  if (acces.role === "SUPER_ADMIN") return { ...base, ...PROF };
+
+  const etablissementId = acces.etablissementId;
+  if (!etablissementId) return null;
+  const ouverte = await prisma.accesBibliotheque.findUnique({ where: { page_etablissementId: { page: d.page, etablissementId } }, select: { page: true } });
+  if (!ouverte) return null;
+  const r = await contexteDuBloc(acces, etablissementId, d, (contenu) => contenu.find((b) => b.type === "bibliotheque" && (b.props as { page?: unknown }).page === d.page));
+  return r ? { ...base, ...r.outils } : null;
+}
+
 async function eleveSurLaPage(p: {
   etablissementId: string;
-  devoir: { id: string; classeId: string; ouvertLe: Date; dateLimite: Date | null; version: { contenu: unknown } };
+  devoir: { id: string; classeId: string; ouvertLe: Date; dateLimite: Date | null };
   reglages: ReturnType<typeof lireReglagesDevoir>;
   copie: { statut: "EN_COURS" | "RENDUE" | "CORRIGEE"; reponses: unknown; createdAt: Date };
-  page: string;
+  bloc: BlocCours;
   moi: { id: string; nom: string };
   tiersTemps: boolean;
 }): Promise<EleveSurLaPage> {
   const maintenant = new Date();
   const etat = etatDevoir(p.devoir, maintenant);
   const modifiable = peutRepondre({ statut: p.copie.statut, mode: p.reglages.mode, etat, finMinutage: finDuMinutage(p.copie.createdAt, p.reglages.dureeMinutes, p.tiersTemps), maintenant });
-  const bloc = lireContenu(p.devoir.version.contenu).find((b) => b.type === "bibliotheque" && (b.props as { page?: unknown }).page === p.page);
   const reponses = (p.copie.reponses ?? {}) as Record<string, unknown>;
-  const reponse = lireReponsePage(bloc ? reponses[bloc.id] : undefined);
+  const reponse = lireReponsePage(reponses[p.bloc.id]);
   const camarades = p.reglages.groupe
     ? await prisma.user.findMany({ where: { etablissementId: p.etablissementId, classeId: p.devoir.classeId, role: "ELEVE", statut: "ACTIF", id: { not: p.moi.id } }, orderBy: [{ nom: "asc" }, { prenom: "asc" }], take: 200, select: { id: true, nom: true, prenom: true } })
     : [];
@@ -174,4 +196,19 @@ async function eleveSurLaPage(p: {
     modifiable,
     depot: modifiable ? "ouvert" : p.copie.statut === "EN_COURS" && etat === "ferme" ? "delai" : null,
   };
+}
+
+/**
+ * Page HTML envoyée par un enseignant (bloc « Page HTML » avec les outils de
+ * Cartabo), désignée par l'identifiant de son bloc : mêmes droits qu'une page
+ * de la bibliothèque, sans ouverture par la plateforme. Le fichier doit être
+ * rangé dans le dossier du studio de l'établissement.
+ */
+export async function contexteDePageEnseignant(acces: Acces, d: { bloc: string; devoir?: string; cours?: string }): Promise<(OutilsDeLaPage & { chemin: string }) | null> {
+  const etablissementId = acces.etablissementId;
+  if (!etablissementId) return null;
+  const r = await contexteDuBloc(acces, etablissementId, d, (contenu) => contenu.find((b) => b.id === d.bloc && b.type === "html" && estPageOutillee(b)));
+  const chemin = (r?.bloc.props as { chemin?: unknown } | undefined)?.chemin;
+  if (!r || !cheminDeLEtablissement(chemin, etablissementId)) return null;
+  return { ...r.outils, chemin };
 }

@@ -4,7 +4,7 @@
 // l'élève (contexte, dépôt, progression, avis, tuteur, présence : phases 3 et 5).
 // Testée dans tests/cours-html-bibliotheque.test.ts.
 import type { PrefsConfortLecture } from "@/lib/confort-lecture";
-import { CSP_PAGE, type LanguePage } from "./catalogue-regles";
+import { CSP_PAGE, CSP_PAGE_ENSEIGNANT, type LanguePage } from "./catalogue-regles";
 import { habiller } from "./habillage";
 import type { EleveSurLaPage } from "./bibliotheque";
 import { injecterDifficultes, scriptRelais } from "./pont";
@@ -44,6 +44,8 @@ export type OptionsPage = {
   hrefImpression: string | null;
   /** Version imprimable : la page seule, prête pour l'impression. */
   impression: boolean;
+  /** Page d'un enseignant (niveau B) : sans la mention des droits de la bibliothèque. */
+  pageEnseignant?: boolean;
   /** Élève dont la copie est ouverte : sauvegarde, dépôt, avis et difficultés, relayés au lecteur (pont.ts). */
   eleve?: EleveSurLaPage;
 };
@@ -88,7 +90,7 @@ export function preparerPage(html: string, o: OptionsPage): string {
     (contenu) => habiller(contenu, o.langue),
     () => {
       let r = o.corrigeAutorise ? activerCorrections(html) : retirerCorrections(html);
-      if (o.impression) return injecterMentionDroits(injecterStylesImpression(r, o.corrigeAutorise));
+      if (o.impression) return o.pageEnseignant ? injecterStylesImpression(r, o.corrigeAutorise) : injecterMentionDroits(injecterStylesImpression(r, o.corrigeAutorise));
       const e = o.eleve;
       if (e) {
         // Même ordre que Nadtech : contexte, dépôt (ou délai dépassé), progression, avis.
@@ -99,7 +101,7 @@ export function preparerPage(html: string, o: OptionsPage): string {
         if (e.modifiable || e.avis) r = injecterWidgetFeedback(r, e.devoirId, e.avis);
       }
       if (!o.estProf && !o.collageLibre) r = injecterBlocageCollage(r);
-      r = injecterMentionDroits(r);
+      if (!o.pageEnseignant) r = injecterMentionDroits(r);
       r = injecterWidgetAccessibilite(r);
       r = injecterBasculeThemeCours(r);
       if (o.hrefImpression) r = injecterBoutonPdf(r, o.hrefImpression);
@@ -127,3 +129,6 @@ export const ENTETES_PAGE: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
 };
+
+/** En-têtes d'une page HTML d'enseignant : les mêmes, sans aucune connexion réseau depuis la page. */
+export const ENTETES_PAGE_ENSEIGNANT: Record<string, string> = { ...ENTETES_PAGE, "Content-Security-Policy": CSP_PAGE_ENSEIGNANT };

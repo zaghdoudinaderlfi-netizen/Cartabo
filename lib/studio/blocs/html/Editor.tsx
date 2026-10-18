@@ -8,7 +8,7 @@ import { useMedias } from "../medias-contexte";
 import { EnvoiMedia } from "../envoi-media";
 import { Champ } from "../commun";
 import { SORTES_MEDIA } from "../../medias";
-import { Viewer } from "./Viewer";
+import { ViewerBrut } from "./Viewer";
 import type { PropsHtml } from "./schema";
 
 /** Envoyer un fichier .html, ou coller le code d'une page ; l'aperçu tourne dans le même cadre isolé que chez l'élève. */
@@ -38,7 +38,7 @@ export function Editor({ props, onChange, langue }: EditorProps<PropsHtml>) {
       <Champ libelle={t("titre")}>
         <input value={props.titre} maxLength={200} onChange={(e) => onChange({ ...props, titre: e.target.value })} className="input" dir="auto" />
       </Champ>
-      {props.chemin && <Viewer props={props} langue={langue} blocId="" />}
+      {props.chemin && <ViewerBrut props={props} langue={langue} blocId="" />}
       <EnvoiMedia sorte="html" libelle={t(props.chemin ? "remplacer" : "envoyer")} onEnvoye={(chemin) => onChange({ ...props, chemin })} />
       <Champ libelle={t("coller")} aide={t("collerAide")}>
         <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={5} placeholder="<!doctype html>…" className="input font-mono text-xs" dir="ltr" spellCheck={false} />
@@ -48,6 +48,13 @@ export function Editor({ props, onChange, langue }: EditorProps<PropsHtml>) {
         {t("utiliserCode")}
       </button>
       {erreur && <p role="alert" className="text-sm text-erreur-texte">{erreur}</p>}
+      <label className="flex min-h-11 items-start gap-2 rounded-xl border border-space-border p-3 text-sm text-ink-primary">
+        <input type="checkbox" checked={props.outils === true} onChange={(e) => onChange({ ...props, outils: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 accent-[rgb(var(--vert))]" />
+        <span>
+          <span className="block font-semibold">{t("outils")}</span>
+          <span className="block text-xs text-ink-secondary">{t("outilsAide")}</span>
+        </span>
+      </label>
     </div>
   );
 }
