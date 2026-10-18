@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Send } from "lucide-react";
@@ -41,12 +42,27 @@ export type DevoirEleve = {
  * la dernière modification, dépôts de fichiers envoyés directement vers le
  * stockage, minuteur, et « Rendre mon travail » après confirmation.
  */
-export function LecteurDevoir({ devoir, preferences: preferencesInitiales }: { devoir: DevoirEleve; preferences: PreferencesLecture }) {
+/**
+ * Le devoir comme une page web à part entière (plein écran, sans le menu de
+ * l'espace) : barre du haut fine (retour, titre, minuteur, état, Rendre), cours
+ * en pleine largeur sur téléphone, bouton « Rendre » collé en bas.
+ */
+export function LecteurDevoir({ devoir, preferences: preferencesInitiales, retour, sousTitre, avant }: {
+  devoir: DevoirEleve;
+  preferences: PreferencesLecture;
+  /** Lien de retour (liste des travaux). */
+  retour: string;
+  /** Matière, date limite… sous le titre. */
+  sousTitre?: string;
+  /** Affiché avant le cours (copie corrigée). */
+  avant?: ReactNode;
+}) {
   const t = useTranslations("studio.lecteur");
   const { addToast } = useToast();
   const router = useRouter();
   const article = useRef<HTMLElement>(null);
-  const [preferences, setPreferences] = useState(preferencesInitiales);
+  // Le panneau des aménagements s'ouvre à la demande : fermé à chaque ouverture du devoir.
+  const [preferences, setPreferences] = useState({ ...preferencesInitiales, barreOuverte: false });
   const [reponses, setReponses] = useState<Reponses>(devoir.reponses);
   const [etat, setEtat] = useState<Etat>("enregistre");
   const [confirmer, setConfirmer] = useState(false);
@@ -198,66 +214,87 @@ export function LecteurDevoir({ devoir, preferences: preferencesInitiales }: { d
   const visibles = preferences.pasAPas ? new Set([ids[indice]]) : undefined;
   const { className, zoom } = styleDeLecture(preferences);
 
+  const boutonRendre = (classe: string) => (
+    <button type="button" onClick={() => setConfirmer(true)} className={`btn-primary ${classe}`}>
+      <Send className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
+      {t("rendre")}
+    </button>
+  );
+  const peutRendre = modifiable && devoir.mode === "devoir";
+
   return (
-    <div className="flex flex-col gap-4">
-      <BarreAmenagements preferences={preferences} onChange={setPreferences} langue={devoir.langue} article={article} calculatrice={devoir.calculatrice} />
-
-      {devoir.mode === "devoir" && (
-        <div className="card flex flex-wrap items-center gap-3 p-3">
-          {total > 0 && (
-            <div className="flex min-w-40 flex-1 items-center gap-2">
-              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-space-surface2" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={faites} aria-label={t("progression")}>
-                <div className="h-full rounded-full bg-vert transition-all" style={{ width: `${(faites / total) * 100}%` }} />
-              </div>
-              <span className="text-xs font-semibold text-ink-secondary">{t("faites", { faites, total })}</span>
-            </div>
-          )}
-          {reste !== null && (
-            <span role="timer" aria-live="off" className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-bold ${reste < 60_000 ? "bg-erreur-fond text-erreur-texte" : "bg-space-surface2 text-ink-primary"}`}>
-              <Clock className="h-4 w-4" aria-hidden />
-              {mmss(reste)}
-              {devoir.tiersTemps && <span className="text-xs font-semibold text-ink-muted">{t("tiersTemps")}</span>}
-            </span>
-          )}
-          {modifiable && <span role="status" aria-live="polite" className={`text-xs font-semibold ${etat === "erreur" ? "text-erreur-texte" : etat === "enregistre" ? "text-succes-texte" : "text-ink-muted"}`}>{t(`etats.${etat}`)}</span>}
-          {!devoir.ecriture && <span className="text-xs font-semibold text-attention-texte">{t("demo")}</span>}
+    <div className="fixed inset-0 z-[55] flex flex-col bg-space-bg">
+      {/* Barre du haut : la seule « décoration » de la page */}
+      <header className="flex min-h-14 shrink-0 items-center gap-2 border-b border-space-border bg-space-surface px-2 sm:px-4">
+        <Link href={retour} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-secondary hover:bg-sauge hover:text-vert" aria-label={t("liste")}>
+          <ArrowLeft className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-heading text-base font-extrabold text-ink-primary sm:text-lg" dir="auto">{devoir.titre}</p>
+          {sousTitre && <p className="truncate text-xs text-ink-secondary">{sousTitre}</p>}
         </div>
-      )}
-
-      <article ref={article} className={`card flex flex-col gap-6 p-5 sm:p-8 ${className}`} style={{ zoom }} dir={devoir.langue === "ar" ? "rtl" : "ltr"} lang={devoir.langue}>
-        <h1 className="font-heading text-3xl font-extrabold text-ink-primary" dir="auto">{devoir.titre}</h1>
-        <ContenuLecture
-          contenu={devoir.contenu}
-          langue={devoir.langue}
-          medias={devoir.medias}
-          outils={{ deposer: modifiable ? deposer : undefined, retirer, adresseFichier, rendrePage: modifiable ? rendrePage : undefined, tuteur: (blocId, langue, demande) => tuteurAction({ devoirId: devoir.id, blocId, langue, demande }) }}
-          contextePage={{ devoir: devoir.id }}
-          reponses={toutes}
-          onReponse={modifiable ? repondre : undefined}
-          corrige={devoir.correctionVisible}
-          graine={devoir.graine}
-          tiersTemps={devoir.tiersTemps}
-          visibles={visibles}
-        />
-        {preferences.pasAPas && ids.length > 1 && (
-          <nav className="flex items-center justify-between gap-2 border-t border-space-border pt-4" aria-label={t("etapes")}>
-            <button type="button" onClick={() => setPas(Math.max(0, indice - 1))} disabled={indice === 0} className="btn-secondary min-h-11"><ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />{t("precedent")}</button>
-            <span className="text-sm font-semibold text-ink-secondary">{t("etape", { n: indice + 1, total: ids.length })}</span>
-            <button type="button" onClick={() => setPas(Math.min(ids.length - 1, indice + 1))} disabled={indice === ids.length - 1} className="btn-primary min-h-11">{t("suivant")}<ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden /></button>
-          </nav>
+        {reste !== null && (
+          <span role="timer" aria-live="off" className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-bold ${reste < 60_000 ? "bg-erreur-fond text-erreur-texte" : "bg-space-surface2 text-ink-primary"}`}>
+            <Clock className="h-4 w-4" aria-hidden />
+            {mmss(reste)}
+            {devoir.tiersTemps && <span className="hidden text-xs font-semibold text-ink-muted sm:inline">{t("tiersTemps")}</span>}
+          </span>
         )}
-      </article>
-
-      {modifiable && devoir.mode === "devoir" && (
-        <div className="flex justify-end">
-          <button type="button" onClick={() => setConfirmer(true)} className="btn-primary min-h-12 px-6 text-base">
-            <Send className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
-            {t("rendre")}
-          </button>
+        <BarreAmenagements enTete preferences={preferences} onChange={setPreferences} langue={devoir.langue} article={article} calculatrice={devoir.calculatrice} />
+        {modifiable && (
+          <span role="status" aria-live="polite" className={`hidden shrink-0 text-xs font-semibold sm:inline ${etat === "erreur" ? "text-erreur-texte" : etat === "enregistre" ? "text-succes-texte" : "text-ink-muted"}`}>{t(`etats.${etat}`)}</span>
+        )}
+        {peutRendre && boutonRendre("hidden min-h-11 shrink-0 sm:inline-flex")}
+      </header>
+      {devoir.mode === "devoir" && total > 0 && (
+        <div className="h-1.5 shrink-0 bg-space-surface2" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={faites} aria-label={`${t("progression")} : ${t("faites", { faites, total })}`}>
+          <div className="h-full bg-vert transition-all" style={{ width: `${(faites / total) * 100}%` }} />
         </div>
       )}
-      {(rendu || devoir.statut === "RENDUE") && (
-        <p className="card flex items-center gap-2 p-4 text-sm font-semibold text-succes-texte"><CheckCircle2 className="h-5 w-5" aria-hidden />{t("dejaRendu")}</p>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-0 py-3 sm:gap-4 sm:px-4 sm:py-6">
+          {modifiable && <p role="status" aria-live="polite" className={`px-4 text-xs font-semibold sm:hidden ${etat === "erreur" ? "text-erreur-texte" : etat === "enregistre" ? "text-succes-texte" : "text-ink-muted"}`}>{t(`etats.${etat}`)}{total > 0 ? ` · ${t("faites", { faites, total })}` : ""}</p>}
+          {!devoir.ecriture && <p className="px-4 text-xs font-semibold text-attention-texte sm:px-0">{t("demo")}</p>}
+          {avant && <div className="px-3 sm:px-0">{avant}</div>}
+
+          <article ref={article} className={`flex flex-col gap-6 bg-space-surface px-4 py-5 sm:rounded-2xl sm:border sm:border-space-border sm:p-8 sm:shadow-sm ${className}`} style={{ zoom }} dir={devoir.langue === "ar" ? "rtl" : "ltr"} lang={devoir.langue}>
+            {/* Le titre du devoir, sauf si le cours commence déjà par un titre. */}
+            {devoir.contenu[0]?.type !== "titre" && <h1 className="font-heading text-2xl font-extrabold text-ink-primary sm:text-3xl" dir="auto">{devoir.titre}</h1>}
+            <ContenuLecture
+              contenu={devoir.contenu}
+              langue={devoir.langue}
+              medias={devoir.medias}
+              outils={{ deposer: modifiable ? deposer : undefined, retirer, adresseFichier, rendrePage: modifiable ? rendrePage : undefined, tuteur: (blocId, langue, demande) => tuteurAction({ devoirId: devoir.id, blocId, langue, demande }) }}
+              contextePage={{ devoir: devoir.id }}
+              reponses={toutes}
+              onReponse={modifiable ? repondre : undefined}
+              corrige={devoir.correctionVisible}
+              graine={devoir.graine}
+              tiersTemps={devoir.tiersTemps}
+              visibles={visibles}
+            />
+            {preferences.pasAPas && ids.length > 1 && (
+              <nav className="flex items-center justify-between gap-2 border-t border-space-border pt-4" aria-label={t("etapes")}>
+                <button type="button" onClick={() => setPas(Math.max(0, indice - 1))} disabled={indice === 0} className="btn-secondary min-h-11"><ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />{t("precedent")}</button>
+                <span className="text-sm font-semibold text-ink-secondary">{t("etape", { n: indice + 1, total: ids.length })}</span>
+                <button type="button" onClick={() => setPas(Math.min(ids.length - 1, indice + 1))} disabled={indice === ids.length - 1} className="btn-primary min-h-11">{t("suivant")}<ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden /></button>
+              </nav>
+            )}
+          </article>
+
+          {peutRendre && <div className="hidden justify-end sm:flex">{boutonRendre("min-h-12 px-6 text-base")}</div>}
+          {(rendu || devoir.statut === "RENDUE") && (
+            <p className="mx-3 flex items-center gap-2 rounded-2xl border border-space-border bg-space-surface p-4 text-sm font-semibold text-succes-texte sm:mx-0"><CheckCircle2 className="h-5 w-5" aria-hidden />{t("dejaRendu")}</p>
+          )}
+        </div>
+      </div>
+
+      {/* Téléphone : « Rendre » toujours à portée de pouce */}
+      {peutRendre && (
+        <div className="shrink-0 border-t border-space-border bg-space-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:hidden">
+          {boutonRendre("min-h-12 w-full text-base")}
+        </div>
       )}
 
       {confirmer && (

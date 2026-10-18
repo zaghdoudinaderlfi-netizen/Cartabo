@@ -9,8 +9,8 @@ import type { ContenuCours, BlocCours } from "@/lib/studio/types";
 import { adresseDePage, adresseDePageEnseignant } from "@/lib/cours-html/catalogue-regles";
 import { arreterLecture, parler, syntheseDisponible, texteALire, type ResultatLecture } from "@/lib/studio/voix";
 
-/** Blocs qui ont un bouton « Écouter » : les textes et les questions. */
-const BLOCS_A_LIRE = new Set(["titre", "texte", "encadre", "qcm", "trous", "vrai-faux", "association", "ordre", "image-legendee", "reponse-libre", "depot"]);
+/** Blocs qui ont un bouton « Écouter » : les textes et les questions (un titre se lit avec la barre d'aménagements). */
+const BLOCS_A_LIRE = new Set(["texte", "encadre", "qcm", "trous", "vrai-faux", "association", "ordre", "image-legendee", "reponse-libre", "depot"]);
 
 /**
  * Le contenu d'un cours tel que le lit l'élève (ou l'enseignant qui corrige) :
@@ -71,9 +71,9 @@ export function ContenuLecture({ contenu, langue, medias, outils, reponses, onRe
         const lisible = synthese && BLOCS_A_LIRE.has(b.type);
         const actif = enLecture === b.id;
         return (
-          <div key={b.id} id={`bloc-${b.id}`} data-bloc={b.id} className={`bloc-lecture relative flex scroll-mt-28 flex-col gap-2 ${lisible ? "pe-12" : ""}`}>
+          <div key={b.id} id={`bloc-${b.id}`} data-bloc={b.id} className={`bloc-lecture relative flex scroll-mt-28 flex-col gap-2 ${lisible ? "md:pe-12" : ""}`}>
             {lisible && (
-              <button type="button" data-pas-lire onClick={() => ecouter(b.id)} aria-pressed={actif} aria-label={t(actif ? "arreter" : "ecouter")} title={t(actif ? "arreter" : "ecouter")} className={`absolute end-0 top-0 flex h-11 w-11 items-center justify-center rounded-full border ${actif ? "border-vert bg-vert text-craie" : "border-space-border bg-space-surface text-vert hover:bg-sauge"}`}>
+              <button type="button" data-pas-lire onClick={() => ecouter(b.id)} aria-pressed={actif} aria-label={t(actif ? "arreter" : "ecouter")} title={t(actif ? "arreter" : "ecouter")} className={`order-last flex h-11 w-11 items-center justify-center self-end rounded-full border md:absolute md:end-0 md:top-0 md:order-none ${actif ? "border-vert bg-vert text-craie" : "border-space-border bg-space-surface text-vert hover:bg-sauge"}`}>
                 {actif ? <Square className="h-4 w-4" aria-hidden /> : <Volume2 className="h-5 w-5" aria-hidden />}
               </button>
             )}

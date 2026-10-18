@@ -40,13 +40,15 @@ function ecrireDans(champ: HTMLInputElement | HTMLTextAreaElement, ajout: string
  * calculatrice, consignes découpées, dictée vocale (si le navigateur la
  * permet). Les réglages sont gardés pour l'élève par la page (`onChange`).
  */
-export function BarreAmenagements({ preferences, onChange, langue, article, calculatrice }: {
+export function BarreAmenagements({ preferences, onChange, langue, article, calculatrice, enTete = false }: {
   preferences: PreferencesLecture;
   onChange: (p: PreferencesLecture) => void;
   /** Langue du contenu : polices proposées, voix et dictée. */
   langue: "fr" | "ar";
   article: RefObject<HTMLElement | null>;
   calculatrice: boolean;
+  /** Dans la barre du haut du lecteur : un bouton, et les réglages en panneau par-dessus le cours. */
+  enTete?: boolean;
 }) {
   const t = useTranslations("studio.amenagements");
   const p = preferences;
@@ -162,22 +164,22 @@ export function BarreAmenagements({ preferences, onChange, langue, article, calc
 
   return (
     <>
-      <div role="region" aria-label={t("titre")} className="relative z-30 rounded-2xl md:sticky md:top-2 border border-space-border bg-space-surface/95 p-2 shadow-flottante backdrop-blur" dir="auto">
+      <div role="region" aria-label={t("titre")} className={enTete ? "flex shrink-0 items-center gap-1" : "relative z-30 rounded-2xl md:sticky md:top-2 border border-space-border bg-space-surface/95 p-2 shadow-flottante backdrop-blur"} dir="auto">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => maj({ barreOuverte: !p.barreOuverte })} aria-expanded={p.barreOuverte} className="flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-ink-primary hover:bg-sauge">
+          <button type="button" onClick={() => maj({ barreOuverte: !p.barreOuverte })} aria-expanded={p.barreOuverte} aria-label={enTete ? t("titre") : undefined} className={enTete ? `flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-bold ${p.barreOuverte ? "bg-sauge text-vert" : "text-ink-secondary hover:bg-sauge hover:text-vert"}` : "flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-ink-primary hover:bg-sauge"}>
             <SlidersHorizontal className="h-5 w-5 text-vert" aria-hidden />
-            {t("titre")}
-            {p.barreOuverte ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
+            <span className={enTete ? "hidden lg:inline" : ""}>{t("titre")}</span>
+            {!enTete && (p.barreOuverte ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />)}
           </button>
           {!p.barreOuverte && syntheseOk && (
-            <button type="button" onClick={lire} className={bouton(lecture)} aria-pressed={lecture}>
+            <button type="button" onClick={lire} className={enTete ? `flex h-11 w-11 items-center justify-center rounded-xl ${lecture ? "bg-vert text-craie" : "text-vert hover:bg-sauge"}` : bouton(lecture)} aria-pressed={lecture} aria-label={enTete ? t(lecture ? "arreter" : "lire") : undefined}>
               {lecture ? <Square className="h-4 w-4" aria-hidden /> : <Volume2 className="h-4 w-4" aria-hidden />}
-              <span className="hidden sm:inline">{t(lecture ? "arreter" : "lire")}</span>
+              {!enTete && <span className="hidden sm:inline">{t(lecture ? "arreter" : "lire")}</span>}
             </button>
           )}
         </div>
         {p.barreOuverte && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className={enTete ? "fixed inset-x-0 top-14 z-40 flex max-h-[70vh] flex-wrap items-center gap-2 overflow-y-auto border-b border-space-border bg-space-surface p-3 shadow-flottante sm:px-6" : "mt-2 flex flex-wrap items-center gap-2"}>
             <div role="group" aria-label={t("taille")} className="flex items-center gap-1 rounded-xl border border-space-border p-1">
               <ALargeSmall className="ms-1 h-4 w-4 text-ink-muted" aria-hidden />
               {TAILLES.map((_, i) => (
@@ -215,9 +217,12 @@ export function BarreAmenagements({ preferences, onChange, langue, article, calc
                 {t(dictee ? "arreterDictee" : "dicter")}
               </button>
             )}
+            {enTete && (
+              <button type="button" onClick={() => maj({ barreOuverte: false })} className="btn-primary ms-auto min-h-11">{t("fermer")}</button>
+            )}
           </div>
         )}
-        {message && <p role="status" className="mt-2 rounded-xl bg-attention-fond px-3 py-2 text-sm text-attention-texte">{message}</p>}
+        {message && <p role="status" className={enTete ? "fixed inset-x-3 top-16 z-40 rounded-xl bg-attention-fond px-3 py-2 text-sm text-attention-texte shadow-flottante" : "mt-2 rounded-xl bg-attention-fond px-3 py-2 text-sm text-attention-texte"}>{message}</p>}
       </div>
       {regleY !== null && (
         <div aria-hidden className="pointer-events-none fixed inset-x-0 z-40 h-12 -translate-y-1/2 border-y-2 border-vert/60 bg-cuir/20" style={{ top: regleY }} />

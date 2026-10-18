@@ -4451,7 +4451,8 @@
       "aucuneVoixFr": "Aucune voix française n'est installée sur cet appareil.",
       "aucuneVoixAr": "Aucune voix arabe n'est installée sur cet appareil.",
       "choisirChamp": "Touchez d'abord la zone de réponse où écrire.",
-      "dicteeImpossible": "La dictée n'a pas pu démarrer (micro refusé ?)."
+      "dicteeImpossible": "La dictée n'a pas pu démarrer (micro refusé ?).",
+      "fermer": "Fermer"
     },
     "ia": {
       "intro": "Déposez votre cours : Claude, l'IA d'Anthropic, le découpe en titres, encadrés, QCM, textes à trous et questions. Le cours créé est un brouillon que vous relisez avant de publier.",

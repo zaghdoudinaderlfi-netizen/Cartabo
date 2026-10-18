@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { exigerRole, etablissementDe } from "@/lib/acces";
@@ -26,27 +25,25 @@ export default async function DevoirElevePage({ params }: { params: Promise<{ de
   // Profil défini par l'enseignant (aménagements) : appliqué tant que l'élève n'a rien réglé lui-même.
   const preferences = devoir.preferences ?? schemaPreferencesLecture.parse({ taille: devoir.amenagements.includes("SUJET_AGRANDI") ? 2 : 0 });
 
+  const sousTitre = [nomLocalise(langue, devoir.matiere), devoir.dateLimite ? t("pourLe", { date: formaterDateHeure(langue, devoir.dateLimite) }) : null, devoir.etat === "ferme" ? t("statuts.ferme") : null].filter(Boolean).join(" · ");
+
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+    <>
       <CalculatriceDeLaMatiere etablissementId={etablissementId} matiereId={devoir.matiere.id} />
-      <div className="animate-fade-in-up">
-        <Link href="/eleve/devoirs" className="link-muted text-sm">{t("retour")}</Link>
-        <p className="mt-1 text-sm text-ink-secondary">
-          {nomLocalise(langue, devoir.matiere)}
-          {devoir.dateLimite && ` · ${t("pourLe", { date: formaterDateHeure(langue, devoir.dateLimite) })}`}
-          {devoir.etat === "ferme" && ` · ${t("statuts.ferme")}`}
-        </p>
-      </div>
-      {devoir.copie?.statut === "CORRIGEE" && (
-        <section className="card flex flex-col gap-2 border-succes-texte/40 bg-succes-fond p-5" aria-label={t("retourEnseignant")}>
-          <p className="font-heading text-lg font-extrabold text-succes-texte">
-            {t("retourEnseignant")}
-            {devoir.copie.note != null && devoir.copie.noteMax ? ` · ${fmt(devoir.copie.note)} / ${fmt(devoir.copie.noteMax)}` : ""}
-          </p>
-          {devoir.copie.commentaire && <p className="whitespace-pre-wrap text-sm text-ink-primary" dir="auto">{devoir.copie.commentaire}</p>}
-        </section>
-      )}
       <LecteurDevoir
+        retour="/eleve/devoirs"
+        sousTitre={sousTitre}
+        avant={
+          devoir.copie?.statut === "CORRIGEE" ? (
+            <section className="card flex flex-col gap-2 border-succes-texte/40 bg-succes-fond p-5" aria-label={t("retourEnseignant")}>
+              <p className="font-heading text-lg font-extrabold text-succes-texte">
+                {t("retourEnseignant")}
+                {devoir.copie.note != null && devoir.copie.noteMax ? ` · ${fmt(devoir.copie.note)} / ${fmt(devoir.copie.noteMax)}` : ""}
+              </p>
+              {devoir.copie.commentaire && <p className="whitespace-pre-wrap text-sm text-ink-primary" dir="auto">{devoir.copie.commentaire}</p>}
+            </section>
+          ) : undefined
+        }
         preferences={preferences}
         devoir={{
           id: devoir.id,
@@ -67,6 +64,6 @@ export default async function DevoirElevePage({ params }: { params: Promise<{ de
           graine: acces.id,
         }}
       />
-    </div>
+    </>
   );
 }

@@ -74,7 +74,8 @@ export const schemaPreferencesLecture = z.object({
   /** Consignes découpées : un bloc à la fois. */
   pasAPas: z.boolean().default(false),
   /** Barre d'aménagements dépliée. */
-  barreOuverte: z.boolean().default(true),
+  // Repliée par défaut : sur téléphone, ouverte, elle couvrirait le cours.
+  barreOuverte: z.boolean().default(false),
 });
 export type PreferencesLecture = z.infer<typeof schemaPreferencesLecture>;
 
