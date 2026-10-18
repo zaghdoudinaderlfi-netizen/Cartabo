@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { JSON_SCHEMA_SORTIE, docDeParagraphes, schemaSortieIa, versCours, type BlocIa } from "../lib/studio/import-ia-regles";
 import { grade, zoneJuste } from "../lib/studio/blocs/document/grade";
-import { masquer, schema as schemaDocument, verifier, type PropsDocument } from "../lib/studio/blocs/document/schema";
+import { masquer, schema as schemaDocument, schemaReponse as schemaReponseDocument, verifier, type PropsDocument } from "../lib/studio/blocs/document/schema";
 import { validerContenu } from "../lib/studio/blocs/registre";
 
 const vide: BlocIa = { type: "texte", niveau: 0, sorte: "aucune", titre: "", paragraphes: [], question: "", choix: [], explication: "", texte_a_trous: "", format: "longue" };
@@ -48,7 +48,7 @@ describe("studio : conversion par l'IA", () => {
 describe("studio : document à compléter", () => {
   const props: PropsDocument = {
     consigne: "Complétez.",
-    pages: [{ chemin: "studio/e1/c1/0b8f2d4e-1c3a-4b5d-9e6f-7a8b9c0d1e2f.webp", largeur: 1400, hauteur: 1980 }],
+    pages: [{ chemin: "studio/e1/c1/0b8f2d4e-1c3a-4b5d-9e6f-7a8b9c0d1e2f.webp", largeur: 1400, hauteur: 1980, texte: "" }],
     zones: [
       { id: "z1", page: 0, type: "champ", x: 10, y: 10, l: 180, h: 40, attendu: "Tunis|تونس", options: [], tolerance: 0 },
       { id: "z2", page: 0, type: "case", x: 10, y: 80, l: 40, h: 40, attendu: "oui", options: [], tolerance: 0 },
@@ -81,6 +81,30 @@ describe("studio : document à compléter", () => {
     const ancien = { ...props, zones: [{ id: "z1", page: 0, type: "champ", x: 10, y: 10, l: 180, h: 40, attendu: "x" }] };
     delete (ancien as Record<string, unknown>).dessin;
     expect(schemaDocument.safeParse(ancien).success).toBe(true);
+  });
+
+  it("choix multiple : tous les choix justes et seulement eux ; dessin et code corrigés par l'enseignant", () => {
+    const zones = [
+      { id: "c1", page: 0, type: "choix" as const, x: 0, y: 0, l: 260, h: 120, attendu: "2|4", options: ["1", "2", "3", "4"], tolerance: 0 },
+      { id: "d1", page: 0, type: "dessin" as const, x: 0, y: 200, l: 400, h: 260, attendu: "", options: [], tolerance: 0 },
+      { id: "k1", page: 0, type: "code" as const, x: 0, y: 500, l: 560, h: 220, attendu: "print(1)", options: [], tolerance: 0 },
+    ];
+    const p = { ...props, zones };
+    expect(grade(p, { champs: { c1: ["4", "2"] } })).toEqual({ points: 1, sur: 1 });
+    expect(grade(p, { champs: { c1: ["2"] } })).toEqual({ points: 0, sur: 1 });
+    expect(grade(p, { champs: { c1: ["2", "4", "1"] } })).toEqual({ points: 0, sur: 1 });
+    // Un choix juste qui n'est plus proposé ne compte pas ; sans choix juste, la zone n'est pas corrigée.
+    expect(grade({ ...p, zones: [{ ...zones[0], attendu: "9" }] }, { champs: {} })).toBeNull();
+    // Réponses enregistrées : choix cochés, traits de la zone de dessin, code.
+    expect(schemaReponseDocument.safeParse({ champs: { c1: ["2", "4"], k1: "for i in range(3):\n    print(i)" }, dessins: { d1: [[10, 10, 50, 60]] } }).success).toBe(true);
+    expect(schemaDocument.safeParse(p).success).toBe(true);
+  });
+
+  it("texte de la page (PDF) : gardé pour la lecture à voix haute, facultatif pour les anciens documents", () => {
+    const avecTexte = { ...props, pages: [{ ...props.pages[0], texte: "Exercice 1 : complète." }] };
+    expect(schemaDocument.parse(avecTexte).pages[0].texte).toBe("Exercice 1 : complète.");
+    const { texte: _, ...sansTexte } = props.pages[0];
+    expect(schemaDocument.parse({ ...props, pages: [sansTexte] }).pages[0].texte).toBe("");
   });
 
   it("schéma, publication et réponses cachées à l'élève", () => {

@@ -287,6 +287,16 @@ body {
   .field-label {
     @apply text-sm font-bold text-ink-primary;
   }
+  /* Texte d'une page de document (couche texte du PDF) : invisible, mais lu par
+     « Écouter » et par les lecteurs d'écran (pas .sr-only, que la lecture saute). */
+  .texte-de-page {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: normal;
+  }
   .input {
     @apply min-h-11 w-full rounded-lg border bg-space-surface px-3 py-2 text-base text-ink-primary placeholder:text-ink-muted transition-colors focus-visible:border-vert focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vert/30 disabled:bg-space-deep/50 sm:min-h-10 sm:text-sm;
     border-color: rgb(var(--bordure-champ));

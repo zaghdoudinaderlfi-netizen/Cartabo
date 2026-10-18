@@ -7,7 +7,20 @@
 /** Largeur, en pixels, des images de page gardées (assez pour lire un A4 sur grand écran). */
 export const LARGEUR_IMAGE = 1400;
 
-export type ImageDePage = { blob: Blob; largeur: number; hauteur: number };
+/** `texte` : le texte de la page quand le PDF en contient (pas un scan), pour la lecture à voix haute. */
+export type ImageDePage = { blob: Blob; largeur: number; hauteur: number; texte?: string };
+
+/** Texte d'une page de PDF, lignes rétablies (pdf.js signale les fins de ligne par `hasEOL`). */
+export const TEXTE_PAGE_MAX = 20_000;
+function texteDesMorceaux(morceaux: unknown[]): string {
+  let texte = "";
+  for (const m of morceaux) {
+    if (!m || typeof m !== "object" || !("str" in m)) continue;
+    const { str, hasEOL } = m as { str: string; hasEOL?: boolean };
+    texte += str + (hasEOL ? "\n" : "");
+  }
+  return texte.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, TEXTE_PAGE_MAX);
+}
 
 function versWebp(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resoudre, rejeter) => canvas.toBlob((b) => (b ? resoudre(b) : rejeter(new Error("image illisible"))), "image/webp", 0.82));
@@ -31,7 +44,8 @@ export async function pagesDuPdf(fichier: File, pagesMax: number): Promise<Image
     contexte.fillStyle = "#fff";
     contexte.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: contexte, viewport: vue, canvas }).promise;
-    pages.push({ blob: await versWebp(canvas), largeur: canvas.width, hauteur: canvas.height });
+    const texte = await page.getTextContent().then((c) => texteDesMorceaux(c.items), () => "");
+    pages.push({ blob: await versWebp(canvas), largeur: canvas.width, hauteur: canvas.height, texte });
   }
   return pages;
 }

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CheckSquare, Copy, FileUp, Hash, ListChecks, Loader2, MousePointer2, PenLine, TextCursorInput, Trash2 } from "lucide-react";
+import { Brush, CheckSquare, Code2, Copy, FileUp, Hash, ListChecks, ListTodo, Loader2, MousePointer2, PenLine, TextCursorInput, Trash2 } from "lucide-react";
 import type { EditorProps } from "../types";
 import { useMedias } from "../medias-contexte";
 import { Champ } from "../commun";
@@ -10,9 +10,12 @@ import { Feuille, versUnites } from "@/components/fiches/feuille";
 import { pageDeLImage, pagesDuPdf } from "@/lib/pages-de-document";
 import { PAGES_MAX, ZONES_MAX, lireNombre, type PropsDocument, type TypeZone, type ZoneDocument } from "./schema";
 
-const TAILLES: Record<TypeZone, { l: number; h: number }> = { champ: { l: 180, h: 40 }, nombre: { l: 110, h: 40 }, texte: { l: 420, h: 120 }, case: { l: 40, h: 40 }, liste: { l: 200, h: 40 } };
-const ICONES: Record<TypeZone, typeof TextCursorInput> = { champ: TextCursorInput, nombre: Hash, texte: PenLine, case: CheckSquare, liste: ListChecks };
-const OUTILS_ZONE: TypeZone[] = ["champ", "nombre", "texte", "case", "liste"];
+const TAILLES: Record<TypeZone, { l: number; h: number }> = { champ: { l: 180, h: 40 }, nombre: { l: 110, h: 40 }, texte: { l: 420, h: 120 }, case: { l: 40, h: 40 }, liste: { l: 200, h: 40 }, choix: { l: 260, h: 120 }, dessin: { l: 400, h: 260 }, code: { l: 560, h: 220 } };
+const ICONES: Record<TypeZone, typeof TextCursorInput> = { champ: TextCursorInput, nombre: Hash, texte: PenLine, case: CheckSquare, liste: ListChecks, choix: ListTodo, dessin: Brush, code: Code2 };
+// Ordre de la barre d'outils : Réponse courte, Réponse longue, Nombre, Choix multiple, Case, Liste, Dessin, Code Python.
+const OUTILS_ZONE: TypeZone[] = ["champ", "texte", "nombre", "choix", "case", "liste", "dessin", "code"];
+/** En dessous de ce déplacement, un toucher pose la zone à sa taille habituelle. */
+const TRACE_MIN = 12;
 const borne = (v: number, min: number, max: number) => Math.round(Math.min(max, Math.max(min, v)));
 
 function idLibre(zones: ZoneDocument[]): string {
@@ -35,6 +38,8 @@ export function Editor({ props, onChange }: EditorProps<PropsDocument>) {
   const [erreur, setErreur] = useState<string | null>(null);
   const champFichier = useRef<HTMLInputElement>(null);
   const glisse = useRef<{ id: string; dx: number; dy: number; redim: boolean } | null>(null);
+  // Zone en train d'être tracée (rectangle du doigt ou de la souris).
+  const [trace, setTrace] = useState<{ page: number; x0: number; y0: number; x: number; y: number } | null>(null);
   const zone = props.zones.find((z) => z.id === choisie) ?? null;
   const hauteurPage = (page: number) => {
     const p = props.pages[page];
@@ -56,7 +61,7 @@ export function Editor({ props, onChange }: EditorProps<PropsDocument>) {
         setEtape(t("envoi", { n: i + 1, total: images.length }));
         const r = await envoyer(new File([image.blob], `page-${i + 1}.webp`, { type: "image/webp" }), "image");
         if (!r.ok) throw new Error(r.erreur);
-        pages.push({ chemin: r.chemin, largeur: image.largeur, hauteur: image.hauteur });
+        pages.push({ chemin: r.chemin, largeur: image.largeur, hauteur: image.hauteur, texte: image.texte ?? "" });
       }
       // Un nouveau document remplace l'ancien : ses zones n'ont plus de sens.
       onChange({ ...props, pages, zones: [] });
@@ -126,18 +131,39 @@ export function Editor({ props, onChange }: EditorProps<PropsDocument>) {
           calque={(page, hauteur) => (
             <>
               <div
-                className={`absolute left-0 top-0 ${pose ? "cursor-crosshair" : ""}`}
+                className={`absolute left-0 top-0 ${pose ? "cursor-crosshair touch-none" : ""}`}
                 style={{ width: 1000, height: hauteur }}
                 onPointerDown={(e) => {
                   if (!pose) return setChoisie(null);
                   const p = versUnites(e, e.currentTarget);
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setTrace({ page, x0: p.x, y0: p.y, x: p.x, y: p.y });
+                }}
+                onPointerMove={(e) => {
+                  if (!trace || trace.page !== page) return;
+                  const p = versUnites(e, e.currentTarget);
+                  setTrace({ ...trace, x: p.x, y: p.y });
+                }}
+                onPointerUp={() => {
+                  if (!pose || !trace || trace.page !== page) return;
+                  setTrace(null);
                   const taille = TAILLES[pose];
-                  const nouvelle: ZoneDocument = { id: idLibre(props.zones), page, type: pose, x: borne(p.x - taille.l / 2, 0, 1000 - taille.l), y: borne(p.y - taille.h / 2, 0, hauteur - taille.h), l: taille.l, h: taille.h, attendu: "", options: pose === "liste" ? ["", ""] : [], tolerance: 0 };
+                  const trace_ = Math.abs(trace.x - trace.x0) >= TRACE_MIN && Math.abs(trace.y - trace.y0) >= TRACE_MIN;
+                  // Rectangle tracé, ou simple toucher : la zone à sa taille habituelle, centrée sur le doigt.
+                  const x = trace_ ? Math.min(trace.x, trace.x0) : trace.x0 - taille.l / 2;
+                  const y = trace_ ? Math.min(trace.y, trace.y0) : trace.y0 - taille.h / 2;
+                  const l = trace_ ? borne(Math.abs(trace.x - trace.x0), 10, 1000) : taille.l;
+                  const h = trace_ ? borne(Math.abs(trace.y - trace.y0), 10, 2000) : taille.h;
+                  const nouvelle: ZoneDocument = { id: idLibre(props.zones), page, type: pose, x: borne(x, 0, 1000 - l), y: borne(y, 0, hauteur - h), l, h, attendu: "", options: pose === "liste" || pose === "choix" ? ["", ""] : [], tolerance: 0 };
                   onChange({ ...props, zones: [...props.zones, nouvelle] });
                   setChoisie(nouvelle.id);
-                  // On garde l'outil : plusieurs zones de suite se posent d'un toucher chacune.
+                  // On garde l'outil : plusieurs zones de suite se posent d'un geste chacune.
                 }}
+                onPointerCancel={() => setTrace(null)}
               />
+              {trace && trace.page === page && (
+                <div aria-hidden className="pointer-events-none absolute rounded-md border-2 border-dashed border-cuir bg-cuir/15" style={{ left: Math.min(trace.x, trace.x0), top: Math.min(trace.y, trace.y0), width: Math.abs(trace.x - trace.x0), height: Math.abs(trace.y - trace.y0) }} />
+              )}
               {props.zones.filter((z) => z.page === page).map((z) => {
                 const Icone = ICONES[z.type];
                 return (
@@ -194,43 +220,63 @@ export function Editor({ props, onChange }: EditorProps<PropsDocument>) {
             {(() => { const Icone = ICONES[zone.type]; return <Icone className="h-4 w-4 text-vert" aria-hidden />; })()}
             {t(`types.${zone.type}`)}
           </p>
-          {zone.type === "liste" && (
+          {(zone.type === "liste" || zone.type === "choix") && (
             <Champ libelle={t("options")} aide={t("optionsAide")}>
               <textarea
                 value={zone.options.join("\n")}
                 rows={3}
                 onChange={(e) => {
                   const options = e.target.value.split("\n").map((o) => o.slice(0, 80)).slice(0, 12);
-                  majZone(zone.id, { options, attendu: options.includes(zone.attendu) ? zone.attendu : "" });
+                  const attendu = zone.type === "choix" ? zone.attendu.split("|").filter((c) => options.includes(c)).join("|") : options.includes(zone.attendu) ? zone.attendu : "";
+                  majZone(zone.id, { options, attendu });
                 }}
                 className="input"
                 dir="auto"
               />
             </Champ>
           )}
+          {zone.type === "dessin" || zone.type === "code" ? (
+            <p className="text-sm text-ink-secondary">{t(zone.type === "dessin" ? "aideDessin" : "aideCode")}</p>
+          ) : zone.type === "choix" ? (
+            <fieldset className="flex flex-col gap-1">
+              <legend className="field-label">{t("choixJustes")}</legend>
+              {zone.options.filter((o) => o.trim()).length === 0 && <p className="text-xs text-ink-muted">{t("optionsAide")}</p>}
+              {zone.options.filter((o) => o.trim()).map((o) => {
+                const justes = zone.attendu.split("|").filter(Boolean);
+                return (
+                  <label key={o} className="flex min-h-11 items-center gap-2 text-sm text-ink-primary" dir="auto">
+                    <input type="checkbox" checked={justes.includes(o)} onChange={(e) => majZone(zone.id, { attendu: (e.target.checked ? [...justes, o] : justes.filter((x) => x !== o)).join("|") })} className="h-5 w-5 accent-[rgb(var(--vert))]" />
+                    {o}
+                  </label>
+                );
+              })}
+              <p className="text-xs text-ink-muted">{t("choixJustesAide")}</p>
+            </fieldset>
+          ) : (
           <div className="flex flex-wrap items-end gap-2">
-            <Champ libelle={t(zone.type === "case" ? "attenduCase" : "attendu")} aide={zone.type === "champ" || zone.type === "texte" ? t("attenduAide") : undefined}>
-              {zone.type === "case" ? (
-                <select value={zone.attendu} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className="input">
-                  <option value="">{t("sansCorrection")}</option>
-                  <option value="oui">{t("aCocher")}</option>
-                  <option value="non">{t("aLaisser")}</option>
-                </select>
-              ) : zone.type === "liste" ? (
-                <select value={zone.attendu} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className="input">
-                  <option value="">{t("sansCorrection")}</option>
-                  {zone.options.filter((o) => o.trim()).map((o) => <option key={o} value={o}>{o}</option>)}
-                </select>
-              ) : (
-                <input value={zone.attendu} maxLength={200} inputMode={zone.type === "nombre" ? "decimal" : undefined} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className={`input ${zone.type === "nombre" && zone.attendu && lireNombre(zone.attendu) === null ? "border-erreur-texte" : ""}`} dir="auto" />
-              )}
-            </Champ>
-            {zone.type === "nombre" && (
-              <Champ libelle={t("tolerance")}>
-                <input type="number" min={0} step="any" value={zone.tolerance} onChange={(e) => majZone(zone.id, { tolerance: Math.max(0, Number(e.target.value) || 0) })} className="input w-28" />
+              <Champ libelle={t(zone.type === "case" ? "attenduCase" : "attendu")} aide={zone.type === "champ" || zone.type === "texte" ? t("attenduAide") : undefined}>
+                {zone.type === "case" ? (
+                  <select value={zone.attendu} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className="input">
+                    <option value="">{t("sansCorrection")}</option>
+                    <option value="oui">{t("aCocher")}</option>
+                    <option value="non">{t("aLaisser")}</option>
+                  </select>
+                ) : zone.type === "liste" ? (
+                  <select value={zone.attendu} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className="input">
+                    <option value="">{t("sansCorrection")}</option>
+                    {zone.options.filter((o) => o.trim()).map((o) => <option key={o} value={o}>{o}</option>)}
+                  </select>
+                ) : (
+                  <input value={zone.attendu} maxLength={200} inputMode={zone.type === "nombre" ? "decimal" : undefined} onChange={(e) => majZone(zone.id, { attendu: e.target.value })} className={`input ${zone.type === "nombre" && zone.attendu && lireNombre(zone.attendu) === null ? "border-erreur-texte" : ""}`} dir="auto" />
+                )}
               </Champ>
-            )}
-          </div>
+              {zone.type === "nombre" && (
+                <Champ libelle={t("tolerance")}>
+                  <input type="number" min={0} step="any" value={zone.tolerance} onChange={(e) => majZone(zone.id, { tolerance: Math.max(0, Number(e.target.value) || 0) })} className="input w-28" />
+                </Champ>
+              )}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <button
               type="button"

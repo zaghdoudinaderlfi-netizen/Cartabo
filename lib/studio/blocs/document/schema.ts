@@ -3,15 +3,26 @@ import { schemaChemin } from "../../medias";
 
 // Document à compléter : un PDF ou des photos, rendus en images de page dans
 // le navigateur, sur lesquelles l'enseignant pose des zones (un mot à
-// compléter, un texte à écrire, une case à cocher). Repère des zones : une
+// compléter, un nombre, un texte à écrire, une case, une liste, un choix
+// multiple, un dessin, du code Python). Repère des zones : une
 // page fait 1000 unités de large, quelle que soit la taille de l'écran (même
 // repère que les documents interactifs, components/fiches/feuille.tsx).
 export const PAGES_MAX = 20;
 export const ZONES_MAX = 150;
-export const TYPES_ZONE = ["champ", "nombre", "texte", "case", "liste"] as const;
+export const TYPES_ZONE = ["champ", "nombre", "texte", "case", "liste", "choix", "dessin", "code"] as const;
+/** Zones corrigées automatiquement quand une réponse attendue est donnée (les autres : par l'enseignant). */
+export const ZONES_CORRIGEES: readonly TypeZone[] = ["champ", "nombre", "texte", "case", "liste", "choix"];
+export const TEXTE_PAGE_MAX = 20_000;
+export const CODE_MAX = 5000;
 export type TypeZone = (typeof TYPES_ZONE)[number];
 
-const page = z.object({ chemin: schemaChemin.refine((c) => c !== ""), largeur: z.number().int().min(1).max(10000), hauteur: z.number().int().min(1).max(30000) });
+const page = z.object({
+  chemin: schemaChemin.refine((c) => c !== ""),
+  largeur: z.number().int().min(1).max(10000),
+  hauteur: z.number().int().min(1).max(30000),
+  /** Texte de la page tiré du PDF (vide pour un scan ou une photo) : lu à voix haute. */
+  texte: z.string().max(TEXTE_PAGE_MAX).default(""),
+});
 const zone = z.object({
   id: z.string().regex(/^[a-z0-9]{2,16}$/),
   page: z.number().int().min(0).max(PAGES_MAX - 1),
@@ -20,9 +31,9 @@ const zone = z.object({
   y: z.number().min(0).max(60000),
   l: z.number().min(10).max(1000),
   h: z.number().min(10).max(2000),
-  /** Réponse attendue : texte (plusieurs séparées par « | ») ; nombre ; case : « oui » ou « non » ; liste : le choix juste. Vide : corrigé par l'enseignant. */
-  attendu: z.string().max(200),
-  /** Liste : les choix proposés. */
+  /** Réponse attendue : texte (plusieurs séparées par « | ») ; nombre ; case : « oui » ou « non » ; liste : le choix juste ; choix multiple : les choix justes séparés par « | ». Vide : corrigé par l'enseignant. */
+  attendu: z.string().max(1000),
+  /** Liste et choix multiple : les choix proposés. */
   options: z.array(z.string().max(80)).max(12).default([]),
   /** Nombre : écart accepté autour de la réponse attendue. */
   tolerance: z.number().min(0).max(1_000_000).default(0),
@@ -46,10 +57,15 @@ export const schema = z
 export type PropsDocument = z.infer<typeof schema>;
 
 const trait = z.object({ p: z.number().int().min(0).max(PAGES_MAX - 1), c: z.enum(["rouge", "orange", "jaune", "vert", "bleu", "violet", "rose", "noir"]), pts: z.array(z.number().min(-100).max(60000)).max(4000) });
+/** Trait d'une zone de dessin, en coordonnées de la zone (0 à 1000 sur sa largeur). */
+const traitDeZone = z.array(z.number().min(-50).max(60000)).max(2000);
 export const schemaReponse = z.object({
-  champs: z.record(z.string().max(16), z.union([z.string().max(2000), z.boolean()])),
+  /** Texte, nombre, liste, code : une chaîne ; case : vrai ou faux ; choix multiple : les choix cochés. */
+  champs: z.record(z.string().max(16), z.union([z.string().max(CODE_MAX), z.boolean(), z.array(z.string().max(80)).max(12)])),
   /** Traits au crayon de l'élève. */
   traits: z.array(trait).max(300).optional(),
+  /** Zones de dessin : les traits de chacune. */
+  dessins: z.record(z.string().max(16), z.array(traitDeZone).max(200)).optional(),
 });
 export type ReponseDocument = z.infer<typeof schemaReponse>;
 

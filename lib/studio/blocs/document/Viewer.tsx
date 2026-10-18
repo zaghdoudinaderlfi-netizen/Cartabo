@@ -8,7 +8,8 @@ import { useMedias } from "../medias-contexte";
 import { BarreVerification } from "../commun";
 import { Feuille, SurfaceDeDessin, Traits } from "@/components/fiches/feuille";
 import { COULEURS, TEINTES, type Couleur, type Trait } from "@/lib/fiches-interactives-regles";
-import { grade, zoneJuste } from "./grade";
+import { choixJustes, grade, zoneCorrigee, zoneJuste } from "./grade";
+import { ZoneChoix, ZoneCode, ZoneDessin } from "./zones";
 import type { PropsDocument, ReponseDocument } from "./schema";
 
 /** Le document, page par page, avec ses zones à remplir (ou corrigées). */
@@ -21,8 +22,12 @@ export function Viewer({ props, reponse, onReponse, corrige, onVerifier, onRecom
   const [crayon, setCrayon] = useState<"crayon" | "gomme" | null>(null);
   const [couleur, setCouleur] = useState<Couleur>("bleu");
   const note = corrige ? grade(props, reponse ?? { champs: {} }) : null;
-  const saisir = (id: string, valeur: string | boolean) => onReponse?.({ champs: { ...champs, [id]: valeur }, traits });
-  const dessiner = (suivants: Trait[]) => onReponse?.({ champs, traits: suivants });
+  const dessins = reponse?.dessins ?? {};
+  const saisir = (id: string, valeur: string | boolean | string[]) => onReponse?.({ champs: { ...champs, [id]: valeur }, traits, dessins });
+  const dessiner = (suivants: Trait[]) => onReponse?.({ champs, traits: suivants, dessins });
+  const dessinerZone = (id: string, suivants: number[][]) => onReponse?.({ champs, traits, dessins: { ...dessins, [id]: suivants } });
+  // Texte des pages (PDF non scanné) : lu par « Écouter », et par les lecteurs d'écran.
+  const texteDesPages = props.pages.map((p) => p.texte ?? "").filter((x) => x.trim());
 
   return (
     <div className="flex flex-col gap-3">
@@ -47,6 +52,7 @@ export function Viewer({ props, reponse, onReponse, corrige, onVerifier, onRecom
       {props.pages.length === 0 ? (
         <p className="rounded-xl bg-space-surface2 p-6 text-center text-sm text-ink-muted">{t("absent")}</p>
       ) : (
+        <div data-pas-lire>
         <Feuille
           source="PAGES"
           html=""
@@ -57,15 +63,22 @@ export function Viewer({ props, reponse, onReponse, corrige, onVerifier, onRecom
             <Traits traits={traits} page={page} hauteur={hauteurCalque} />
             {props.zones
               .filter((z) => z.page === page)
-              .map((z, i) => {
+              .map((z) => {
                 const valeur = champs[z.id];
-                const juste = corrige && z.attendu.trim() ? zoneJuste(props, z, valeur) : null;
+                const juste = corrige && zoneCorrigee(z) ? zoneJuste(props, z, valeur) : null;
                 const bord = juste === true ? "border-succes-texte bg-succes-fond/80" : juste === false ? "border-erreur-texte bg-erreur-fond/80" : "border-vert/60 bg-white/85";
                 const style = { left: z.x, top: z.y, width: z.l, height: z.h } as const;
-                const libelle = t("zoneN", { n: i + 1 });
+                // Numéro dans tout le document (pas page par page) : chaque zone a un nom unique.
+                const libelle = t("zoneN", { n: props.zones.indexOf(z) + 1 });
                 return (
                   <div key={z.id} className="absolute" style={style}>
-                    {z.type === "liste" ? (
+                    {z.type === "choix" ? (
+                      <ZoneChoix options={z.options} valeur={Array.isArray(valeur) ? valeur : []} actif={actif} libelle={libelle} bord={bord} onChange={(v) => saisir(z.id, v)} />
+                    ) : z.type === "dessin" ? (
+                      <ZoneDessin traits={dessins[z.id] ?? []} actif={actif} libelle={libelle} bord={bord} largeur={z.l} hauteur={z.h} onChange={(v) => dessinerZone(z.id, v)} />
+                    ) : z.type === "code" ? (
+                      <ZoneCode valeur={typeof valeur === "string" ? valeur : ""} actif={actif} libelle={libelle} bord={bord} onChange={(v) => saisir(z.id, v)} />
+                    ) : z.type === "liste" ? (
                       <select value={typeof valeur === "string" ? valeur : ""} disabled={!actif} onChange={(e) => saisir(z.id, e.target.value)} aria-label={libelle} className={`h-full w-full rounded-md border-2 px-1 text-[18px] text-encre ${bord}`}>
                         <option value="">—</option>
                         {z.options.filter((o) => o.trim()).map((o) => <option key={o} value={o}>{o}</option>)}
@@ -79,7 +92,7 @@ export function Viewer({ props, reponse, onReponse, corrige, onVerifier, onRecom
                     ) : (
                       <input value={typeof valeur === "string" ? valeur : ""} disabled={!actif} onChange={(e) => saisir(z.id, e.target.value)} aria-label={libelle} maxLength={200} autoComplete="off" inputMode={z.type === "nombre" ? "decimal" : undefined} className={`h-full w-full rounded-md border-2 px-1 text-[18px] text-encre ${bord}`} dir="auto" />
                     )}
-                    {juste === false && <span className="absolute left-0 top-full whitespace-nowrap rounded bg-succes-fond px-1 text-[14px] font-bold text-succes-texte">{z.type === "case" ? t(z.attendu.trim().toLowerCase() === "oui" ? "aCocher" : "aLaisser") : z.attendu.split("|")[0]}</span>}
+                    {juste === false && <span className="absolute left-0 top-full whitespace-nowrap rounded bg-succes-fond px-1 text-[14px] font-bold text-succes-texte">{z.type === "case" ? t(z.attendu.trim().toLowerCase() === "oui" ? "aCocher" : "aLaisser") : z.type === "choix" ? choixJustes(z).join(", ") : z.attendu.split("|")[0]}</span>}
                   </div>
                 );
               })}
@@ -87,9 +100,15 @@ export function Viewer({ props, reponse, onReponse, corrige, onVerifier, onRecom
             </>
           )}
         />
+        </div>
+      )}
+      {texteDesPages.length > 0 && (
+        <div className="texte-de-page" dir="auto">
+          {texteDesPages.map((x, i) => <p key={i} className="whitespace-pre-line">{x}</p>)}
+        </div>
       )}
       {note && <p className="text-sm font-semibold text-ink-secondary">{t("score", { points: note.points, sur: note.sur })}</p>}
-      <BarreVerification corrige={corrige} juste={note ? note.points === note.sur : null} onVerifier={props.zones.some((z) => z.attendu.trim()) ? onVerifier : undefined} onRecommencer={onRecommencer} />
+      <BarreVerification corrige={corrige} juste={note ? note.points === note.sur : null} onVerifier={props.zones.some(zoneCorrigee) ? onVerifier : undefined} onRecommencer={onRecommencer} />
     </div>
   );
 }

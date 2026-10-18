@@ -3881,15 +3881,18 @@
         "illisible": "Ce document n'a pas pu être lu.",
         "ajouterZone": "Ajouter une zone",
         "types": {
-          "champ": "Mot",
-          "texte": "Texte long",
+          "champ": "Réponse courte",
+          "texte": "Réponse longue",
           "case": "Case",
           "nombre": "Nombre",
-          "liste": "Liste de choix"
+          "liste": "Liste de choix",
+          "choix": "Choix multiple",
+          "dessin": "Dessin",
+          "code": "Code Python"
         },
         "aideImport": "PDF (jusqu'à {n} pages) ou photos. Pour un Word, enregistrez-le d'abord en PDF, ou utilisez « Convertir avec l'IA ».",
-        "aideZones": "Choisissez un outil dans la barre (Mot, Nombre, Texte long, Case, Liste), puis touchez le document : chaque toucher pose une zone. « Sélection » pour déplacer une zone (au doigt, ou flèches ; Maj + flèches pour la taille ; Suppr).",
-        "aideToucher": "Touchez le document là où placer la zone.",
+        "aideZones": "Choisissez un outil dans la barre, puis tracez un rectangle sur le document : chaque geste pose une zone. « Sélection » pour déplacer une zone (au doigt, ou flèches ; Maj + flèches pour la taille ; Suppr) ; le rond orange l'agrandit.",
+        "aideToucher": "Tracez un rectangle sur le document (ou touchez-le pour une zone de taille habituelle).",
         "zone": "Zone {type}, réponse : {attendu}",
         "zoneN": "Zone {n}",
         "attendu": "Réponse attendue",
@@ -3914,7 +3917,10 @@
           "nombre": "Un nombre, avec une tolérance",
           "texte": "Une réponse sur plusieurs lignes",
           "case": "Une case à cocher (ou à laisser vide)",
-          "liste": "Choisir dans une liste déroulante"
+          "liste": "Choisir dans une liste déroulante",
+          "choix": "Plusieurs cases, une ou plusieurs bonnes réponses",
+          "dessin": "Un cadre où l'élève dessine (corrigé par vous)",
+          "code": "Un programme Python à écrire et lancer (corrigé par vous)"
         },
         "compteZones": "{n, plural, =0 {Aucune zone} one {# zone} other {# zones}}",
         "options": "Choix proposés",
@@ -3935,7 +3941,16 @@
           "rose": "Rose",
           "noir": "Noir"
         },
-        "annulerTrait": "Annuler le dernier trait"
+        "annulerTrait": "Annuler le dernier trait",
+        "effacerDessin": "Tout effacer",
+        "lancerCode": "Lancer le programme",
+        "codeSansSortie": "(le programme n'a rien affiché)",
+        "codeErreur": "Le programme n'a pas pu être lancé.",
+        "fermerSortie": "Fermer",
+        "aideDessin": "L'élève dessine dans ce cadre, au doigt ou à la souris. Vous corrigez sa réponse.",
+        "aideCode": "L'élève écrit son programme et le lance dans la page. Vous corrigez sa réponse.",
+        "choixJustes": "Bonnes réponses",
+        "choixJustesAide": "Cochez toutes les bonnes réponses. Aucune cochée : vous corrigez vous-même."
       },
       "vraiFaux": {
         "nom": "Vrai / Faux",

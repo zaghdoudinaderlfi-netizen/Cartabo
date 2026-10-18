@@ -10,7 +10,7 @@ import { adresseDePage, adresseDePageEnseignant } from "@/lib/cours-html/catalog
 import { arreterLecture, parler, syntheseDisponible, texteALire, type ResultatLecture } from "@/lib/studio/voix";
 
 /** Blocs qui ont un bouton « Écouter » : les textes et les questions (un titre se lit avec la barre d'aménagements). */
-const BLOCS_A_LIRE = new Set(["texte", "encadre", "qcm", "trous", "vrai-faux", "association", "ordre", "image-legendee", "reponse-libre", "depot"]);
+const BLOCS_A_LIRE = new Set(["texte", "encadre", "qcm", "trous", "vrai-faux", "association", "ordre", "image-legendee", "reponse-libre", "depot", "document"]);
 
 /**
  * Le contenu d'un cours tel que le lit l'élève (ou l'enseignant qui corrige) :
