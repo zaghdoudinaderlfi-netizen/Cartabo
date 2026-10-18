@@ -6,7 +6,7 @@ import { Square, Volume2 } from "lucide-react";
 import { COMPOSANTS } from "@/lib/studio/blocs/composants";
 import { FournisseurMedias, type Medias } from "@/lib/studio/blocs/medias-contexte";
 import type { ContenuCours, BlocCours } from "@/lib/studio/types";
-import { adresseDePage } from "@/lib/cours-html/catalogue-regles";
+import { adresseDePage, adresseDePageEnseignant } from "@/lib/cours-html/catalogue-regles";
 import { arreterLecture, parler, syntheseDisponible, texteALire, type ResultatLecture } from "@/lib/studio/voix";
 
 /** Blocs qui ont un bouton « Écouter » : les textes et les questions. */
@@ -64,7 +64,7 @@ export function ContenuLecture({ contenu, langue, medias, outils, reponses, onRe
   const libelles = { rien: "blocVide", sansVoixFr: "aucuneVoixFr", sansVoixAr: "aucuneVoixAr" } as const;
 
   return (
-    <FournisseurMedias value={{ ...outils, adresse: (chemin) => medias[chemin] ?? null, ...(contextePage ? { pageBibliotheque: (page: string, l: "fr" | "ar") => adresseDePage(page, l, contextePage) } : {}) }}>
+    <FournisseurMedias value={{ ...outils, adresse: (chemin) => medias[chemin] ?? null, ...(contextePage ? { pageBibliotheque: (page: string, l: "fr" | "ar") => adresseDePage(page, l, contextePage), pageEnseignant: (bloc: string, l: "fr" | "ar") => adresseDePageEnseignant(bloc, l, contextePage) } : {}) }}>
       {contenu.map((b) => {
         const C = COMPOSANTS[b.type];
         if (!C || (visibles && !visibles.has(b.id))) return null;

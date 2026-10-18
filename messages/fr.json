@@ -4064,7 +4064,9 @@
         "noterAide": "La page envoie : parent.postMessage({ type: \"cartabo-score\", score: 3, total: 4 }, \"*\").",
         "problemes": {
           "pageManquante": "ajoutez la page du bloc HTML interactif"
-        }
+        },
+        "outils": "Outils de Cartabo",
+        "outilsAide": "Aide à la lecture, sauvegarde des réponses, dépôt du compte rendu (en groupe si vous le permettez), « je n'ai pas compris ». Les blocs class=\"correction\" restent cachés aux élèves jusqu'à « Corrigé visible ». La page ne peut contacter aucun site."
       }
     },
     "erreurs": {

@@ -13,7 +13,7 @@ import { idDeBloc, TITRE_MAX } from "@/lib/studio/regles";
 import type { BlocCours, ContenuCours } from "@/lib/studio/types";
 import { FournisseurMedias, type Medias } from "@/lib/studio/blocs/medias-contexte";
 import type { SorteMedia } from "@/lib/studio/medias";
-import { adresseDePage } from "@/lib/cours-html/catalogue-regles";
+import { adresseDePage, adresseDePageEnseignant } from "@/lib/cours-html/catalogue-regles";
 import { confirmerMediaAction, enregistrerCoursAction, preparerMediaAction, publierCoursAction, restaurerVersionAction } from "@/app/(espace)/enseignant/studio/actions";
 import { useToast } from "@/components/ui/toast";
 import { BlocStudio } from "./bloc-studio";
@@ -96,7 +96,7 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
       return { ok: false as const, erreur: "reseau" };
     }
   }, [cours.id]);
-  const medias = useMemo<Medias>(() => ({ adresse: (chemin) => adresses[chemin] ?? null, envoyer: envoyerMedia, pageBibliotheque: (page, langue) => adresseDePage(page, langue, { cours: cours.id }) }), [adresses, envoyerMedia, cours.id]);
+  const medias = useMemo<Medias>(() => ({ adresse: (chemin) => adresses[chemin] ?? null, envoyer: envoyerMedia, pageBibliotheque: (page, langue) => adresseDePage(page, langue, { cours: cours.id }), pageEnseignant: (bloc, langue) => adresseDePageEnseignant(bloc, langue, { cours: cours.id }) }), [adresses, envoyerMedia, cours.id]);
 
   // ── Aperçu élève : réponses d'essai, gardées le temps de l'aperçu ──
   const [reponses, setReponses] = useState<Record<string, unknown>>({});

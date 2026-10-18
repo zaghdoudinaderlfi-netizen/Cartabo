@@ -40,6 +40,13 @@ export function titreDeLaPage(page: PageCatalogue, langue: LanguePage): string {
  */
 export const CSP_PAGE = "sandbox allow-scripts allow-forms allow-modals allow-popups allow-downloads; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'";
 
+/**
+ * Page HTML d'un enseignant (niveau B) : en plus, aucune connexion réseau depuis
+ * la page (fetch, XHR, WebSocket) : elle ne peut rien envoyer au dehors ; le
+ * travail de l'élève passe par le lecteur (postMessage).
+ */
+export const CSP_PAGE_ENSEIGNANT = `${CSP_PAGE}; connect-src 'none'`;
+
 /** Attributs de l'iframe qui affiche une page : mêmes droits que l'en-tête CSP de la route, sans allow-same-origin. */
 export const SANDBOX_PAGE = "allow-scripts allow-forms allow-modals allow-popups allow-downloads";
 
@@ -50,4 +57,9 @@ export function adresseDePage(page: string, langue: LanguePage, contexte: { devo
   else if (contexte.cours) q.set("cours", contexte.cours);
   if (contexte.impression) q.set("impression", "1");
   return `/bibliotheque/${encodeURIComponent(page)}?${q}`;
+}
+
+/** Adresse d'une page HTML d'enseignant (route app/page-html/[bloc]), dans le contexte d'un devoir ou d'un cours. */
+export function adresseDePageEnseignant(bloc: string, langue: LanguePage, contexte: { devoir?: string; cours?: string; impression?: boolean }): string {
+  return adresseDePage(bloc, langue, contexte).replace(/^\/bibliotheque\//, "/page-html/");
 }

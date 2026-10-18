@@ -4064,7 +4064,9 @@
         "noterAide": "ترسل الصفحة: parent.postMessage({ type: \"cartabo-score\", score: 3, total: 4 }, \"*\").",
         "problemes": {
           "pageManquante": "أضف صفحة كتلة HTML التفاعلي"
-        }
+        },
+        "outils": "أدوات Cartabo",
+        "outilsAide": "مساعدة على القراءة، حفظ الإجابات، إيداع التقرير (ضمن مجموعة إن سمحتم)، «لم أفهم». تبقى الكتل class=\"correction\" مخفية عن التلاميذ حتى «الإصلاح ظاهر». لا تستطيع الصفحة الاتصال بأيّ موقع."
       }
     },
     "erreurs": {

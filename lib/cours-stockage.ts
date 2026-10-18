@@ -51,3 +51,10 @@ export async function adressesDeLecture(chemins: string[], dureeS: number): Prom
     return chemins.map(() => null);
   }
 }
+
+/** Contenu texte d'un fichier (page HTML d'un enseignant), ou null s'il est absent ou dépasse `tailleMax` octets. */
+export async function texteDuStockage(chemin: string, tailleMax: number): Promise<string | null> {
+  const { data, error } = await supabaseAdmin().storage.from(BUCKET_COURS).download(chemin);
+  if (error || !data || data.size > tailleMax) return null;
+  return data.text();
+}

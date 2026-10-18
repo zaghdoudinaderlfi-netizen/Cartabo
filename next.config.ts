@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import withPWAInit from "@ducanh2912/next-pwa";
 import createNextIntlPlugin from "next-intl/plugin";
-import { CSP_PAGE } from "./lib/cours-html/catalogue-regles";
+import { CSP_PAGE, CSP_PAGE_ENSEIGNANT } from "./lib/cours-html/catalogue-regles";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
@@ -74,6 +74,10 @@ async function headersSecurite() {
     {
       source: "/bibliotheque/:page*",
       headers: [{ key: "Content-Security-Policy", value: CSP_PAGE }],
+    },
+    {
+      source: "/page-html/:bloc*",
+      headers: [{ key: "Content-Security-Policy", value: CSP_PAGE_ENSEIGNANT }],
     },
   ];
 }

@@ -7,6 +7,7 @@ import { adresseDEnvoi, adressesDeLecture, retirerDuStockage, tailleDansLeStocka
 import { pourEleve, mediasDuContenu } from "./blocs/registre";
 import { TAILLE_MAX_MO, TYPES_MIME, fichierPermis, type PropsDepot } from "./blocs/depot/schema";
 import { CHAMPS_SERVEUR, COEQUIPIERS_MAX, DEPOT_PAGE } from "./blocs/bibliotheque/schema";
+import { estPageOutillee } from "./blocs/pages";
 import { extensionDuNom } from "./medias";
 import { adressesDesMedias } from "./medias-serveur";
 import {
@@ -180,9 +181,9 @@ async function fichiersDeLaCopie(copieId: string) {
 function avecFichiers(contenu: ContenuCours, reponses: Reponses, fichiers: { id: string; blocId: string; chemin: string; nom: string; taille: number }[]): Reponses {
   const suite = { ...reponses };
   for (const bloc of contenu) {
-    if (bloc.type !== "depot" && bloc.type !== "bibliotheque") continue;
+    if (bloc.type !== "depot" && !estPageOutillee(bloc)) continue;
     const siens = fichiers.filter((f) => f.blocId === bloc.id).map((f) => ({ id: f.id, nom: f.nom, taille: f.taille }));
-    if (bloc.type === "bibliotheque") {
+    if (estPageOutillee(bloc)) {
       // La page garde ses autres réponses (exercices, avis…) ; les fichiers viennent de la base seulement.
       const { fichiers: _anciens, ...reste } = (suite[bloc.id] ?? {}) as Record<string, unknown>;
       suite[bloc.id] = siens.length ? { ...reste, fichiers: siens } : reste;
@@ -348,7 +349,7 @@ export async function enregistrerReponses(etablissementId: string, eleveId: stri
   if (!c.ok) return c;
   const valides = validerReponses(c.contenu.filter((b) => b.type !== "depot"), reponses);
   // Pages de la bibliothèque : groupe et fichiers sont écrits par le serveur seul, jamais par une sauvegarde.
-  const pages = c.contenu.filter((b) => b.type === "bibliotheque");
+  const pages = c.contenu.filter(estPageOutillee);
   if (pages.length) {
     const avant = await prisma.copieEleve.findUnique({ where: { id: c.copie.id }, select: { reponses: true } });
     const anciennes = validerReponses(pages, avant?.reponses);
@@ -431,7 +432,7 @@ export async function rendreCopie(etablissementId: string, eleveId: string, devo
 
 /** Coéquipiers d'un dépôt en groupe : élèves actifs de la même classe, sans l'auteur ; null si la demande n'est pas permise. */
 async function coequipiersValides(etablissementId: string, eleveId: string, devoirId: string, contenu: ContenuCours, permis: boolean, groupe: { blocId: string; coequipiers: string[] }) {
-  if (!permis || !contenu.some((b) => b.id === groupe.blocId && b.type === "bibliotheque")) return null;
+  if (!permis || !contenu.some((b) => b.id === groupe.blocId && estPageOutillee(b))) return null;
   const ids = Array.from(new Set(groupe.coequipiers)).filter((id) => id !== eleveId);
   if (ids.length > COEQUIPIERS_MAX) return null;
   const classeId = await classeDeLEleve(etablissementId, eleveId);
@@ -443,10 +444,10 @@ async function coequipiersValides(etablissementId: string, eleveId: string, devo
 
 /** Le bloc « dépôt de fichier » du devoir. */
 function blocDepot(contenu: ContenuCours, blocId: string): PropsDepot | null {
-  const bloc = contenu.find((b) => b.id === blocId && (b.type === "depot" || b.type === "bibliotheque"));
+  const bloc = contenu.find((b) => b.id === blocId && (b.type === "depot" || estPageOutillee(b)));
   if (!bloc) return null;
-  // Page de la bibliothèque : le compte rendu déposé depuis la page (widget de dépôt).
-  return bloc.type === "bibliotheque" ? (DEPOT_PAGE as unknown as PropsDepot) : (bloc.props as PropsDepot);
+  // Page avec les outils de Cartabo : le compte rendu déposé depuis la page (widget de dépôt).
+  return bloc.type === "depot" ? (bloc.props as PropsDepot) : (DEPOT_PAGE as unknown as PropsDepot);
 }
 
 const dossierDeLaCopie = (etablissementId: string, devoirId: string, eleveId: string) => `copies/${etablissementId}/${devoirId}/${eleveId}/`;

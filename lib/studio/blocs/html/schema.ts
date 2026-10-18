@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { schemaChemin } from "../../medias";
+import { schemaReponse as schemaReponsePage } from "../bibliotheque/schema";
 
 // Page HTML interactive (par exemple une page Nadtech) : le fichier est rangé
 // dans le stockage privé (2 Mo au plus) et affiché dans un cadre isolé
@@ -13,13 +14,23 @@ export const schema = z.object({
   hauteur: z.number().int().min(200).max(3000),
   /** La page envoie un score à noter. */
   note: z.boolean(),
+  /**
+   * Outils de Cartabo (phase 4 du moteur de cours) : la page est préparée par
+   * le serveur comme une page de la bibliothèque (corrigé retiré, outils
+   * d'aide, sauvegarde, dépôt, avis, parties pas comprises). Absent (pages
+   * envoyées avant) : la page est affichée telle quelle.
+   */
+  outils: z.boolean().optional(),
 });
 export type PropsHtml = z.infer<typeof schema>;
 
-export const schemaReponse = z.object({ score: z.number().min(0).max(1000), total: z.number().min(1).max(1000) });
+// Score envoyé par la page, et, avec les outils de Cartabo, le travail sur la page (voir bibliotheque/schema.ts).
+export const schemaReponse = schemaReponsePage
+  .extend({ score: z.number().min(0).max(1000).optional(), total: z.number().min(1).max(1000).optional() })
+  .refine((r) => (r.score === undefined) === (r.total === undefined), { message: "score et total vont ensemble" });
 export type ReponseHtml = z.infer<typeof schemaReponse>;
 
-export const defaut = (): PropsHtml => ({ chemin: "", titre: "", hauteur: 600, note: false });
+export const defaut = (): PropsHtml => ({ chemin: "", titre: "", hauteur: 600, note: false, outils: true });
 
 export const verifier = (p: PropsHtml) => (p.chemin ? null : "pageManquante");
 
