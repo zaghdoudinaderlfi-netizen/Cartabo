@@ -6,6 +6,8 @@
 import type { PrefsConfortLecture } from "@/lib/confort-lecture";
 import { CSP_PAGE, type LanguePage } from "./catalogue-regles";
 import { habiller } from "./habillage";
+import type { EleveSurLaPage } from "./bibliotheque";
+import { injecterDifficultes, scriptRelais } from "./pont";
 import {
   activerCorrections,
   avecHabillage,
@@ -15,7 +17,12 @@ import {
   injecterCalculatrice,
   injecterConfortLecture,
   injecterConsignesDecoupees,
+  injecterContexteEleve,
   injecterDictee,
+  injecterMessageDelaiDepasse,
+  injecterScriptProgression,
+  injecterWidgetDepot,
+  injecterWidgetFeedback,
   injecterMentionDroits,
   injecterStylesImpression,
   injecterWidgetAccessibilite,
@@ -37,6 +44,8 @@ export type OptionsPage = {
   hrefImpression: string | null;
   /** Version imprimable : la page seule, prête pour l'impression. */
   impression: boolean;
+  /** Élève dont la copie est ouverte : sauvegarde, dépôt, avis et difficultés, relayés au lecteur (pont.ts). */
+  eleve?: EleveSurLaPage;
 };
 
 /**
@@ -80,6 +89,15 @@ export function preparerPage(html: string, o: OptionsPage): string {
     () => {
       let r = o.corrigeAutorise ? activerCorrections(html) : retirerCorrections(html);
       if (o.impression) return injecterMentionDroits(injecterStylesImpression(r, o.corrigeAutorise));
+      const e = o.eleve;
+      if (e) {
+        // Même ordre que Nadtech : contexte, dépôt (ou délai dépassé), progression, avis.
+        r = injecterContexteEleve(r, { moi: e.moi, camarades: e.camarades });
+        if (e.depot === "ouvert") r = injecterWidgetDepot(r, e.devoirId);
+        else if (e.depot === "delai") r = injecterMessageDelaiDepasse(r);
+        r = injecterScriptProgression(r, e.devoirId, e.sauvegardes);
+        if (e.modifiable || e.avis) r = injecterWidgetFeedback(r, e.devoirId, e.avis);
+      }
       if (!o.estProf && !o.collageLibre) r = injecterBlocageCollage(r);
       r = injecterMentionDroits(r);
       r = injecterWidgetAccessibilite(r);
@@ -90,10 +108,11 @@ export function preparerPage(html: string, o: OptionsPage): string {
       r = injecterDictee(r);
       if (o.confort) r = injecterConfortLecture(r, o.confort);
       if (o.consignesDecoupees) r = injecterConsignesDecoupees(r);
+      if (e?.modifiable) r = injecterDifficultes(r, e.difficultes, o.langue);
       return r;
     },
   );
-  return injecterApresOuvertureHead(page, SCRIPT_STOCKAGE_ISOLE);
+  return injecterApresOuvertureHead(page, SCRIPT_STOCKAGE_ISOLE + (o.eleve && !o.impression ? scriptRelais(o.langue) : ""));
 }
 
 /**

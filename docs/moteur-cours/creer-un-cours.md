@@ -9,6 +9,8 @@ Les pages de la bibliothèque officielle (les cours Nadtech) vivent dans le code
 3. Dans le studio, l'enseignant ajoute le bloc **Page de la bibliothèque** (famille « Documents »), choisit la page, publie et donne le cours à une classe.
 4. Sur la page **Rendus des élèves** du devoir : interrupteurs **Corrigé visible** et **Copier-coller autorisé**, modifiables à tout moment.
 
+5. **Travail de l'élève** (devoir « Travail à faire ») : ses cellules de code et réponses `[data-reponse]` sont sauvegardées et restaurées ; sous chaque `<section>` titrée, un bouton « Je n'ai pas compris cette partie » ; en fin de page, l'avis et le dépôt du compte rendu (fichier joint facultatif, 20 Mo au plus ; coéquipiers si l'enseignant a activé « Travail de groupe »). **Déposer rend la copie.** L'enseignant voit le travail dans la correction de chaque copie, et les noms dans « Difficultés signalées ». En « Cours à consulter », rien n'est enregistré.
+
 La page est servie par `app/bibliotheque/[page]/route.ts`, dans un cadre isolé (origine opaque : elle ne voit ni la session ni Cartabo). `localStorage` y est remplacé par une mémoire de page : les préférences d'un outil (thème, position de la calculatrice) ne durent que le temps de la page. La dictée vocale peut être refusée par le navigateur dans ce cadre.
 
 ## Nom du fichier et langue

@@ -4,7 +4,8 @@ import type { Acces } from "@/lib/acces";
 import { exigerAdminPlateforme } from "@/lib/acces-compte";
 import { calculatriceDeLaMatiere } from "@/lib/amenagements";
 import { outilsAvancesOuverts } from "@/lib/tableau-de-bord";
-import { correctionVisible } from "@/lib/studio/devoirs-regles";
+import { correctionVisible, etatDevoir, finDuMinutage, peutRepondre } from "@/lib/studio/devoirs-regles";
+import { lireReponsePage } from "./pont-regles";
 import { lireContenu, lirePreferencesLecture, lireReglagesDevoir, type ContenuCours } from "@/lib/studio/types";
 import { catalogue, pageDuCatalogue } from "./catalogue";
 import { fichiersDeLaPage, type LanguePage, type PageCatalogue } from "./catalogue-regles";
@@ -63,6 +64,22 @@ export type ContextePage = {
   calculatrice: boolean;
   confort: { confortPoliceAdaptee: boolean; confortInterlignage: boolean; confortFondTeinte: boolean; confortAnimationsReduites: boolean } | null;
   consignesDecoupees: boolean;
+  /** Élève : son travail sur la page (sauvegardes, avis, dépôt), quand le devoir attend une copie. */
+  eleve?: EleveSurLaPage;
+};
+
+export type EleveSurLaPage = {
+  devoirId: string;
+  moi: { id: string; nom: string };
+  /** Coéquipiers proposés au dépôt (vide : travail individuel). */
+  camarades: { id: string; nom: string }[];
+  sauvegardes: Record<string, string>;
+  avis: "POSITIF" | "NEGATIF" | null;
+  difficultes: string[];
+  /** La copie accepte encore des réponses. */
+  modifiable: boolean;
+  /** Dépôt : ouvert, délai dépassé, ou rien (copie déjà rendue, cours à consulter). */
+  depot: "ouvert" | "delai" | null;
 };
 
 const PROF = { estProf: true, corrigeAutorise: true, collageLibre: true, calculatrice: true, confort: null, consignesDecoupees: false } as const;
@@ -89,7 +106,7 @@ export async function contexteDePage(acces: Acces, d: DemandePage): Promise<Cont
   if (d.devoir) {
     const devoir = await prisma.devoirCours.findFirst({
       where: { id: d.devoir, etablissementId },
-      select: { id: true, classeId: true, ouvertLe: true, reglages: true, version: { select: { contenu: true } }, cours: { select: { enseignantId: true, matiereId: true, coEditeurs: { select: { enseignantId: true } } } } },
+      select: { id: true, classeId: true, ouvertLe: true, dateLimite: true, reglages: true, version: { select: { contenu: true } }, cours: { select: { enseignantId: true, matiereId: true, coEditeurs: { select: { enseignantId: true } } } } },
     });
     if (!devoir || !contenuAfficheLaPage(lireContenu(devoir.version.contenu), d.page)) return null;
     if (acces.role === "DIRECTION") return { ...base, ...PROF };
@@ -100,13 +117,13 @@ export async function contexteDePage(acces: Acces, d: DemandePage): Promise<Cont
     if (acces.role !== "ELEVE" || devoir.ouvertLe > new Date()) return null;
     const eleve = await prisma.user.findFirst({
       where: { id: acces.id, etablissementId, classeId: devoir.classeId },
-      select: { confortPoliceAdaptee: true, confortInterlignage: true, confortFondTeinte: true, confortAnimationsReduites: true, preferencesLecture: true, amenagements: { select: { type: true } } },
+      select: { nom: true, prenom: true, confortPoliceAdaptee: true, confortInterlignage: true, confortFondTeinte: true, confortAnimationsReduites: true, preferencesLecture: true, amenagements: { select: { type: true } } },
     });
     if (!eleve) return null;
     const reglages = lireReglagesDevoir(devoir.reglages);
-    const copie = await prisma.copieEleve.findUnique({ where: { devoirId_eleveId: { devoirId: devoir.id, eleveId: acces.id } }, select: { statut: true } });
+    const copie = await prisma.copieEleve.findUnique({ where: { devoirId_eleveId: { devoirId: devoir.id, eleveId: acces.id } }, select: { statut: true, reponses: true, createdAt: true } });
     const corrigeAutorise = reglages.corrigeVisible === true || (reglages.mode === "devoir" && correctionVisible(reglages.correction, copie?.statut ?? "EN_COURS"));
-    const { amenagements, preferencesLecture, ...confort } = eleve;
+    const { amenagements, preferencesLecture, nom, prenom, ...confort } = eleve;
     return {
       ...base,
       estProf: false,
@@ -115,6 +132,9 @@ export async function contexteDePage(acces: Acces, d: DemandePage): Promise<Cont
       calculatrice: amenagements.some((a) => a.type === "CALCULATRICE") || (await calculatriceDeLaMatiere(etablissementId, devoir.cours.matiereId)),
       confort,
       consignesDecoupees: preferencesLecture != null && lirePreferencesLecture(preferencesLecture).pasAPas,
+      ...(reglages.mode === "devoir" && copie
+        ? { eleve: await eleveSurLaPage({ etablissementId, devoir, reglages, copie, page: d.page, moi: { id: acces.id, nom: [prenom, nom].filter(Boolean).join(" ") }, tiersTemps: amenagements.some((a) => a.type === "TEMPS_MAJORE") }) }
+        : {}),
     };
   }
 
@@ -124,4 +144,34 @@ export async function contexteDePage(acces: Acces, d: DemandePage): Promise<Cont
     return cours && contenuAfficheLaPage(lireContenu(cours.contenu), d.page) ? { ...base, ...PROF } : null;
   }
   return null;
+}
+
+async function eleveSurLaPage(p: {
+  etablissementId: string;
+  devoir: { id: string; classeId: string; ouvertLe: Date; dateLimite: Date | null; version: { contenu: unknown } };
+  reglages: ReturnType<typeof lireReglagesDevoir>;
+  copie: { statut: "EN_COURS" | "RENDUE" | "CORRIGEE"; reponses: unknown; createdAt: Date };
+  page: string;
+  moi: { id: string; nom: string };
+  tiersTemps: boolean;
+}): Promise<EleveSurLaPage> {
+  const maintenant = new Date();
+  const etat = etatDevoir(p.devoir, maintenant);
+  const modifiable = peutRepondre({ statut: p.copie.statut, mode: p.reglages.mode, etat, finMinutage: finDuMinutage(p.copie.createdAt, p.reglages.dureeMinutes, p.tiersTemps), maintenant });
+  const bloc = lireContenu(p.devoir.version.contenu).find((b) => b.type === "bibliotheque" && (b.props as { page?: unknown }).page === p.page);
+  const reponses = (p.copie.reponses ?? {}) as Record<string, unknown>;
+  const reponse = lireReponsePage(bloc ? reponses[bloc.id] : undefined);
+  const camarades = p.reglages.groupe
+    ? await prisma.user.findMany({ where: { etablissementId: p.etablissementId, classeId: p.devoir.classeId, role: "ELEVE", statut: "ACTIF", id: { not: p.moi.id } }, orderBy: [{ nom: "asc" }, { prenom: "asc" }], take: 200, select: { id: true, nom: true, prenom: true } })
+    : [];
+  return {
+    devoirId: p.devoir.id,
+    moi: p.moi,
+    camarades: camarades.map((c) => ({ id: c.id, nom: [c.prenom, c.nom].filter(Boolean).join(" ") })),
+    sauvegardes: reponse.exercices ?? {},
+    avis: reponse.avis ?? null,
+    difficultes: reponse.difficultes ?? [],
+    modifiable,
+    depot: modifiable ? "ouvert" : p.copie.statut === "EN_COURS" && etat === "ferme" ? "delai" : null,
+  };
 }

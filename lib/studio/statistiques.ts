@@ -99,3 +99,26 @@ export function versCsv(contenu: ContenuCours, eleves: ElevePourStats[], entetes
   }
   return "﻿" + lignes.map((l) => l.map(cellule).join(";")).join("\r\n") + "\r\n";
 }
+
+export type Difficulte = { blocId: string; /** Partie de la page ; null : « Pas compris » sur toute la page. */ partie: string | null; eleves: { id: string; nom: string }[] };
+
+/**
+ * Pages de la bibliothèque : les élèves qui ont signalé ne pas avoir compris
+ * une partie (bouton sous chaque partie) ou la page entière (avis de fin de
+ * page), avec leur nom, copies en cours comprises. Ordre de la page.
+ */
+export function difficultes(contenu: ContenuCours, eleves: ElevePourStats[]): Difficulte[] {
+  const resultat: Difficulte[] = [];
+  for (const bloc of contenu.filter((b) => b.type === "bibliotheque")) {
+    const parPartie = new Map<string | null, { id: string; nom: string }[]>();
+    for (const e of eleves) {
+      const r = (e.copie?.reponses as Record<string, unknown> | undefined)?.[bloc.id] as { difficultes?: unknown; avis?: unknown } | undefined;
+      if (!r) continue;
+      const parties = Array.isArray(r.difficultes) ? r.difficultes.filter((p): p is string => typeof p === "string") : [];
+      for (const p of r.avis === "NEGATIF" ? [null, ...parties] : parties) parPartie.set(p, [...(parPartie.get(p) ?? []), { id: e.id, nom: e.nom }]);
+    }
+    const parties = Array.from(parPartie.keys()).sort((a, b) => (a === null ? -1 : b === null ? 1 : a.localeCompare(b, "fr", { numeric: true })));
+    for (const partie of parties) resultat.push({ blocId: bloc.id, partie, eleves: parPartie.get(partie)! });
+  }
+  return resultat;
+}

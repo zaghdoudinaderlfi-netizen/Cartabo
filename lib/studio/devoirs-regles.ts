@@ -86,6 +86,7 @@ export function reponseDonnee(r: unknown): boolean {
   if (typeof v.code === "string") return v.tests != null;
   if (Array.isArray(v.ordre)) return v.ordre.length > 0;
   for (const cle of ["liens", "etiquettes"]) if (v[cle] && typeof v[cle] === "object" && Object.values(v[cle] as object).some((x) => typeof x === "string" && x !== "")) return true;
+  if (v.exercices && typeof v.exercices === "object") return Object.values(v.exercices as Record<string, unknown>).some((x) => typeof x === "string" && x.trim() !== "");
   if (v.champs && typeof v.champs === "object") return Object.values(v.champs as Record<string, unknown>).some((x) => x === true || (typeof x === "string" && x.trim() !== ""));
   return false;
 }

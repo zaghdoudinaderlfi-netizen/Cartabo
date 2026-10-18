@@ -6,7 +6,8 @@ import { formaterDateHeure, isoler, nomLocalise } from "@/i18n/config";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { rendusDuDevoir } from "@/lib/studio/devoirs";
 import { etatDevoir } from "@/lib/studio/devoirs-regles";
-import { statistiques } from "@/lib/studio/statistiques";
+import { difficultes, statistiques } from "@/lib/studio/statistiques";
+import { DifficultesDevoir } from "@/components/studio/difficultes-devoir";
 import { TableauDevoir } from "@/components/studio/tableau-devoir";
 import { ReglagesPageDevoir } from "@/components/studio/reglages-page-devoir";
 
@@ -35,7 +36,12 @@ export default async function RendusPage({ params }: { params: Promise<{ devoir:
           {devoir.dateLimite && ` · ${t("limite", { date: formaterDateHeure(langue, devoir.dateLimite) })}`}
         </p>
       </div>
-      {contenu.some((b) => b.type === "bibliotheque") && <ReglagesPageDevoir devoirId={devoir.id} corrigeVisible={devoir.reglages.corrigeVisible === true} collageAutorise={devoir.reglages.collageAutorise === true} />}
+      {contenu.some((b) => b.type === "bibliotheque") && (
+        <>
+          <ReglagesPageDevoir devoirId={devoir.id} corrigeVisible={devoir.reglages.corrigeVisible === true} collageAutorise={devoir.reglages.collageAutorise === true} groupe={devoir.reglages.groupe === true} />
+          <DifficultesDevoir liste={difficultes(contenu, pourStats)} nomEleve={(id) => nomDe.get(id) ?? ""} />
+        </>
+      )}
       {devoir.reglages.mode === "devoir" && <TableauDevoir stats={stats} devoirId={devoir.id} nomEleve={(id) => nomDe.get(id) ?? ""} />}
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">

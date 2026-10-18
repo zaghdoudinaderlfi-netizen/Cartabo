@@ -56,7 +56,7 @@ export async function corrigerCopieAction(donnees: unknown): Promise<Resultat> {
 export async function reglerPageDevoirAction(donnees: unknown): Promise<Resultat> {
   const acces = await autoriserEcriture("ENSEIGNANT");
   if (!acces) return { ok: false, erreur: "acces" };
-  const lecture = z.object({ devoirId: z.string().min(1).max(64), corrigeVisible: z.boolean().optional(), collageAutorise: z.boolean().optional() }).strict().safeParse(donnees);
+  const lecture = z.object({ devoirId: z.string().min(1).max(64), corrigeVisible: z.boolean().optional(), collageAutorise: z.boolean().optional(), groupe: z.boolean().optional() }).strict().safeParse(donnees);
   if (!lecture.success) return { ok: false, erreur: "formulaire" };
   const { devoirId, ...r } = lecture.data;
   const resultat = await reglerPageDuDevoir(etablissementDe(acces), acces.id, devoirId, r);

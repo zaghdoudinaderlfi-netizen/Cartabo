@@ -2,6 +2,18 @@ import { describe, expect, it } from "vitest";
 import { adresseDePage, fichiersDeLaPage, idDePage, SANDBOX_PAGE, titreDeLaPage, type PageCatalogue } from "@/lib/cours-html/catalogue-regles";
 import { TEXTES_AR } from "@/lib/cours-html/habillage";
 import { ENTETES_PAGE, injecterApresOuvertureHead, preparerPage, SCRIPT_STOCKAGE_ISOLE, type OptionsPage } from "@/lib/cours-html/servir";
+import type { EleveSurLaPage } from "@/lib/cours-html/bibliotheque";
+
+const TRAVAIL: EleveSurLaPage = {
+  devoirId: "d1",
+  moi: { id: "e1", nom: "Yassine" },
+  camarades: [{ id: "e2", nom: "Lina" }],
+  sauvegardes: { ex1: "print(2)" },
+  avis: null,
+  difficultes: ["2. Partie 2"],
+  modifiable: true,
+  depot: "ouvert",
+};
 
 const PAGE = `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>Cours</title><script>localStorage.getItem("nadtech_theme")</script></head>
@@ -105,9 +117,11 @@ describe("bibliothèque : page préparée", () => {
   });
 
   it("page arabe : tous les textes des outils traduits, aucune clé de traduction perdue", () => {
-    const fr = preparerPage(PAGE, ELEVE);
-    const ar = preparerPage(PAGE, { ...ELEVE, langue: "ar" });
-    const imprime = preparerPage(PAGE, { ...ELEVE, langue: "ar", impression: true });
+    const versions = (langue: "fr" | "ar") =>
+      [preparerPage(PAGE, { ...ELEVE, langue, eleve: TRAVAIL }), preparerPage(PAGE, { ...ELEVE, langue, eleve: { ...TRAVAIL, modifiable: false, depot: "delai" } }), preparerPage(PAGE, { ...ELEVE, langue, impression: true })].join("\n");
+    const fr = versions("fr");
+    const ar = versions("ar");
+    const imprime = ar;
     for (const [cle, traduction] of TEXTES_AR) {
       // Chaque clé existe bien dans ce que le moteur injecte (sinon la traduction ne s'appliquerait jamais)…
       expect(fr.includes(cle), `clé introuvable : ${cle}`).toBe(true);
@@ -117,5 +131,31 @@ describe("bibliothèque : page préparée", () => {
     }
     // Les scripts restent du JavaScript valide une fois traduits.
     for (const m of ar.matchAll(/<script>([\s\S]*?)<\/script>/g)) expect(() => new Function(m[1])).not.toThrow();
+  });
+
+  it("élève dont la copie est ouverte : relais, sauvegardes restaurées, dépôt, avis, difficultés", () => {
+    const html = preparerPage(PAGE, { ...ELEVE, eleve: TRAVAIL });
+    const relais = html.indexOf("cartabo-api");
+    expect(relais).toBeGreaterThan(-1);
+    expect(relais).toBeLessThan(html.indexOf('localStorage.getItem("nadtech_theme")'));
+    expect(html).toContain("window.__CONTEXTE_ELEVE__");
+    expect(html).toContain('"ex1":"print(2)"');
+    expect(html).toContain('id="lfi-cr-widget"');
+    expect(html).toContain("lfi-feedback-widget");
+    expect(html).toContain("cartabo-difficulte-style");
+    expect(html).toContain('["2. Partie 2"]');
+    expect(html).toContain("ton travail est rendu");
+    for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) expect(() => new Function(m[1])).not.toThrow();
+  });
+
+  it("copie rendue : réponses restaurées, ni dépôt ni boutons « pas compris » ; enseignant : rien de tout cela", () => {
+    const rendue = preparerPage(PAGE, { ...ELEVE, eleve: { ...TRAVAIL, modifiable: false, depot: null } });
+    expect(rendue).toContain('"ex1":"print(2)"');
+    expect(rendue).not.toContain('id="lfi-cr-widget"');
+    expect(rendue).not.toContain("cartabo-difficulte-style");
+    expect(rendue).not.toContain('id="lfi-feedback-widget"');
+    const prof = preparerPage(PAGE, { ...ELEVE, estProf: true });
+    expect(prof).not.toContain("cartabo-api");
+    expect(prof).not.toContain('id="lfi-cr-widget"');
   });
 });
