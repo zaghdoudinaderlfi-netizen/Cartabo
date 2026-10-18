@@ -4521,6 +4521,12 @@
       "retour": "← Cours des collègues",
       "copier": "Copier dans mes cours",
       "aide": "Lecture seule, bonnes réponses visibles. « Copier dans mes cours » crée votre propre copie : l'original ne change pas."
+    },
+    "place": {
+      "large": "Plus de place",
+      "panneaux": "Afficher les panneaux",
+      "pleinEcran": "Plein écran",
+      "quitterPleinEcran": "Quitter le plein écran"
     }
   }
 }

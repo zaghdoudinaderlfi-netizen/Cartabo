@@ -31,7 +31,7 @@ export default async function VoirCoursPage({ params }: { params: Promise<{ id: 
           <p className="mt-1 text-sm text-ink-secondary">{[nomCompletLocalise(langue, cours.enseignant), nomLocalise(langue, cours.matiere), cours.niveau && nomLocalise(langue, cours.niveau)].filter(Boolean).join(" · ")}</p>
         </div>
         <fieldset disabled={acces.isDemo} className="flex gap-2">
-          {cours.modifiable && <Link href={`/enseignant/studio/${cours.id}`} className="btn-secondary min-h-11">{t("bibliotheque.ouvrir")}</Link>}
+          {cours.modifiable && <Link href={`/enseignant/studio/${cours.id}`} target="_blank" rel="opener" className="btn-secondary min-h-11">{t("bibliotheque.ouvrir")}</Link>}
           <FormulaireAction action={dupliquerCoursAction}>
             <input type="hidden" name="id" value={cours.id} />
             <input type="hidden" name="ouvrir" value="1" />

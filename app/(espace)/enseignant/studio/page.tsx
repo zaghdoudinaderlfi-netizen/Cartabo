@@ -69,7 +69,7 @@ export default async function BibliothequeStudioPage({ searchParams }: { searchP
           {cours.map((c) => (
             <li key={c.id} className="card flex flex-col gap-3 p-5 animate-fade-in-up">
               <div className="flex flex-wrap items-start gap-2">
-                <Link href={`/enseignant/studio/${c.id}`} className="min-w-0 flex-1 font-heading text-lg font-extrabold leading-tight text-ink-primary hover:underline" dir="auto">
+                <Link href={`/enseignant/studio/${c.id}`} target="_blank" rel="opener" className="min-w-0 flex-1 font-heading text-lg font-extrabold leading-tight text-ink-primary hover:underline" dir="auto">
                   {langue === "ar" && c.titreAr ? c.titreAr : c.titre}
                 </Link>
                 <span className={c.statut === "PUBLIE" ? "badge-succes" : "badge-neutre"}>{t(`statuts.${c.statut}`)}</span>
@@ -86,7 +86,7 @@ export default async function BibliothequeStudioPage({ searchParams }: { searchP
                 {vue === "collegues" ? (
                   <Link href={`/enseignant/studio/voir/${c.id}`} className="btn-primary min-h-11">{t("bibliotheque.voir")}</Link>
                 ) : (
-                  <Link href={`/enseignant/studio/${c.id}`} className="btn-primary min-h-11">{t("bibliotheque.ouvrir")}</Link>
+                  <Link href={`/enseignant/studio/${c.id}`} target="_blank" rel="opener" className="btn-primary min-h-11">{t("bibliotheque.ouvrir")}</Link>
                 )}
                 <FormulaireAction action={dupliquerCoursAction}>
                   <input type="hidden" name="id" value={c.id} />
