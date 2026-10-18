@@ -6,6 +6,7 @@ import { outilsAvancesOuverts } from "../tableau-de-bord";
 import { adresseDEnvoi, adressesDeLecture, retirerDuStockage, tailleDansLeStockage } from "../cours-stockage";
 import { pourEleve, mediasDuContenu } from "./blocs/registre";
 import { TAILLE_MAX_MO, TYPES_MIME, fichierPermis, type PropsDepot } from "./blocs/depot/schema";
+import { CHAMPS_SERVEUR, COEQUIPIERS_MAX, DEPOT_PAGE } from "./blocs/bibliotheque/schema";
 import { extensionDuNom } from "./medias";
 import { adressesDesMedias } from "./medias-serveur";
 import {
@@ -127,7 +128,7 @@ export async function fermerDevoir(etablissementId: string, enseignantId: string
 }
 
 /** Page de la bibliothèque : corrigé montré à la classe, copier-coller permis (réglages du devoir, modifiables à tout moment). */
-export async function reglerPageDuDevoir(etablissementId: string, enseignantId: string, devoirId: string, r: { corrigeVisible?: boolean; collageAutorise?: boolean }): Promise<{ ok: true } | Refus> {
+export async function reglerPageDuDevoir(etablissementId: string, enseignantId: string, devoirId: string, r: { corrigeVisible?: boolean; collageAutorise?: boolean; groupe?: boolean }): Promise<{ ok: true } | Refus> {
   if (!(await outilsAvancesOuverts(etablissementId))) return refus("formule");
   const devoir = await sonDevoir(etablissementId, enseignantId, devoirId);
   if (!devoir) return refus("introuvable");
@@ -179,8 +180,14 @@ async function fichiersDeLaCopie(copieId: string) {
 function avecFichiers(contenu: ContenuCours, reponses: Reponses, fichiers: { id: string; blocId: string; chemin: string; nom: string; taille: number }[]): Reponses {
   const suite = { ...reponses };
   for (const bloc of contenu) {
-    if (bloc.type !== "depot") continue;
+    if (bloc.type !== "depot" && bloc.type !== "bibliotheque") continue;
     const siens = fichiers.filter((f) => f.blocId === bloc.id).map((f) => ({ id: f.id, nom: f.nom, taille: f.taille }));
+    if (bloc.type === "bibliotheque") {
+      // La page garde ses autres réponses (exercices, avis…) ; les fichiers viennent de la base seulement.
+      const { fichiers: _anciens, ...reste } = (suite[bloc.id] ?? {}) as Record<string, unknown>;
+      suite[bloc.id] = siens.length ? { ...reste, fichiers: siens } : reste;
+      continue;
+    }
     if (siens.length) suite[bloc.id] = { fichiers: siens };
     else delete suite[bloc.id];
   }
@@ -340,12 +347,34 @@ export async function enregistrerReponses(etablissementId: string, eleveId: stri
   const c = await copieModifiable(etablissementId, eleveId, devoirId);
   if (!c.ok) return c;
   const valides = validerReponses(c.contenu.filter((b) => b.type !== "depot"), reponses);
+  // Pages de la bibliothèque : groupe et fichiers sont écrits par le serveur seul, jamais par une sauvegarde.
+  const pages = c.contenu.filter((b) => b.type === "bibliotheque");
+  if (pages.length) {
+    const avant = await prisma.copieEleve.findUnique({ where: { id: c.copie.id }, select: { reponses: true } });
+    const anciennes = validerReponses(pages, avant?.reponses);
+    for (const bloc of pages) {
+      const nouvelle = { ...((valides[bloc.id] ?? {}) as Record<string, unknown>) };
+      const ancienne = (anciennes[bloc.id] ?? {}) as Record<string, unknown>;
+      for (const champ of CHAMPS_SERVEUR) {
+        if (ancienne[champ] !== undefined) nouvelle[champ] = ancienne[champ];
+        else delete nouvelle[champ];
+      }
+      if (Object.keys(nouvelle).length) valides[bloc.id] = nouvelle;
+      else delete valides[bloc.id];
+    }
+  }
   await prisma.copieEleve.update({ where: { id: c.copie.id }, data: { reponses: valides as Prisma.InputJsonValue } });
   return { ok: true };
 }
 
 /** « Rendre mon travail » : la copie part à l'enseignant, avec la note de la correction automatique préremplie. */
-export async function rendreCopie(etablissementId: string, eleveId: string, devoirId: string): Promise<{ ok: true } | Refus> {
+/**
+ * Rend la copie. Dépôt en groupe depuis une page de la bibliothèque (si
+ * l'enseignant l'a permis) : la copie de chaque coéquipier de la classe reçoit
+ * les mêmes réponses et les mêmes fichiers, et est rendue en même temps ; un
+ * coéquipier qui a déjà rendu garde sa copie (il est renvoyé dans `ignores`).
+ */
+export async function rendreCopie(etablissementId: string, eleveId: string, devoirId: string, groupe?: { blocId: string; coequipiers: string[] }): Promise<{ ok: true; ignores?: string[] } | Refus> {
   const devoir = await devoirDeLaClasse(etablissementId, eleveId, devoirId);
   if (!devoir) return refus("introuvable");
   const reglages = lireReglagesDevoir(devoir.reglages);
@@ -358,17 +387,66 @@ export async function rendreCopie(etablissementId: string, eleveId: string, devo
   const contenu = lireContenu(devoir.version.contenu);
   const reponses = avecFichiers(contenu, validerReponses(contenu, copie.reponses), await prisma.fichierCopie.findMany({ where: { copieId: copie.id }, select: { id: true, blocId: true, chemin: true, nom: true, taille: true } }));
   const auto = noteAutomatique(contenu, reponses);
-  const { count } = await prisma.copieEleve.updateMany({
-    where: { id: copie.id, statut: "EN_COURS" },
-    data: { statut: "RENDUE", renduLe: new Date(), ...(auto.sur > 0 ? { note: auto.points, noteMax: auto.sur } : {}) },
+  const note = auto.sur > 0 ? { note: auto.points, noteMax: auto.sur } : {};
+  const membres = groupe?.coequipiers.length ? await coequipiersValides(etablissementId, eleveId, devoirId, contenu, reglages.groupe === true, groupe) : [];
+  if (membres === null) return refus("classe");
+  if (!membres.length) {
+    const { count } = await prisma.copieEleve.updateMany({ where: { id: copie.id, statut: "EN_COURS" }, data: { statut: "RENDUE", renduLe: new Date(), ...note } });
+    return count ? { ok: true } : refus("dejaRendu");
+  }
+
+  // ── Rendu en groupe ──
+  const blocId = groupe!.blocId;
+  const auteur = await prisma.user.findUniqueOrThrow({ where: { id: eleveId }, select: { id: true, nom: true, prenom: true } });
+  const nomDe = (u: { nom: string; prenom: string | null }) => [u.prenom, u.nom].filter(Boolean).join(" ");
+  const avecGroupe = (r: Record<string, unknown>, champ: Record<string, unknown>) => ({ ...r, [blocId]: { ...((r[blocId] ?? {}) as Record<string, unknown>), ...champ } });
+  const fichiers = await prisma.fichierCopie.findMany({ where: { copieId: copie.id }, select: { blocId: true, chemin: true, nom: true, taille: true, type: true } });
+  const ignores: string[] = [];
+  const maintenant = new Date();
+  const fait = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.copieEleve.updateMany({ where: { id: copie.id, statut: "EN_COURS" }, data: { statut: "RENDUE", renduLe: maintenant, ...note } });
+    if (!count) return false;
+    const recus: { id: string; nom: string }[] = [];
+    for (const m of membres) {
+      const existante = await tx.copieEleve.findUnique({ where: { devoirId_eleveId: { devoirId, eleveId: m.id } }, select: { id: true, statut: true } });
+      if (existante && existante.statut !== "EN_COURS") {
+        ignores.push(nomDe(m));
+        continue;
+      }
+      // Le travail est commun ; l'avis et les parties « pas comprises » restent ceux de l'auteur.
+      const travail = avecGroupe(validerReponses(contenu, copie.reponses), { groupeDe: { id: auteur.id, nom: nomDe(auteur) } });
+      const { avis: _avis, difficultes: _difficultes, ...commun } = travail[blocId] as Record<string, unknown>;
+      const donnees = { statut: "RENDUE" as const, renduLe: maintenant, ...note, reponses: { ...travail, [blocId]: commun } as Prisma.InputJsonValue };
+      const sienne = await tx.copieEleve.upsert({ where: { devoirId_eleveId: { devoirId, eleveId: m.id } }, create: { etablissementId, devoirId, eleveId: m.id, ...donnees }, update: donnees, select: { id: true } });
+      await tx.fichierCopie.deleteMany({ where: { copieId: sienne.id } });
+      if (fichiers.length) await tx.fichierCopie.createMany({ data: fichiers.map((f) => ({ ...f, etablissementId, copieId: sienne.id })) });
+      recus.push({ id: m.id, nom: nomDe(m) });
+    }
+    // La copie de l'auteur nomme les coéquipiers qui ont reçu le travail.
+    if (recus.length) await tx.copieEleve.update({ where: { id: copie.id }, data: { reponses: avecGroupe(validerReponses(contenu, copie.reponses), { groupe: recus }) as Prisma.InputJsonValue } });
+    return true;
   });
-  return count ? { ok: true } : refus("dejaRendu");
+  return fait ? { ok: true, ignores } : refus("dejaRendu");
+}
+
+/** Coéquipiers d'un dépôt en groupe : élèves actifs de la même classe, sans l'auteur ; null si la demande n'est pas permise. */
+async function coequipiersValides(etablissementId: string, eleveId: string, devoirId: string, contenu: ContenuCours, permis: boolean, groupe: { blocId: string; coequipiers: string[] }) {
+  if (!permis || !contenu.some((b) => b.id === groupe.blocId && b.type === "bibliotheque")) return null;
+  const ids = Array.from(new Set(groupe.coequipiers)).filter((id) => id !== eleveId);
+  if (ids.length > COEQUIPIERS_MAX) return null;
+  const classeId = await classeDeLEleve(etablissementId, eleveId);
+  const devoir = await prisma.devoirCours.findFirst({ where: { id: devoirId, etablissementId, classeId: classeId ?? "" }, select: { id: true } });
+  if (!classeId || !devoir) return null;
+  const membres = await prisma.user.findMany({ where: { id: { in: ids }, etablissementId, classeId, role: "ELEVE", statut: "ACTIF" }, select: { id: true, nom: true, prenom: true } });
+  return membres.length === ids.length ? membres : null;
 }
 
 /** Le bloc « dépôt de fichier » du devoir. */
 function blocDepot(contenu: ContenuCours, blocId: string): PropsDepot | null {
-  const bloc = contenu.find((b) => b.id === blocId && b.type === "depot");
-  return bloc ? (bloc.props as PropsDepot) : null;
+  const bloc = contenu.find((b) => b.id === blocId && (b.type === "depot" || b.type === "bibliotheque"));
+  if (!bloc) return null;
+  // Page de la bibliothèque : le compte rendu déposé depuis la page (widget de dépôt).
+  return bloc.type === "bibliotheque" ? (DEPOT_PAGE as unknown as PropsDepot) : (bloc.props as PropsDepot);
 }
 
 const dossierDeLaCopie = (etablissementId: string, devoirId: string, eleveId: string) => `copies/${etablissementId}/${devoirId}/${eleveId}/`;

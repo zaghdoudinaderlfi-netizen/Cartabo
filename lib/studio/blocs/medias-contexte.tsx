@@ -21,6 +21,8 @@ export type Medias = {
   adresseFichier?: (fichierId: string) => string | null;
   /** Adresse d'une page de la bibliothèque officielle, dans le contexte de ce cours ou de ce devoir. */
   pageBibliotheque?: (page: string, langue: "fr" | "ar") => string;
+  /** Copie de l'élève : dépôt depuis une page de la bibliothèque (enregistre la réponse du bloc, puis rend la copie, en groupe si demandé). */
+  rendrePage?: (blocId: string, reponse: unknown, coequipiers: string[]) => Promise<{ ok: true; ignores: string[] } | { ok: false; erreur: string }>;
 };
 
 const ContexteMedias = createContext<Medias>({ adresse: () => null });

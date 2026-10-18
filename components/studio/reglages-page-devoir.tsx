@@ -8,14 +8,14 @@ import { reglerPageDevoirAction } from "@/app/(espace)/enseignant/studio/devoirs
 import { useToast } from "@/components/ui/toast";
 
 /** Page « Rendus » : réglages des pages de la bibliothèque du devoir, modifiables à tout moment. */
-export function ReglagesPageDevoir({ devoirId, corrigeVisible, collageAutorise }: { devoirId: string; corrigeVisible: boolean; collageAutorise: boolean }) {
+export function ReglagesPageDevoir({ devoirId, corrigeVisible, collageAutorise, groupe }: { devoirId: string; corrigeVisible: boolean; collageAutorise: boolean; groupe: boolean }) {
   const t = useTranslations("studio.devoirs.page");
   const router = useRouter();
   const { addToast } = useToast();
-  const [valeurs, setValeurs] = useState({ corrigeVisible, collageAutorise });
+  const [valeurs, setValeurs] = useState({ corrigeVisible, collageAutorise, groupe });
   const [enCours, demarrer] = useTransition();
 
-  function regler(cle: "corrigeVisible" | "collageAutorise") {
+  function regler(cle: "corrigeVisible" | "collageAutorise" | "groupe") {
     const suivant = { ...valeurs, [cle]: !valeurs[cle] };
     setValeurs(suivant);
     demarrer(async () => {
@@ -29,7 +29,7 @@ export function ReglagesPageDevoir({ devoirId, corrigeVisible, collageAutorise }
     });
   }
 
-  const interrupteur = (cle: "corrigeVisible" | "collageAutorise") => (
+  const interrupteur = (cle: "corrigeVisible" | "collageAutorise" | "groupe") => (
     <button
       type="button"
       role="switch"
@@ -56,6 +56,7 @@ export function ReglagesPageDevoir({ devoirId, corrigeVisible, collageAutorise }
       </h2>
       {interrupteur("corrigeVisible")}
       {interrupteur("collageAutorise")}
+      {interrupteur("groupe")}
     </section>
   );
 }

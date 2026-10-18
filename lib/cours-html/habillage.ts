@@ -38,6 +38,11 @@ const ICONES_DES_BOUTONS: [string, string][] = [
   ["(clair ? '☀️' : '🌙')", `(clair ? '${ICONES.soleil}' : '${ICONES.lune}')`],
 ];
 
+// Adaptations à Cartabo, dans toutes les langues : déposer depuis la page rend la copie.
+const ADAPTATIONS: [string, string][] = [
+  [". Tes réponses saisies sur la page sont envoyées avec le dépôt.", ". Tes réponses saisies sur la page sont envoyées avec le dépôt, et ton travail est rendu : tu ne pourras plus le modifier."],
+];
+
 // Textes des outils, en arabe. Chaque clé est écrite telle qu'elle figure
 // dans le code injecté (avec ses guillemets quand le mot seul est trop court
 // pour être sûr) ; tests/cours-html-bibliotheque.test.ts vérifie qu'aucune
@@ -103,6 +108,30 @@ export const TEXTES_AR: [string, string][] = [
   [`'Fermer'`, `'إغلاق'`],
   [`['Maths', [`, `['رياضيات', [`],
   [`['Sciences', [`, `['علوم', [`],
+  // Dépôt du compte rendu
+  [`📤 Déposer ton compte-rendu`, `📤 إيداع تقريرك`],
+  [`🔒 Connecte-toi avec ton compte élève pour déposer ton compte-rendu.`, `🔒 سجّل الدخول بحساب التلميذ لإيداع تقريرك.`],
+  [`Tu déposes en tant que `, `تودع باسم `],
+  [`. Tes réponses saisies sur la page sont envoyées avec le dépôt, et ton travail est rendu : tu ne pourras plus le modifier.`, `. تُرسَل إجاباتك المكتوبة في الصفحة مع الإيداع، ويُسلَّم عملك: لن تستطيع تعديله بعد ذلك.`],
+  [`Vous avez travaillé en groupe ? Cherche tes camarades (3 maximum) :`, `هل عملتم ضمن مجموعة؟ ابحث عن زملائك (3 على الأكثر):`],
+  [`Nom d'un camarade de la classe...`, `اسم زميل من القسم...`],
+  [`Joindre un fichier (optionnel — document, image...) :`, `إرفاق ملف (اختياري — مستند، صورة...):`],
+  [`📤 Déposer mon compte-rendu`, `📤 إيداع تقريري`],
+  [`|| 'Réponse',`, `|| 'إجابة',`],
+  [`'Retirer ' + c.nom`, `'إزالة ' + c.nom`],
+  [`'Maximum de ' + MAX_COEQUIPIERS + ' camarade(s) atteint'`, `'بلغت الحدّ الأقصى: ' + MAX_COEQUIPIERS + ' زملاء'`],
+  [`'✅ Compte-rendu déposé !'`, `'✅ تم إيداع التقرير!'`],
+  [`'Le dépôt a échoué.'`, `'فشل الإيداع.'`],
+  [`Impossible de contacter le serveur.`, `تعذّر الاتصال بالخادم.`],
+  [`⏰ Le délai de dépôt est dépassé.`, `⏰ انتهى أجل الإيداع.`],
+  // Avis et sauvegarde
+  [`Ce cours t'a aidé ?`, `هل ساعدك هذا الدرس؟`],
+  [`😊 J'ai aimé`, `😊 أعجبني`],
+  [`😕 Pas compris`, `😕 لم أفهم`],
+  [`'Merci pour ton retour 😊'`, `'شكرًا على رأيك 😊'`],
+  [`'Merci pour ton retour, on regardera ça 😕'`, `'شكرًا على رأيك، سننظر في الأمر 😕'`],
+  [`"Une erreur est survenue."`, `"حدث خطأ."`],
+  [`'Sauvegardé ✓'`, `'تم الحفظ ✓'`],
   // Copier-coller, droits, corrections masquées
   [`"Le copier-coller est désactivé ici — tape ton code toi-même 🙂"`, `"النسخ واللصق معطّل هنا — اكتب بنفسك 🙂"`],
   [`Tous droits réservés`, `جميع الحقوق محفوظة`],
@@ -113,6 +142,7 @@ export const TEXTES_AR: [string, string][] = [
 export function habiller(contenu: string, langue: LanguePage): string {
   let resultat = contenu;
   for (const [avant, apres] of ICONES_DES_BOUTONS) resultat = resultat.split(avant).join(apres);
+  for (const [avant, apres] of ADAPTATIONS) resultat = resultat.split(avant).join(apres);
   for (const [motif, couleur] of COULEURS) resultat = resultat.replace(motif, couleur);
   if (langue === "ar") for (const [fr, ar] of TEXTES_AR) resultat = resultat.split(fr).join(ar);
   return resultat;

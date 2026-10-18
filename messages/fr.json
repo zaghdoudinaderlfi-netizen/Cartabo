@@ -3812,6 +3812,29 @@
         "pleinEcran": "Ouvrir en plein écran",
         "problemes": {
           "page": "choisissez la page de la bibliothèque"
+        },
+        "pont": {
+          "ferme": "Ce travail ne peut plus être modifié (déjà rendu ou délai dépassé).",
+          "invalide": "Demande non comprise.",
+          "inconnu": "Action inconnue.",
+          "groupe": "Le travail de groupe n'est pas permis, ou un camarade n'est pas de ta classe.",
+          "dejaRendu": "Ton travail est déjà rendu.",
+          "echec": "Le dépôt a échoué. Réessaie.",
+          "fichier": {
+            "format": "Ce type de fichier n'est pas accepté (PDF, image, document).",
+            "taille": "Fichier trop lourd (20 Mo au plus).",
+            "nombre": "Trop de fichiers déposés (3 au plus).",
+            "echec": "L'envoi du fichier a échoué. Réessaie."
+          }
+        },
+        "resume": {
+          "titre": "Travail sur la page",
+          "vide": "Rien d'enregistré sur la page.",
+          "renduPar": "Rendu en groupe par {nom}",
+          "avec": "Rendu en groupe avec {noms}",
+          "avisPositif": "Avis : « J'ai aimé »",
+          "avisNegatif": "Avis : « Pas compris »",
+          "difficultes": "Parties pas comprises"
         }
       },
       "document": {
@@ -4289,7 +4312,15 @@
         "corrigeVisibleAide": "Les élèves voient les corrections de la page. Sinon, elles ne leur sont jamais envoyées.",
         "collageAutorise": "Copier-coller autorisé",
         "collageAutoriseAide": "Sinon, les élèves ne peuvent pas coller de texte dans la page (toujours permis quand le corrigé est visible).",
-        "erreur": "Le réglage n'a pas été enregistré. Réessayez."
+        "erreur": "Le réglage n'a pas été enregistré. Réessayez.",
+        "groupe": "Travail de groupe",
+        "groupeAide": "Au dépôt, l'élève peut ajouter jusqu'à 3 camarades de la classe : chacun reçoit la même copie, notée à part."
+      },
+      "difficultes": {
+        "titre": "Difficultés signalées",
+        "aucune": "Aucun élève n'a signalé de partie pas comprise.",
+        "toutLaPage": "Toute la page (« Pas compris »)",
+        "eleves": "{n, plural, one {# élève} other {# élèves}}"
       }
     },
     "correction": {

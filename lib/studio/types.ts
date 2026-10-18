@@ -48,6 +48,8 @@ export const schemaReglagesDevoir = z.object({
   corrigeVisible: z.boolean().optional(),
   /** Page de la bibliothèque : copier-coller permis aux élèves (bloqué par défaut). */
   collageAutorise: z.boolean().optional(),
+  /** Page de la bibliothèque : dépôt en groupe (coéquipiers de la classe). */
+  groupe: z.boolean().optional(),
 });
 export type ReglagesDevoir = z.infer<typeof schemaReglagesDevoir>;
 

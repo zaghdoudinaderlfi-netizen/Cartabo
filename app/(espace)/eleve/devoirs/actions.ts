@@ -23,12 +23,14 @@ export async function enregistrerReponsesAction(devoirId: unknown, reponses: unk
   return enregistrerReponses(etablissementDe(acces), acces.id, lu.data, reponses);
 }
 
-export async function rendreCopieAction(devoirId: unknown): Promise<Resultat> {
+/** Rend la copie ; depuis une page de la bibliothèque, éventuellement avec des coéquipiers de la classe. */
+export async function rendreCopieAction(devoirId: unknown, groupe?: unknown): Promise<Resultat<{ ignores?: string[] }>> {
   const acces = await autoriserEcriture("ELEVE");
   if (!acces) return { ok: false, erreur: "acces" };
   const lu = id.safeParse(devoirId);
-  if (!lu.success) return { ok: false, erreur: "formulaire" };
-  return rendreCopie(etablissementDe(acces), acces.id, lu.data);
+  const g = z.object({ blocId: z.string().min(1).max(64), coequipiers: z.array(id).max(3) }).optional().safeParse(groupe);
+  if (!lu.success || !g.success) return { ok: false, erreur: "formulaire" };
+  return rendreCopie(etablissementDe(acces), acces.id, lu.data, g.data);
 }
 
 const schemaDepot = z.object({ devoirId: id, blocId: id, nom: z.string().min(1).max(200), taille: z.number().int().min(1) });

@@ -155,6 +155,18 @@ export function LecteurDevoir({ devoir, preferences: preferencesInitiales }: { d
     } else addToast({ type: "error", message: t(`erreurs.${r && !r.ok ? r.erreur : "reseau"}`) });
   };
 
+  // Dépôt depuis une page de la bibliothèque : la réponse du bloc d'abord enregistrée, puis la copie rendue (en groupe si demandé).
+  const rendrePage = async (blocId: string, reponse: unknown, coequipiers: string[]) => {
+    dernieres.current = { ...dernieres.current, [blocId]: reponse };
+    await enregistrer();
+    const r = await rendreCopieAction(devoir.id, coequipiers.length ? { blocId, coequipiers } : undefined).catch(() => null);
+    if (!r?.ok) return { ok: false as const, erreur: r && !r.ok ? r.erreur : "reseau" };
+    setRendu(true);
+    addToast({ type: "success", message: t("rendu") });
+    router.refresh();
+    return { ok: true as const, ignores: r.ignores ?? [] };
+  };
+
   // ── Minuteur (tiers-temps compris) ──
   const [reste, setReste] = useState<number | null>(null);
   const finAuto = useRef(false);
@@ -218,7 +230,7 @@ export function LecteurDevoir({ devoir, preferences: preferencesInitiales }: { d
           contenu={devoir.contenu}
           langue={devoir.langue}
           medias={devoir.medias}
-          outils={{ deposer: modifiable ? deposer : undefined, retirer, adresseFichier }}
+          outils={{ deposer: modifiable ? deposer : undefined, retirer, adresseFichier, rendrePage: modifiable ? rendrePage : undefined }}
           contextePage={{ devoir: devoir.id }}
           reponses={toutes}
           onReponse={modifiable ? repondre : undefined}

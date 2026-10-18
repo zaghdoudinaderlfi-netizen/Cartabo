@@ -71,7 +71,7 @@ export const DEFINITIONS: DefinitionBloc<never>[] = [
   { meta: metaDepot, schema: depot.schema, defaut: depot.defaut, schemaReponse: depot.schemaReponse, verifier: depot.verifier },
   { meta: metaDocument, schema: document.schema, defaut: document.defaut, schemaReponse: document.schemaReponse, grade: gradeDocument, verifier: document.verifier, masquer: document.masquer, medias: document.medias },
   { meta: metaLien, schema: lien.schema, defaut: lien.defaut, verifier: lien.verifier },
-  { meta: metaBibliotheque, schema: bibliotheque.schema, defaut: bibliotheque.defaut, verifier: bibliotheque.verifier },
+  { meta: metaBibliotheque, schema: bibliotheque.schema, defaut: bibliotheque.defaut, schemaReponse: bibliotheque.schemaReponse, verifier: bibliotheque.verifier },
   { meta: metaPython, schema: python.schema, defaut: python.defaut, schemaReponse: python.schemaReponse, grade: gradePython, verifier: python.verifier },
   { meta: metaHtml, schema: html.schema, defaut: html.defaut, schemaReponse: html.schemaReponse, grade: gradeHtml, verifier: html.verifier, medias: html.medias },
   { meta: metaMinuteur, schema: minuteur.schema, defaut: minuteur.defaut },
