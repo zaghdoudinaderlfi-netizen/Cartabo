@@ -58,7 +58,10 @@
           "taille": "الصورة ثقيلة جدًّا حتى بعد التصغير.",
           "formulaire": "طلب غير صالح."
         }
-      }
+      },
+      "figureDuJour": "شخصية اليوم",
+      "experienceDuJour": "تجربة اليوم",
+      "motivation": "رسالة اليوم"
     }
   },
   "accueil": {

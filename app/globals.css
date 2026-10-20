@@ -699,6 +699,11 @@ html[lang="ar"] .section-title { letter-spacing: 0; }
    seulement, pour que la couleur et l'image de la matière restent visibles ailleurs. Sous le texte, le voile
    est d'au moins 0,62 : le blanc y garde un contraste d'au moins 4,5:1 même sur une photo blanche.
    Téléphone : le texte occupe toute la largeur, le voile monte du bas. Plus large : il part du début de la ligne. */
+.avatar-anime { animation: avatar-flotte 4s ease-in-out infinite; }
+@keyframes avatar-flotte { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-2deg); } }
+.bulle-motivation-texte { display: inline-block; animation: bulle-apparait 0.6s ease-out both; }
+@keyframes bulle-apparait { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .avatar-anime, .bulle-motivation-texte { animation: none; } }
 .couverture-matiere-voile { background: linear-gradient(to top, rgb(10 18 15 / 0.85) 0%, rgb(10 18 15 / 0.7) 60%, rgb(10 18 15 / 0.35) 100%); }
 @media (min-width: 640px) {
   .couverture-matiere-voile { background: linear-gradient(to right, rgb(10 18 15 / 0.82) 0%, rgb(10 18 15 / 0.66) 52%, rgb(10 18 15 / 0.12) 80%, rgb(10 18 15 / 0) 100%); }

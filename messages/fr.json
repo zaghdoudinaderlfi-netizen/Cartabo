@@ -58,7 +58,10 @@
           "taille": "Photo trop lourde, même réduite.",
           "formulaire": "Demande invalide."
         }
-      }
+      },
+      "figureDuJour": "Figure du jour",
+      "experienceDuJour": "Expérience du jour",
+      "motivation": "Message du jour"
     }
   },
   "accueil": {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { COUVERTURES, THEMES, couvertureDuJour, numeroDuJour, themeDeLaMatiere } from "../lib/couvertures";
 import { finDeSemaine, prochainCreneau } from "../lib/couvertures-serveur";
 import { detailEnseignant, nomDuJour } from "../lib/couvertures-texte";
+import { MOTIVATIONS, SAVANTS, motivationsDuJour, savantDuJour } from "../lib/savants";
 
 describe("couvertures : thèmes", () => {
   it("chaque thème : couleur, 3 images présentes et légères avec texte alternatif, 10 anecdotes en français et en arabe", () => {
@@ -80,5 +81,36 @@ describe("couvertures : résumé", () => {
     expect(detailEnseignant({ copies: 0, prochain: { jour: 1, heure: 8, classe: "1re A", aujourdhui: false } }, t, "fr")).toBe("prochain cours lundi 8 h, \u20681re A\u2069");
     expect(detailEnseignant({ copies: 0, prochain: null }, t, "fr")).toBeNull();
     expect(nomDuJour(6, "fr")).toBe("samedi");
+  });
+});
+
+describe("couvertures : figure du jour (enseignant) et motivation (élève)", () => {
+  it("chaque thème a ses figures : nom, dates, texte en français et en arabe, image présente ; identifiants uniques", () => {
+    const ids = new Set<string>();
+    for (const theme of THEMES) {
+      expect(SAVANTS[theme].length).toBeGreaterThanOrEqual(3);
+      for (const f of SAVANTS[theme]) {
+        expect(ids.has(f.id), f.id).toBe(false);
+        ids.add(f.id);
+        expect(f.nom.fr && f.dates && f.texte.fr.length > 20).toBeTruthy();
+        expect(f.nom.ar + f.texte.ar).toMatch(/[\u0600-\u06FF]/);
+        expect(existsSync(`public/savants/${f.id}.webp`), f.id).toBe(true);
+      }
+    }
+  });
+
+  it("la même figure toute la journée, une autre le lendemain ; deux matières ne montrent pas la même", () => {
+    const matin = new Date("2026-10-18T06:00:00Z");
+    expect(savantDuJour("maths", matin)).toEqual(savantDuJour("maths", new Date("2026-10-18T21:00:00Z")));
+    expect(savantDuJour("maths", matin).id).not.toBe(savantDuJour("maths", new Date("2026-10-19T06:00:00Z")).id);
+    expect(savantDuJour("maths", matin).photo).toBe(`/savants/${savantDuJour("maths", matin).id}.webp`);
+  });
+
+  it("motivation : trois messages à partir de celui du jour, dans la langue de l'élève", () => {
+    const m = motivationsDuJour("ar", new Date("2026-10-18T06:00:00Z"));
+    expect(m).toHaveLength(3);
+    expect(new Set(m).size).toBe(3);
+    expect(m[0]).toMatch(/[\u0600-\u06FF]/);
+    expect(MOTIVATIONS.every((x) => x.fr.trim() && x.ar.trim())).toBe(true);
   });
 });
