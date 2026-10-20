@@ -168,10 +168,18 @@ model Etablissement {
   // Outils du studio activés ou désactivés par la direction : { "<outil>": true | false }. Absent : réglage par défaut de l'outil.
   outilsStudio Json @default("{}")
 
+  // Conversion de documents par l'IA (studio) : activée par la plateforme, et
+  // nombre de conversions permises par mois (docs/import/AUDIT.md).
+  conversionIa         Boolean @default(false)
+  quotaConversionsMois Int     @default(100)
+
   // Remarques de l'appel dont les parents sont prévenus, réglées par la direction.
   remarquesNotifiees TypeRemarque[] @default([PUNITION, EXCLUSION, ENCOURAGEMENT])
 
   utilisateurs      User[]
+  fichiersSource    FichierSource[]
+  conversionsIa     ConversionIa[]
+  consommationsIa   ConsommationIa[]
   anneesScolaires   AnneeScolaire[]
   niveaux           Niveau[]
   sections          Section[]
@@ -801,6 +809,8 @@ model User {
   signalementsTraites SignalementMessage[] @relation("SignalementsTraites")
   amenagements        AmenagementEleve[]   @relation("AmenagementsDeLEleve")
   amenagementsValides AmenagementEleve[]   @relation("AmenagementsValides")
+  fichiersSource      FichierSource[]      @relation("FichiersSourceEnvoyes")
+  conversionsIa       ConversionIa[]       @relation("ConversionsIaDemandees")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1835,6 +1845,8 @@ model Cours {
   versions   VersionCours[]
   devoirs    DevoirCours[]
   coEditeurs CoEditeurCours[]
+  fichiersSource FichierSource[]
+  conversionsIa  ConversionIa[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1972,4 +1984,93 @@ model AccesBibliotheque {
 
   @@id([page, etablissementId])
   @@index([etablissementId])
+}
+
+// ───────────────────────────────────────────────
+//  Import de documents dans le studio (docs/import/AUDIT.md)
+// ───────────────────────────────────────────────
+
+enum TypeFichierSource {
+  PDF
+  DOCX
+  IMAGE
+  VIDEO
+  LIEN
+}
+
+enum StatutConversion {
+  EN_ATTENTE
+  EN_COURS
+  TERMINEE
+  ERREUR
+}
+
+// Document déposé par l'enseignant pour en faire un cours (PDF, Word, image,
+// vidéo) ou lien (YouTube, Vimeo, page web). Fichier dans le stockage privé.
+model FichierSource {
+  id              String            @id @default(cuid())
+  etablissementId String
+  // Cours fait à partir de ce document (nul tant que le cours n'est pas créé).
+  coursId         String?
+  // Conversion par l'IA qui l'a lu, le cas échéant.
+  conversionId    String?
+  envoyeParId     String
+  type            TypeFichierSource
+  nom             String
+  // Chemin dans le stockage (nul pour un lien).
+  chemin          String?
+  // Adresse d'un lien ou d'une vidéo en ligne.
+  url             String?
+  taille          Int?
+  nbPages         Int?
+  createdAt       DateTime          @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  cours         Cours?        @relation(fields: [coursId], references: [id], onDelete: SetNull)
+  conversion    ConversionIa? @relation(fields: [conversionId], references: [id], onDelete: SetNull)
+  envoyePar     User          @relation("FichiersSourceEnvoyes", fields: [envoyeParId], references: [id], onDelete: Cascade)
+
+  @@index([etablissementId])
+  @@index([coursId])
+  @@index([conversionId])
+}
+
+// Une conversion de documents en cours par l'IA : suivie par l'écran de
+// l'enseignant, et comptée (jetons, coût) pour les quotas et le tableau de bord.
+model ConversionIa {
+  id              String           @id @default(cuid())
+  etablissementId String
+  coursId         String?
+  demandeParId    String
+  statut          StatutConversion @default(EN_ATTENTE)
+  erreur          String?
+  tokensLus       Int              @default(0)
+  tokensEcrits    Int              @default(0)
+  coutUsd         Decimal          @default(0) @db.Decimal(10, 4)
+  modele          String?
+  createdAt       DateTime         @default(now())
+  commenceLe      DateTime?
+  termineLe       DateTime?
+
+  etablissement Etablissement   @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  cours         Cours?          @relation(fields: [coursId], references: [id], onDelete: SetNull)
+  demandePar    User            @relation("ConversionsIaDemandees", fields: [demandeParId], references: [id], onDelete: Cascade)
+  fichiers      FichierSource[]
+
+  @@index([etablissementId, createdAt])
+  @@index([statut])
+}
+
+// Consommation de l'IA par établissement et par mois (« 2026-10 »).
+model ConsommationIa {
+  id              String   @id @default(cuid())
+  etablissementId String
+  mois            String
+  nbConversions   Int      @default(0)
+  coutUsd         Decimal  @default(0) @db.Decimal(10, 4)
+  updatedAt       DateTime @updatedAt
+
+  etablissement Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+
+  @@unique([etablissementId, mois])
 }
