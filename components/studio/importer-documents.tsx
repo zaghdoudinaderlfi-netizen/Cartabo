@@ -9,6 +9,8 @@ import { envoyerAvecProgression, nombreDePages, pageDeLImage, pagesDuPdf } from 
 import { ACCEPTES, ELEMENTS_MAX, OCTETS_MAX, PAGES_PDF_MAX, blocsImportes, lireLien, refusDuFichier, sorteDuFichier, titrePropose, type ElementImporte, type LienLu, type RefusFichier, type SorteFichier } from "@/lib/studio/import-regles";
 import { IMPORTS_PAR_JOUR, TEXTE_MAX_IMPORT } from "@/lib/studio/import-ia-regles";
 import type { SorteMedia } from "@/lib/studio/medias";
+import { IconeOutil } from "@/components/ui/icones-outils";
+import { IconeModule } from "@/components/ui/icone-module";
 
 type Choix = { id: string; nom: string };
 type Etat = "pret" | "encours" | "fait" | "erreur" | "ignore";
@@ -311,7 +313,7 @@ export function ImporterDocuments({ matieres, niveaux, langueParDefaut, ia }: {
       <div className="grid gap-4 md:grid-cols-2">
         <button type="button" onClick={() => void documentSimple()} disabled={occupe || valables.length === 0} className="card flex min-h-44 flex-col items-start gap-2 p-5 text-start transition-colors hover:border-vert disabled:cursor-not-allowed disabled:opacity-60">
           <span className="flex items-center gap-2">
-            {enCours === "simple" ? <Loader2 className="h-7 w-7 animate-spin text-vert" aria-hidden /> : <ScanText className="h-7 w-7 text-vert" aria-hidden />}
+            {enCours === "simple" ? <Loader2 className="h-9 w-9 animate-spin text-vert" aria-hidden /> : <IconeOutil type="document" icone={ScanText} taille={40} />}
             <span className="font-heading text-lg font-extrabold text-ink-primary">{t("simple.titre")}</span>
           </span>
           <span className="text-sm text-ink-secondary">{t("simple.texte")}</span>
@@ -319,7 +321,7 @@ export function ImporterDocuments({ matieres, niveaux, langueParDefaut, ia }: {
         </button>
         <button type="button" onClick={() => void toutConvertir()} disabled={occupe || !!iaBloquee || documents.length === 0} aria-describedby="ia-etat" className="card flex min-h-44 flex-col items-start gap-2 p-5 text-start transition-colors hover:border-vert disabled:cursor-not-allowed disabled:opacity-60">
           <span className="flex items-center gap-2">
-            {enCours === "ia" ? <Loader2 className="h-7 w-7 animate-spin text-vert" aria-hidden /> : iaBloquee ? <Lock className="h-7 w-7 text-ink-muted" aria-hidden /> : <Sparkles className="h-7 w-7 text-vert" aria-hidden />}
+            {enCours === "ia" ? <Loader2 className="h-9 w-9 animate-spin text-vert" aria-hidden /> : iaBloquee ? <Lock className="h-9 w-9 text-ink-muted" aria-hidden /> : <IconeModule icone={Sparkles} taille={36} />}
             <span className="font-heading text-lg font-extrabold text-ink-primary">{t("ia.titre")}</span>
           </span>
           <span className="text-sm text-ink-secondary">{t("ia.texte")}</span>

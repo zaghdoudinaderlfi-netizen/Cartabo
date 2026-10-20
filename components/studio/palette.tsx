@@ -1,5 +1,6 @@
 "use client";
 
+import { IconeOutil } from "@/components/ui/icones-outils";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
@@ -41,7 +42,7 @@ export function Palette({ outils, onAjouter }: { outils: MetaBloc[]; onAjouter: 
                       title={t(`blocs.${o.cle}.description`)}
                       className="group flex min-h-[4.5rem] w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-space-border bg-space-surface px-1.5 py-2 text-center transition-colors hover:border-vert/60 hover:bg-sauge/50 focus-visible:border-vert"
                     >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sauge text-vert group-hover:bg-vert group-hover:text-craie"><Icone className="h-[18px] w-[18px]" aria-hidden /></span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sauge/70 transition-transform group-hover:scale-110"><IconeOutil type={o.type} icone={Icone} taille={28} /></span>
                       <span className="text-xs font-bold leading-tight text-ink-primary">{t(`blocs.${o.cle}.nom`)}</span>
                       <span className="sr-only">{t(`blocs.${o.cle}.description`)}</span>
                     </button>

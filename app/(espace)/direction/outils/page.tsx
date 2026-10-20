@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { exigerRole, etablissementDe } from "@/lib/acces";
+import { IconeOutil } from "@/components/ui/icones-outils";
 import { lireOutilsStudio } from "@/lib/studio/cours";
 import { DEFINITIONS } from "@/lib/studio/blocs/registre";
 import { outilActif } from "@/lib/studio/types";
@@ -26,7 +27,7 @@ export default async function OutilsStudioPage() {
                 <li key={meta.type}>
                   <label className="flex min-h-14 items-center gap-3 py-2">
                     <input type="checkbox" name={`outil-${meta.type}`} value="1" defaultChecked={outilActif(outils, meta.type, meta.actifParDefaut)} className="h-5 w-5" />
-                    <Icone className="h-5 w-5 shrink-0 text-vert" aria-hidden />
+                    <IconeOutil type={meta.type} icone={Icone} taille={28} />
                     <span className="min-w-0">
                       <span className="block font-semibold text-ink-primary">{tb(`${meta.cle}.nom`)}</span>
                       <span className="block text-xs text-ink-secondary">{tb(`${meta.cle}.description`)}</span>

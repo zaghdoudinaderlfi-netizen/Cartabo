@@ -1,5 +1,6 @@
 "use client";
 
+import { IconeOutil } from "@/components/ui/icones-outils";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -342,7 +343,7 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
             const Icone = m?.icone;
             return (
               <div className="flex items-center gap-2">
-                {Icone && <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sauge text-vert"><Icone className="h-5 w-5" aria-hidden /></span>}
+                {Icone && <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-sauge/70"><IconeOutil type={blocChoisi.type} icone={Icone} taille={30} /></span>}
                 <span className="min-w-0">
                   <span className="block font-bold text-ink-primary">{nomDe(blocChoisi.type)}</span>
                   {m && <span className="block text-xs text-ink-secondary">{t(`blocs.${m.cle}.description`)}</span>}
@@ -580,7 +581,7 @@ export function Studio({ cours, outils, medias: mediasInitiaux, classes, version
                         return (
                           <li key={type}>
                             <button type="button" onClick={() => ajouter(type, null)} className="flex min-h-20 w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-space-border p-2 hover:border-vert/60 hover:bg-sauge/50">
-                              <Icone className="h-6 w-6 text-vert" aria-hidden />
+                              <IconeOutil type={type} icone={Icone} taille={32} />
                               <span className="text-sm font-bold text-ink-primary">{t(`blocs.${m.cle}.nom`)}</span>
                             </button>
                           </li>

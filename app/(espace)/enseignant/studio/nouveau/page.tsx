@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { FilePlus2, Files, FileUp, LayoutTemplate } from "lucide-react";
 import { exigerRole, etablissementDe } from "@/lib/acces";
 import { nomLocalise } from "@/i18n/config";
 import { bibliotheque, matieresEtNiveaux, modelesDisponibles } from "@/lib/studio/cours";
@@ -9,6 +8,8 @@ import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { MODELES } from "@/lib/studio/modeles";
 import { TITRE_MAX } from "@/lib/studio/regles";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
+import { IconeDessin } from "@/components/ui/icone-dessin";
+import { DESSINS_DEPART } from "@/components/ui/icones-outils";
 import { conversionsRestantesAujourdhui, iaDisponible } from "@/lib/studio/import-ia";
 import { outilsAvancesOuverts } from "@/lib/tableau-de-bord";
 import { ImporterDocuments } from "@/components/studio/importer-documents";
@@ -27,12 +28,7 @@ export default async function NouveauCoursPage({ searchParams }: { searchParams:
   // « ia » : ancienne adresse de « Convertir avec l'IA », devenue « Importer mes documents ».
   const choix = depuis === "modele" || depuis === "copie" ? depuis : depuis === "importer" || depuis === "ia" ? "importer" : "vide";
 
-  const CHOIX = [
-    { cle: "vide", icone: FilePlus2 },
-    { cle: "modele", icone: LayoutTemplate },
-    { cle: "copie", icone: Files },
-    { cle: "importer", icone: FileUp },
-  ] as const;
+  const CHOIX = ["vide", "modele", "copie", "importer"] as const;
 
   const champsCommuns = (
     <>
@@ -75,9 +71,9 @@ export default async function NouveauCoursPage({ searchParams }: { searchParams:
       </div>
 
       <nav className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={t("nouveau.titrePage")}>
-        {CHOIX.map(({ cle, icone: Icone }) => (
+        {CHOIX.map((cle) => (
           <Link key={cle} href={`/enseignant/studio/nouveau?depuis=${cle}`} aria-current={choix === cle ? "page" : undefined} className={`card flex min-h-32 flex-col items-center justify-center gap-2 p-5 text-center transition-colors ${choix === cle ? "border-2 border-vert bg-sauge/40" : "hover:border-vert/50"}`}>
-            <Icone className="h-9 w-9 text-vert" aria-hidden />
+            <IconeDessin dessin={DESSINS_DEPART[cle]} taille={48} />
             <span className="font-heading text-lg font-extrabold text-ink-primary">{t(`nouveau.choix.${cle}.titre`)}</span>
             <span className="text-sm text-ink-secondary">{t(`nouveau.choix.${cle}.texte`)}</span>
           </Link>

@@ -1,5 +1,6 @@
 "use client";
 
+import { IconeOutil } from "@/components/ui/icones-outils";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { MetaBloc } from "@/lib/studio/blocs/types";
@@ -46,7 +47,7 @@ export function MenuInsertion({ outils, onChoisir, onFermer }: { outils: MetaBlo
             return (
               <li key={o.type} id={`insertion-${o.type}`} role="option" aria-selected={o === choisi}>
                 <button type="button" onClick={() => onChoisir(o.type)} onMouseEnter={() => setRang(i)} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start ${o === choisi ? "bg-sauge" : ""}`}>
-                  <Icone className="h-5 w-5 shrink-0 text-vert" aria-hidden />
+                  <IconeOutil type={o.type} icone={Icone} taille={26} />
                   <span className="text-sm font-semibold text-ink-primary">{t(`blocs.${o.cle}.nom`)}</span>
                 </button>
               </li>
