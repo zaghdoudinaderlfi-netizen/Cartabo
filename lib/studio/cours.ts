@@ -129,8 +129,11 @@ export async function enregistrerCours(etablissementId: string, enseignantId: st
     data: { titre: e.titre, titreAr: e.titreAr || null, langue: e.langue, contenu: validation.contenu as Prisma.InputJsonValue },
   });
   if (count === 0) {
-    const existe = await prisma.cours.count({ where: { id: e.coursId, etablissementId, ...modifiable(enseignantId) } });
-    return echec(existe ? "conflit" : "introuvable");
+    const actuel = await prisma.cours.findFirst({ where: { id: e.coursId, etablissementId, ...modifiable(enseignantId), statut: { not: "ARCHIVE" } }, select: { titre: true, titreAr: true, langue: true, contenu: true, updatedAt: true } });
+    if (!actuel) return echec("introuvable");
+    // Un enregistrement réussi dont la réponse s'est perdue (réseau lent) puis renvoyé tel quel : ce n'est pas un conflit.
+    const identique = actuel.titre === e.titre && (actuel.titreAr ?? null) === (e.titreAr || null) && actuel.langue === e.langue && JSON.stringify(lireContenu(actuel.contenu)) === JSON.stringify(validation.contenu);
+    return identique ? reussi({ enregistreLe: actuel.updatedAt.toISOString() }) : echec("conflit");
   }
   const apres = await prisma.cours.findUniqueOrThrow({ where: { id: e.coursId }, select: { updatedAt: true } });
   return reussi({ enregistreLe: apres.updatedAt.toISOString() });
@@ -139,7 +142,7 @@ export async function enregistrerCours(etablissementId: string, enseignantId: st
 /** Publie le cours : une version figée de plus (numéro suivant). Un cours vide, ou avec un bloc incomplet, ne se publie pas. */
 export async function publierCours(etablissementId: string, enseignantId: string, coursId: string): Promise<Resultat<{ numero: number }> | { ok: false; erreur: "incomplet"; probleme: ProblemePublication }> {
   if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
-  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId, statut: { not: "ARCHIVE" } }, select: { id: true, titre: true, titreAr: true, contenu: true } });
+  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId, statut: { not: "ARCHIVE" } }, select: { id: true, titre: true, titreAr: true, contenu: true, updatedAt: true } });
   if (!cours) return echec("introuvable");
   const contenu = lireContenu(cours.contenu);
   if (contenu.length === 0) return echec("vide");
@@ -150,7 +153,8 @@ export async function publierCours(etablissementId: string, enseignantId: string
       const derniere = await tx.versionCours.findFirst({ where: { coursId }, orderBy: { numero: "desc" }, select: { numero: true } });
       const numero = (derniere?.numero ?? 0) + 1;
       await tx.versionCours.create({ data: { coursId, numero, titre: cours.titre, titreAr: cours.titreAr, contenu: contenu as Prisma.InputJsonValue } });
-      await tx.cours.update({ where: { id: coursId }, data: { statut: "PUBLIE" } });
+      // La date de modification ne bouge pas : le studio ouvert s'en sert pour repérer un autre onglet.
+      await tx.cours.update({ where: { id: coursId }, data: { statut: "PUBLIE", updatedAt: cours.updatedAt } });
       return reussi({ numero });
     });
   } catch (e) {
@@ -233,8 +237,11 @@ export async function coursEnLecture(etablissementId: string, enseignantId: stri
 /** Partage avec l'établissement et statut de modèle : par le propriétaire seulement. */
 export async function reglerPartage(etablissementId: string, enseignantId: string, coursId: string, r: { partage: "PRIVE" | "ETABLISSEMENT"; estModele: boolean }): Promise<Resultat> {
   if (!(await outilsAvancesOuverts(etablissementId))) return echec("formule");
-  const { count } = await prisma.cours.updateMany({ where: { id: coursId, etablissementId, enseignantId }, data: { partage: r.partage, estModele: r.estModele } });
-  return count ? reussi(undefined) : echec("introuvable");
+  const cours = await prisma.cours.findFirst({ where: { id: coursId, etablissementId, enseignantId }, select: { updatedAt: true } });
+  if (!cours) return echec("introuvable");
+  // Réglage fait depuis le studio ouvert : la date de modification ne bouge pas, sinon son prochain enregistrement serait pris pour un conflit.
+  await prisma.cours.update({ where: { id: coursId }, data: { partage: r.partage, estModele: r.estModele, updatedAt: cours.updatedAt } });
+  return reussi(undefined);
 }
 
 /** Les autres enseignants actifs de l'établissement (invitation à co-éditer). */

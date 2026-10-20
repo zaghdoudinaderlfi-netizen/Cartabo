@@ -97,6 +97,25 @@ describe.skipIf(!baseDisponible)("studio : formule, isolement et périmètre", (
     expect(await s.ajouterBlocs(A, a.t1, id, [{ ...lien, id: "imp3" }])).toEqual({ ok: true, valeur: { total: 2 } });
   });
 
+  it("publier ou régler le partage depuis le studio ne déclenche pas « modifié ailleurs » ; un envoi répété à l'identique non plus", async () => {
+    const cree = await s.creerCours(A, a.t1, { matiereId: a.m1, niveauId: null, titre: "Conflit", langue: "FR", modele: null }, traduire);
+    if (!cree.ok) throw new Error("création");
+    const id = cree.valeur.id;
+    const contenu = [{ id: "c1", type: "titre", version: 1, props: { texte: "Partie 1", niveau: 2 } }];
+    const premier = await s.enregistrerCours(A, a.t1, { coursId: id, titre: "Conflit", titreAr: null, langue: "FR", contenu, base: (await s.coursPourStudio(A, a.t1, id))!.updatedAt.toISOString() });
+    if (!premier.ok) throw new Error("enregistrement");
+    const base = premier.valeur.enregistreLe;
+    expect((await s.publierCours(A, a.t1, id)).ok).toBe(true);
+    expect((await s.reglerPartage(A, a.t1, id, { partage: "ETABLISSEMENT", estModele: true })).ok).toBe(true);
+    // Le studio, resté ouvert, enregistre avec sa date d'ouverture : accepté.
+    const suite = [...contenu, { id: "c2", type: "titre", version: 1, props: { texte: "Partie 2", niveau: 2 } }];
+    const deuxieme = await s.enregistrerCours(A, a.t1, { coursId: id, titre: "Conflit", titreAr: null, langue: "FR", contenu: suite, base });
+    expect(deuxieme.ok).toBe(true);
+    // Réponse perdue, renvoi identique avec l'ancienne date : accepté ; contenu différent avec l'ancienne date : conflit.
+    expect((await s.enregistrerCours(A, a.t1, { coursId: id, titre: "Conflit", titreAr: null, langue: "FR", contenu: suite, base })).ok).toBe(true);
+    expect(await s.enregistrerCours(A, a.t1, { coursId: id, titre: "Autre", titreAr: null, langue: "FR", contenu, base })).toEqual({ ok: false, erreur: "conflit" });
+  });
+
   it("hors formule « gestion + outils avancés » : rien", async () => {
     await prisma.etablissement.update({ where: { id: A }, data: { formule: "GESTION" } });
     expect(await s.bibliotheque(A, a.t1)).toBeNull();
