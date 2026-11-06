@@ -5,6 +5,7 @@ import { formaterDateHeure, nomLocalise } from "@/i18n/config";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { devoirsDeLEleve } from "@/lib/studio/devoirs";
 import { fichesDeLEleve } from "@/lib/fiches-interactives";
+import { OngletsEleve } from "@/components/direct/onglets-eleve";
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, ""));
 
@@ -23,6 +24,7 @@ export default async function DevoirsElevePage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <OngletsEleve actif="travaux" />
       <div className="animate-fade-in-up">
         <h1 className="page-title">{t("liste")}</h1>
         <p className="mt-1 text-sm text-ink-secondary">{t("listeIntro")}</p>

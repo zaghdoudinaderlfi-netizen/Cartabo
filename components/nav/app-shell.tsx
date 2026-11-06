@@ -51,8 +51,8 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "bibliothequeOfficielle" | "demarrage" | "annonces" | "cantine" | "support" | "classeVirtuelle" | "coursEnDirect" | "travaux" | "outilsClasse";
-type CleSection = "journee" | "studio" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "bibliothequeOfficielle" | "demarrage" | "annonces" | "cantine" | "support" | "classeVirtuelle" | "coursEnDirect" | "travaux" | "outilsClasse" | "outilsEleve";
+type CleSection = "journee" | "studio" | "apprendre" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
   cle: CleNav;
@@ -169,13 +169,15 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         accueil("ELEVE"),
         { href: "/eleve/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
         { href: "/eleve/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier", barre: true },
-        { href: "/eleve/direct", cle: "coursEnDirect", icone: Video, module: "messages", avance: true },
+      ],
+    },
+    {
+      // Tout ce qui s'apprend en ligne : travaux donnés, cours en direct, outils de la classe.
+      cle: "apprendre",
+      entrees: [
         { href: "/eleve/devoirs", cle: "travauxEnLigne", icone: ClipboardList, module: "cours", avance: true },
-        { href: "/eleve/cours", cle: "cours", icone: "cours", module: "cours", avance: true },
-        { href: "/eleve/quiz", cle: "quiz", icone: "quiz", module: "quiz", avance: true },
-        { href: "/eleve/casier", cle: "casier", icone: Inbox, module: "absences", avance: true },
-        { href: "/eleve/oral", cle: "oral", icone: Mic, module: "notes", avance: true },
-        { href: "/eleve/ressources", cle: "ressources", icone: Link2, module: "liens", avance: true },
+        { href: "/eleve/direct", cle: "coursEnDirect", icone: Video, module: "messages", avance: true },
+        { href: "/eleve/outils", cle: "outilsEleve", icone: Wrench, module: "absences", avance: true },
       ],
     },
     {
@@ -316,6 +318,8 @@ export function AppShell({
   const estActive = (href: string) => {
     if (href === accueilHref) return pathname === href;
     if (outilDeMatiere) return href === (outilDeMatiere === "direct" ? "/enseignant/direct" : "/enseignant/outils");
+    // Les outils et anciens contenus de l'élève (casier, oral, liens, leçons, quiz) appartiennent à « Outils ».
+    if (/^\/eleve\/(cours|quiz|casier|oral|ressources)(\/|$)/.test(pathname)) return href === "/eleve/outils";
     if (!(pathname === href || pathname.startsWith(`${href}/`))) return false;
     // Une entrée plus précise qui correspond aussi l'emporte (« Travaux » sous « Studio »).
     return !toutesLesEntrees.some((h) => h !== href && h.startsWith(`${href}/`) && (pathname === h || pathname.startsWith(`${h}/`)));

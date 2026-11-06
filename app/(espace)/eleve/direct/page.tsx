@@ -11,6 +11,7 @@ import { Video } from "lucide-react";
 import { SalleVisio } from "@/components/direct/salle-visio";
 import { Participer } from "@/components/direct/participer";
 import { DocumentDuCours } from "@/components/direct/tableau-direct";
+import { OngletsEleve } from "@/components/direct/onglets-eleve";
 
 /** Les cours en direct de la classe de l'élève : rejoindre la salle, lever la main. */
 export default async function DirectElevePage() {
@@ -23,6 +24,7 @@ export default async function DirectElevePage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <OngletsEleve actif="direct" />
       <div className="animate-fade-in-up">
         <h1 className="page-title">{t("titre")}</h1>
         <p className="mt-1 text-sm text-ink-secondary">{t("intro")}</p>

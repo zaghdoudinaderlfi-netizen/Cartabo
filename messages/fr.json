@@ -263,7 +263,8 @@
       "etablissement": "Établissement",
       "plateforme": "Plateforme",
       "moi": "Moi",
-      "studio": "Studio"
+      "studio": "Studio",
+      "apprendre": "Apprendre"
     },
     "mesMatieres": "Mes matières",
     "ressources": "Ressources",
@@ -284,12 +285,13 @@
     "support": "Support",
     "studio": "Mes cours",
     "outilsStudio": "Outils du studio",
-    "travauxEnLigne": "Travaux en ligne",
+    "travauxEnLigne": "Mes cours et travaux",
     "bibliothequeOfficielle": "Bibliothèque officielle",
     "classeVirtuelle": "Classe virtuelle",
     "coursEnDirect": "Cours en direct",
     "travaux": "Travaux et corrections",
-    "outilsClasse": "Outils de classe"
+    "outilsClasse": "Outils de classe",
+    "outilsEleve": "Outils"
   },
   "notifications": {
     "titre": "Notifications",
@@ -4820,6 +4822,36 @@
       "aucunCours": "Vous n'avez pas de classe dans la formule « gestion + outils avancés ».",
       "nonReglee": "La classe virtuelle n'est pas encore réglée sur ce site.",
       "apercu": "Voir la démonstration"
+    }
+  },
+  "eleveApprendre": {
+    "onglets": {
+      "titre": "Apprendre",
+      "travaux": "Mes cours et travaux",
+      "direct": "Cours en direct",
+      "outils": "Outils"
+    },
+    "outils": {
+      "titre": "Outils",
+      "intro": "Ce que tes profs te proposent en plus des cours.",
+      "casier": {
+        "titre": "Casier",
+        "texte": "Dépose les travaux demandés par tes profs."
+      },
+      "oral": {
+        "titre": "Oral",
+        "texte": "Tes évaluations orales et leurs critères."
+      },
+      "ressources": {
+        "titre": "Logiciels et liens",
+        "texte": "Les sites et logiciels conseillés par tes profs."
+      },
+      "anciens": {
+        "titre": "Anciens contenus",
+        "texte": "Les leçons et quiz donnés avant le studio : toujours là pour réviser.",
+        "lecons": "Leçons",
+        "quiz": "Quiz"
+      }
     }
   }
 }

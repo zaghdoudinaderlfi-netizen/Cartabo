@@ -19,18 +19,18 @@ export type OngletStudio = (typeof ONGLETS)[number]["cle"];
 export async function OngletsStudio({ actif }: { actif: OngletStudio }) {
   const t = await getTranslations("studio.onglets");
   return (
-    <nav aria-label={t("titre")} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex min-w-max gap-1 rounded-2xl border border-space-border bg-space-surface p-1">
+    <nav aria-label={t("titre")}>
+      <ul className="flex gap-1 rounded-2xl border border-space-border bg-space-surface p-1">
         {ONGLETS.map(({ cle, href, icone: Icone }) => {
           const ouvert = cle === actif;
           return (
-            <li key={cle} className="flex-1">
+            <li key={cle} className="min-w-0 flex-1">
               <Link
                 href={href}
                 aria-current={ouvert ? "page" : undefined}
-                className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-colors ${ouvert ? "bg-vert text-craie shadow-sm" : "text-ink-secondary hover:bg-sauge/60 hover:text-ink-primary"}`}
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-xs font-bold leading-tight sm:min-h-11 sm:flex-row sm:gap-2 sm:px-4 sm:text-sm transition-colors ${ouvert ? "bg-vert text-craie shadow-sm" : "text-ink-secondary hover:bg-sauge/60 hover:text-ink-primary"}`}
               >
-                <Icone className="h-4 w-4 shrink-0" aria-hidden />
+                <Icone className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />
                 {t(cle)}
               </Link>
             </li>
