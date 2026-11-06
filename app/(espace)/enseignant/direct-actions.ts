@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import type { EtatAction } from "@/components/structure/formulaire-action";
@@ -72,4 +73,15 @@ export async function couperMicrosAction(coursId: string): Promise<boolean> {
   if (!suivi?.etat.enCours) return false;
   await couperLesMicros(coursId);
   return true;
+}
+
+/** Démarre le cours d'une classe (ou reprend celui déjà ouvert) et entre dans sa classe virtuelle. */
+export async function demarrerEtEntrerAction(formData: FormData): Promise<void> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  const enseignementId = identifiant(formData.get("enseignementId"));
+  if (!acces || !enseignementId) return;
+  const resultat = await demarrerCours(etablissementDe(acces), acces.id, enseignementId);
+  if (!resultat.ok) return;
+  revalidatePath("/", "layout");
+  redirect(`/enseignant/direct/${resultat.coursId}`);
 }

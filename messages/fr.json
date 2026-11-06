@@ -284,7 +284,9 @@
     "studio": "Studio de cours",
     "outilsStudio": "Outils du studio",
     "travauxEnLigne": "Travaux en ligne",
-    "bibliothequeOfficielle": "Bibliothèque officielle"
+    "bibliothequeOfficielle": "Bibliothèque officielle",
+    "classeVirtuelle": "Classe virtuelle",
+    "coursEnDirect": "Cours en direct"
   },
   "notifications": {
     "titre": "Notifications",
@@ -4776,6 +4778,17 @@
       "absent": "Absent",
       "paroleDonnee": "{nom} peut ouvrir son micro.",
       "avec": "avec {nom}"
+    },
+    "hub": {
+      "titre": "Classe virtuelle",
+      "intro": "Faites cours à distance, en vidéo, dans Cartabo : démarrez le cours d'une classe, les élèves le voient « en direct » et le rejoignent depuis leur appareil.",
+      "demarrerEtEntrer": "Démarrer et entrer",
+      "entrer": "Entrer dans la classe",
+      "suivi": "Présences et tableau",
+      "enDirect": "En direct",
+      "aucunCours": "Vous n'avez pas de classe dans la formule « gestion + outils avancés ».",
+      "nonReglee": "La classe virtuelle n'est pas encore réglée sur ce site.",
+      "apercu": "Voir la démonstration"
     }
   }
 }

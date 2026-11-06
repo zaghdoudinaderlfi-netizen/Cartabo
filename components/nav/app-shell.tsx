@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop, CircleHelp, PencilRuler, Library } from "lucide-react";
+import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop, CircleHelp, PencilRuler, Library, Video } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
@@ -51,7 +51,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "bibliothequeOfficielle" | "demarrage" | "annonces" | "cantine" | "support";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "bibliothequeOfficielle" | "demarrage" | "annonces" | "cantine" | "support" | "classeVirtuelle" | "coursEnDirect";
 type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -150,6 +150,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         { href: "/enseignant/notes", cle: "notes", icone: "notes", module: "notes", barre: true },
         { href: "/enseignant/matieres", cle: "mesMatieres", icone: BookOpen, module: "cours" },
         { href: "/enseignant/studio", cle: "studio", icone: PencilRuler, module: "cours", avance: true },
+        { href: "/enseignant/direct", cle: "classeVirtuelle", icone: Video, module: "messages", avance: true },
         { href: "/enseignant/cours", cle: "cours", icone: "cours", module: "cours", avance: true },
         { href: "/enseignant/quiz", cle: "quiz", icone: "quiz", module: "quiz", avance: true },
         { href: "/enseignant/amenagements", cle: "amenagements", icone: Accessibility, module: "notes" },
@@ -164,6 +165,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         accueil("ELEVE"),
         { href: "/eleve/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
         { href: "/eleve/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier", barre: true },
+        { href: "/eleve/direct", cle: "coursEnDirect", icone: Video, module: "messages", avance: true },
         { href: "/eleve/devoirs", cle: "travauxEnLigne", icone: ClipboardList, module: "cours", avance: true },
         { href: "/eleve/cours", cle: "cours", icone: "cours", module: "cours", avance: true },
         { href: "/eleve/quiz", cle: "quiz", icone: "quiz", module: "quiz", avance: true },
