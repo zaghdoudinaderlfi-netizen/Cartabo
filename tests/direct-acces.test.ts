@@ -89,10 +89,10 @@ describe.skipIf(!baseDisponible)("cours en direct : formule, isolement et périm
     expect(await prisma.coursEnDirect.count({ where: { etablissementId: { in: [A, B] } } })).toBe(0);
 
     const ouvert = await d.demarrerCours(A, a.t1, a.cours1);
-    expect(ouvert.ok).toBe(true);
+    expect(ouvert.ok && ouvert.nouveau).toBe(true);
     a.direct = ouvert.ok ? ouvert.coursId : "";
     // Le redemander rend le même cours, sans en ouvrir un second.
-    expect(await d.demarrerCours(A, a.t1, a.cours1)).toEqual({ ok: true, coursId: a.direct });
+    expect(await d.demarrerCours(A, a.t1, a.cours1)).toEqual({ ok: true, coursId: a.direct, nouveau: false });
     expect(await prisma.coursEnDirect.count({ where: { etablissementId: A } })).toBe(1);
 
     const autre = await d.demarrerCours(B, b.t, b.cours);

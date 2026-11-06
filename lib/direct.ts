@@ -49,7 +49,7 @@ export async function demarrerCours(
   enseignantId: string,
   enseignementId: string,
   maintenant = new Date()
-): Promise<{ ok: true; coursId: string } | Refus> {
+): Promise<{ ok: true; coursId: string; nouveau: boolean } | Refus> {
   if (!(await outilsAvancesOuverts(etablissementId))) return { ok: false, erreur: "formule" };
   const enseignement = await prisma.enseignement.findFirst({
     where: { id: enseignementId, enseignantId, classe: { etablissementId, anneeScolaire: { courante: true } } },
@@ -60,11 +60,11 @@ export async function demarrerCours(
   if (!enseignement.lienVisio && !visioIntegree()) return { ok: false, erreur: "sansSalle" };
 
   const dejaOuvert = await prisma.coursEnDirect.findFirst({ where: { enseignementId, ...filtreEnCours(maintenant) }, select: { id: true } });
-  if (dejaOuvert) return { ok: true, coursId: dejaOuvert.id };
+  if (dejaOuvert) return { ok: true, coursId: dejaOuvert.id, nouveau: false };
   // Un cours oublié, au-delà de sa durée maximale, est fermé au passage.
   await prisma.coursEnDirect.updateMany({ where: { enseignementId, fermeLe: null }, data: { fermeLe: maintenant } });
   const cours = await prisma.coursEnDirect.create({ data: { etablissementId, enseignementId, ouvertLe: maintenant }, select: { id: true } });
-  return { ok: true, coursId: cours.id };
+  return { ok: true, coursId: cours.id, nouveau: true };
 }
 
 /** Termine un cours en direct de l'enseignant. */

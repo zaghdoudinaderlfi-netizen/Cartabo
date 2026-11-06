@@ -133,3 +133,28 @@ export async function notifierBulletins(etablissementId: string, periodeId: stri
     journal("bulletins")(e);
   }
 }
+
+/** Un prof vient d'ouvrir un cours en direct : les élèves de la classe sont prévenus (push urgent), avec le lien pour rejoindre. */
+export async function notifierCoursEnDirect(etablissementId: string, coursId: string) {
+  try {
+    const cours = await prisma.coursEnDirect.findFirst({
+      where: { id: coursId, etablissementId },
+      select: { enseignement: { select: { classeId: true, matiere: { select: { nom: true, nomAr: true } }, enseignant: { select: { nom: true, prenom: true, nomAr: true, prenomAr: true } } } } },
+    });
+    if (!cours) return;
+    const { classeId, matiere, enseignant } = cours.enseignement;
+    for (const { langue, ids } of await elevesParLangue(etablissementId, [classeId])) {
+      const t = await getTranslations({ locale: langue, namespace: "notif.direct" });
+      await notify(ids, {
+        type: "COURS",
+        priorite: "URGENTE",
+        titre: t("titre", { matiere: nomLocalise(langue, matiere) }),
+        corps: t("corps", { nom: nomCompletLocalise(langue, enseignant) }),
+        lien: `/eleve/direct/${coursId}`,
+        tag: `direct:${coursId}`,
+      });
+    }
+  } catch (e) {
+    journal("cours en direct")(e);
+  }
+}

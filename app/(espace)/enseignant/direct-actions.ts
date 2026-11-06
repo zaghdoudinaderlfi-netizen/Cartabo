@@ -7,6 +7,7 @@ import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import type { EtatAction } from "@/components/structure/formulaire-action";
 import { baisserMains, demarrerCours, suiviDuCours, terminerCours } from "@/lib/direct";
 import { couperLesMicros, fermerLaSalle } from "@/lib/livekit";
+import { notifierCoursEnDirect } from "@/lib/notifications-evenements";
 import type { ErreurDirect } from "@/lib/direct-regles";
 
 const identifiant = (valeur: unknown) => (typeof valeur === "string" && valeur ? valeur : null);
@@ -22,6 +23,8 @@ export async function demarrerCoursAction(_p: EtatAction, formData: FormData): P
 
   const resultat = await demarrerCours(etablissementDe(acces), acces.id, enseignementId);
   if (!resultat.ok) return refus(resultat.erreur);
+  // Les élèves de la classe sont prévenus (sur leur téléphone aussi) quand le cours s'ouvre.
+  if (resultat.nouveau) await notifierCoursEnDirect(etablissementDe(acces), resultat.coursId);
   revalidatePath("/", "layout");
   return { ok: true, message: t("demarre") };
 }
@@ -82,6 +85,7 @@ export async function demarrerEtEntrerAction(formData: FormData): Promise<void> 
   if (!acces || !enseignementId) return;
   const resultat = await demarrerCours(etablissementDe(acces), acces.id, enseignementId);
   if (!resultat.ok) return;
+  if (resultat.nouveau) await notifierCoursEnDirect(etablissementDe(acces), resultat.coursId);
   revalidatePath("/", "layout");
   redirect(`/enseignant/direct/${resultat.coursId}`);
 }

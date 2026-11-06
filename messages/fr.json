@@ -2262,7 +2262,12 @@
       "termine": "Ce cours est terminé.",
       "echec": "Cela n'a pas fonctionné. Vérifiez votre connexion.",
       "externe": "La salle s'ouvre sur un service extérieur à Cartabo.",
-      "rejoindreClasse": "Rejoindre la classe"
+      "rejoindreClasse": "Rejoindre la classe",
+      "bandeau": {
+        "titre": "En direct maintenant",
+        "avec": "avec {nom}",
+        "rejoindre": "Rejoindre la classe"
+      }
     },
     "erreurs": {
       "acces": "Vous n'avez pas le droit de faire cela.",
@@ -3310,6 +3315,10 @@
     "cours": {
       "titre": "Nouveau cours en {matiere}",
       "groupe": "{nombre} nouveaux cours en {matiere}"
+    },
+    "direct": {
+      "titre": "Cours en direct : {matiere}",
+      "corps": "{nom} a commencé le cours. Touche ici pour rejoindre la classe."
     }
   },
   "annonces": {
