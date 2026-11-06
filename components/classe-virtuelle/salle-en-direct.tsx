@@ -306,7 +306,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
     return (
       <div className="fixed inset-0 z-[55] flex items-center justify-center overflow-y-auto bg-[#0f1714] p-4 text-white">
         <div className="flex w-full max-w-md flex-col items-center gap-5 rounded-3xl bg-white/5 p-6 text-center ring-1 ring-white/10 sm:p-8">
-          <span className="flex items-center gap-1.5 rounded-full bg-[#d9483b] px-2.5 py-1 text-xs font-bold uppercase tracking-wider"><Radio className="h-3.5 w-3.5" aria-hidden />{t("enDirect")}</span>
+          <span className="flex items-center gap-1.5 rounded-full bg-[#c23b2f] px-2.5 py-1 text-xs font-bold uppercase tracking-wider"><Radio className="h-3.5 w-3.5" aria-hidden />{t("enDirect")}</span>
           <div>
             <h1 className="font-heading text-2xl font-extrabold" dir="auto">{titre}</h1>
             <p className="mt-1 text-sm text-white/65" dir="auto">{classe}</p>
@@ -353,7 +353,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
       <div className="hidden">{sons.map((pub) => <Son key={pub.trackSid} publication={pub} />)}</div>
       <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-white/10 px-3 sm:px-5">
         <button type="button" onClick={quitter} aria-label={t("retour")} className="flex h-10 w-10 items-center justify-center rounded-lg text-white/70 hover:bg-white/10"><ChevronLeft className="h-5 w-5 rtl:-scale-x-100" aria-hidden /></button>
-        <span className="flex items-center gap-1.5 rounded-full bg-[#d9483b] px-2.5 py-1 text-xs font-bold uppercase tracking-wider"><Radio className="h-3.5 w-3.5 motion-safe:animate-pulse" aria-hidden />{t("enDirect")}</span>
+        <span className="flex items-center gap-1.5 rounded-full bg-[#c23b2f] px-2.5 py-1 text-xs font-bold uppercase tracking-wider"><Radio className="h-3.5 w-3.5 motion-safe:animate-pulse" aria-hidden />{t("enDirect")}</span>
         <span className="font-mono text-sm text-white/70" dir="ltr">{chrono}</span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-heading text-base font-extrabold" dir="auto">{titre}</p>
@@ -361,7 +361,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
         </div>
         <span className="hidden items-center gap-1.5 text-sm text-white/75 sm:flex"><Users className="h-4 w-4" aria-hidden />{t("presents", { n: distants.filter((p) => !estProf(p.identity)).length + (prof ? 0 : 1) })}</span>
         {prof ? (
-          <button type="button" onClick={terminer} className="flex min-h-10 items-center gap-1.5 rounded-lg bg-[#d9483b] px-3 text-sm font-bold hover:bg-[#c23b2f]"><LogOut className="h-4 w-4 rtl:-scale-x-100" aria-hidden /><span className="hidden sm:inline">{t("terminer")}</span></button>
+          <button type="button" onClick={terminer} className="flex min-h-10 items-center gap-1.5 rounded-lg bg-[#c23b2f] px-3 text-sm font-bold hover:bg-[#a8322a]"><LogOut className="h-4 w-4 rtl:-scale-x-100" aria-hidden /><span className="hidden sm:inline">{t("terminer")}</span></button>
         ) : (
           <button type="button" onClick={quitter} className="flex min-h-10 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-sm font-bold hover:bg-white/20"><LogOut className="h-4 w-4 rtl:-scale-x-100" aria-hidden /><span className="hidden sm:inline">{t("quitter")}</span></button>
         )}
@@ -389,7 +389,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
             <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-5">
               {scene && <div className="flex min-h-[12rem] flex-1 items-center">{scene}</div>}
               {(!scene || mosaique.length > 0) && (
-                <div className={scene ? "flex shrink-0 gap-2 overflow-x-auto [&>*]:w-36 [&>*]:shrink-0 sm:[&>*]:w-44" : "grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]"} aria-label={t("participants")}>
+                <div className={scene ? "flex shrink-0 gap-2 overflow-x-auto [&>*]:w-36 [&>*]:shrink-0 sm:[&>*]:w-44" : "grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]"} role="group" tabIndex={0} aria-label={t("participants")}>
                   {mosaique.map((p) => <Tuile key={p.identity} participant={p} nom={nomDe(p)} local={p === local} />)}
                 </div>
               )}
@@ -445,7 +445,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
                         <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${p ? "text-ink-primary" : "text-ink-muted"}`}>{e.nom}</span>
                         {p ? (
                           <>
-                            {qualite && <Signal className={`h-4 w-4 ${qualite === "bon" ? "text-vert" : qualite === "moyen" ? "text-[#c8901a]" : "text-[#d9483b]"}`} aria-label={t(`reseau.${qualite}`)} />}
+                            {qualite && <Signal className={`h-4 w-4 ${qualite === "bon" ? "text-vert" : qualite === "moyen" ? "text-[#c8901a]" : "text-[#c23b2f]"}`} aria-label={t(`reseau.${qualite}`)} />}
                             {p.isMicrophoneEnabled ? <Mic className="h-4 w-4 text-vert" aria-label={t("microOuvert")} /> : <MicOff className="h-4 w-4 text-ink-muted" aria-label={t("microCoupe")} />}
                           </>
                         ) : (

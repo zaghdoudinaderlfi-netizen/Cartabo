@@ -21,7 +21,7 @@ export async function EnDirectEleve({ acces }: { acces: Acces }) {
   return (
     <section aria-labelledby="en-direct-eleve" className="animate-fade-in-up flex flex-col gap-3 rounded-2xl bg-[#0f1714] p-4 text-white shadow-flottante sm:p-5">
       <h2 id="en-direct-eleve" className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
-        <span className="flex items-center gap-1.5 rounded-full bg-[#d9483b] px-2.5 py-1 text-xs"><Radio className="h-3.5 w-3.5 motion-safe:animate-pulse" aria-hidden />{t("titre")}</span>
+        <span className="flex items-center gap-1.5 rounded-full bg-[#c23b2f] px-2.5 py-1 text-xs"><Radio className="h-3.5 w-3.5 motion-safe:animate-pulse" aria-hidden />{t("titre")}</span>
       </h2>
       <ul className="flex flex-col gap-2">
         {cours.map((c) => (

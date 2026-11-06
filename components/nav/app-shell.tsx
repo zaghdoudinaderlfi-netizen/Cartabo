@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop, CircleHelp, PencilRuler, Library, Video, Wrench } from "lucide-react";
+import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, KeyRound, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop, CircleHelp, PencilRuler, Library, Video, Wrench } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
@@ -51,7 +51,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "bibliothequeOfficielle" | "demarrage" | "annonces" | "cantine" | "support" | "classeVirtuelle" | "coursEnDirect" | "travaux" | "outilsClasse" | "outilsEleve";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "bibliothequeOfficielle" | "demarrage" | "annonces" | "cantine" | "support" | "classeVirtuelle" | "coursEnDirect" | "travaux" | "outilsClasse" | "outilsEleve" | "apprentissages";
 type CleSection = "journee" | "studio" | "apprendre" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -196,10 +196,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         accueil("PARENT"),
         { href: "/parent/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
         { href: "/parent/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier", barre: true },
-        { href: "/parent/cours", cle: "cours", icone: "cours", module: "cours", avance: true },
-        { href: "/parent/quiz", cle: "quiz", icone: "quiz", module: "quiz", avance: true },
-        { href: "/parent/oral", cle: "oral", icone: Mic, module: "notes", avance: true },
-        { href: "/parent/ressources", cle: "ressources", icone: Link2, module: "liens", avance: true },
+        { href: "/parent/apprentissages", cle: "apprentissages", icone: "cours", module: "cours", avance: true },
       ],
     },
     {
@@ -320,6 +317,7 @@ export function AppShell({
     if (outilDeMatiere) return href === (outilDeMatiere === "direct" ? "/enseignant/direct" : "/enseignant/outils");
     // Les outils et anciens contenus de l'élève (casier, oral, liens, leçons, quiz) appartiennent à « Outils ».
     if (/^\/eleve\/(cours|quiz|casier|oral|ressources)(\/|$)/.test(pathname)) return href === "/eleve/outils";
+    if (/^\/parent\/(cours|quiz|oral|ressources)(\/|$)/.test(pathname)) return href === "/parent/apprentissages";
     if (!(pathname === href || pathname.startsWith(`${href}/`))) return false;
     // Une entrée plus précise qui correspond aussi l'emporte (« Travaux » sous « Studio »).
     return !toutesLesEntrees.some((h) => h !== href && h.startsWith(`${href}/`) && (pathname === h || pathname.startsWith(`${h}/`)));
@@ -508,11 +506,10 @@ export function AppShell({
               onClick={() => setCompteOuvert((o) => !o)}
               data-guide="compte"
               className="flex h-10 items-center gap-2 rounded-full border border-space-border bg-space-surface py-1 pe-3 ps-1 text-sm font-bold text-ink-primary hover:bg-sauge/60"
-              aria-label={tc("menuUtilisateur")}
               aria-haspopup="menu"
               aria-expanded={compteOuvert}
             >
-              {portrait("sm")}
+              <span aria-hidden className="contents">{portrait("sm")}</span>
               <span className="max-w-40 truncate">{nomUtilisateur}</span>
               <Icon name="chevron" className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${compteOuvert ? "-rotate-90" : "rotate-90"}`} />
             </button>

@@ -43,12 +43,12 @@ function Vignette({ nom, micro, camera, parle = false, grande = false, moi = fal
 /** Bouton rond de la barre de commandes : actif (vert) ou coupé (rouge), avec son libellé dessous. */
 export function Commande({ icone: Icone, libelle, actif, coupe, onClick, danger, badge }: { icone: typeof Mic; libelle: string; actif?: boolean; coupe?: boolean; onClick?: () => void; danger?: boolean; badge?: number }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={actif ?? undefined} aria-label={libelle} className="group flex min-w-[3.75rem] flex-col items-center gap-1 text-[11px] font-semibold text-white/85">
-      <span className={`relative flex h-12 w-12 items-center justify-center rounded-full transition-colors ${danger ? "bg-[#d9483b] hover:bg-[#c23b2f]" : coupe ? "bg-[#4a2723] text-[#f08a6c] hover:bg-[#5a2f2a]" : actif ? "bg-vert text-craie hover:bg-vert/90" : "bg-white/10 hover:bg-white/20"}`}>
+    <button type="button" onClick={onClick} aria-pressed={actif ?? undefined} className="group flex min-w-[3.75rem] flex-col items-center gap-1 text-[11px] font-semibold text-white/85">
+      <span className={`relative flex h-12 w-12 items-center justify-center rounded-full transition-colors ${danger ? "bg-[#c23b2f] hover:bg-[#a8322a]" : coupe ? "bg-[#4a2723] text-[#f08a6c] hover:bg-[#5a2f2a]" : actif ? "bg-vert text-craie hover:bg-vert/90" : "bg-white/10 hover:bg-white/20"}`}>
         <Icone className="h-5 w-5" aria-hidden />
-        {!!badge && <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f4b93a] px-1 text-[11px] font-bold text-encre">{badge}</span>}
+        {!!badge && <span aria-hidden className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f4b93a] px-1 text-[11px] font-bold text-encre">{badge}</span>}
       </span>
-      <span className="hidden sm:block">{libelle}</span>
+      <span className="sr-only sm:not-sr-only">{libelle}</span>
     </button>
   );
 }
@@ -155,7 +155,7 @@ export function ClasseVirtuelle({ vue, titre, classe, contenu, langue, participa
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: teinte(p.prenom) }}>{p.prenom.slice(0, 1)}</span>
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink-primary">{p.prenom}</span>
                 {p.audioSeul && <Headphones className="h-4 w-4 text-ink-muted" aria-label={t("audioSeul")} />}
-                <Signal className={`h-4 w-4 ${p.reseau === "bon" ? "text-vert" : p.reseau === "moyen" ? "text-[#c8901a]" : "text-[#d9483b]"}`} aria-label={t(`reseau.${p.reseau}`)} />
+                <Signal className={`h-4 w-4 ${p.reseau === "bon" ? "text-vert" : p.reseau === "moyen" ? "text-[#c8901a]" : "text-[#c23b2f]"}`} aria-label={t(`reseau.${p.reseau}`)} />
                 {p.micro ? <Mic className="h-4 w-4 text-vert" aria-label={t("microOuvert")} /> : <MicOff className="h-4 w-4 text-ink-muted" aria-label={t("microCoupe")} />}
               </li>
             ))}
@@ -207,7 +207,7 @@ export function ClasseVirtuelle({ vue, titre, classe, contenu, langue, participa
       {/* Barre du haut : en direct, chrono, classe, présents, quitter */}
       <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-white/10 px-3 sm:px-5">
         <Link href={retour} aria-label={t("retour")} className="flex h-10 w-10 items-center justify-center rounded-lg text-white/70 hover:bg-white/10"><ChevronLeft className="h-5 w-5 rtl:-scale-x-100" aria-hidden /></Link>
-        <span className="flex items-center gap-1.5 rounded-full bg-[#d9483b] px-2.5 py-1 text-xs font-bold uppercase tracking-wider"><Radio className="h-3.5 w-3.5 motion-safe:animate-pulse" aria-hidden />{t("enDirect")}</span>
+        <span className="flex items-center gap-1.5 rounded-full bg-[#c23b2f] px-2.5 py-1 text-xs font-bold uppercase tracking-wider"><Radio className="h-3.5 w-3.5 motion-safe:animate-pulse" aria-hidden />{t("enDirect")}</span>
         <span className="font-mono text-sm text-white/70">{chrono}</span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-heading text-base font-extrabold" dir="auto">{titre}</p>
@@ -216,7 +216,7 @@ export function ClasseVirtuelle({ vue, titre, classe, contenu, langue, participa
         <span className="hidden items-center gap-1.5 text-sm text-white/75 sm:flex"><Users className="h-4 w-4" aria-hidden />{t("presents", { n: presents })}</span>
         {demo && <span className="hidden rounded-md bg-[#f4b93a] px-2 py-1 text-xs font-bold text-encre md:inline">{t("demo")}</span>}
         {prof ? (
-          <Link href={retour} className="flex min-h-10 items-center gap-1.5 rounded-lg bg-[#d9483b] px-3 text-sm font-bold hover:bg-[#c23b2f]"><LogOut className="h-4 w-4 rtl:-scale-x-100" aria-hidden /><span className="hidden sm:inline">{t("terminer")}</span></Link>
+          <Link href={retour} className="flex min-h-10 items-center gap-1.5 rounded-lg bg-[#c23b2f] px-3 text-sm font-bold hover:bg-[#a8322a]"><LogOut className="h-4 w-4 rtl:-scale-x-100" aria-hidden /><span className="hidden sm:inline">{t("terminer")}</span></Link>
         ) : (
           <Link href={retour} className="flex min-h-10 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-sm font-bold hover:bg-white/20"><LogOut className="h-4 w-4 rtl:-scale-x-100" aria-hidden /><span className="hidden sm:inline">{t("quitter")}</span></Link>
         )}
@@ -226,7 +226,7 @@ export function ClasseVirtuelle({ vue, titre, classe, contenu, langue, participa
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">
           {/* Vignettes : le prof, puis les élèves (caméra ou initiales) */}
           {!audioSeul && (
-            <div className="flex shrink-0 gap-2 overflow-x-auto px-3 pt-3 sm:px-5" aria-label={t("participants")}>
+            <div role="group" tabIndex={0} className="flex shrink-0 gap-2 overflow-x-auto px-3 pt-3 sm:px-5" aria-label={t("participants")}>
               <Vignette nom={prof ? t("vous") : t("leProf")} micro={prof ? micro : true} camera={prof ? camera : true} parle={!prof} moi={prof} libelleMoi={t("vous")} />
               {prof && participants.map((p) => <Vignette key={p.id} nom={p.prenom} micro={p.micro} camera={p.camera} />)}
             </div>

@@ -291,7 +291,8 @@
     "coursEnDirect": "Cours en direct",
     "travaux": "Travaux et corrections",
     "outilsClasse": "Outils de classe",
-    "outilsEleve": "Outils"
+    "outilsEleve": "Outils",
+    "apprentissages": "Apprentissages"
   },
   "notifications": {
     "titre": "Notifications",
@@ -4852,6 +4853,26 @@
         "lecons": "Leçons",
         "quiz": "Quiz"
       }
+    }
+  },
+  "parentApprentissages": {
+    "titre": "Apprentissages",
+    "intro": "Ce que vos enfants travaillent en ligne avec leurs professeurs.",
+    "oral": {
+      "titre": "Oral",
+      "texte": "Les évaluations orales et leurs critères."
+    },
+    "ressources": {
+      "titre": "Logiciels et liens",
+      "texte": "Les sites et logiciels conseillés par les professeurs."
+    },
+    "cours": {
+      "titre": "Leçons",
+      "texte": "Les leçons publiées pour la classe."
+    },
+    "quiz": {
+      "titre": "Quiz",
+      "texte": "Les quiz de la classe et les résultats."
     }
   }
 }
