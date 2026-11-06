@@ -4698,5 +4698,54 @@
       "ouvrirQuandMeme": "فتح الدرس رغم ذلك",
       "aRelire": "يُفتح الدرس بعد ذلك في الاستوديو: راجعه قبل نشره. لا يُنشر شيء تلقائيًّا."
     }
+  },
+  "classe": {
+    "retour": "رجوع",
+    "enDirect": "مباشر",
+    "presents": "{n, plural, one {حاضر واحد} two {حاضران} few {# حاضرين} many {# حاضرًا} other {# حاضر}}",
+    "demo": "معاينة (تلاميذ وهميون)",
+    "terminer": "إنهاء الدرس",
+    "quitter": "مغادرة",
+    "participants": "المشاركون",
+    "vous": "أنت",
+    "leProf": "الأستاذ",
+    "blocN": "الكتلة {n} من {total}",
+    "suitLeProf": "شاشتك تتبع درس الأستاذ",
+    "ecranPartage": "شاشة مشتركة",
+    "precedent": "السابق",
+    "suivant": "التالي",
+    "lancerQuestion": "إطلاق السؤال",
+    "repondsMaintenant": "سؤال مباشر: أجب الآن!",
+    "commandes": "أزرار القسم",
+    "micro": "الميكروفون",
+    "microCoupe": "الميكروفون مغلق",
+    "microOuvert": "الميكروفون مفتوح",
+    "camera": "الكاميرا",
+    "cameraCoupee": "الكاميرا مغلقة",
+    "partagerEcran": "مشاركة الشاشة",
+    "tableau": "السبورة",
+    "couperTous": "إغلاق كل الميكروفونات",
+    "leverMain": "رفع اليد",
+    "baisser": "إنزال اليد",
+    "audioSeul": "صوت فقط",
+    "fermer": "إغلاق",
+    "onglets": {
+      "eleves": "التلاميذ",
+      "discussion": "المحادثة",
+      "question": "السؤال"
+    },
+    "mainsLevees": "{n, plural, one {يد مرفوعة} two {يدان مرفوعتان} few {# أيادٍ مرفوعة} many {# يدًا مرفوعة} other {# يد مرفوعة}}",
+    "donnerParole": "إعطاء الكلمة",
+    "baisserMain": "إنزال يد {nom}",
+    "reseau": {
+      "bon": "اتصال جيّد",
+      "moyen": "اتصال متوسّط",
+      "faible": "اتصال ضعيف"
+    },
+    "ecrire": "اكتب للقسم…",
+    "envoyer": "إرسال",
+    "questionAide": "في كتلة اختيار من متعدّد أو صحيح / خطأ، انقر على « إطلاق السؤال »: يجيب التلاميذ من أجهزتهم وتظهر النتائج هنا مباشرة.",
+    "reponsesRecues": "{n} إجابات من {total}",
+    "terminerQuestion": "إنهاء السؤال"
   }
 }

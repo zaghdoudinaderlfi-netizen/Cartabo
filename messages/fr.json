@@ -4698,5 +4698,54 @@
       "ouvrirQuandMeme": "Ouvrir le cours quand même",
       "aRelire": "Le cours s'ouvre ensuite dans le studio : vérifiez-le avant de le publier. Rien n'est publié automatiquement."
     }
+  },
+  "classe": {
+    "retour": "Retour",
+    "enDirect": "En direct",
+    "presents": "{n, plural, one {# présent} other {# présents}}",
+    "demo": "Aperçu (élèves fictifs)",
+    "terminer": "Terminer le cours",
+    "quitter": "Quitter",
+    "participants": "Participants",
+    "vous": "Vous",
+    "leProf": "Le prof",
+    "blocN": "Bloc {n} sur {total}",
+    "suitLeProf": "Ton écran suit le cours du prof",
+    "ecranPartage": "Écran partagé",
+    "precedent": "Précédent",
+    "suivant": "Suivant",
+    "lancerQuestion": "Lancer la question",
+    "repondsMaintenant": "Question en direct : réponds maintenant !",
+    "commandes": "Commandes de la classe",
+    "micro": "Micro",
+    "microCoupe": "Micro coupé",
+    "microOuvert": "Micro ouvert",
+    "camera": "Caméra",
+    "cameraCoupee": "Caméra coupée",
+    "partagerEcran": "Partager l'écran",
+    "tableau": "Tableau",
+    "couperTous": "Couper tous les micros",
+    "leverMain": "Lever la main",
+    "baisser": "Baisser la main",
+    "audioSeul": "Audio seul",
+    "fermer": "Fermer",
+    "onglets": {
+      "eleves": "Élèves",
+      "discussion": "Discussion",
+      "question": "Question"
+    },
+    "mainsLevees": "{n, plural, one {# main levée} other {# mains levées}}",
+    "donnerParole": "Donner la parole",
+    "baisserMain": "Baisser la main de {nom}",
+    "reseau": {
+      "bon": "Bonne connexion",
+      "moyen": "Connexion moyenne",
+      "faible": "Connexion faible"
+    },
+    "ecrire": "Écrire à la classe…",
+    "envoyer": "Envoyer",
+    "questionAide": "Sur un bloc QCM ou Vrai / Faux, cliquez sur « Lancer la question » : les élèves répondent sur leur appareil et les résultats s'affichent ici en temps réel.",
+    "reponsesRecues": "{n} réponses sur {total}",
+    "terminerQuestion": "Terminer la question"
   }
 }
