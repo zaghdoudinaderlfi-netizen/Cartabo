@@ -45,6 +45,7 @@ export async function tableauDeBordEnseignant(etablissementId: string, enseignan
         lienVisio: true,
         classe: { select: { id: true, nom: true, _count: { select: { eleves: true } } } },
         matiere: MATIERE,
+        creneauxEdt: { select: { jour: true, heure: true } },
       },
     }),
     prisma.appel.findMany({
@@ -80,10 +81,15 @@ export async function tableauDeBordEnseignant(etablissementId: string, enseignan
   const appelsDuJour = new Set(appels.filter((a) => a.matiereId && a.date.getTime() === jour.getTime()).map((a) => cleDuCours(a.classeId, a.matiereId!, a.date)));
   const seancesDuJour = new Set(seances.filter((s) => s.date.getTime() === jour.getTime()).map((s) => cleDuCours(s.classeId, s.matiereId, s.date)));
 
-  const cours = enseignements.map((e) => {
-    const cle = cleDuCours(e.classe.id, e.matiere.id, jour);
-    return { ...e, lienVisio: outilsAvances ? e.lienVisio : null, appelFait: appelsDuJour.has(cle), cahierFait: seancesDuJour.has(cle) };
-  });
+  // Emploi du temps : 1 = lundi … 6 = samedi. Les cours du jour passent en tête, dans l'ordre des heures.
+  const jourDeSemaine = jour.getUTCDay();
+  const cours = enseignements
+    .map(({ creneauxEdt, ...e }) => {
+      const cle = cleDuCours(e.classe.id, e.matiere.id, jour);
+      const heures = creneauxEdt.filter((c) => c.jour === jourDeSemaine).map((c) => c.heure).sort((x, y) => x - y);
+      return { ...e, lienVisio: outilsAvances ? e.lienVisio : null, appelFait: appelsDuJour.has(cle), cahierFait: seancesDuJour.has(cle), heures };
+    })
+    .sort((x, y) => (x.heures[0] ?? 99) - (y.heures[0] ?? 99));
   const cahiersACompleter = coursSansCahier(appels, seances);
   const notesASaisir = evaluations
     .filter((e) => e.classe._count.eleves > 0 && e._count.notes < e.classe._count.eleves)

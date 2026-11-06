@@ -34,6 +34,7 @@ function BlocClasses({ cours, jour, avecMatiere, t, langue, className = "" }: Co
             <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
               <div className="min-w-0 flex-1 basis-40">
                 <p className="font-bold text-ink-primary">
+                  {c.heures.length > 0 && <span className="me-2 inline-block rounded-md bg-sauge px-1.5 py-0.5 text-xs font-bold text-vert" dir="ltr">{c.heures.map((h) => formaterHeure(h)).join(" · ")}</span>}
                   {isoler(c.classe.nom)}
                   {avecMatiere && <span className="font-normal text-ink-secondary"> · {nomLocalise(langue, c.matiere)}</span>}
                 </p>
@@ -149,102 +150,33 @@ function DetailMatiere({ groupe, jour, penseBete, t, langue }: Contexte & { grou
   );
 }
 
-/** Une matière parmi plusieurs, en résumé : ses classes du jour et ce qui reste à faire. */
-function ResumeMatiere({ groupe, jour, t, langue }: Contexte & { groupe: GroupeMatiere; jour: Date; outilsAvances: boolean }) {
-  const lignes = [
-    { n: groupe.cahiersACompleter.length, texte: t("matieres.cahiers", { n: groupe.cahiersACompleter.length }), lien: groupe.cahiersACompleter[0] && `/enseignant/cahier/${groupe.cahiersACompleter[0].classe.id}` },
-    { n: groupe.notesASaisir.length, texte: t("matieres.notes", { n: groupe.notesASaisir.length }), lien: groupe.notesASaisir[0] && `/enseignant/notes/${groupe.notesASaisir[0].classe.id}/${groupe.notesASaisir[0].id}` },
-    { n: groupe.travaux.length, texte: t("matieres.travaux", { n: groupe.travaux.length }), lien: undefined },
-  ];
-  return (
-    <section aria-labelledby={`matiere-${groupe.matiere.id}`} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h2 id={`matiere-${groupe.matiere.id}`} className="page-title !text-2xl">{nomLocalise(langue, groupe.matiere)}</h2>
-        <Link href={adresseMatiere(groupe.matiere.id)} className="link-muted inline-flex items-center gap-1 text-sm">
-          {t("matieres.espace")}
-          <Icon name="chevron" className="h-4 w-4" aria-hidden />
-        </Link>
-      </div>
-      <div className={GRILLE}>
-        <BlocClasses cours={groupe.cours} jour={jour} avecMatiere={false} t={t} langue={langue} className="lg:col-span-2" />
-        <div className="flex flex-col gap-6">
-          <Bloc titre={t("matieres.aFaire")} icone="devoirs" module="cahier">
-            <ul className="flex flex-col gap-2 text-sm">
-              {lignes.map((l) => (
-                <li key={l.texte} className="flex items-center gap-2">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${l.n > 0 && l.lien ? "bg-cuir" : "bg-space-border"}`} aria-hidden />
-                  {l.lien ? <Link href={l.lien} className="font-bold text-ink-primary hover:underline">{l.texte}</Link> : <span className="text-ink-secondary">{l.texte}</span>}
-                </li>
-              ))}
-            </ul>
-          </Bloc>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Au-delà de ce nombre de matières, le tableau de bord en montre une à la fois, par onglets. */
-const ONGLETS_AU_DELA_DE = 3;
-
 /**
- * Tableau de bord de l'enseignant, rangé par matière : ce qu'il a devant lui
- * aujourd'hui, d'après ses appels, son cahier de textes et ses notes (Cartabo
- * n'a pas d'emploi du temps). Une seule matière : tout le détail sur l'écran.
- * Plusieurs : une section par matière, et le détail dans l'espace de chacune.
+ * Tableau de bord de l'enseignant : une seule vue, toutes matières confondues
+ * (la matière est écrite à côté de chaque classe quand il en enseigne
+ * plusieurs). Ses classes, puis ce qui reste à faire : cahier de textes, notes,
+ * travail donné. Les outils sont dans le Studio.
  * La page appelle sa garde de rôle AVANT de rendre ce composant.
  */
-export async function TableauEnseignant({ acces, matiereChoisie }: { acces: Acces; /** Onglet demandé (?matiere=…), quand il y a des onglets. */ matiereChoisie?: string }) {
+export async function TableauEnseignant({ acces }: { acces: Acces; /** Ancien onglet de matière (?matiere=…) : ne sert plus qu'à la couverture. */ matiereChoisie?: string }) {
   const [t, langue, donnees, rappels] = await Promise.all([
     getTranslations("tableau"),
     getLocale(),
     tableauDeBordEnseignant(etablissementDe(acces), acces.id),
     listerRappels(acces.id),
   ]);
-  const { matieres, jour, outilsAvances } = donnees;
-  const contexte = { t, langue };
-  const penseBete = <PenseBete rappels={rappels} />;
-
-  if (matieres.length === 0) {
-    return (
-      <div className={GRILLE}>
-        <BlocClasses cours={[]} jour={jour} avecMatiere {...contexte} className="lg:col-span-2" />
-        {penseBete}
-      </div>
-    );
-  }
-  if (matieres.length === 1) {
-    return <DetailMatiere groupe={matieres[0]} jour={jour} outilsAvances={outilsAvances} gele={acces.isDemo} penseBete={penseBete} {...contexte} />;
-  }
-
-  const enOnglets = matieres.length > ONGLETS_AU_DELA_DE;
-  const visibles = enOnglets ? [matieres.find((g) => g.matiere.id === matiereChoisie) ?? matieres[0]] : matieres;
+  const { matieres, jour } = donnees;
+  const commun = { t, langue, avecMatiere: matieres.length > 1 };
   return (
-    <div className="flex flex-col gap-8">
-      {enOnglets && (
-        <nav aria-label={t("matieres.onglets")} className="flex flex-wrap gap-2">
-          {matieres.map((g) => {
-            const actif = g.matiere.id === visibles[0].matiere.id;
-            return (
-              <Link
-                key={g.matiere.id}
-                href={`/enseignant?matiere=${g.matiere.id}`}
-                aria-current={actif ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm ${actif ? "tab-arcade-active-toutes" : "tab-arcade-inactive"}`}
-              >
-                {nomLocalise(langue, g.matiere)}
-              </Link>
-            );
-          })}
-        </nav>
+    <div className={GRILLE}>
+      <BlocClasses cours={donnees.cours} jour={jour} {...commun} className="lg:col-span-2" />
+      <PenseBete rappels={rappels} />
+      {matieres.length > 0 && (
+        <>
+          <BlocCahiers cahiers={donnees.cahiersACompleter} {...commun} />
+          <BlocNotes notes={donnees.notesASaisir} {...commun} />
+          <BlocTravaux travaux={donnees.travaux} {...commun} />
+        </>
       )}
-      {visibles.map((g) => (
-        <ResumeMatiere key={g.matiere.id} groupe={g} jour={jour} outilsAvances={outilsAvances} {...contexte} />
-      ))}
-      <div className={GRILLE}>
-        <div className="lg:col-span-2"><BlocTravaux travaux={donnees.travaux} avecMatiere {...contexte} /></div>
-        {penseBete}
-      </div>
     </div>
   );
 }
