@@ -2317,7 +2317,8 @@
       "salle": "Salle de visioconférence",
       "erreur": "La visio n'a pas pu s'ouvrir. Vérifiez votre connexion puis réessayez."
     },
-    "ouvrirClasse": "Ouvrir la classe virtuelle"
+    "ouvrirClasse": "Ouvrir la classe virtuelle",
+    "demarrePrevenus": "Le cours est ouvert. {n, plural, =0 {Aucun élève prévenu : la classe n'a pas d'élève actif.} one {# élève prévenu.} other {# élèves prévenus.}}"
   },
   "cours": {
     "titre": "Cours",
@@ -4820,7 +4821,9 @@
       "salleAttenteAide": "Les élèves attendent que vous les fassiez entrer.",
       "attendent": "{n, plural, one {# élève attend} other {# élèves attendent}}",
       "toutAdmettre": "Tout faire entrer",
-      "admettre": "Faire entrer"
+      "admettre": "Faire entrer",
+      "prevenus": "{n, plural, one {# élève de la classe a été prévenu (alerte sur Cartabo et sur son téléphone).} other {# élèves de la classe ont été prévenus (alerte sur Cartabo et sur leur téléphone).}}",
+      "personnePrevenu": "Aucun élève prévenu : cette classe n'a pas d'élève actif. Vérifiez les comptes dans Direction → Comptes."
     },
     "hub": {
       "titre": "Classe virtuelle",

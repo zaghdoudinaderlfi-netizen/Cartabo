@@ -21,7 +21,8 @@ export const FENETRE_REGROUPEMENT_MS = 10 * 60 * 1000;
 export function preferenceParDefaut(type: TypeDeNotification, priorite: Priorite, role: string): Preference {
   return {
     inApp: true,
-    push: type === "MESSAGE" || type === "ABSENCE" || (type === "ANNONCE" && priorite === "URGENTE"),
+    // Urgent : annonce urgente, ou cours en direct qui commence (l'élève doit le savoir tout de suite, même site fermé).
+    push: type === "MESSAGE" || type === "ABSENCE" || ((type === "ANNONCE" || type === "COURS") && priorite === "URGENTE"),
     email: type === "ABSENCE" && role === "PARENT",
   };
 }

@@ -24,9 +24,9 @@ export async function demarrerCoursAction(_p: EtatAction, formData: FormData): P
   const resultat = await demarrerCours(etablissementDe(acces), acces.id, enseignementId);
   if (!resultat.ok) return refus(resultat.erreur);
   // Les élèves de la classe sont prévenus (sur leur téléphone aussi) quand le cours s'ouvre.
-  if (resultat.nouveau) await notifierCoursEnDirect(etablissementDe(acces), resultat.coursId);
+  const prevenus = resultat.nouveau ? await notifierCoursEnDirect(etablissementDe(acces), resultat.coursId) : null;
   revalidatePath("/", "layout");
-  return { ok: true, message: t("demarre") };
+  return { ok: true, message: prevenus === null ? t("demarre") : t("demarrePrevenus", { n: prevenus }) };
 }
 
 /** Termine un cours en direct de l'enseignant connecté. */
@@ -85,9 +85,10 @@ export async function demarrerEtEntrerAction(formData: FormData): Promise<void> 
   if (!acces || !enseignementId) return;
   const resultat = await demarrerCours(etablissementDe(acces), acces.id, enseignementId);
   if (!resultat.ok) return;
-  if (resultat.nouveau) await notifierCoursEnDirect(etablissementDe(acces), resultat.coursId);
+  const prevenus = resultat.nouveau ? await notifierCoursEnDirect(etablissementDe(acces), resultat.coursId) : null;
   revalidatePath("/", "layout");
-  redirect(`/enseignant/direct/${resultat.coursId}`);
+  // Le prof voit combien d'élèves ont été prévenus (0 : personne dans cette classe).
+  redirect(`/enseignant/direct/${resultat.coursId}${prevenus === null ? "" : `?prevenus=${prevenus}`}`);
 }
 
 /** Phase 3 : le cours du studio à projeter dans la classe virtuelle (version complète pour le prof, version sans réponses pour les élèves). */

@@ -7,6 +7,9 @@ describe("préférences par défaut", () => {
   });
   it("envoie un push pour les messages, les absences et les annonces urgentes seulement", () => {
     expect(preferenceParDefaut("MESSAGE", "NORMALE", "ELEVE").push).toBe(true);
+    // Cours en direct qui commence (urgent) : sur le téléphone ; une leçon publiée (normale) : non.
+    expect(preferenceParDefaut("COURS", "URGENTE", "ELEVE").push).toBe(true);
+    expect(preferenceParDefaut("COURS", "NORMALE", "ELEVE").push).toBe(false);
     expect(preferenceParDefaut("ABSENCE", "URGENTE", "PARENT").push).toBe(true);
     expect(preferenceParDefaut("ANNONCE", "URGENTE", "PARENT").push).toBe(true);
     expect(preferenceParDefaut("ANNONCE", "IMPORTANTE", "PARENT").push).toBe(false);

@@ -81,7 +81,7 @@ function Tuile({ participant, nom, grande = false, local = false }: { participan
   );
 }
 
-export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial, mainInitiale = false, retour, coursProjetables = [], classeId }: {
+export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial, mainInitiale = false, retour, coursProjetables = [], classeId, prevenus }: {
   vue: "prof" | "eleve";
   coursId: string;
   titre: string;
@@ -96,6 +96,8 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
   coursProjetables?: CoursProjetable[];
   /** Prof : la classe, pour faire l'appel à la fin du cours. */
   classeId?: string;
+  /** Prof : nombre d'élèves prévenus au démarrage du cours. */
+  prevenus?: number;
 }) {
   const t = useTranslations("classe");
   const router = useRouter();
@@ -400,6 +402,11 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
             <p className="text-white/80" role="status">{t("salle.termine")}</p>
           ) : (
             <>
+              {prof && prevenus !== undefined && (
+                <p role="status" className={`rounded-xl px-3 py-2 text-sm font-bold ${prevenus > 0 ? "bg-vert/30 text-[#bfe8d1]" : "bg-[#4a2723] text-[#f6c3b5]"}`}>
+                  {prevenus > 0 ? t("salle.prevenus", { n: prevenus }) : t("salle.personnePrevenu")}
+                </p>
+              )}
               <p className="text-sm text-white/75">{t(prof ? "salle.accueilProf" : "salle.accueilEleve")}</p>
               <div className="flex gap-4">
                 <Commande icone={microVoulu ? Mic : MicOff} libelle={t(microVoulu ? "micro" : "microCoupe")} actif={microVoulu} coupe={!microVoulu} onClick={() => setMicroVoulu((m) => !m)} />
