@@ -7,13 +7,14 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   ConnectionQuality, DisconnectReason, type LocalParticipant, type Participant, Room, RoomEvent, Track, type TrackPublication, VideoPresets,
 } from "livekit-client";
-import { ChevronLeft, DoorOpen, MessageSquare, PencilRuler, Hand, Headphones, LogOut, Mic, MicOff, MonitorUp, Radio, Signal, Users, Video, VideoOff, WifiOff, X } from "lucide-react";
+import { ChevronLeft, DoorOpen, MessageSquare, PencilRuler, Presentation, Hand, Headphones, LogOut, Mic, MicOff, MonitorUp, Radio, Signal, Users, Video, VideoOff, WifiOff, X } from "lucide-react";
 import { BATTEMENT_MS, RAFRAICHISSEMENT_MS, type EtatDuCours } from "@/lib/direct-regles";
 import { estProf, lireReglagesSalle, userIdDe } from "@/lib/livekit-regles";
 import { admettreAction, baisserMainsAction, couperMicrosAction, reglerAttenteAction, resultatsDirectAction, terminerCoursAction } from "@/app/(espace)/enseignant/direct-actions";
 import { Commande, teinte } from "./classe-virtuelle";
 import { ChoixDuCours, SceneProjection, useProjection, type CoursProjetable } from "./projection";
 import { FilDiscussion, useDiscussion } from "./discussion";
+import { TableauBlanc, useTableau } from "./tableau-blanc";
 
 // Classe virtuelle, phase 2 : la vraie salle vidéo (LiveKit), dans Cartabo.
 // Le prof voit toute la classe en mosaïque ; l'élève voit le prof (ou l'écran
@@ -113,6 +114,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
     [eleves, t]
   );
   const discussion = useDiscussion({ prof, nomDe: nomDiscussion });
+  const tableau = useTableau({ prof });
   const roomRef = useRef<Room | null>(null);
   const [etat, setEtat] = useState<Etat>("accueil");
   const [erreur, setErreur] = useState<string | null>(null);
@@ -170,6 +172,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
     roomRef.current = room;
     projection.brancher(room);
     discussion.brancher(room);
+    tableau.brancher(room);
     const tout = [
       RoomEvent.ParticipantConnected, RoomEvent.ParticipantDisconnected, RoomEvent.TrackSubscribed, RoomEvent.TrackUnsubscribed, RoomEvent.TrackMuted,
       RoomEvent.TrackUnmuted, RoomEvent.LocalTrackPublished, RoomEvent.LocalTrackUnpublished, RoomEvent.ActiveSpeakersChanged, RoomEvent.ConnectionQualityChanged,
@@ -489,6 +492,16 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
               <p className="font-heading text-xl font-extrabold">{t("salle.enAttente")}</p>
               <p className="max-w-sm text-sm text-white/70">{t("salle.enAttenteAide")}</p>
             </div>
+          ) : tableau.ouvert ? (
+            // Le tableau blanc occupe le centre ; les vidéos passent en bandeau.
+            <div className="flex min-h-0 flex-1 flex-col gap-2 p-2 sm:p-3">
+              {!audioSeul && (
+                <div className="flex shrink-0 gap-2 overflow-x-auto [&>*]:w-24 [&>*]:shrink-0 sm:[&>*]:w-32" role="group" tabIndex={0} aria-label={t("participants")}>
+                  {(prof ? [local!, ...admis] : [...(leProf ? [leProf] : []), local!]).map((p) => <Tuile key={p.identity} participant={p} nom={nomDe(p)} local={p === local} />)}
+                </div>
+              )}
+              <div className="min-h-0 flex-1"><TableauBlanc tableau={tableau} editable={prof} onFermer={prof ? () => tableau.ouvrir(false) : undefined} /></div>
+            </div>
           ) : projection.cours ? (
             // Un cours du studio est projeté : il occupe le centre, les vidéos passent en bandeau.
             <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-5">
@@ -521,6 +534,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
             {!audioSeul && <Commande icone={local?.isCameraEnabled ? Video : VideoOff} libelle={t(local?.isCameraEnabled ? "camera" : "cameraCoupee")} actif={!!local?.isCameraEnabled} coupe={!local?.isCameraEnabled} onClick={basculerCamera} />}
             {prof ? (
               <>
+                <Commande icone={Presentation} libelle={t("tableauBlanc.titre")} actif={tableau.ouvert} onClick={() => tableau.ouvrir(!tableau.ouvert)} />
                 <Commande icone={PencilRuler} libelle={t("projection.projeter")} actif={!!projection.cours} onClick={() => setChoixCours(true)} />
                 <Commande icone={MonitorUp} libelle={t("partagerEcran")} actif={!!local?.isScreenShareEnabled} onClick={basculerEcran} />
                 <Commande icone={MicOff} libelle={t("couperTous")} onClick={couperTous} />

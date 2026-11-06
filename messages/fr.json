@@ -4869,6 +4869,47 @@
       "ouverteAuxEleves": "Discussion ouverte aux élèves",
       "vide": "Aucun message pour l'instant.",
       "fermee": "Le prof a fermé la discussion."
+    },
+    "tableauBlanc": {
+      "titre": "Tableau",
+      "outils": "Outils du tableau",
+      "stylo": "Stylo",
+      "surligneur": "Surligneur",
+      "gomme": "Gomme",
+      "couleurs": {
+        "0": "Noir",
+        "1": "Bleu",
+        "2": "Rouge",
+        "3": "Vert",
+        "4": "Orange",
+        "5": "Violet"
+      },
+      "epaisseurs": {
+        "0": "Trait fin",
+        "1": "Trait moyen",
+        "2": "Trait épais"
+      },
+      "annuler": "Annuler le dernier trait",
+      "effacer": "Effacer la page",
+      "confirmerEffacer": "Effacer toute la page du tableau ?",
+      "fond": "Fond du tableau",
+      "fonds": {
+        "blanc": "Blanc",
+        "quadrille": "Quadrillé",
+        "lignes": "Lignes"
+      },
+      "pagePrecedente": "Page précédente",
+      "pageSuivante": "Page suivante",
+      "nouvellePage": "Nouvelle page",
+      "page": "Page {n}/{total}",
+      "enregistrer": "Enregistrer en image",
+      "fermer": "Fermer le tableau",
+      "vueEleve": "Tableau du prof · page {n}/{total}",
+      "surface": "Tableau blanc",
+      "retour": "Retour aux outils",
+      "aideSeul": "Avec un stylet, la paume posée sur l'écran ne dessine pas.",
+      "tuileTitre": "Tableau blanc",
+      "tuileTexte": "Écrire au stylet, comme au tableau (vidéoprojecteur)."
     }
   },
   "eleveApprendre": {
