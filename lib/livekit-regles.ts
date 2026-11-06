@@ -35,11 +35,12 @@ export const DUREE_JETON_S = Math.ceil(DUREE_MAX_COURS_MS / 1000);
 /**
  * Ce que chacun peut faire dans la salle. Le prof : tout, et il administre la
  * salle (couper un micro). L'élève : son micro et sa caméra seulement — pas de
- * partage d'écran, pas de messages de données (la discussion arrive en phase 4).
+ * partage d'écran ; ses messages de données (réponses aux questions en direct)
+ * ne partent que vers le prof (lib/direct-projection.ts).
  * Ni l'un ni l'autre n'enregistre.
  */
 export function droitsLiveKit(role: "prof" | "eleve", salle: string): { room: string; roomJoin: true; roomAdmin: boolean; canPublish: true; canSubscribe: true; canPublishData: boolean; roomRecord: false; sources: ("microphone" | "camera")[] | null } {
   return role === "prof"
     ? { room: salle, roomJoin: true, roomAdmin: true, canPublish: true, canSubscribe: true, canPublishData: true, roomRecord: false, sources: null }
-    : { room: salle, roomJoin: true, roomAdmin: false, canPublish: true, canSubscribe: true, canPublishData: false, roomRecord: false, sources: ["microphone", "camera"] };
+    : { room: salle, roomJoin: true, roomAdmin: false, canPublish: true, canSubscribe: true, canPublishData: true, roomRecord: false, sources: ["microphone", "camera"] };
 }

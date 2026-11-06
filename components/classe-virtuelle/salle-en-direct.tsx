@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ConnectionQuality, DisconnectReason, type LocalParticipant, type Participant, Room, RoomEvent, Track, type TrackPublication, VideoPresets,
 } from "livekit-client";
-import { ChevronLeft, Hand, Headphones, LogOut, Mic, MicOff, MonitorUp, Radio, Signal, Users, Video, VideoOff, WifiOff, X } from "lucide-react";
+import { ChevronLeft, PencilRuler, Hand, Headphones, LogOut, Mic, MicOff, MonitorUp, Radio, Signal, Users, Video, VideoOff, WifiOff, X } from "lucide-react";
 import { BATTEMENT_MS, RAFRAICHISSEMENT_MS, type EtatDuCours } from "@/lib/direct-regles";
 import { estProf, userIdDe } from "@/lib/livekit-regles";
 import { baisserMainsAction, couperMicrosAction, terminerCoursAction } from "@/app/(espace)/enseignant/direct-actions";
 import { Commande, teinte } from "./classe-virtuelle";
+import { ChoixDuCours, SceneProjection, useProjection, type CoursProjetable } from "./projection";
 
 // Classe virtuelle, phase 2 : la vraie salle vidéo (LiveKit), dans Cartabo.
 // Le prof voit toute la classe en mosaïque ; l'élève voit le prof (ou l'écran
@@ -79,7 +80,7 @@ function Tuile({ participant, nom, grande = false, local = false }: { participan
   );
 }
 
-export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial, mainInitiale = false, retour }: {
+export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial, mainInitiale = false, retour, coursProjetables = [] }: {
   vue: "prof" | "eleve";
   coursId: string;
   titre: string;
@@ -90,10 +91,15 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
   mainInitiale?: boolean;
   /** Où revenir en quittant. */
   retour: string;
+  /** Prof : les cours du studio qu'il peut projeter pendant le direct (phase 3). */
+  coursProjetables?: CoursProjetable[];
 }) {
   const t = useTranslations("classe");
   const router = useRouter();
   const prof = vue === "prof";
+  const langue = useLocale() === "ar" ? "ar" : "fr";
+  const projection = useProjection({ prof, coursEnDirectId: coursId });
+  const [choixCours, setChoixCours] = useState(false);
   const roomRef = useRef<Room | null>(null);
   const [etat, setEtat] = useState<Etat>("accueil");
   const [erreur, setErreur] = useState<string | null>(null);
@@ -149,6 +155,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
     const { url, jeton }: { url: string; jeton: string } = await reponse.json();
     const room = new Room({ adaptiveStream: true, dynacast: true, videoCaptureDefaults: { resolution: VideoPresets.h540.resolution }, publishDefaults: { simulcast: true } });
     roomRef.current = room;
+    projection.brancher(room);
     const tout = [
       RoomEvent.ParticipantConnected, RoomEvent.ParticipantDisconnected, RoomEvent.TrackSubscribed, RoomEvent.TrackUnsubscribed, RoomEvent.TrackMuted,
       RoomEvent.TrackUnmuted, RoomEvent.LocalTrackPublished, RoomEvent.LocalTrackUnpublished, RoomEvent.ActiveSpeakersChanged, RoomEvent.ConnectionQualityChanged,
@@ -380,7 +387,17 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {audioSeul ? (
+          {projection.cours ? (
+            // Un cours du studio est projeté : il occupe le centre, les vidéos passent en bandeau.
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-5">
+              {!audioSeul && (
+                <div className="flex shrink-0 gap-2 overflow-x-auto [&>*]:w-28 [&>*]:shrink-0 sm:[&>*]:w-36" role="group" tabIndex={0} aria-label={t("participants")}>
+                  {(prof ? [local!, ...distants] : [...(leProf ? [leProf] : []), local!]).map((p) => <Tuile key={p.identity} participant={p} nom={nomDe(p)} local={p === local} />)}
+                </div>
+              )}
+              <SceneProjection projection={projection} prof={prof} langue={langue} presents={distants.filter((p) => !estProf(p.identity)).length} />
+            </div>
+          ) : audioSeul ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-white/80">
               <Headphones className="h-12 w-12" aria-hidden />
               <p>{t("salle.audioSeulActif")}</p>
@@ -402,6 +419,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
             {!audioSeul && <Commande icone={local?.isCameraEnabled ? Video : VideoOff} libelle={t(local?.isCameraEnabled ? "camera" : "cameraCoupee")} actif={!!local?.isCameraEnabled} coupe={!local?.isCameraEnabled} onClick={basculerCamera} />}
             {prof ? (
               <>
+                <Commande icone={PencilRuler} libelle={t("projection.projeter")} actif={!!projection.cours} onClick={() => setChoixCours(true)} />
                 <Commande icone={MonitorUp} libelle={t("partagerEcran")} actif={!!local?.isScreenShareEnabled} onClick={basculerEcran} />
                 <Commande icone={MicOff} libelle={t("couperTous")} onClick={couperTous} />
                 <Commande icone={Users} libelle={t("onglets.eleves")} actif={panneau} badge={mains.length} onClick={() => setPanneau((o) => !o)} />
@@ -461,6 +479,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
         )}
       </div>
 
+      {prof && choixCours && <ChoixDuCours cours={coursProjetables} projection={projection} onFermer={() => setChoixCours(false)} />}
       {avis && <p role="status" className="pointer-events-none fixed inset-x-0 bottom-24 z-20 mx-auto w-fit max-w-[90vw] rounded-xl bg-white px-4 py-2 text-sm font-bold text-encre shadow-flottante">{avis}</p>}
     </div>
   );

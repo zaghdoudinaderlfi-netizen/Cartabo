@@ -4823,6 +4823,23 @@
       "aucunCours": "Vous n'avez pas de classe dans la formule « gestion + outils avancés ».",
       "nonReglee": "La classe virtuelle n'est pas encore réglée sur ce site.",
       "apercu": "Voir la démonstration"
+    },
+    "projection": {
+      "projeter": "Projeter un cours",
+      "choisir": "Projeter un cours du studio",
+      "aide": "Le cours s'affiche au centre de la salle, bloc par bloc, sur l'écran de chaque élève. Les bonnes réponses ne leur sont pas envoyées.",
+      "aucun": "Aucun cours dans votre studio pour l'instant.",
+      "chargement": "Préparation…",
+      "erreur": "Ce cours n'a pas pu être ouvert. Réessayez.",
+      "arreter": "Arrêter la projection",
+      "fermerFenetre": "Fermer",
+      "fermer": "Fermer la question",
+      "montrer": "Montrer la réponse",
+      "justes": "{n, plural, one {# juste} other {# justes}}",
+      "envoyee": "Réponse envoyée au prof",
+      "questionFermee": "La question est fermée.",
+      "vrai": "Vrai",
+      "faux": "Faux"
     }
   },
   "eleveApprendre": {

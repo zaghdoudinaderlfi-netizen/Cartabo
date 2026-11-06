@@ -89,3 +89,11 @@ export async function demarrerEtEntrerAction(formData: FormData): Promise<void> 
   revalidatePath("/", "layout");
   redirect(`/enseignant/direct/${resultat.coursId}`);
 }
+
+/** Phase 3 : le cours du studio à projeter dans la classe virtuelle (version complète pour le prof, version sans réponses pour les élèves). */
+export async function projeterCoursAction(coursEnDirectId: string, coursStudioId: string) {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces || typeof coursEnDirectId !== "string" || typeof coursStudioId !== "string") return null;
+  const { coursPourLeDirect } = await import("@/lib/direct-studio");
+  return coursPourLeDirect(etablissementDe(acces), acces.id, coursEnDirectId, coursStudioId);
+}

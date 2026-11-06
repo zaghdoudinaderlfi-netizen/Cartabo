@@ -23,9 +23,9 @@ describe("classe virtuelle (LiveKit)", () => {
     expect(userIdDe(identiteLiveKit("eleve", "u9"))).toBe("u9");
   });
 
-  it("l'élève ne publie que son micro et sa caméra, sans administrer la salle ; personne n'enregistre", () => {
+  it("l'élève ne publie que son micro, sa caméra et ses réponses, sans administrer la salle ; personne n'enregistre", () => {
     const eleve = droitsLiveKit("eleve", "cartabo-c1");
-    expect(eleve).toMatchObject({ room: "cartabo-c1", roomAdmin: false, canPublishData: false, roomRecord: false, sources: ["microphone", "camera"] });
+    expect(eleve).toMatchObject({ room: "cartabo-c1", roomAdmin: false, canPublishData: true, roomRecord: false, sources: ["microphone", "camera"] });
     const prof = droitsLiveKit("prof", "cartabo-c1");
     expect(prof).toMatchObject({ roomAdmin: true, roomRecord: false, sources: null });
   });
@@ -37,7 +37,7 @@ describe("classe virtuelle (LiveKit)", () => {
     const claims = await new TokenVerifier(ENV.LIVEKIT_API_KEY, ENV.LIVEKIT_API_SECRET).verify(acces!.jeton);
     expect(claims.sub).toBe("eleve-u1");
     expect(claims.name).toBe("Lina");
-    expect(claims.video).toMatchObject({ room: "cartabo-c1", roomJoin: true, roomAdmin: false, canPublishData: false });
+    expect(claims.video).toMatchObject({ room: "cartabo-c1", roomJoin: true, roomAdmin: false, canPublishData: true });
     expect(claims.video?.canPublishSources).toEqual(["microphone", "camera"]);
     expect((claims.exp as number) - (claims.nbf as number)).toBeLessThanOrEqual(3 * 3600);
     await expect(new TokenVerifier(ENV.LIVEKIT_API_KEY, "autre-secret-assez-long-0123456789abcdef").verify(acces!.jeton)).rejects.toThrow();

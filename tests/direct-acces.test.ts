@@ -163,6 +163,23 @@ describe.skipIf(!baseDisponible)("cours en direct : formule, isolement et périm
     expect(await d.signalerPresence(A, a.e1, a.direct, false)).toEqual({ enCours: true, mainLevee: false });
   });
 
+  it("projection d'un cours du studio : seulement par l'enseignant du direct en cours, et sans les réponses pour les élèves", async () => {
+    const studio = await import("../lib/direct-studio");
+    const qcm = { id: "q1", type: "qcm", version: 1, props: { question: "2/3 = ?", choix: [{ id: "a", texte: "4/6", correct: true }, { id: "b", texte: "3/4", correct: false }], melanger: false, explication: "×2" } };
+    const sien = (await prisma.cours.create({ data: { etablissementId: A, enseignantId: a.t1, matiereId: a.m1, titre: "Fractions", contenu: [qcm] } })).id;
+    const prive = (await prisma.cours.create({ data: { etablissementId: A, enseignantId: a.t2, matiereId: a.m2, titre: "Privé de T2", contenu: [] } })).id;
+
+    expect((await studio.coursProjetables(A, a.t1)).map((c) => c.id)).toEqual([sien]);
+    const projete = await studio.coursPourLeDirect(A, a.t1, a.direct, sien);
+    expect(projete?.contenu[0].props.choix).toEqual(qcm.props.choix);
+    expect(JSON.stringify(projete?.contenuEleves)).not.toContain('"correct":true');
+    expect(projete?.contenuEleves[0].props.explication).toBe("");
+
+    expect(await studio.coursPourLeDirect(A, a.t1, a.direct, prive)).toBeNull(); // cours privé d'un collègue
+    expect(await studio.coursPourLeDirect(A, a.t2, a.direct, sien)).toBeNull(); // direct d'un collègue
+    expect(await studio.coursPourLeDirect(B, b.t, a.direct, sien)).toBeNull(); // autre école
+  });
+
   it("l'élève et son parent voient la salle « en direct » ; elle disparaît si l'enseignant est suspendu", async () => {
     const salles = await tableau.classeADistanceDeLEleve(A, a.e1);
     expect(salles.map((s) => [s.id, s.enDirect]).sort()).toEqual([[a.cours1, true], [a.coursT2, false]].sort());
