@@ -114,3 +114,19 @@ export async function admettreAction(coursId: string, identite: string | null): 
   await admettreLiveKit(coursId, identite);
   return true;
 }
+
+/** Phase 4 : enregistre les réponses à une question que le prof vient de fermer (dernière réponse de chaque élève). */
+export async function enregistrerReponsesAction(coursEnDirectId: string, coursStudioId: string, blocId: string, reponses: Record<string, unknown>): Promise<number | null> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces || ![coursEnDirectId, coursStudioId, blocId].every((x) => typeof x === "string" && x.length <= 64) || typeof reponses !== "object" || reponses === null) return null;
+  const { enregistrerReponsesDirect } = await import("@/lib/direct-studio");
+  return enregistrerReponsesDirect(etablissementDe(acces), acces.id, { coursEnDirectId, coursStudioId, blocId, reponses });
+}
+
+/** Phase 4 : bilan des questions d'un cours en direct de l'enseignant. */
+export async function resultatsDirectAction(coursEnDirectId: string) {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces || typeof coursEnDirectId !== "string") return null;
+  const { resultatsDuDirect } = await import("@/lib/direct-studio");
+  return resultatsDuDirect(etablissementDe(acces), acces.id, coursEnDirectId);
+}

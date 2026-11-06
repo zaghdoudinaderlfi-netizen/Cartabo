@@ -199,6 +199,7 @@ model Etablissement {
   seances           Seance[]
   ressources        Ressource[]
   coursEnDirect     CoursEnDirect[]
+  reponsesDirect    ReponseDirect[]
   chapitres         Chapitre[]
   lecons            Lecon[]
   fichiersLecons    FichierLecon[]
@@ -793,6 +794,7 @@ model User {
   actionsPlateforme JournalPlateforme[]
   ressources        Ressource[]
   presencesCours    PresenceCours[]
+  reponsesDirect    ReponseDirect[] @relation("ReponsesDirect")
   chapitres         Chapitre[]
   quiz              Quiz[]
   tentativesQuiz    TentativeQuiz[]
@@ -1113,6 +1115,7 @@ model CoursEnDirect {
   tableauMajLe DateTime?
 
   presences PresenceCours[]
+  reponses  ReponseDirect[]
 
   @@index([etablissementId])
   @@index([enseignementId, fermeLe])
@@ -1846,6 +1849,7 @@ model Cours {
   devoirs    DevoirCours[]
   coEditeurs CoEditeurCours[]
   fichiersSource FichierSource[]
+  reponsesDirect ReponseDirect[]
   conversionsIa  ConversionIa[]
 
   createdAt DateTime @default(now())
@@ -2073,4 +2077,31 @@ model ConsommationIa {
   etablissement Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
 
   @@unique([etablissementId, mois])
+}
+
+// Classe virtuelle : réponse d'un élève à une question lancée en direct (QCM,
+// vrai / faux d'un cours du studio projeté). Enregistrée par le serveur quand
+// le prof ferme la question, après vérification : son cours en direct, un
+// élève de la classe. La dernière réponse de l'élève compte.
+model ReponseDirect {
+  id              String        @id @default(cuid())
+  etablissement   Etablissement @relation(fields: [etablissementId], references: [id], onDelete: Cascade)
+  etablissementId String
+
+  coursEnDirect   CoursEnDirect @relation(fields: [coursEnDirectId], references: [id], onDelete: Cascade)
+  coursEnDirectId String
+  coursStudio     Cours?        @relation(fields: [coursStudioId], references: [id], onDelete: SetNull)
+  coursStudioId   String?
+  blocId          String
+
+  eleve   User   @relation("ReponsesDirect", fields: [eleveId], references: [id], onDelete: Cascade)
+  eleveId String
+
+  reponse   Json
+  juste     Boolean?
+  createdAt DateTime @default(now())
+
+  @@unique([coursEnDirectId, blocId, eleveId])
+  @@index([etablissementId])
+  @@index([eleveId])
 }

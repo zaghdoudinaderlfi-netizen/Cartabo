@@ -10,7 +10,7 @@ import {
 } from "@/lib/direct-projection";
 import type { BlocCours, ContenuCours } from "@/lib/studio/types";
 import { ContenuLecture } from "@/components/studio/lecture/contenu";
-import { projeterCoursAction } from "@/app/(espace)/enseignant/direct-actions";
+import { enregistrerReponsesAction, projeterCoursAction } from "@/app/(espace)/enseignant/direct-actions";
 
 // Classe virtuelle, phase 3 : le prof projette un cours du studio bloc par
 // bloc ; l'écran des élèves suit. Il lance une question (QCM, vrai / faux) :
@@ -33,6 +33,7 @@ export function useProjection({ prof, coursEnDirectId }: { prof: boolean; coursE
   const [corriges, setCorriges] = useState<Record<string, BlocCours>>({});
   const [mesReponses, setMesReponses] = useState<Record<string, unknown>>({});
   const [envoyee, setEnvoyee] = useState<string | null>(null);
+  const [coursStudioId, setCoursStudioId] = useState<string | null>(null);
   const etat = useRef({ coursEleves, bloc, question, corriges });
   useEffect(() => {
     etat.current = { coursEleves, bloc, question, corriges };
@@ -100,6 +101,7 @@ export function useProjection({ prof, coursEnDirectId }: { prof: boolean; coursE
     const c = await projeterCoursAction(coursEnDirectId, coursStudioId);
     if (!c || c.contenu.length === 0) return false;
     const titre = c.titre;
+    setCoursStudioId(c.id);
     setCours({ titre, contenu: c.contenu, medias: c.medias });
     const eleves = { titre, contenu: c.contenuEleves, medias: c.medias };
     setCoursEleves(eleves);
@@ -132,6 +134,8 @@ export function useProjection({ prof, coursEnDirectId }: { prof: boolean; coursE
     const q = { ...question, ouverte: false };
     setQuestion(q);
     diffuser(bloc, q);
+    // La dernière réponse de chaque élève est conservée (bilan du cours, suivi de la classe).
+    if (coursStudioId && Object.keys(reponses).length > 0) void enregistrerReponsesAction(coursEnDirectId, coursStudioId, q.blocId, reponses);
   }
   function montrerReponse() {
     const courant = cours && blocA(cours.contenu, bloc);

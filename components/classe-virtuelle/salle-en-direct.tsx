@@ -10,7 +10,7 @@ import {
 import { ChevronLeft, DoorOpen, MessageSquare, PencilRuler, Hand, Headphones, LogOut, Mic, MicOff, MonitorUp, Radio, Signal, Users, Video, VideoOff, WifiOff, X } from "lucide-react";
 import { BATTEMENT_MS, RAFRAICHISSEMENT_MS, type EtatDuCours } from "@/lib/direct-regles";
 import { estProf, lireReglagesSalle, userIdDe } from "@/lib/livekit-regles";
-import { admettreAction, baisserMainsAction, couperMicrosAction, reglerAttenteAction, terminerCoursAction } from "@/app/(espace)/enseignant/direct-actions";
+import { admettreAction, baisserMainsAction, couperMicrosAction, reglerAttenteAction, resultatsDirectAction, terminerCoursAction } from "@/app/(espace)/enseignant/direct-actions";
 import { Commande, teinte } from "./classe-virtuelle";
 import { ChoixDuCours, SceneProjection, useProjection, type CoursProjetable } from "./projection";
 import { FilDiscussion, useDiscussion } from "./discussion";
@@ -105,6 +105,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
   const [choixCours, setChoixCours] = useState(false);
   const [onglet, setOnglet] = useState<"eleves" | "discussion">("eleves");
   const [bilan, setBilan] = useState(false);
+  const [questions, setQuestions] = useState<{ blocId: string; enonce: string; justes: number; total: number }[]>([]);
   const nomDiscussion = useCallback(
     (identite: string, nom?: string) => nom || eleves?.find((e) => e.id === userIdDe(identite))?.nom || (estProf(identite) ? t("leProf") : ""),
     [eleves, t]
@@ -333,6 +334,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
     // Bilan des présences, relu après la fin du cours.
     const lu = await fetch(`/api/direct/${coursId}`, { cache: "no-store" }).catch(() => null);
     if (lu?.ok) setSuivi(await lu.json());
+    setQuestions((await resultatsDirectAction(coursId)) ?? []);
     await roomRef.current?.disconnect();
     setBilan(true);
   }
@@ -361,6 +363,19 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
               <ul className="text-sm">{absents.map((e) => <li key={e.id} dir="auto">{e.nom}</li>)}</ul>
             </div>
           </div>
+          {questions.length > 0 && (
+            <div>
+              <h2 className="mb-1 text-sm font-bold">{t("bilan.questions")}</h2>
+              <ul className="flex flex-col gap-1 text-sm">
+                {questions.map((q, i) => (
+                  <li key={q.blocId} className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 truncate" dir="auto">{i + 1}. {q.enonce}</span>
+                    <span className="shrink-0 font-bold text-vert">{t("bilan.justes", { n: q.justes, total: q.total })}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             {classeId && <Link href={`/enseignant/appel/${classeId}`} className="btn-primary min-h-11">{t("bilan.faireAppel")}</Link>}
             <Link href={retour} className="btn-secondary min-h-11">{t("retour")}</Link>

@@ -178,6 +178,15 @@ describe.skipIf(!baseDisponible)("cours en direct : formule, isolement et périm
     expect(await studio.coursPourLeDirect(A, a.t1, a.direct, prive)).toBeNull(); // cours privé d'un collègue
     expect(await studio.coursPourLeDirect(A, a.t2, a.direct, sien)).toBeNull(); // direct d'un collègue
     expect(await studio.coursPourLeDirect(B, b.t, a.direct, sien)).toBeNull(); // autre école
+
+    // Réponses conservées : seulement les élèves de la classe, réponses bien formées ; la dernière remplace.
+    const reponses = { [`eleve-${a.e1}`]: { choisis: ["b"] }, [`eleve-${a.e1bis}`]: { choisis: ["b"] }, [`eleve-${a.e2}`]: { choisis: ["a"] }, [`eleve-${b.e}`]: { choisis: ["a"] }, [`prof-${a.t1}`]: { choisis: ["a"] }, [`eleve-${a.e1}x`]: { choisis: ["a"] } };
+    expect(await studio.enregistrerReponsesDirect(A, a.t1, { coursEnDirectId: a.direct, coursStudioId: sien, blocId: "q1", reponses })).toBe(2);
+    expect(await studio.enregistrerReponsesDirect(A, a.t1, { coursEnDirectId: a.direct, coursStudioId: sien, blocId: "q1", reponses: { [`eleve-${a.e1}`]: { choisis: ["a"] }, [`eleve-${a.e1bis}`]: { pasUneReponse: 1 } } })).toBe(1);
+    expect(await studio.enregistrerReponsesDirect(A, a.t2, { coursEnDirectId: a.direct, coursStudioId: sien, blocId: "q1", reponses })).toBeNull(); // collègue
+    expect(await studio.enregistrerReponsesDirect(A, a.t1, { coursEnDirectId: a.direct, coursStudioId: sien, blocId: "inconnu", reponses })).toBeNull();
+    expect(await studio.resultatsDuDirect(A, a.t1, a.direct)).toEqual([{ blocId: "q1", enonce: "2/3 = ?", justes: 1, total: 2 }]);
+    expect(await studio.resultatsDuDirect(A, a.t2, a.direct)).toBeNull();
   });
 
   it("l'élève et son parent voient la salle « en direct » ; elle disparaît si l'enseignant est suspendu", async () => {

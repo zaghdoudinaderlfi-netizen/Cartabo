@@ -117,7 +117,7 @@ export default async function SuiviClassePage({ params, searchParams }: { params
                       <Case faits={e.suivi.casier.deposes} total={e.suivi.casier.total} detail={e.suivi.casier.enRetard ? t("enRetard", { n: e.suivi.casier.enRetard }) : null} />
                     </td>
                     <td className="p-3 pe-5">
-                      <Case faits={e.suivi.direct.presents} total={e.suivi.direct.total} />
+                      <Case faits={e.suivi.direct.presents} total={e.suivi.direct.total} detail={e.questionsDirect ? t("questionsDirect", { n: e.questionsDirect.justes, total: e.questionsDirect.total }) : null} />
                     </td>
                   </tr>
                 ))}

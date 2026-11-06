@@ -52,6 +52,15 @@ export async function lireSuiviDeLaClasse(etablissementId: string, enseignantId:
     prisma.depotCasier.findMany({ where: { etablissementId, casierId: { in: casiers.map((c) => c.id) }, eleveId: { in: eleveIds } }, select: { casierId: true, eleveId: true, deposeLe: true } }),
     prisma.presenceCours.findMany({ where: { coursId: { in: directs.map((d) => d.id) }, eleveId: { in: eleveIds } }, select: { coursId: true, eleveId: true } }),
   ]);
+  // Questions lancées en direct dans ces cours : réponses justes / reçues, par élève.
+  const reponsesDirect = await prisma.reponseDirect.findMany({ where: { etablissementId, coursEnDirectId: { in: directs.map((d) => d.id) }, eleveId: { in: eleveIds } }, select: { eleveId: true, juste: true } });
+  const questionsDirect = new Map<string, { justes: number; total: number }>();
+  for (const r of reponsesDirect) {
+    const q = questionsDirect.get(r.eleveId) ?? { justes: 0, total: 0 };
+    q.total++;
+    if (r.juste) q.justes++;
+    questionsDirect.set(r.eleveId, q);
+  }
 
   const suivi = suiviParEleve(eleveIds, { lecons, quiz, fiches, casiers, directs }, { lectures, tentatives, rendus, depots, presences });
   return {
@@ -59,6 +68,6 @@ export async function lireSuiviDeLaClasse(etablissementId: string, enseignantId:
     classes: enseignements.map((e) => e.classe),
     classe: enseignement.classe,
     totaux: { lecons: lecons.length, quiz: quiz.length, fiches: fiches.length, casiers: casiers.length, directs: directs.length },
-    eleves: eleves.map((e) => ({ ...e, suivi: suivi.get(e.id)! })),
+    eleves: eleves.map((e) => ({ ...e, suivi: suivi.get(e.id)!, questionsDirect: questionsDirect.get(e.id) ?? null })),
   };
 }

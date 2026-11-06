@@ -2152,7 +2152,8 @@
       "moyenne": "moyenne {n} %",
       "enRetard": "{n, plural, one {# en retard} other {# en retard}}",
       "relancer": "À relancer",
-      "legende": "« À relancer » : moins de la moitié des quiz, documents et casiers faits (les leçons ouvertes n'entrent pas dans ce calcul). Une leçon compte comme ouverte dès que l'élève l'a affichée une fois. La moyenne des quiz retient le meilleur passage de chacun. La présence compte les 20 derniers cours en direct. Ces chiffres ne comptent dans aucune moyenne du bulletin."
+      "legende": "« À relancer » : moins de la moitié des quiz, documents et casiers faits (les leçons ouvertes n'entrent pas dans ce calcul). Une leçon compte comme ouverte dès que l'élève l'a affichée une fois. La moyenne des quiz retient le meilleur passage de chacun. La présence compte les 20 derniers cours en direct. Ces chiffres ne comptent dans aucune moyenne du bulletin.",
+      "questionsDirect": "{n}/{total} questions justes"
     }
   },
   "ressources": {
@@ -4855,7 +4856,9 @@
       "presents": "Présents ({n})",
       "absents": "Absents ({n})",
       "faireAppel": "Faire l'appel",
-      "aide": "« Présents » : élèves entrés dans la classe virtuelle pendant le cours. Vérifiez avant de valider l'appel."
+      "aide": "« Présents » : élèves entrés dans la classe virtuelle pendant le cours. Vérifiez avant de valider l'appel.",
+      "questions": "Questions en direct",
+      "justes": "{n} justes sur {total}"
     },
     "discussion": {
       "ouverteAuxEleves": "Discussion ouverte aux élèves",
