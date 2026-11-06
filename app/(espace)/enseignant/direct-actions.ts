@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import type { EtatAction } from "@/components/structure/formulaire-action";
 import { baisserMains, demarrerCours, suiviDuCours, terminerCours } from "@/lib/direct";
-import { couperLesMicros, fermerLaSalle } from "@/lib/livekit";
+import { admettreLiveKit, couperLesMicros, fermerLaSalle, reglerSalleDAttente } from "@/lib/livekit";
 import { notifierCoursEnDirect } from "@/lib/notifications-evenements";
 import type { ErreurDirect } from "@/lib/direct-regles";
 
@@ -96,4 +96,21 @@ export async function projeterCoursAction(coursEnDirectId: string, coursStudioId
   if (!acces || typeof coursEnDirectId !== "string" || typeof coursStudioId !== "string") return null;
   const { coursPourLeDirect } = await import("@/lib/direct-studio");
   return coursPourLeDirect(etablissementDe(acces), acces.id, coursEnDirectId, coursStudioId);
+}
+
+/** Phase 4 : active ou coupe la salle d'attente de la classe virtuelle (couper fait entrer ceux qui attendent). */
+export async function reglerAttenteAction(coursId: string, attente: boolean): Promise<boolean> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces || typeof coursId !== "string" || typeof attente !== "boolean") return false;
+  if (!(await suiviDuCours(etablissementDe(acces), acces.id, coursId))?.etat.enCours) return false;
+  return reglerSalleDAttente(coursId, attente);
+}
+
+/** Phase 4 : fait entrer un élève qui attend (identite « eleve-… ») ou tous (null). */
+export async function admettreAction(coursId: string, identite: string | null): Promise<boolean> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces || typeof coursId !== "string" || (identite !== null && (typeof identite !== "string" || !identite.startsWith("eleve-")))) return false;
+  if (!(await suiviDuCours(etablissementDe(acces), acces.id, coursId))?.etat.enCours) return false;
+  await admettreLiveKit(coursId, identite);
+  return true;
 }

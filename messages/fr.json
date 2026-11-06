@@ -4811,7 +4811,15 @@
       "horsSalle": "Page ouverte",
       "absent": "Absent",
       "paroleDonnee": "{nom} peut ouvrir son micro.",
-      "avec": "avec {nom}"
+      "avec": "avec {nom}",
+      "admis": "Le prof t'a fait entrer : bienvenue !",
+      "enAttente": "Salle d'attente",
+      "enAttenteAide": "Le prof va te faire entrer dans la classe. Garde cette page ouverte.",
+      "salleAttente": "Salle d'attente",
+      "salleAttenteAide": "Les élèves attendent que vous les fassiez entrer.",
+      "attendent": "{n, plural, one {# élève attend} other {# élèves attendent}}",
+      "toutAdmettre": "Tout faire entrer",
+      "admettre": "Faire entrer"
     },
     "hub": {
       "titre": "Classe virtuelle",
@@ -4840,6 +4848,19 @@
       "questionFermee": "La question est fermée.",
       "vrai": "Vrai",
       "faux": "Faux"
+    },
+    "bilan": {
+      "titre": "Cours terminé",
+      "intro": "{n} élèves sur {total} ont rejoint la classe. La présence a été notée automatiquement.",
+      "presents": "Présents ({n})",
+      "absents": "Absents ({n})",
+      "faireAppel": "Faire l'appel",
+      "aide": "« Présents » : élèves entrés dans la classe virtuelle pendant le cours. Vérifiez avant de valider l'appel."
+    },
+    "discussion": {
+      "ouverteAuxEleves": "Discussion ouverte aux élèves",
+      "vide": "Aucun message pour l'instant.",
+      "fermee": "Le prof a fermé la discussion."
     }
   },
   "eleveApprendre": {

@@ -26,6 +26,7 @@ export default async function ClasseVirtuelleProfPage({ params }: { params: Prom
       // Seuls l'identifiant et le nom affiché de chaque élève partent vers le navigateur.
       eleves={suivi.eleves.map((e) => ({ id: e.id, nom: nomCompletLocalise(langue, e) }))}
       etatInitial={suivi.etat}
+      classeId={suivi.classe.id}
       retour={`${adresseMatiere(suivi.matiere.id)}/direct`}
       coursProjetables={projetables.map((c) => ({ id: c.id, titre: (langue === "ar" && c.titreAr) || c.titre, matiere: nomLocalise(langue, c.matiere) }))}
     />

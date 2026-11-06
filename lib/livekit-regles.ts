@@ -37,10 +37,22 @@ export const DUREE_JETON_S = Math.ceil(DUREE_MAX_COURS_MS / 1000);
  * salle (couper un micro). L'élève : son micro et sa caméra seulement — pas de
  * partage d'écran ; ses messages de données (réponses aux questions en direct)
  * ne partent que vers le prof (lib/direct-projection.ts).
- * Ni l'un ni l'autre n'enregistre.
+ * Ni l'un ni l'autre n'enregistre. En salle d'attente, l'élève entre sans
+ * rien voir, entendre ni envoyer : le prof le fait entrer (admettreLiveKit).
  */
-export function droitsLiveKit(role: "prof" | "eleve", salle: string): { room: string; roomJoin: true; roomAdmin: boolean; canPublish: true; canSubscribe: true; canPublishData: boolean; roomRecord: false; sources: ("microphone" | "camera")[] | null } {
+export function droitsLiveKit(role: "prof" | "eleve", salle: string, enAttente = false): { room: string; roomJoin: true; roomAdmin: boolean; canPublish: boolean; canSubscribe: boolean; canPublishData: boolean; roomRecord: false; sources: ("microphone" | "camera")[] | null } {
   return role === "prof"
     ? { room: salle, roomJoin: true, roomAdmin: true, canPublish: true, canSubscribe: true, canPublishData: true, roomRecord: false, sources: null }
-    : { room: salle, roomJoin: true, roomAdmin: false, canPublish: true, canSubscribe: true, canPublishData: true, roomRecord: false, sources: ["microphone", "camera"] };
+    : { room: salle, roomJoin: true, roomAdmin: false, canPublish: !enAttente, canSubscribe: !enAttente, canPublishData: !enAttente, roomRecord: false, sources: ["microphone", "camera"] };
+}
+
+/** Réglages de la salle gardés par LiveKit (métadonnées de la salle) : rien en base. */
+export type ReglagesSalle = { attente: boolean };
+export function lireReglagesSalle(metadonnees: string | undefined | null): ReglagesSalle {
+  try {
+    const r = JSON.parse(metadonnees || "{}");
+    return { attente: r?.attente === true };
+  } catch {
+    return { attente: false };
+  }
 }

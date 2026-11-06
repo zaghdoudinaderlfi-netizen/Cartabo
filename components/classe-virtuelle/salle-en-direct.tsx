@@ -7,12 +7,13 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   ConnectionQuality, DisconnectReason, type LocalParticipant, type Participant, Room, RoomEvent, Track, type TrackPublication, VideoPresets,
 } from "livekit-client";
-import { ChevronLeft, PencilRuler, Hand, Headphones, LogOut, Mic, MicOff, MonitorUp, Radio, Signal, Users, Video, VideoOff, WifiOff, X } from "lucide-react";
+import { ChevronLeft, DoorOpen, MessageSquare, PencilRuler, Hand, Headphones, LogOut, Mic, MicOff, MonitorUp, Radio, Signal, Users, Video, VideoOff, WifiOff, X } from "lucide-react";
 import { BATTEMENT_MS, RAFRAICHISSEMENT_MS, type EtatDuCours } from "@/lib/direct-regles";
-import { estProf, userIdDe } from "@/lib/livekit-regles";
-import { baisserMainsAction, couperMicrosAction, terminerCoursAction } from "@/app/(espace)/enseignant/direct-actions";
+import { estProf, lireReglagesSalle, userIdDe } from "@/lib/livekit-regles";
+import { admettreAction, baisserMainsAction, couperMicrosAction, reglerAttenteAction, terminerCoursAction } from "@/app/(espace)/enseignant/direct-actions";
 import { Commande, teinte } from "./classe-virtuelle";
 import { ChoixDuCours, SceneProjection, useProjection, type CoursProjetable } from "./projection";
+import { FilDiscussion, useDiscussion } from "./discussion";
 
 // Classe virtuelle, phase 2 : la vraie salle vidéo (LiveKit), dans Cartabo.
 // Le prof voit toute la classe en mosaïque ; l'élève voit le prof (ou l'écran
@@ -80,7 +81,7 @@ function Tuile({ participant, nom, grande = false, local = false }: { participan
   );
 }
 
-export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial, mainInitiale = false, retour, coursProjetables = [] }: {
+export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial, mainInitiale = false, retour, coursProjetables = [], classeId }: {
   vue: "prof" | "eleve";
   coursId: string;
   titre: string;
@@ -93,6 +94,8 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
   retour: string;
   /** Prof : les cours du studio qu'il peut projeter pendant le direct (phase 3). */
   coursProjetables?: CoursProjetable[];
+  /** Prof : la classe, pour faire l'appel à la fin du cours. */
+  classeId?: string;
 }) {
   const t = useTranslations("classe");
   const router = useRouter();
@@ -100,6 +103,13 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
   const langue = useLocale() === "ar" ? "ar" : "fr";
   const projection = useProjection({ prof, coursEnDirectId: coursId });
   const [choixCours, setChoixCours] = useState(false);
+  const [onglet, setOnglet] = useState<"eleves" | "discussion">("eleves");
+  const [bilan, setBilan] = useState(false);
+  const nomDiscussion = useCallback(
+    (identite: string, nom?: string) => nom || eleves?.find((e) => e.id === userIdDe(identite))?.nom || (estProf(identite) ? t("leProf") : ""),
+    [eleves, t]
+  );
+  const discussion = useDiscussion({ prof, nomDe: nomDiscussion });
   const roomRef = useRef<Room | null>(null);
   const [etat, setEtat] = useState<Etat>("accueil");
   const [erreur, setErreur] = useState<string | null>(null);
@@ -156,10 +166,11 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
     const room = new Room({ adaptiveStream: true, dynacast: true, videoCaptureDefaults: { resolution: VideoPresets.h540.resolution }, publishDefaults: { simulcast: true } });
     roomRef.current = room;
     projection.brancher(room);
+    discussion.brancher(room);
     const tout = [
       RoomEvent.ParticipantConnected, RoomEvent.ParticipantDisconnected, RoomEvent.TrackSubscribed, RoomEvent.TrackUnsubscribed, RoomEvent.TrackMuted,
       RoomEvent.TrackUnmuted, RoomEvent.LocalTrackPublished, RoomEvent.LocalTrackUnpublished, RoomEvent.ActiveSpeakersChanged, RoomEvent.ConnectionQualityChanged,
-      RoomEvent.AudioPlaybackStatusChanged,
+      RoomEvent.AudioPlaybackStatusChanged, RoomEvent.ParticipantPermissionsChanged, RoomEvent.RoomMetadataChanged,
     ] as const;
     for (const e of tout) room.on(e, rafraichir);
     room.on(RoomEvent.TrackPublished, () => {
@@ -188,6 +199,8 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
     setEtat("en-salle");
     // Le son ne démarre qu'après un geste : le clic sur « Entrer » en est un.
     await room.startAudio().catch(() => undefined);
+    // En salle d'attente, rien n'est publié avant que le prof fasse entrer l'élève.
+    if (!prof && room.localParticipant.permissions && !room.localParticipant.permissions.canPublish) return rafraichir();
     await Promise.all([
       room.localParticipant.setMicrophoneEnabled(microVoulu).catch(() => setAvis(t("salle.microRefuse"))),
       room.localParticipant.setCameraEnabled(cameraVoulue).catch(() => setAvis(t("salle.cameraRefusee"))),
@@ -203,6 +216,25 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
     abonner(room, audioSeul);
     if (audioSeul) void room.localParticipant.setCameraEnabled(false).then(rafraichir);
   }, [audioSeul, abonner, etat, rafraichir]);
+
+  // Élève en salle d'attente : quand le prof le fait entrer, il reçoit le cours et allume ce qu'il avait choisi.
+  const enAttente = !prof && etat === "en-salle" && !!roomRef.current?.localParticipant.permissions && !roomRef.current.localParticipant.permissions.canSubscribe;
+  const etaitEnAttente = useRef(false);
+  useEffect(() => {
+    const room = roomRef.current;
+    if (enAttente) {
+      etaitEnAttente.current = true;
+      return;
+    }
+    if (!etaitEnAttente.current || !room || etat !== "en-salle") return;
+    etaitEnAttente.current = false;
+    abonner(room, audioSeul);
+    setAvis(t("salle.admis"));
+    void Promise.all([
+      room.localParticipant.setMicrophoneEnabled(microVoulu).catch(() => undefined),
+      room.localParticipant.setCameraEnabled(cameraVoulue && !audioSeul).catch(() => undefined),
+    ]).then(rafraichir);
+  }, [enAttente, etat, abonner, audioSeul, microVoulu, cameraVoulue, rafraichir, t]);
 
   // Quitter la page : on sort de la salle.
   useEffect(() => () => void roomRef.current?.disconnect(), []);
@@ -298,9 +330,11 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
     donnees.set("coursId", coursId);
     const r = await terminerCoursAction({ ok: true, message: "" }, donnees);
     if (!r?.ok) return setAvis(r?.message ?? t("salle.echec"));
+    // Bilan des présences, relu après la fin du cours.
+    const lu = await fetch(`/api/direct/${coursId}`, { cache: "no-store" }).catch(() => null);
+    if (lu?.ok) setSuivi(await lu.json());
     await roomRef.current?.disconnect();
-    router.push(retour);
-    router.refresh();
+    setBilan(true);
   }
   async function quitter() {
     await roomRef.current?.disconnect();
@@ -308,6 +342,35 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
   }
 
   // ── Avant d'entrer, et après ──
+  // ── Prof : bilan du cours terminé (présence notée automatiquement, appel en un clic) ──
+  if (prof && bilan) {
+    const presents = (eleves ?? []).filter((e) => suivi?.presences[e.id]);
+    const absents = (eleves ?? []).filter((e) => !suivi?.presences[e.id]);
+    return (
+      <div className="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-[#0f1714] p-4 text-white sm:items-center">
+        <section aria-labelledby="bilan-titre" className="flex w-full max-w-lg flex-col gap-4 rounded-3xl bg-space-surface p-6 text-ink-primary shadow-flottante">
+          <h1 id="bilan-titre" className="font-heading text-2xl font-extrabold">{t("bilan.titre")}</h1>
+          <p className="text-sm text-ink-secondary">{t("bilan.intro", { n: presents.length, total: eleves?.length ?? 0 })}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <h2 className="mb-1 text-sm font-bold text-vert">{t("bilan.presents", { n: presents.length })}</h2>
+              <ul className="text-sm">{presents.map((e) => <li key={e.id} dir="auto">{e.nom}</li>)}</ul>
+            </div>
+            <div>
+              <h2 className="mb-1 text-sm font-bold text-erreur-texte">{t("bilan.absents", { n: absents.length })}</h2>
+              <ul className="text-sm">{absents.map((e) => <li key={e.id} dir="auto">{e.nom}</li>)}</ul>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {classeId && <Link href={`/enseignant/appel/${classeId}`} className="btn-primary min-h-11">{t("bilan.faireAppel")}</Link>}
+            <Link href={retour} className="btn-secondary min-h-11">{t("retour")}</Link>
+          </div>
+          <p className="text-xs text-ink-muted">{t("bilan.aide")}</p>
+        </section>
+      </div>
+    );
+  }
+
   if (etat === "accueil" || etat === "connexion" || etat === "termine" || (etat === "erreur" && !room)) {
     const fini = etat === "termine";
     return (
@@ -341,7 +404,10 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
   }
 
   // ── Dans la salle ──
-  const mosaique = prof ? [local!, ...distants] : [local!, ...(partage && leProf ? [leProf] : [])];
+  const attente = lireReglagesSalle(room?.metadata).attente;
+  const quiAttend = distants.filter((p) => !estProf(p.identity) && p.permissions && !p.permissions.canSubscribe);
+  const admis = distants.filter((p) => !quiAttend.includes(p));
+  const mosaique = prof ? [local!, ...admis] : [local!, ...(partage && leProf ? [leProf] : [])];
   const scene = partage ? (
     <div className="relative h-full w-full overflow-hidden rounded-2xl bg-black">
       <PisteVideo publication={ecranDe(partage)!} ajuster="contain" />
@@ -387,12 +453,18 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {projection.cours ? (
+          {enAttente ? (
+            <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+              <DoorOpen className="h-14 w-14 text-white/80" aria-hidden />
+              <p className="font-heading text-xl font-extrabold">{t("salle.enAttente")}</p>
+              <p className="max-w-sm text-sm text-white/70">{t("salle.enAttenteAide")}</p>
+            </div>
+          ) : projection.cours ? (
             // Un cours du studio est projeté : il occupe le centre, les vidéos passent en bandeau.
             <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-5">
               {!audioSeul && (
                 <div className="flex shrink-0 gap-2 overflow-x-auto [&>*]:w-28 [&>*]:shrink-0 sm:[&>*]:w-36" role="group" tabIndex={0} aria-label={t("participants")}>
-                  {(prof ? [local!, ...distants] : [...(leProf ? [leProf] : []), local!]).map((p) => <Tuile key={p.identity} participant={p} nom={nomDe(p)} local={p === local} />)}
+                  {(prof ? [local!, ...admis] : [...(leProf ? [leProf] : []), local!]).map((p) => <Tuile key={p.identity} participant={p} nom={nomDe(p)} local={p === local} />)}
                 </div>
               )}
               <SceneProjection projection={projection} prof={prof} langue={langue} presents={distants.filter((p) => !estProf(p.identity)).length} />
@@ -422,7 +494,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
                 <Commande icone={PencilRuler} libelle={t("projection.projeter")} actif={!!projection.cours} onClick={() => setChoixCours(true)} />
                 <Commande icone={MonitorUp} libelle={t("partagerEcran")} actif={!!local?.isScreenShareEnabled} onClick={basculerEcran} />
                 <Commande icone={MicOff} libelle={t("couperTous")} onClick={couperTous} />
-                <Commande icone={Users} libelle={t("onglets.eleves")} actif={panneau} badge={mains.length} onClick={() => setPanneau((o) => !o)} />
+                <Commande icone={Users} libelle={t("onglets.eleves")} actif={panneau && onglet === "eleves"} badge={mains.length + quiAttend.length} onClick={() => { setOnglet("eleves"); setPanneau((o) => !(o && onglet === "eleves")); }} />
               </>
             ) : (
               <>
@@ -430,17 +502,49 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
                 <Commande icone={Headphones} libelle={t("audioSeul")} actif={audioSeul} onClick={() => setAudioSeul((a) => !a)} />
               </>
             )}
+            {!enAttente && <Commande icone={MessageSquare} libelle={t("onglets.discussion")} actif={panneau && onglet === "discussion"} badge={discussion.nonLus} onClick={() => { setOnglet("discussion"); setPanneau((o) => !(o && onglet === "discussion")); }} />}
           </nav>
         </main>
 
-        {prof && panneau && (
+        {panneau && !enAttente && (
           <div className="fixed inset-x-0 bottom-0 top-14 z-10 flex lg:static lg:z-auto">
-            <aside aria-label={t("onglets.eleves")} className="flex w-full flex-col border-space-border bg-space-surface text-ink-primary lg:w-80 lg:shrink-0 lg:border-s">
-              <div className="flex items-center gap-2 border-b border-space-border p-3">
-                <p className="flex-1 font-bold">{t("onglets.eleves")} <span className="text-sm font-normal text-ink-secondary">{t("salle.dansLaSalle", { n: enSalle.size - (leProf ? 1 : 0), total: eleves?.length ?? 0 })}</span></p>
+            <aside aria-label={t(prof && onglet === "eleves" ? "onglets.eleves" : "onglets.discussion")} className="flex w-full flex-col border-space-border bg-space-surface text-ink-primary lg:w-80 lg:shrink-0 lg:border-s">
+              <div className="flex items-center gap-1 border-b border-space-border p-2">
+                {prof ? (
+                  <div role="tablist" className="flex flex-1 gap-1">
+                    {(["eleves", "discussion"] as const).map((o) => (
+                      <button key={o} type="button" role="tab" aria-selected={onglet === o} onClick={() => setOnglet(o)} className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-bold ${onglet === o ? "bg-sauge text-vert" : "text-ink-secondary hover:bg-space-surface2"}`}>
+                        {t(`onglets.${o}`)}
+                        {o === "discussion" && discussion.nonLus > 0 && <span className="rounded-full bg-[#f4b93a] px-1.5 text-xs text-encre">{discussion.nonLus}</span>}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="flex-1 px-1 font-bold">{t("onglets.discussion")}</p>
+                )}
                 <button type="button" onClick={() => setPanneau(false)} aria-label={t("fermer")} className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-secondary hover:bg-space-surface2 lg:hidden"><X className="h-4 w-4" aria-hidden /></button>
               </div>
+              {prof && onglet === "eleves" ? (
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                <p className="px-3 pt-2 text-sm text-ink-secondary">{t("salle.dansLaSalle", { n: admis.filter((p) => !estProf(p.identity)).length, total: eleves?.length ?? 0 })}</p>
+                <label className="flex min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-space-border px-3 text-sm">
+                  <span><span className="font-semibold">{t("salle.salleAttente")}</span><span className="block text-xs text-ink-muted">{t("salle.salleAttenteAide")}</span></span>
+                  <input type="checkbox" role="switch" checked={attente} onChange={async (e) => { if (!(await reglerAttenteAction(coursId, e.target.checked))) setAvis(t("salle.echec")); }} className="h-5 w-5 accent-vert" />
+                </label>
+                {quiAttend.length > 0 && (
+                  <div className="border-b border-space-border bg-[#e8f0fa] p-3" aria-live="polite">
+                    <div className="mb-2 flex items-center gap-2">
+                      <p className="flex flex-1 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#24508a]"><DoorOpen className="h-4 w-4" aria-hidden />{t("salle.attendent", { n: quiAttend.length })}</p>
+                      {quiAttend.length > 1 && <button type="button" onClick={() => void admettreAction(coursId, null)} className="min-h-9 rounded-lg bg-[#24508a] px-2.5 text-xs font-bold text-white">{t("salle.toutAdmettre")}</button>}
+                    </div>
+                    {quiAttend.map((p) => (
+                      <div key={p.identity} className="flex items-center gap-2 py-1">
+                        <span className="flex-1 text-sm font-semibold" dir="auto">{nomDe(p)}</span>
+                        <button type="button" onClick={() => void admettreAction(coursId, p.identity)} className="min-h-9 rounded-lg bg-vert px-2.5 text-xs font-bold text-craie">{t("salle.admettre")}</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {mains.length > 0 && (
                   <div className="border-b border-space-border bg-[#fdf3dd] p-3" aria-live="polite">
                     <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#8a5a00]"><Hand className="h-4 w-4" aria-hidden />{t("mainsLevees", { n: mains.length })}</p>
@@ -474,6 +578,9 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
                   })}
                 </ul>
               </div>
+              ) : (
+                <FilDiscussion discussion={discussion} prof={prof} monNom="" />
+              )}
             </aside>
           </div>
         )}

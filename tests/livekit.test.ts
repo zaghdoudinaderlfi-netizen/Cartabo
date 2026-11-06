@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TokenVerifier } from "livekit-server-sdk";
-import { adresseApi, droitsLiveKit, estProf, identiteLiveKit, reglageLiveKit, salleLiveKit, userIdDe } from "../lib/livekit-regles";
+import { adresseApi, droitsLiveKit, estProf, identiteLiveKit, lireReglagesSalle, reglageLiveKit, salleLiveKit, userIdDe } from "../lib/livekit-regles";
 import { jetonLiveKit } from "../lib/livekit";
 
 const ENV = { LIVEKIT_URL: "wss://essai.livekit.cloud", LIVEKIT_API_KEY: "cle-essai", LIVEKIT_API_SECRET: "secret-essai-assez-long-pour-hs256-0123456789" };
@@ -28,6 +28,14 @@ describe("classe virtuelle (LiveKit)", () => {
     expect(eleve).toMatchObject({ room: "cartabo-c1", roomAdmin: false, canPublishData: true, roomRecord: false, sources: ["microphone", "camera"] });
     const prof = droitsLiveKit("prof", "cartabo-c1");
     expect(prof).toMatchObject({ roomAdmin: true, roomRecord: false, sources: null });
+  });
+
+  it("en salle d'attente, l'élève ne voit, n'entend et n'envoie rien ; les réglages de la salle se lisent sans planter", () => {
+    expect(droitsLiveKit("eleve", "cartabo-c1", true)).toMatchObject({ canSubscribe: false, canPublish: false, canPublishData: false, roomAdmin: false });
+    expect(droitsLiveKit("prof", "cartabo-c1", true)).toMatchObject({ canSubscribe: true, roomAdmin: true });
+    expect(lireReglagesSalle('{"attente":true}')).toEqual({ attente: true });
+    expect(lireReglagesSalle("pas du json")).toEqual({ attente: false });
+    expect(lireReglagesSalle(undefined)).toEqual({ attente: false });
   });
 
   it("le jeton signé ne vaut que pour la salle du cours, trois heures au plus", async () => {
