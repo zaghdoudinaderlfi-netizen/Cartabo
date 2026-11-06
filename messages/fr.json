@@ -4823,7 +4823,9 @@
       "toutAdmettre": "Tout faire entrer",
       "admettre": "Faire entrer",
       "prevenus": "{n, plural, one {# élève de la classe a été prévenu (alerte sur Cartabo et sur son téléphone).} other {# élèves de la classe ont été prévenus (alerte sur Cartabo et sur leur téléphone).}}",
-      "personnePrevenu": "Aucun élève prévenu : cette classe n'a pas d'élève actif. Vérifiez les comptes dans Direction → Comptes."
+      "personnePrevenu": "Aucun élève prévenu : cette classe n'a pas d'élève actif. Vérifiez les comptes dans Direction → Comptes.",
+      "ecranImpossible": "Le partage d'écran ne marche pas sur téléphone ou tablette : utilisez un ordinateur (Chrome, Edge ou Firefox).",
+      "ecranEchec": "Le partage d'écran n'a pas démarré. Vérifiez que le navigateur a le droit d'enregistrer l'écran, puis réessayez."
     },
     "hub": {
       "titre": "Classe virtuelle",

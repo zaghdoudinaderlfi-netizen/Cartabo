@@ -309,7 +309,15 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
   }
   async function basculerEcran() {
     if (!local) return;
-    await local.setScreenShareEnabled(!local.isScreenShareEnabled, { audio: false }).catch(() => undefined);
+    // Les navigateurs de téléphone (Android, iPhone) ne savent pas partager l'écran.
+    if (!local.isScreenShareEnabled && !navigator.mediaDevices?.getDisplayMedia) return setAvis(t("salle.ecranImpossible"));
+    try {
+      await local.setScreenShareEnabled(!local.isScreenShareEnabled, { audio: false });
+    } catch (e) {
+      // Refus de la personne (fenêtre de choix fermée) : rien à signaler ; autre cause : on le dit.
+      const nom = e instanceof Error ? e.name : "";
+      if (nom !== "NotAllowedError" && nom !== "AbortError") setAvis(t("salle.ecranEchec"));
+    }
     rafraichir();
   }
   async function couperTous() {
