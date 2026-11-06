@@ -7,7 +7,9 @@ import { coursDeLaMatiere, suiviDuCours } from "@/lib/direct";
 import { DUREE_MAX_COURS_MS } from "@/lib/direct-regles";
 import { prisma } from "@/lib/prisma";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
-import { accesALaSalle, visioIntegree } from "@/lib/visio";
+import { accesALaSalle, visioIntegree as jaasIntegree } from "@/lib/visio";
+import { classeVirtuelleOuverte } from "@/lib/livekit";
+import { Video } from "lucide-react";
 import { SalleVisio } from "@/components/direct/salle-visio";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
 import { SuiviDirect } from "@/components/direct/suivi-direct";
@@ -33,8 +35,10 @@ export default async function DirectPage({ params }: { params: Promise<{ matiere
   );
 
   // Visio intégrée : l'enseignant entre en modérateur dans la salle de SES cours en direct (vérifiés par suiviDuCours).
-  const integree = visioIntegree();
-  const moi = integree ? await prisma.user.findUnique({ where: { id: acces.id }, select: { nom: true, prenom: true, nomAr: true, prenomAr: true } }) : null;
+  // Classe virtuelle (LiveKit) d'abord ; JaaS seulement si elle n'est pas réglée.
+  const classeVirtuelle = classeVirtuelleOuverte();
+  const integree = classeVirtuelle || jaasIntegree();
+  const moi = integree && !classeVirtuelle ? await prisma.user.findUnique({ where: { id: acces.id }, select: { nom: true, prenom: true, nomAr: true, prenomAr: true } }) : null;
   const salle = (coursId: string) => (moi && !acces.isDemo ? accesALaSalle(coursId, { id: acces.id, nom: nomCompletLocalise(langue, moi), moderateur: true }) : null);
 
   return (
@@ -52,7 +56,13 @@ export default async function DirectPage({ params }: { params: Promise<{ matiere
       {cours.map((c) => (
         <section key={c.enseignementId} className="card animate-fade-in-up flex flex-col gap-4 p-5">
           <h2 className="section-title">{isoler(c.classe.nom)}</h2>
-          {c.suivi?.etat.enCours && salle(c.suivi.id) && <SalleVisio acces={salle(c.suivi.id)!} titre={`${nomLocalise(langue, matiere.matiere)} · ${c.classe.nom}`} />}
+          {c.suivi?.etat.enCours && classeVirtuelle && (
+            <Link href={`/enseignant/direct/${c.suivi.id}`} className="btn-primary w-fit">
+              <Video className="h-4 w-4" aria-hidden />
+              {t("ouvrirClasse")}
+            </Link>
+          )}
+          {c.suivi?.etat.enCours && !classeVirtuelle && salle(c.suivi.id) && <SalleVisio acces={salle(c.suivi.id)!} titre={`${nomLocalise(langue, matiere.matiere)} · ${c.classe.nom}`} />}
           {c.suivi?.etat.enCours ? (
             // Seuls l'identifiant et le nom affiché de chaque élève partent vers le navigateur.
             <SuiviDirect

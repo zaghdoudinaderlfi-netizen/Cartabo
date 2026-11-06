@@ -2256,7 +2256,8 @@
       "mainLevee": "Votre main est levée.",
       "termine": "Ce cours est terminé.",
       "echec": "Cela n'a pas fonctionné. Vérifiez votre connexion.",
-      "externe": "La salle s'ouvre sur un service extérieur à Cartabo."
+      "externe": "La salle s'ouvre sur un service extérieur à Cartabo.",
+      "rejoindreClasse": "Rejoindre la classe"
     },
     "erreurs": {
       "acces": "Vous n'avez pas le droit de faire cela.",
@@ -2301,7 +2302,8 @@
       "quitter": "Quitter la visio",
       "salle": "Salle de visioconférence",
       "erreur": "La visio n'a pas pu s'ouvrir. Vérifiez votre connexion puis réessayez."
-    }
+    },
+    "ouvrirClasse": "Ouvrir la classe virtuelle"
   },
   "cours": {
     "titre": "Cours",
@@ -4746,6 +4748,34 @@
     "envoyer": "Envoyer",
     "questionAide": "Sur un bloc QCM ou Vrai / Faux, cliquez sur « Lancer la question » : les élèves répondent sur leur appareil et les résultats s'affichent ici en temps réel.",
     "reponsesRecues": "{n} réponses sur {total}",
-    "terminerQuestion": "Terminer la question"
+    "terminerQuestion": "Terminer la question",
+    "salle": {
+      "accueilProf": "Vérifiez votre micro et votre caméra, puis entrez : les élèves vous verront dès qu'ils rejoindront la classe.",
+      "accueilEleve": "Tu entres micro et caméra coupés si tu veux : tu pourras les allumer à tout moment.",
+      "entrer": "Entrer dans la classe",
+      "connexion": "Connexion…",
+      "confidentialite": "La vidéo passe directement entre les participants et n'est jamais enregistrée.",
+      "erreurJeton": "Impossible d'ouvrir la classe. Le cours est peut-être terminé.",
+      "erreurConnexion": "La connexion à la classe a échoué. Vérifiez votre connexion internet.",
+      "coupe": "La connexion a été perdue.",
+      "reessayer": "Réessayer",
+      "reconnexion": "Connexion instable, reconnexion…",
+      "termine": "Le cours est terminé. À bientôt !",
+      "activerSon": "Cliquez ici pour activer le son",
+      "microRefuse": "Le micro est bloqué : autorisez-le dans le navigateur.",
+      "cameraRefusee": "La caméra est bloquée ou absente : autorisez-la dans le navigateur.",
+      "microCoupeParProf": "Le prof a coupé les micros.",
+      "microsCoupes": "Micros des élèves coupés.",
+      "echec": "Cela n'a pas fonctionné. Réessayez.",
+      "confirmerFin": "Terminer le cours pour toute la classe ?",
+      "profPasLa": "Le prof n'est pas encore dans la classe. Reste ici, il arrive.",
+      "attenteEleves": "Les élèves vous rejoindront ici.",
+      "audioSeulActif": "Audio seul : tu entends le cours sans la vidéo, idéal avec une petite connexion.",
+      "dansLaSalle": "{n} sur {total} dans la classe",
+      "horsSalle": "Page ouverte",
+      "absent": "Absent",
+      "paroleDonnee": "{nom} peut ouvrir son micro.",
+      "avec": "avec {nom}"
+    }
   }
 }

@@ -72,6 +72,8 @@
     "codemirror": "^6.0.2",
     "exceljs": "^4.4.0",
     "framer-motion": "^12.40.0",
+    "livekit-client": "^2.23.0",
+    "livekit-server-sdk": "^2.19.2",
     "lucide-react": "^1.18.0",
     "mammoth": "^1.12.0",
     "next": "^15.5.19",

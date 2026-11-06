@@ -6,6 +6,8 @@ import { coursEnDirectDeLEleve } from "@/lib/direct";
 import { prisma } from "@/lib/prisma";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { accesALaSalle } from "@/lib/visio";
+import { classeVirtuelleOuverte } from "@/lib/livekit";
+import { Video } from "lucide-react";
 import { SalleVisio } from "@/components/direct/salle-visio";
 import { Participer } from "@/components/direct/participer";
 import { DocumentDuCours } from "@/components/direct/tableau-direct";
@@ -15,7 +17,8 @@ export default async function DirectElevePage() {
   const acces = await exigerRole("ELEVE");
   const [t, langue, cours] = await Promise.all([getTranslations("direct.eleve"), getLocale(), coursEnDirectDeLEleve(etablissementDe(acces), acces.id)]);
   // Visio intégrée : un jeton par cours de SA classe (la liste ci-dessus ne contient que ceux-là), jamais modérateur.
-  const moi = cours.length > 0 ? await prisma.user.findUnique({ where: { id: acces.id }, select: { nom: true, prenom: true, nomAr: true, prenomAr: true } }) : null;
+  const classeVirtuelle = classeVirtuelleOuverte();
+  const moi = cours.length > 0 && !classeVirtuelle ? await prisma.user.findUnique({ where: { id: acces.id }, select: { nom: true, prenom: true, nomAr: true, prenomAr: true } }) : null;
   const salle = (coursId: string) => (moi && !acces.isDemo ? accesALaSalle(coursId, { id: acces.id, nom: nomCompletLocalise(langue, moi), moderateur: false }) : null);
 
   return (
@@ -40,6 +43,12 @@ export default async function DirectElevePage() {
               const visio = salle(c.id);
               return (
                 <>
+                  {classeVirtuelle && (
+                    <Link href={`/eleve/direct/${c.id}`} className="btn-primary w-fit">
+                      <Video className="h-4 w-4" aria-hidden />
+                      {t("rejoindreClasse")}
+                    </Link>
+                  )}
                   {visio && <SalleVisio acces={visio} titre={nomLocalise(langue, c.matiere)} micCoupe />}
                   <Participer coursId={c.id} lienVisio={visio ? null : c.lienVisio} mainInitiale={c.mainLevee} />
                 </>
@@ -49,7 +58,7 @@ export default async function DirectElevePage() {
           </section>
         ))
       )}
-      {cours.length > 0 && <p className="text-xs text-ink-muted">{t("externe")}</p>}
+      {cours.length > 0 && !classeVirtuelle && <p className="text-xs text-ink-muted">{t("externe")}</p>}
     </div>
   );
 }

@@ -2,7 +2,11 @@ import "server-only";
 import { prisma } from "./prisma";
 import { outilsAvancesOuverts } from "./tableau-de-bord";
 import { coursEnCours, filtreEnCours, mainApres, rangerLeCours, type ErreurDirect } from "./direct-regles";
-import { visioIntegree } from "./visio";
+import { visioIntegree as jaasIntegree } from "./visio";
+import { classeVirtuelleOuverte } from "./livekit";
+
+/** Une salle est fournie par Cartabo (classe virtuelle LiveKit, ou à défaut JaaS) : aucun lien à coller. */
+const visioIntegree = () => classeVirtuelleOuverte() || jaasIntegree();
 
 // Cours à distance en direct : présence en ligne et mains levées.
 //
@@ -85,6 +89,7 @@ export async function suiviDuCours(etablissementId: string, enseignantId: string
       enseignement: {
         select: {
           lienVisio: true,
+          matiere: MATIERE,
           classe: {
             select: {
               id: true,
@@ -101,9 +106,10 @@ export async function suiviDuCours(etablissementId: string, enseignantId: string
     },
   });
   if (!cours) return null;
-  const { classe, lienVisio } = cours.enseignement;
+  const { classe, lienVisio, matiere } = cours.enseignement;
   return {
     id: cours.id,
+    matiere,
     ouvertLe: cours.ouvertLe,
     lienVisio,
     classe: { id: classe.id, nom: classe.nom },

@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { autoriserEcriture, etablissementDe } from "@/lib/acces";
 import type { EtatAction } from "@/components/structure/formulaire-action";
-import { baisserMains, demarrerCours, terminerCours } from "@/lib/direct";
+import { baisserMains, demarrerCours, suiviDuCours, terminerCours } from "@/lib/direct";
+import { couperLesMicros, fermerLaSalle } from "@/lib/livekit";
 import type { ErreurDirect } from "@/lib/direct-regles";
 
 const identifiant = (valeur: unknown) => (typeof valeur === "string" && valeur ? valeur : null);
@@ -35,6 +36,8 @@ export async function terminerCoursAction(_p: EtatAction, formData: FormData): P
 
   const resultat = await terminerCours(etablissementDe(acces), acces.id, coursId);
   if (!resultat.ok) return refus(resultat.erreur);
+  // La salle de la classe virtuelle se ferme avec le cours : tout le monde en sort.
+  await fermerLaSalle(coursId);
   revalidatePath("/", "layout");
   return { ok: true, message: t("termine") };
 }
@@ -59,4 +62,14 @@ export async function montrerFicheAction(_p: EtatAction, formData: FormData): Pr
   if (!resultat.ok) return { ok: false, message: t(resultat.erreur === "formule" ? "erreurs.formule" : "erreurs.introuvable") };
   revalidatePath("/", "layout");
   return { ok: true, message: t(ficheId ? "tableau.montreOk" : "tableau.retireOk") };
+}
+
+/** Coupe le micro de tous les élèves de la classe virtuelle d'un cours en direct de l'enseignant connecté. */
+export async function couperMicrosAction(coursId: string): Promise<boolean> {
+  const acces = await autoriserEcriture("ENSEIGNANT");
+  if (!acces || typeof coursId !== "string") return false;
+  const suivi = await suiviDuCours(etablissementDe(acces), acces.id, coursId);
+  if (!suivi?.etat.enCours) return false;
+  await couperLesMicros(coursId);
+  return true;
 }

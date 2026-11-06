@@ -18,8 +18,8 @@ export type ParticipantClasse = { id: string; prenom: string; micro: boolean; ca
 export type MessageClasse = { id: string; auteur: string; texte: string; prof?: boolean };
 type Onglet = "eleves" | "discussion" | "question";
 
-const TEINTES = ["#2f8f6b", "#f4b93a", "#e3793b", "#2B5C9E", "#6B4FA0", "#B23A4F", "#1F7A7A", "#8C5A2B"];
-const teinte = (id: string) => TEINTES[[...id].reduce((s, c) => s + c.charCodeAt(0), 0) % TEINTES.length];
+export const TEINTES = ["#2f8f6b", "#f4b93a", "#e3793b", "#2B5C9E", "#6B4FA0", "#B23A4F", "#1F7A7A", "#8C5A2B"];
+export const teinte = (id: string) => TEINTES[[...id].reduce((s, c) => s + c.charCodeAt(0), 0) % TEINTES.length];
 
 /** Vignette vidéo : la vraie vidéo en phase 2 ; ici, les initiales sur une couleur, et l'état du micro. */
 function Vignette({ nom, micro, camera, parle = false, grande = false, moi = false, libelleMoi }: { nom: string; micro: boolean; camera: boolean; parle?: boolean; grande?: boolean; moi?: boolean; libelleMoi?: string }) {
@@ -41,9 +41,9 @@ function Vignette({ nom, micro, camera, parle = false, grande = false, moi = fal
 }
 
 /** Bouton rond de la barre de commandes : actif (vert) ou coupé (rouge), avec son libellé dessous. */
-function Commande({ icone: Icone, libelle, actif, coupe, onClick, danger, badge }: { icone: typeof Mic; libelle: string; actif?: boolean; coupe?: boolean; onClick?: () => void; danger?: boolean; badge?: number }) {
+export function Commande({ icone: Icone, libelle, actif, coupe, onClick, danger, badge }: { icone: typeof Mic; libelle: string; actif?: boolean; coupe?: boolean; onClick?: () => void; danger?: boolean; badge?: number }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={actif ?? undefined} className="group flex min-w-[3.75rem] flex-col items-center gap-1 text-[11px] font-semibold text-white/85">
+    <button type="button" onClick={onClick} aria-pressed={actif ?? undefined} aria-label={libelle} className="group flex min-w-[3.75rem] flex-col items-center gap-1 text-[11px] font-semibold text-white/85">
       <span className={`relative flex h-12 w-12 items-center justify-center rounded-full transition-colors ${danger ? "bg-[#d9483b] hover:bg-[#c23b2f]" : coupe ? "bg-[#4a2723] text-[#f08a6c] hover:bg-[#5a2f2a]" : actif ? "bg-vert text-craie hover:bg-vert/90" : "bg-white/10 hover:bg-white/20"}`}>
         <Icone className="h-5 w-5" aria-hidden />
         {!!badge && <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f4b93a] px-1 text-[11px] font-bold text-encre">{badge}</span>}
