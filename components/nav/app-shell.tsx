@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop, CircleHelp, PencilRuler, Library, Video } from "lucide-react";
+import { LifeBuoy, Utensils, Accessibility, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Inbox, Mic, KeyRound, Link2, ListChecks, ScrollText, Users, PanelLeftClose, PanelLeftOpen, PanelTop, CircleHelp, PencilRuler, Library, Video, Wrench } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { IconeModule, type IconeDeModule } from "@/components/ui/icone-module";
 import { logout } from "@/app/actions";
@@ -51,8 +51,8 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "bibliothequeOfficielle" | "demarrage" | "annonces" | "cantine" | "support" | "classeVirtuelle" | "coursEnDirect";
-type CleSection = "journee" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "bibliothequeOfficielle" | "demarrage" | "annonces" | "cantine" | "support" | "classeVirtuelle" | "coursEnDirect" | "travaux" | "outilsClasse";
+type CleSection = "journee" | "studio" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
   cle: CleNav;
@@ -76,6 +76,12 @@ const MOI: Section = {
     { href: PAGE_NOTIFICATIONS, cle: "notifications", icone: "notifications", module: "messages" },
   ],
 };
+
+/** Ce qui concerne le prof lui-même et ses élèves, rangé avec son compte. */
+const MOI_ENSEIGNANT: Entree[] = [
+  { href: "/enseignant/amenagements", cle: "amenagements", icone: Accessibility, module: "notes" },
+  { href: "/enseignant/comptes", cle: "motsDePasse", icone: KeyRound, module: "reglages" },
+];
 
 // Le menu ne montre que les pages qui existent, rangées par sections.
 const MENUS: Record<RoleCartabo, Section[]> = {
@@ -142,19 +148,17 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         { href: "/enseignant/appel", cle: "appel", icone: "appel", module: "absences", barre: true },
         { href: "/enseignant/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
         { href: "/enseignant/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier", barre: true },
+        { href: "/enseignant/notes", cle: "notes", icone: "notes", module: "notes", barre: true },
       ],
     },
     {
-      cle: "classes",
+      // Un seul endroit pour enseigner : préparer, donner, corriger, faire cours à distance, outils de classe.
+      cle: "studio",
       entrees: [
-        { href: "/enseignant/notes", cle: "notes", icone: "notes", module: "notes", barre: true },
-        { href: "/enseignant/matieres", cle: "mesMatieres", icone: BookOpen, module: "cours" },
         { href: "/enseignant/studio", cle: "studio", icone: PencilRuler, module: "cours", avance: true },
+        { href: "/enseignant/studio/devoirs", cle: "travaux", icone: ClipboardList, module: "cours", avance: true },
         { href: "/enseignant/direct", cle: "classeVirtuelle", icone: Video, module: "messages", avance: true },
-        { href: "/enseignant/cours", cle: "cours", icone: "cours", module: "cours", avance: true },
-        { href: "/enseignant/quiz", cle: "quiz", icone: "quiz", module: "quiz", avance: true },
-        { href: "/enseignant/amenagements", cle: "amenagements", icone: Accessibility, module: "notes" },
-        { href: "/enseignant/comptes", cle: "motsDePasse", icone: KeyRound, module: "reglages" },
+        { href: "/enseignant/outils", cle: "outilsClasse", icone: Wrench, module: "absences", avance: true },
       ],
     },
   ],
@@ -293,7 +297,7 @@ export function AppShell({
   // Le menu de la cantine suit les pages du quotidien, pour tous les comptes d'un établissement.
   const propres = MENUS[role].map((s, i) => ({ ...s, entrees: [...s.entrees.filter((e) => !e.avance || outilsAvances), ...(i === 0 && role !== "SUPER_ADMIN" ? [CANTINE] : [])] }));
   // La messagerie est celle de l'établissement : l'administration de la plateforme n'en a pas.
-  const sections = [...propres, role === "SUPER_ADMIN" ? MOI : { ...MOI, entrees: [MESSAGES, ...MOI.entrees, SUPPORT] }];
+  const sections = [...propres, role === "SUPER_ADMIN" ? MOI : { ...MOI, entrees: [MESSAGES, ...MOI.entrees, ...(role === "ENSEIGNANT" ? MOI_ENSEIGNANT : []), SUPPORT] }];
   // Barre du bas : les pages de tous les jours, et la messagerie quand le compte en a une.
   const quotidiennes = propres.flatMap((s) => s.entrees).filter((e) => e.barre);
   const barre = role === "SUPER_ADMIN" ? quotidiennes.slice(0, 4) : [...quotidiennes.slice(0, 3), MESSAGES];
@@ -306,12 +310,15 @@ export function AppShell({
   // « précédent » : une page secondaire propose de remonter d'un niveau.
   const retourHref = pathname.startsWith(`${accueilHref}/`) ? pathname.slice(0, pathname.lastIndexOf("/")) : null;
 
-  // Les cours et les quiz d'une matière de l'enseignant (/enseignant/matieres/…/cours, …/quiz) appartiennent aux entrées « Cours » et « Quiz ».
-  const outilDeMatiere = /^\/enseignant\/matieres\/[^/]+\/(cours|quiz|fiches)(\/|$)/.exec(pathname)?.[1];
+  // Les outils d'une matière de l'enseignant (/enseignant/matieres/…) appartiennent à « Outils de classe ».
+  const outilDeMatiere = /^\/enseignant\/matieres\/[^/]+\/([^/]+)/.exec(pathname)?.[1];
+  const toutesLesEntrees = sections.flatMap((s) => s.entrees.map((e) => e.href));
   const estActive = (href: string) => {
     if (href === accueilHref) return pathname === href;
-    if (outilDeMatiere) return href === `/enseignant/${outilDeMatiere}`;
-    return pathname === href || pathname.startsWith(`${href}/`);
+    if (outilDeMatiere) return href === (outilDeMatiere === "direct" ? "/enseignant/direct" : "/enseignant/outils");
+    if (!(pathname === href || pathname.startsWith(`${href}/`))) return false;
+    // Une entrée plus précise qui correspond aussi l'emporte (« Travaux » sous « Studio »).
+    return !toutesLesEntrees.some((h) => h !== href && h.startsWith(`${href}/`) && (pathname === h || pathname.startsWith(`${h}/`)));
   };
   // Non-lues d'une entrée : discussions pour Messages, total pour Notifications, type du module pour Notes, Devoirs, Bulletins…
   const nombre = (entree: Entree) => {

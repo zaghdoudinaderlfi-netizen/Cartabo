@@ -6,6 +6,7 @@ import { formaterDate, nomLocalise } from "@/i18n/config";
 import { nomCompletLocalise } from "@/lib/utilisateurs";
 import { bibliotheque, matieresEtNiveaux } from "@/lib/studio/cours";
 import { FormulaireAction } from "@/components/structure/formulaire-action";
+import { OngletsStudio } from "@/components/studio/onglets-studio";
 import { archiverCoursAction, dupliquerCoursAction } from "./actions";
 
 type Recherche = { q?: string; matiere?: string; niveau?: string; archives?: string; vue?: string };
@@ -29,13 +30,13 @@ export default async function BibliothequeStudioPage({ searchParams }: { searchP
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <OngletsStudio actif="cours" />
       <div className="flex flex-wrap items-end justify-between gap-3 animate-fade-in-up">
         <div>
           <h1 className="page-title">{t("bibliotheque.titre")}</h1>
           <p className="mt-1 text-sm text-ink-secondary">{t("bibliotheque.intro")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/enseignant/studio/devoirs" className="btn-secondary min-h-11">{t("devoirs.titre")}</Link>
           <Link href="/enseignant/studio/nouveau" className="btn-primary min-h-11">{t("bibliotheque.nouveau")}</Link>
         </div>
       </div>

@@ -6,6 +6,7 @@ import { formaterDateHeure, isoler, nomLocalise } from "@/i18n/config";
 import { devoirsDeLEnseignant } from "@/lib/studio/devoirs";
 import { etatDevoir } from "@/lib/studio/devoirs-regles";
 import { BoutonsDevoir } from "@/components/studio/boutons-devoir";
+import { OngletsStudio } from "@/components/studio/onglets-studio";
 
 /** Les cours du studio donnés aux classes : forme, dates, rendus. `?cours=` : un seul cours. Hors formule : introuvable. */
 export default async function DevoirsStudioPage({ searchParams }: { searchParams: Promise<{ cours?: string }> }) {
@@ -17,9 +18,9 @@ export default async function DevoirsStudioPage({ searchParams }: { searchParams
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <OngletsStudio actif="travaux" />
       <div className="animate-fade-in-up">
-        <Link href="/enseignant/studio" className="link-muted text-sm">{t("retourBibliotheque")}</Link>
-        <h1 className="page-title mt-1">{t("titre")}</h1>
+        <h1 className="page-title">{t("titre")}</h1>
         <p className="mt-1 text-sm text-ink-secondary">{t("intro")}</p>
         {cours && <Link href="/enseignant/studio/devoirs" className="link-muted mt-1 inline-block text-sm">{t("tousLesCours")}</Link>}
       </div>

@@ -262,7 +262,8 @@
       "pilotage": "Pilotage",
       "etablissement": "Établissement",
       "plateforme": "Plateforme",
-      "moi": "Moi"
+      "moi": "Moi",
+      "studio": "Studio"
     },
     "mesMatieres": "Mes matières",
     "ressources": "Ressources",
@@ -281,12 +282,14 @@
     "annonces": "Annonces",
     "cantine": "Cantine",
     "support": "Support",
-    "studio": "Studio de cours",
+    "studio": "Mes cours",
     "outilsStudio": "Outils du studio",
     "travauxEnLigne": "Travaux en ligne",
     "bibliothequeOfficielle": "Bibliothèque officielle",
     "classeVirtuelle": "Classe virtuelle",
-    "coursEnDirect": "Cours en direct"
+    "coursEnDirect": "Cours en direct",
+    "travaux": "Travaux et corrections",
+    "outilsClasse": "Outils de classe"
   },
   "notifications": {
     "titre": "Notifications",
@@ -4701,6 +4704,25 @@
       },
       "ouvrirQuandMeme": "Ouvrir le cours quand même",
       "aRelire": "Le cours s'ouvre ensuite dans le studio : vérifiez-le avant de le publier. Rien n'est publié automatiquement."
+    },
+    "onglets": {
+      "titre": "Studio",
+      "cours": "Mes cours",
+      "travaux": "Travaux et corrections",
+      "direct": "Classe virtuelle",
+      "outils": "Outils de classe"
+    },
+    "outilsClasse": {
+      "titre": "Outils de classe",
+      "intro": "Les outils à utiliser pendant et autour de vos cours, matière par matière.",
+      "aucuneMatiere": "Vous n'enseignez aucune matière cette année.",
+      "anciens": {
+        "titre": "Anciens contenus",
+        "texte": "Vos leçons, quiz et documents interactifs d'avant le studio : toujours là, à consulter ou à redonner.",
+        "cours": "Leçons",
+        "quiz": "Quiz",
+        "fiches": "Documents interactifs"
+      }
     }
   },
   "classe": {

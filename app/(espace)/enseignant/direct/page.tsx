@@ -8,6 +8,7 @@ import { classeVirtuelleOuverte } from "@/lib/livekit";
 import { prisma } from "@/lib/prisma";
 import { adresseMatiere } from "@/components/tableau/tableau-enseignant";
 import { demarrerEtEntrerAction } from "@/app/(espace)/enseignant/direct-actions";
+import { OngletsStudio } from "@/components/studio/onglets-studio";
 
 /** Classe virtuelle : toutes les classes de l'enseignant, pour démarrer un cours à distance et y entrer en un clic. */
 export default async function ClasseVirtuelleAccueilPage() {
@@ -23,7 +24,8 @@ export default async function ClasseVirtuelleAccueilPage() {
   const ouverte = classeVirtuelleOuverte();
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <OngletsStudio actif="direct" />
       <div className="animate-fade-in-up">
         <h1 className="page-title">{t("titre")}</h1>
         <p className="mt-1 max-w-3xl text-sm text-ink-secondary">{t("intro")}</p>
