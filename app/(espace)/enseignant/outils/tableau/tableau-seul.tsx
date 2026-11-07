@@ -16,7 +16,7 @@ export function TableauSeul() {
         <h1 className="font-heading text-lg font-extrabold">{t("titre")}</h1>
         <p className="hidden text-xs text-white/60 sm:block">{t("aideSeul")}</p>
       </div>
-      <div className="min-h-0 flex-1"><TableauBlanc tableau={tableau} editable /></div>
+      <div className="min-h-0 flex-1"><TableauBlanc tableau={tableau} prof /></div>
     </div>
   );
 }

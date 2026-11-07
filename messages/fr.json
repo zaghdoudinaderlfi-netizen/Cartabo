@@ -4909,7 +4909,24 @@
       "retour": "Retour aux outils",
       "aideSeul": "Avec un stylet, la paume posée sur l'écran ne dessine pas.",
       "tuileTitre": "Tableau blanc",
-      "tuileTexte": "Écrire au stylet, comme au tableau (vidéoprojecteur)."
+      "tuileTexte": "Écrire au stylet, comme au tableau (vidéoprojecteur).",
+      "ligne": "Ligne",
+      "fleche": "Flèche",
+      "rectangle": "Rectangle",
+      "cercle": "Cercle",
+      "poserDocument": "Poser une photo ou un PDF sur le tableau",
+      "chargement": "Préparation…",
+      "postitsClasse": "Post-it de la classe : les élèves peuvent coller leur réponse",
+      "donnerStylo": "Donner le stylo à un élève",
+      "styloAuProf": "Stylo : le prof",
+      "tuAsLeStylo": "Le prof t'a donné le stylo : écris au tableau !",
+      "ecritAuTableau": "{nom} écrit au tableau",
+      "ajouterPostit": "Ajouter un post-it",
+      "textePostit": "Ta réponse (140 caractères)",
+      "coller": "Coller",
+      "annulerSaisie": "Annuler",
+      "retirerPostit": "Retirer le post-it de {auteur}",
+      "vous": "Moi"
     }
   },
   "eleveApprendre": {

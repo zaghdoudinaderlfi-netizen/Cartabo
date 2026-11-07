@@ -500,7 +500,7 @@ export function SalleEnDirect({ vue, coursId, titre, classe, eleves, etatInitial
                   {(prof ? [local!, ...admis] : [...(leProf ? [leProf] : []), local!]).map((p) => <Tuile key={p.identity} participant={p} nom={nomDe(p)} local={p === local} />)}
                 </div>
               )}
-              <div className="min-h-0 flex-1"><TableauBlanc tableau={tableau} editable={prof} onFermer={prof ? () => tableau.ouvrir(false) : undefined} /></div>
+              <div className="min-h-0 flex-1"><TableauBlanc tableau={tableau} prof={prof} eleves={prof ? admis.filter((p) => !estProf(p.identity)).map((p) => ({ identite: p.identity, nom: nomDe(p) })) : []} monNom={local?.name ?? ""} onFermer={prof ? () => tableau.ouvrir(false) : undefined} /></div>
             </div>
           ) : projection.cours ? (
             // Un cours du studio est projeté : il occupe le centre, les vidéos passent en bandeau.

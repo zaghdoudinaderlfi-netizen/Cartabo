@@ -4909,7 +4909,24 @@
       "retour": "العودة إلى الأدوات",
       "aideSeul": "مع القلم الرقمي، لا ترسم راحة اليد الموضوعة على الشاشة.",
       "tuileTitre": "سبورة بيضاء",
-      "tuileTexte": "اكتب بالقلم الرقمي كما على السبورة (جهاز العرض)."
+      "tuileTexte": "اكتب بالقلم الرقمي كما على السبورة (جهاز العرض).",
+      "ligne": "خط",
+      "fleche": "سهم",
+      "rectangle": "مستطيل",
+      "cercle": "دائرة",
+      "poserDocument": "وضع صورة أو ملف PDF على السبورة",
+      "chargement": "جارٍ التحضير…",
+      "postitsClasse": "ملصقات القسم: يمكن للتلاميذ لصق إجاباتهم",
+      "donnerStylo": "إعطاء القلم لتلميذ",
+      "styloAuProf": "القلم: الأستاذ",
+      "tuAsLeStylo": "أعطاك الأستاذ القلم: اكتب على السبورة!",
+      "ecritAuTableau": "{nom} يكتب على السبورة",
+      "ajouterPostit": "إضافة ملصق",
+      "textePostit": "إجابتك (140 حرفًا)",
+      "coller": "لصق",
+      "annulerSaisie": "إلغاء",
+      "retirerPostit": "إزالة ملصق {auteur}",
+      "vous": "أنا"
     }
   },
   "eleveApprendre": {
