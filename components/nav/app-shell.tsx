@@ -51,7 +51,7 @@ const PASTILLES = {
   liens: "bg-mod-liens-fond text-mod-liens",
 } as const;
 
-type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "bibliothequeOfficielle" | "demarrage" | "annonces" | "cantine" | "support" | "classeVirtuelle" | "coursEnDirect" | "travaux" | "outilsClasse" | "outilsEleve" | "apprentissages";
+type CleNav = "accueil" | "mesMatieres" | "cours" | "quiz" | "fiches" | "casier" | "oral" | "ressources" | "notifications" | "profil" | "etablissement" | "classes" | "matieres" | "comptes" | "motsDePasse" | "statistiques" | "messages" | "emploiDuTemps" | "appels" | "amenagements" | "etablissements" | "appel" | "absences" | "remarques" | "calendrier" | "studio" | "outilsStudio" | "travauxEnLigne" | "cahier" | "notes" | "bulletins" | "demandes" | "journal" | "bibliothequeOfficielle" | "demarrage" | "annonces" | "cantine" | "support" | "classeVirtuelle" | "coursEnDirect" | "travaux" | "outilsClasse" | "outilsEleve" | "apprentissages" | "travauxEnfants";
 type CleSection = "journee" | "studio" | "apprendre" | "scolarite" | "classes" | "suivi" | "scolariteEnfants" | "vieScolaire" | "pilotage" | "etablissement" | "plateforme" | "moi";
 type Entree = {
   href: string;
@@ -196,6 +196,7 @@ const MENUS: Record<RoleCartabo, Section[]> = {
         accueil("PARENT"),
         { href: "/parent/emploi-du-temps", cle: "emploiDuTemps", icone: "emploi-du-temps", module: "cahier" },
         { href: "/parent/cahier", cle: "cahier", icone: "cahier-textes", module: "cahier", barre: true },
+        { href: "/parent/travaux", cle: "travauxEnfants", icone: ClipboardList, module: "cours", avance: true },
         { href: "/parent/apprentissages", cle: "apprentissages", icone: "cours", module: "cours", avance: true },
       ],
     },

@@ -20,7 +20,7 @@ describe.skipIf(!baseDisponible)("studio : devoirs, copies et correction", () =>
   const ids = { prof: "", collegue: "", e1: "", e2: "", autreClasse: "", eB: "", classe: "", classe2: "", matiere: "", cours: "" };
   const traduire = async () => (cle: string) => cle;
 
-  const compte = async (etablissementId: string, nom: string, role: "ENSEIGNANT" | "ELEVE", classeId?: string) =>
+  const compte = async (etablissementId: string, nom: string, role: "ENSEIGNANT" | "ELEVE" | "PARENT", classeId?: string) =>
     (await prisma.user.create({ data: { etablissementId, role, nom, prenom: "Test", motDePasse: "inutilisable", identifiant: `${nom}-${suffixe}`, classeId } })).id;
 
   beforeAll(async () => {
@@ -89,6 +89,8 @@ describe.skipIf(!baseDisponible)("studio : devoirs, copies et correction", () =>
     expect(await d.enregistrerReponses(A, ids.e1, devoir.id, { q: { choisis: ["b"] } })).toEqual({ ok: false, erreur: "dejaRendu" });
     const copie = await prisma.copieEleve.findUniqueOrThrow({ where: { devoirId_eleveId: { devoirId: devoir.id, eleveId: ids.e1 } } });
     expect(copie).toMatchObject({ statut: "RENDUE", note: 1, noteMax: 1 });
+    // Rendue mais pas encore corrigée : la note préremplie ne se montre ni à l'élève ni à ses parents.
+    expect((await d.devoirsDeLEleve(A, ids.e1))[0].copie).toMatchObject({ statut: "RENDUE", note: null, commentaire: "" });
   });
 
   it("seul l'enseignant du cours corrige ; l'élève voit alors la correction", async () => {
@@ -101,5 +103,21 @@ describe.skipIf(!baseDisponible)("studio : devoirs, copies et correction", () =>
     expect(vu!.correctionVisible).toBe(true);
     expect(vu!.copie).toMatchObject({ statut: "CORRIGEE", note: 1, commentaire: "Bien." });
     expect(JSON.stringify(vu!.contenu)).toContain('"correct":true');
+  });
+
+  it("parents : seulement les travaux de LEURS enfants, la note et le commentaire une fois corrigé", async () => {
+    const parent = await compte(A, "parent-e1", "PARENT");
+    const autreParent = await compte(A, "parent-e3", "PARENT");
+    const parentB = await compte(B, "parent-b", "PARENT");
+    await prisma.lienParentEleve.create({ data: { parentId: parent, eleveId: ids.e1 } });
+    await prisma.lienParentEleve.create({ data: { parentId: autreParent, eleveId: ids.autreClasse } });
+
+    const vus = await d.devoirsDesEnfants(A, parent);
+    expect(vus.map((x) => x.eleve.id)).toEqual([ids.e1]);
+    expect(vus[0].devoirs[0].copie).toMatchObject({ statut: "CORRIGEE", note: 1, noteMax: 1, commentaire: "Bien." });
+    // L'enfant d'une autre classe n'a pas ce devoir ; un parent sans lien ou d'une autre école ne voit rien.
+    expect((await d.devoirsDesEnfants(A, autreParent))[0].devoirs).toEqual([]);
+    expect(await d.devoirsDesEnfants(B, parent)).toEqual([]);
+    expect(await d.devoirsDesEnfants(A, parentB)).toEqual([]);
   });
 });

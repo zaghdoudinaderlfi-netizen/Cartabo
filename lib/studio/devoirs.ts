@@ -251,10 +251,33 @@ export async function devoirsDeLEleve(etablissementId: string, eleveId: string) 
       id: true, ouvertLe: true, dateLimite: true, reglages: true,
       version: { select: { titre: true, titreAr: true } },
       cours: { select: { matiere: MATIERE, enseignant: { select: PERSONNE } } },
-      copies: { where: { eleveId }, select: { statut: true, note: true, noteMax: true } },
+      copies: { where: { eleveId }, select: { statut: true, note: true, noteMax: true, commentaire: true, renduLe: true } },
     },
   });
-  return devoirs.map(({ copies, reglages, ...d }) => ({ ...d, reglages: lireReglagesDevoir(reglages), copie: copies[0] ?? null, etat: etatDevoir(d, new Date()) }));
+  return devoirs.map(({ copies, reglages, ...d }) => {
+    const copie = copies[0] ?? null;
+    // Note et commentaire : seulement une fois la copie corrigée et rendue par le prof.
+    const corrigee = copie?.statut === "CORRIGEE";
+    return {
+      ...d,
+      reglages: lireReglagesDevoir(reglages),
+      copie: copie ? { statut: copie.statut, renduLe: copie.renduLe, note: corrigee ? copie.note : null, noteMax: corrigee ? copie.noteMax : null, commentaire: corrigee ? copie.commentaire : "" } : null,
+      etat: etatDevoir(d, new Date()),
+    };
+  });
+}
+
+/**
+ * Phase 2 : les travaux du Studio des enfants du parent, enfant par enfant
+ * (lecture seule). Seuls les enfants liés à ce parent, dans son établissement.
+ */
+export async function devoirsDesEnfants(etablissementId: string, parentId: string) {
+  const liens = await prisma.lienParentEleve.findMany({
+    where: { parentId, parent: { etablissementId }, eleve: { etablissementId, role: "ELEVE" } },
+    orderBy: { eleve: { prenom: "asc" } },
+    select: { eleve: { select: { id: true, nom: true, prenom: true, nomAr: true, prenomAr: true, classe: { select: { nom: true } } } } },
+  });
+  return Promise.all(liens.map(async ({ eleve }) => ({ eleve, devoirs: await devoirsDeLEleve(etablissementId, eleve.id) })));
 }
 
 /** Le devoir de la classe de l'élève, s'il est ouvert. */

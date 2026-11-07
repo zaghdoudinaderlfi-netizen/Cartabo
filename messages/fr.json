@@ -292,7 +292,8 @@
     "travaux": "Travaux et corrections",
     "outilsClasse": "Outils de classe",
     "outilsEleve": "Outils",
-    "apprentissages": "Apprentissages"
+    "apprentissages": "Apprentissages",
+    "travauxEnfants": "Travaux en ligne"
   },
   "notifications": {
     "titre": "Notifications",
@@ -4977,6 +4978,23 @@
     "quiz": {
       "titre": "Quiz",
       "texte": "Les quiz de la classe et les résultats."
+    }
+  },
+  "parentTravaux": {
+    "titre": "Travaux en ligne",
+    "intro": "Les cours et devoirs que les professeurs donnent en ligne à vos enfants : ce qu'il reste à faire, ce qui est rendu, et la note avec le commentaire du professeur une fois corrigé.",
+    "aucun": "Aucun travail en ligne pour l'instant.",
+    "aFaire": "{n, plural, one {# travail à faire} other {# travaux à faire}}",
+    "renduLe": "Rendu le {date}",
+    "commentaire": "Commentaire du professeur :",
+    "aide": "Les réponses de votre enfant restent les siennes : vous voyez l'état du travail, la note et le commentaire, pas la copie elle-même.",
+    "statuts": {
+      "aLire": "À lire",
+      "aFaire": "À faire",
+      "commence": "Commencé",
+      "rendu": "Rendu",
+      "corrige": "Corrigé",
+      "nonRendu": "Non rendu"
     }
   }
 }

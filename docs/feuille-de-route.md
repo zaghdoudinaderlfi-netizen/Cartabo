@@ -17,7 +17,7 @@ avant d'être appliquée.
 | Sauvegardes : vérifier l'offre Supabase, essai de restauration | à faire par Nader (guide) | non |
 | Test réel de la classe virtuelle à 5–10 personnes | à organiser (Lasaad + élèves) | non |
 
-## Phase 2 — Les parents voient les travaux du Studio
+## Phase 2 — Les parents voient les travaux du Studio ✅ (7 novembre 2026)
 
 Devoirs du Studio donnés à la classe de l'enfant, rendu ou non, note et
 commentaire une fois corrigé. Lecture seule. Sans migration.
