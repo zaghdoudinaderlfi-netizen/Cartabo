@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { signalerErreur } from "@/components/erreurs/remontee-erreurs";
 
 /**
  * Écran affiché quand une page plante dans le navigateur, à la place du
@@ -11,6 +12,8 @@ import { useEffect } from "react";
 export function EcranErreur({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error("[cartabo] erreur dans la page :", error);
+    // Le plantage est signalé au serveur : on le voit dans les journaux sans attendre une capture.
+    signalerErreur({ type: "page", nom: error?.name, message: error?.message ?? "inconnue", pile: error?.stack, digest: error?.digest });
   }, [error]);
   const detail = [error?.name, error?.message].filter(Boolean).join(" : ").slice(0, 300);
   return (
