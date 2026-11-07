@@ -103,7 +103,13 @@ Dans la classe virtuelle et le tableau blanc :
 7. **Mode faible connexion** partout : audio seul, cours téléchargeable,
    synchronisation quand le réseau revient.
 
-## Décisions attendues de Nader
+## Décisions de Nader (7 novembre 2026)
+
+- **Paiement** : pas de paiement en ligne avant la partie légale ; les écoles
+  paient par **virement**, enregistré à la main dans le tableau de bord plateforme.
+- **Prix** : proposition dans `docs/offres-et-prix.md` (à valider).
+
+## Décisions encore attendues
 
 1. Base de test séparée : oui / non (voir le guide).
 2. Passerelle de paiement en ligne (ou paiements enregistrés à la main d'abord).
